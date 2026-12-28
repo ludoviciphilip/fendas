@@ -94,7 +94,7 @@ aprovada pelo Luis em 28/12: ele começa só com uma manopla gasta, no nível do
 antes da Fornalha, por missão e forja; o calor do núcleo fica na manopla, para a origem funcionar sem a armadura. **Tecnologia (Luis, 28/12):** não precisa nem deve ser um Create; o escopo
 se define com ele ao abrir o update.
 
-**Cor da magia (ideia do Luis, 28/12, a avaliar):** quem usa magia escolhe a cor dominante das magias de mana pura (orbes e
+**Cor da magia (Luis viu a amostra e aprovou em 28/12; fica para depois da 0.15):** quem usa magia escolhe a cor dominante das magias de mana pura (orbes e
 afins). Fogo, gelo, raio, vida, maldição e outras com cor própria não mudam, porque a cor avisa o que vem. Caminho provável:
 paletas prontas trocadas no gerador, com a textura escolhida por propriedade do efeito. Primeiro uma amostra de uma magia em
 seis cores, junto da 0.15.52, para ele julgar o visual e nós o peso do pacote.

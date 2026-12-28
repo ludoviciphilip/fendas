@@ -370,7 +370,7 @@ export const CONJUNTOS: Record<string, { n: number; nome: string; mc?: string; m
   },
   "mago_astronomo": {
     "n": 62,
-    "nome": "Astrônomo da Meia-Noite",
+    "nome": "Cartógrafo da Meia-Noite",
     "prot": [
       2,
       4,

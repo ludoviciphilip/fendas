@@ -19,8 +19,8 @@ import { porte } from "./vfx_segue";
 
 export const NUM = {
   /** golpe de longe e golpe da forma, antes do cajado. Quem apoia (música e vida) fere menos */
-  longe: { tempo: 4.4, maldicao: 3, musica: 4, vida: 4, destino: 4, almas: 3, mascara: 4.4 } as Record<Historia, number>,
-  perto: { tempo: 7, maldicao: 5.2, musica: 6.2, vida: 6.2, destino: 6.4, almas: 7.5, mascara: 7 } as Record<Historia, number>,
+  longe: { tempo: 4.4, maldicao: 3.8, musica: 4, vida: 4, destino: 4, almas: 3, mascara: 4.4 } as Record<Historia, number>,
+  perto: { tempo: 7, maldicao: 6, musica: 6.2, vida: 6.2, destino: 6.8, almas: 7.5, mascara: 7 } as Record<Historia, number>,
   /** alfinete: máximo, dano de cada um por segundo (o Presságio aumenta) e quanto duram sem outro */
   pinos: 5,
   porPino: 0.35,
