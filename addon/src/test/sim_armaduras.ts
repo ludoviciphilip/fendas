@@ -145,6 +145,15 @@ async function run() {
       else log("[simarmaduras] pulado, sem modelo:", id);
       return tem;
     };
+    // diário: numa rodada o boneco parou de levar dano sem motivo conhecido
+    const efs = (e: import("@minecraft/server").Entity) => e.getEffects().map((x) => `${x.typeId.replace("minecraft:", "")}${x.amplifier}`).join("+") || "nenhum";
+    log("[simarmaduras] DIÁRIO", p.name, "modo", p.getGameMode(), "vida", health(p)?.currentValue, "efeitos", efs(p), "classe", d.cls, "povo", d.race, "nível", d.lvl, "| perto:",
+      dim.getEntities({ location: p.location, maxDistance: 40 }).map((e) => e.typeId.replace("minecraft:", "")).join(","));
+    let anotados = 0;
+    const ouve = world.afterEvents.entityHurt.subscribe((ev) => {
+      if (anotados++ < 70) log("[simarmaduras] DIÁRIO dano", ev.hurtEntity.typeId, ev.damage.toFixed(2), ev.damageSource.cause, "de", ev.damageSource.damagingEntity?.typeId ?? "ninguém");
+    });
+    system.runTimeout(() => world.afterEvents.entityHurt.unsubscribe(ouve), 900);
     if (await veste("rei_sitiado")) {
       let e = await alvo();
       const um = await tira(e, "entityAttack");

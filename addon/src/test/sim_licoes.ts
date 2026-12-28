@@ -5,6 +5,7 @@
  * simlicoes4 e simlicoes5 (guardas), simlicoes7 (nuvem e estrelas), simlicoes8 (grimório, sementes e sombra), simlicoes6 (as conversas, com a chave desligada e ligada) — SÓ no mundo de teste.
  * A magia solta é avisada ao motor como o jogo avisaria; a Maré é lançada de verdade.
  */
+import { topicoTrinco } from "../quests/passaro_missao";
 import { Entity, EquipmentSlot, ItemStack, Player, Vector3, system, world } from "@minecraft/server";
 import { CONQUISTA, porDestino } from "../build/fontes";
 import { SKILLS } from "../build/memory";
@@ -588,7 +589,7 @@ async function conversas() {
         check(`${c.id}: desligada, a conversa é a de antes`, !vistos[0].respostas.includes(VOZES[c.id].botao), tudo());
         CONQUISTA.ligada = true;
         await falaComBruxa(p, casa(i), roteiro(VOZES[c.id].botao));
-        check(`${c.id}: ligada, loja, pedido e lição juntos, em lista curta`, vistos[0].respostas.length === 4 && vistos.length === 2 && vistos[1].respostas.length <= 7, tudo());
+        check(`${c.id}: ligada, loja, pedido e lição juntos, em lista curta`, vistos[0].respostas.filter((r) => r !== topicoTrinco(p)).length === 4 && vistos.length === 2 && vistos[1].respostas.length <= 7, tudo());
         check(`${c.id}: o pedido antigo continua`, vistos[0].respostas.includes("Precisa de alguma coisa?") && !!PEDIDOS[c.id]);
       }
       CONQUISTA.ligada = true;
