@@ -3,8 +3,8 @@
  "minecraft:texture_set": {
   "color": "fendas_gelo_alto_2",
   "metalness_emissive_roughness": [
-   20,
-   40,
+   0,
+   70,
    70
   ]
  }

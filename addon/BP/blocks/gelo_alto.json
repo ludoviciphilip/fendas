@@ -28,7 +28,7 @@
    },
    "minecraft:map_color": "#3a2030",
    "minecraft:display_name": "Gelo que sobe",
-   "minecraft:light_emission": 5
+   "minecraft:light_emission": 9
   },
   "permutations": [
    {
