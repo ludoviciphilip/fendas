@@ -3107,6 +3107,13 @@ EFEITOS["ex_lasca"] = _cle_voa(rt_bola_quadros(GELO, "lasca", seed=1275), 14, 30
 _bx("ex_casca", faixa(seed=1276, pal=GELO), FAIXA, 250, [aro("a", 19, 7, 6, *FAIXA, pai="raiz"), aro("b", 21, 6, 30, *FAIXA, pai="raiz")],
     {"raiz": {"scale": 1.0}, "a": giro(60), "b": giro(-90)}, laco=8)
 
+# Devorador: verde de folha, seiva e casca
+_bx_avisos("dv", DEV, "folha")
+_bx_luzes("dv", DEV, 1280)
+_bx_fio("dv_vinha", bx_vinha(DEV), 11, 16)
+_bx("dv_laco", bx_elos(DEV), (128, 16), 24, [aro("a", 9, 5, 1, 128, 16, 16, "raiz"), aro("b", 7, 4, 9, 128, 16, 16, "raiz")],
+    {"raiz": {"scale": 1.0}, "a": giro(90), "b": giro(-130)}, laco=10)
+_bx("dv_esporos", ir_bolhas(9, 64, DEV, 1283, 16), (64, 64), 16, _ir_cruz(44, 40, 64, 64, 3))
 # ================ FIM: feitiços dos chefes (cl_, ex_, dv_) ================
 
 

@@ -1,7 +1,7 @@
 /** Luta do Devorador da Selva: cada golpe acerta parado e erra pela saída certa; a engolida solta em todos os casos. scriptevent fendas:simdevorador */
 import { BlockVolume, Entity, GameMode, InputPermissionCategory, Player, system, world } from "@minecraft/server";
 import { spawnSimulatedPlayer } from "@minecraft/server-gametest";
-import { ENGOLE, Golpe, Luta, RAIZ_PRENDE, comeca, devTeste, golpeDeDentro } from "../boss/devorador";
+import { ENGOLE, Golpe, Luta, MAX_EFEITOS, RAIZ_PRENDE, comeca, devTeste, golpeDeDentro } from "../boss/devorador";
 import { passa } from "../boss/guardiao";
 import { getMarks } from "../combat/combat";
 import { getRT, setClass } from "../combat/state";
@@ -371,6 +371,8 @@ async function run() {
       L.vistoEm = system.currentTick - 190;
       await wait(30);
       check("sem ninguém de pé: recomeça inteiro", !devTeste.lutas.has(e.id) && h().currentValue === h().effectiveMax && solto(p), `vida ${h().currentValue}`);
+      check("os golpes de planta desenham efeito e aviso (dv_)", ["dv_linha", "dv_aviso", "dv_vinha", "dv_clarao"].every((q) => devTeste.arte?.postos.includes(q)), [...new Set(devTeste.arte?.postos)].join(" "));
+      check(`efeitos dentro do teto de ${MAX_EFEITOS}`, devTeste.maxVivos > 0 && devTeste.maxVivos <= MAX_EFEITOS && !devTeste.arte?.negados.aviso, `${devTeste.maxVivos}`);
     });
   } catch (x) {
     fails++;

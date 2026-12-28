@@ -17815,6 +17815,112 @@
      ]
     }
    }
+  },
+  "animation.fendas.vfx_dv_aviso": {
+   "loop": true,
+   "animation_length": 10,
+   "bones": {
+    "raiz": {
+     "scale": 1.0
+    }
+   }
+  },
+  "animation.fendas.vfx_dv_linha": {
+   "loop": true,
+   "animation_length": 10,
+   "bones": {
+    "mira": {
+     "rotation": [
+      "query.property('fendas:inclina')",
+      0,
+      0
+     ]
+    },
+    "a": {
+     "scale": [
+      1.0,
+      1.0,
+      "query.property('fendas:longe')"
+     ]
+    }
+   }
+  },
+  "animation.fendas.vfx_dv_clarao": {
+   "loop": true,
+   "animation_length": 10,
+   "bones": {
+    "raiz": {
+     "scale": 1.0
+    }
+   }
+  },
+  "animation.fendas.vfx_dv_impacto": {
+   "loop": true,
+   "animation_length": 10,
+   "bones": {
+    "raiz": {
+     "scale": 1.0
+    }
+   }
+  },
+  "animation.fendas.vfx_dv_vinha": {
+   "loop": true,
+   "animation_length": 10,
+   "bones": {
+    "mira": {
+     "rotation": [
+      "query.property('fendas:inclina')",
+      0,
+      0
+     ]
+    },
+    "a": {
+     "scale": [
+      1.0,
+      1.0,
+      "query.property('fendas:longe')"
+     ]
+    },
+    "b": {
+     "scale": [
+      1.0,
+      1.0,
+      "query.property('fendas:longe')"
+     ]
+    }
+   }
+  },
+  "animation.fendas.vfx_dv_laco": {
+   "loop": true,
+   "animation_length": 10,
+   "bones": {
+    "raiz": {
+     "scale": 1.0
+    },
+    "a": {
+     "rotation": [
+      0,
+      "query.life_time * 90",
+      0
+     ]
+    },
+    "b": {
+     "rotation": [
+      0,
+      "query.life_time * -130",
+      0
+     ]
+    }
+   }
+  },
+  "animation.fendas.vfx_dv_esporos": {
+   "loop": true,
+   "animation_length": 10,
+   "bones": {
+    "raiz": {
+     "scale": 1.0
+    }
+   }
   }
  }
 }

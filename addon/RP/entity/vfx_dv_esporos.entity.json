@@ -1,0 +1,37 @@
+{
+ "format_version": "1.10.0",
+ "minecraft:client_entity": {
+  "description": {
+   "identifier": "fendas:vfx_dv_esporos",
+   "materials": {
+    "default": "entity_emissive_alpha"
+   },
+   "textures": {
+    "q0": "textures/entity/vfx/dv_esporos_0",
+    "q1": "textures/entity/vfx/dv_esporos_1",
+    "q2": "textures/entity/vfx/dv_esporos_2",
+    "q3": "textures/entity/vfx/dv_esporos_3",
+    "q4": "textures/entity/vfx/dv_esporos_4",
+    "q5": "textures/entity/vfx/dv_esporos_5",
+    "q6": "textures/entity/vfx/dv_esporos_6",
+    "q7": "textures/entity/vfx/dv_esporos_7",
+    "q8": "textures/entity/vfx/dv_esporos_8"
+   },
+   "geometry": {
+    "default": "geometry.fendas.vfx_dv_esporos"
+   },
+   "animations": {
+    "vive": "animation.fendas.vfx_dv_esporos"
+   },
+   "scripts": {
+    "scale": "query.property('fendas:tam')",
+    "animate": [
+     "vive"
+    ]
+   },
+   "render_controllers": [
+    "controller.render.fendas_vfx_dv_esporos"
+   ]
+  }
+ }
+}
