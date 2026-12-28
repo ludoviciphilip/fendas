@@ -73,6 +73,7 @@ npx esbuild src/main.ts --bundle --format=esm --target=es2022 \
 /usr/bin/python3 scripts/confere_vassouras.py RP BP >/dev/null
 /usr/bin/python3 scripts/gen_lua.py >/dev/null  # 0.15.15: a Lua da Viúva no jogador (depois do gen_artefatos)
 /usr/bin/python3 scripts/brilho.py >/dev/null  # por último: acende o passe emissivo por cima do que os geradores e o bb_import gravaram
+/usr/bin/python3 scripts/confere_clipes.py  # formato que o cliente aceita; recusa é calada
 /usr/bin/python3 - <<'PY'
 import io, zipfile, pathlib
 root = pathlib.Path(".")
