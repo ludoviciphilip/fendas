@@ -1,5 +1,5 @@
 /** Alquimia (0.15.54): os treze preparos. scriptevent fendas:simpreparos (SÓ no mundo de teste; uns 2 minutos) */
-import { Entity, EquipmentSlot, ItemStack, Player, system, world } from "@minecraft/server";
+import { BlockVolume, Entity, EquipmentSlot, ItemStack, Player, system, world } from "@minecraft/server";
 import { migrate, semRequisito } from "../build/memory";
 import { castSelected } from "../classes/abilities";
 import { definePvp } from "../combat/pvp";
@@ -132,7 +132,7 @@ async function run() {
       await limpa();
       const atras = await alvo(0, 8);
       const aberto = await alvo(5, 4);
-      dim.fillBlocks({ from: { x: X - 2, y: Y, z: Z + 4 }, to: { x: X + 2, y: Y + 3, z: Z + 4 } } as never, "minecraft:stone");
+      dim.fillBlocks(new BlockVolume({ x: X - 2, y: Y, z: Z + 4 }, { x: X + 2, y: Y + 3, z: Z + 4 }), "minecraft:stone");
       dim.getBlock({ x: X - 4, y: Y, z: Z + 2 })!.setType("minecraft:chest");
       eq().setEquipment(EquipmentSlot.Mainhand, undefined);
       await bebe("fendas:elixir_prata");
@@ -147,7 +147,7 @@ async function run() {
       estadoDe(p).elixir!.resta = 20;
       await wait(40);
       check("coruja: acaba", !estadoDe(p).elixir);
-      dim.fillBlocks({ from: { x: X - 2, y: Y, z: Z + 4 }, to: { x: X + 2, y: Y + 3, z: Z + 4 } } as never, "minecraft:air");
+      dim.fillBlocks(new BlockVolume({ x: X - 2, y: Y, z: Z + 4 }, { x: X + 2, y: Y + 3, z: Z + 4 }), "minecraft:air");
       dim.getBlock({ x: X - 4, y: Y, z: Z + 2 })!.setType("minecraft:air");
 
       // ---- óleos ----
