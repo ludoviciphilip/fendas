@@ -1,0 +1,7 @@
+{
+ "format_version": "1.16.100",
+ "minecraft:texture_set": {
+  "color": "grimorio_livro_luz",
+  "metalness_emissive_roughness": "grimorio_livro_mer"
+ }
+}

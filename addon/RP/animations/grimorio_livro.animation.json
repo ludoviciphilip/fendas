@@ -1,0 +1,348 @@
+{
+ "format_version": "1.8.0",
+ "animations": {
+  "animation.fendas.grimorio_livro.abre": {
+   "loop": "hold_on_last_frame",
+   "animation_length": 0.75,
+   "bones": {
+    "capa_e": {
+     "rotation": {
+      "0": [
+       0,
+       -88,
+       0
+      ],
+      "0.15": [
+       0,
+       -88,
+       0
+      ],
+      "0.45": [
+       0,
+       -8,
+       0
+      ],
+      "0.62": [
+       0,
+       -23,
+       0
+      ],
+      "0.75": [
+       0,
+       -32,
+       0
+      ]
+     }
+    },
+    "capa_d": {
+     "rotation": {
+      "0": [
+       0,
+       88,
+       0
+      ],
+      "0.15": [
+       0,
+       88,
+       0
+      ],
+      "0.45": [
+       0,
+       8,
+       0
+      ],
+      "0.62": [
+       0,
+       23,
+       0
+      ],
+      "0.75": [
+       0,
+       32,
+       0
+      ]
+     }
+    },
+    "livro": {
+     "scale": {
+      "0": 0.2,
+      "0.22": 1.1,
+      "0.34": 1.0
+     },
+     "position": {
+      "0": [
+       0,
+       -9,
+       0
+      ],
+      "0.3": [
+       0,
+       0,
+       0
+      ]
+     }
+    },
+    "lombada": {
+     "scale": {
+      "0": [
+       5,
+       1,
+       1
+      ],
+      "0.15": [
+       5,
+       1,
+       1
+      ],
+      "0.45": [
+       1,
+       1,
+       1
+      ]
+     }
+    }
+   }
+  },
+  "animation.fendas.grimorio_livro.fecha": {
+   "loop": "hold_on_last_frame",
+   "animation_length": 0.4,
+   "bones": {
+    "capa_e": {
+     "rotation": {
+      "0": [
+       0,
+       -32,
+       0
+      ],
+      "0.25": [
+       0,
+       -88,
+       0
+      ],
+      "0.4": [
+       0,
+       -88,
+       0
+      ]
+     }
+    },
+    "capa_d": {
+     "rotation": {
+      "0": [
+       0,
+       32,
+       0
+      ],
+      "0.25": [
+       0,
+       88,
+       0
+      ],
+      "0.4": [
+       0,
+       88,
+       0
+      ]
+     }
+    },
+    "livro": {
+     "scale": {
+      "0": 1,
+      "0.25": 0.85,
+      "0.4": 0
+     },
+     "position": {
+      "0": [
+       0,
+       0,
+       0
+      ],
+      "0.4": [
+       0,
+       -6,
+       0
+      ]
+     }
+    },
+    "lombada": {
+     "scale": {
+      "0": [
+       1,
+       1,
+       1
+      ],
+      "0.25": [
+       5,
+       1,
+       1
+      ]
+     }
+    }
+   }
+  },
+  "animation.fendas.grimorio_livro.boia": {
+   "loop": true,
+   "bones": {
+    "raiz": {
+     "rotation": [
+      "query.property('fendas:inclina')",
+      0,
+      0
+     ],
+     "position": [
+      0,
+      "math.sin(query.life_time * 90) * 0.6",
+      0
+     ]
+    },
+    "f_vermelha_0": {
+     "rotation": [
+      "math.sin(query.life_time * 80 + 40) * 4",
+      0,
+      "math.sin(query.life_time * 100 + 0) * 7"
+     ]
+    },
+    "f_vermelha_1": {
+     "rotation": [
+      "math.sin(query.life_time * 80 + -15) * 7",
+      0,
+      "math.sin(query.life_time * 100 + -55) * 10"
+     ]
+    },
+    "f_vermelha_2": {
+     "rotation": [
+      "math.sin(query.life_time * 80 + -70) * 10",
+      0,
+      "math.sin(query.life_time * 100 + -110) * 13"
+     ]
+    },
+    "f_vermelha_3": {
+     "rotation": [
+      "math.sin(query.life_time * 80 + -125) * 13",
+      0,
+      "math.sin(query.life_time * 100 + -165) * 16"
+     ]
+    },
+    "f_turquesa_0": {
+     "rotation": [
+      "math.sin(query.life_time * 80 + 107) * 4",
+      0,
+      "math.sin(query.life_time * 100 + 67) * 7"
+     ]
+    },
+    "f_turquesa_1": {
+     "rotation": [
+      "math.sin(query.life_time * 80 + 52) * 7",
+      0,
+      "math.sin(query.life_time * 100 + 12) * 10"
+     ]
+    },
+    "f_turquesa_2": {
+     "rotation": [
+      "math.sin(query.life_time * 80 + -3) * 10",
+      0,
+      "math.sin(query.life_time * 100 + -43) * 13"
+     ]
+    },
+    "f_laranja_0": {
+     "rotation": [
+      "math.sin(query.life_time * 80 + 174) * 4",
+      0,
+      "math.sin(query.life_time * 100 + 134) * 7"
+     ]
+    },
+    "f_laranja_1": {
+     "rotation": [
+      "math.sin(query.life_time * 80 + 119) * 7",
+      0,
+      "math.sin(query.life_time * 100 + 79) * 10"
+     ]
+    },
+    "f_laranja_2": {
+     "rotation": [
+      "math.sin(query.life_time * 80 + 64) * 10",
+      0,
+      "math.sin(query.life_time * 100 + 24) * 13"
+     ]
+    },
+    "f_azul_0": {
+     "rotation": [
+      "math.sin(query.life_time * 80 + 241) * 4",
+      0,
+      "math.sin(query.life_time * 100 + 201) * 7"
+     ]
+    },
+    "f_azul_1": {
+     "rotation": [
+      "math.sin(query.life_time * 80 + 186) * 7",
+      0,
+      "math.sin(query.life_time * 100 + 146) * 10"
+     ]
+    },
+    "f_azul_2": {
+     "rotation": [
+      "math.sin(query.life_time * 80 + 131) * 10",
+      0,
+      "math.sin(query.life_time * 100 + 91) * 13"
+     ]
+    },
+    "f_azul_3": {
+     "rotation": [
+      "math.sin(query.life_time * 80 + 76) * 13",
+      0,
+      "math.sin(query.life_time * 100 + 36) * 16"
+     ]
+    },
+    "f_amarela_0": {
+     "rotation": [
+      "math.sin(query.life_time * 80 + 308) * 4",
+      0,
+      "math.sin(query.life_time * 100 + 268) * 7"
+     ]
+    },
+    "f_amarela_1": {
+     "rotation": [
+      "math.sin(query.life_time * 80 + 253) * 7",
+      0,
+      "math.sin(query.life_time * 100 + 213) * 10"
+     ]
+    },
+    "f_amarela_2": {
+     "rotation": [
+      "math.sin(query.life_time * 80 + 198) * 10",
+      0,
+      "math.sin(query.life_time * 100 + 158) * 13"
+     ]
+    },
+    "f_turquesa2_0": {
+     "rotation": [
+      "math.sin(query.life_time * 80 + 375) * 4",
+      0,
+      "math.sin(query.life_time * 100 + 335) * 7"
+     ]
+    },
+    "f_turquesa2_1": {
+     "rotation": [
+      "math.sin(query.life_time * 80 + 320) * 7",
+      0,
+      "math.sin(query.life_time * 100 + 280) * 10"
+     ]
+    },
+    "f_turquesa2_2": {
+     "rotation": [
+      "math.sin(query.life_time * 80 + 265) * 10",
+      0,
+      "math.sin(query.life_time * 100 + 225) * 13"
+     ]
+    },
+    "f_turquesa2_3": {
+     "rotation": [
+      "math.sin(query.life_time * 80 + 210) * 13",
+      0,
+      "math.sin(query.life_time * 100 + 170) * 16"
+     ]
+    }
+   }
+  }
+ }
+}

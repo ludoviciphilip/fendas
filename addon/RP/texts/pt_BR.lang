@@ -320,3 +320,5 @@ entity.fendas:npc_guardiao_druida.name=Aroeira
 item.spawn_egg.entity.fendas:npc_guardiao_druida.name=Invocar Aroeira
 entity.fendas:npc_bruxa_zulmira.name=Zulmira
 item.spawn_egg.entity.fendas:npc_bruxa_zulmira.name=Invocar Zulmira
+item.fendas:grimorio.name=Grimório
+item.fendas:pagina_perdida.name=Página Perdida

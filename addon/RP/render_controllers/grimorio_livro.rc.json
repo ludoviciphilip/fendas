@@ -1,0 +1,61 @@
+{
+ "format_version": "1.8.0",
+ "render_controllers": {
+  "controller.render.grimorio_livro": {
+   "geometry": "Geometry.default",
+   "part_visibility": [
+    {
+     "*": true
+    },
+    {
+     "lua_0": "query.property('fendas:fase') == 0"
+    },
+    {
+     "lua_1": "query.property('fendas:fase') == 1"
+    },
+    {
+     "lua_2": "query.property('fendas:fase') == 2"
+    },
+    {
+     "lua_3": "query.property('fendas:fase') == 3"
+    }
+   ],
+   "materials": [
+    {
+     "*": "Material.default"
+    }
+   ],
+   "textures": [
+    "Texture.default"
+   ]
+  },
+  "controller.render.grimorio_livro_luz": {
+   "geometry": "Geometry.default",
+   "part_visibility": [
+    {
+     "*": true
+    },
+    {
+     "lua_0": "query.property('fendas:fase') == 0"
+    },
+    {
+     "lua_1": "query.property('fendas:fase') == 1"
+    },
+    {
+     "lua_2": "query.property('fendas:fase') == 2"
+    },
+    {
+     "lua_3": "query.property('fendas:fase') == 3"
+    }
+   ],
+   "materials": [
+    {
+     "*": "Material.luz"
+    }
+   ],
+   "textures": [
+    "Texture.luz"
+   ]
+  }
+ }
+}
