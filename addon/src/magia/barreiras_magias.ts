@@ -9,6 +9,7 @@ import { aoTrocarBarreira, quebrou, registraBarreira, trocaBarreira } from "./ba
 import { defineConjuracao } from "./conjuracao";
 import { segue, tira } from "./efeitos";
 import { registraSinal } from "./sinais";
+import { dura } from "./favores";
 
 const def = (a: Ability) => ABILITIES.set(a.id, a);
 
@@ -65,7 +66,7 @@ export function desfazBarreira(id: string, estoura = false) {
 export function ergue(p: Player, tipo: TipoBarreira, forca: number) {
   desfazBarreira(p.id);
   trocaBarreira(p, "placas");
-  const s: Escudo = { p, tipo, max: forca, resto: forca, golpes: 0, fase: 0, ate: now() + BARREIRA_DURA[tipo] };
+  const s: Escudo = { p, tipo, max: forca, resto: forca, golpes: 0, fase: 0, ate: now() + dura(p, tipo, BARREIRA_DURA[tipo]) };
   escudos.set(p.id, s);
   desenha(s);
 }

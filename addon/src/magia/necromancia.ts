@@ -11,6 +11,7 @@ import { defineConjuracao } from "./conjuracao";
 import { estica, junto, porte, rumoDe, tira } from "./vfx_segue";
 import { usouNecromancia } from "./reacao_mortos";
 import { MARCA, TIPO_SERVO, chaoEm, estado, golpeNoCompanheiro, golpesDePerto, inimigoDeCompanheiro, iscas, nasce, passo, provoca, startSeguidores, tomba } from "./seguidores";
+import { dura } from "./favores";
 
 const def = (a: Ability) => ABILITIES.set(a.id, a);
 const OSSO: RGBA = [0.82, 0.9, 0.78, 0.9];
@@ -118,9 +119,9 @@ const conta = (g: { golpes: number; ossos?: Entity }) => {
     g.ossos?.setProperty("fendas:longe", g.golpes);
   } catch {}
 };
-export function protege(quem: Player) {
+export function protege(quem: Player, tempo = GUARDA.dura) {
   tira(guardas.get(quem.id)?.ossos);
-  const g: { p: Player; ate: number; golpes: number; ossos?: Entity } = { p: quem, ate: now() + GUARDA.dura, golpes: GUARDA.golpes };
+  const g: { p: Player; ate: number; golpes: number; ossos?: Entity } = { p: quem, ate: now() + tempo, golpes: GUARDA.golpes };
   guardas.set(quem.id, g);
   g.ossos = junto(quem, "mg_ossos", 0, { enquanto: () => guardas.get(quem.id) === g && g.golpes > 0 && living(quem) });
   conta(g);
@@ -129,7 +130,7 @@ export function protege(quem: Player) {
 // ---------------- último suspiro ----------------
 const suspiros = new Map<string, { p: Player; ate: number; usos: number }>();
 export function abreSuspiro(p: Player) {
-  suspiros.set(p.id, { p, ate: now() + SUSPIRO.dura, usos: SUSPIRO.usos });
+  suspiros.set(p.id, { p, ate: now() + dura(p, "ultimo_suspiro", SUSPIRO.dura), usos: SUSPIRO.usos });
 }
 /** um inimigo morreu em `onde`: alimenta quem está esperando ali perto (só um) */
 export function colhe(onde: Vector3, dim: string): Player | undefined {
@@ -209,7 +210,7 @@ def({
         quem = h.entity as Player;
         break;
       }
-    protege(quem);
+    protege(quem, dura(p, "osso_guardiao", GUARDA.dura));
     if (quem.id !== p.id) msg(quem, `§7${p.name} cercou você de ossos guardiões.`);
     sound(quem.dimension, "mob.skeleton.step", quem.location, 1, 0.6);
     usouNecromancia(p);

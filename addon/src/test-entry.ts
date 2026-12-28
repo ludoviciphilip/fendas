@@ -127,3 +127,4 @@ import { pvpGanchos } from "./combat/pvp";
 const BONECO = /^(Sim_[A-Za-z]+|Arena|Cacador|Questeiro|Andarilho|Camera|Duelista|Exorcista|Coroinha|Isca|Amigo|Sabia|Encantado|Gelado|Pugilista|Parceiro|Nevoa|Criativo|Outro|Oficial|Mira|Luz|Mudapele|Provado|Real|TesteTerreno)\d{1,4}$/;
 pvpGanchos.padrao = (p) => !BONECO.test(p.name);
 import "./test/sim_luzes";
+import "./test/sim_favores";

@@ -42,6 +42,7 @@ import { LAB_ID, temArte } from "../world/laboratorio";
 import { TAG_GUARDA_COVEN, covens } from "../world/coven";
 import { ensureNearest, nearbySites } from "../world/placement";
 import { type ModoLuz, lugarPerto, modoDe, mudaModo } from "../world/lugares_luz";
+import { NOME_FASE, NOME_GRUPO, fingeLua, grupoDaFase, textoDaLua } from "../magia/favores";
 
 const PERSONAGEM = "fendas:teste_antes";
 const PROVA = "fendas:teste_prova";
@@ -598,6 +599,12 @@ function menuLuaVermelha(p: Player): unknown {
   ]);
 }
 
+/** finge a fase, de noite, sem mexer na hora do mundo */
+function menuFases(p: Player): unknown {
+  const volta = (fase?: number) => (fingeLua(fase), msg(p, fase === undefined ? "§7Acabou o fingimento: vale o céu de verdade." : "§aFingindo de noite (a hora do mundo não muda)."), msg(p, textoDaLua(p)));
+  return escolhe(p, "Fases da lua", textoDaLua(p), [...NOME_FASE.map((n, i): Opcao => [`${n}: ${NOME_GRUPO[grupoDaFase(i)]}`, () => volta(i)]), ["Desligar o fingimento", () => volta()]]);
+}
+
 /** chama um mago à frente; `duelo` põe os dois rivais um diante do outro */
 export function chamaMago(p: Player, qual: "mago_andarilho" | "mago_brasa" | "mago_geada" | "duelo") {
   if (qual === "mago_andarilho") return void invocaAndarilho(p);
@@ -624,6 +631,7 @@ export function menuTeste(p: Player) {
     ["Preparar para lutar", () => preparaLuta(p)],
     ["Rainha da Lua", () => escolhe(p, "Rainha da Lua", "Veste o conjunto no modo escolhido. As peças que você usava vão para a mochila.", (["radiante", "sangue"] as const).map((m): Opcao => [NOME_MODO[m], () => vesteRainha(p, m)]))],
     ["Lua vermelha e lua cheia", () => menuLuaVermelha(p)],
+    ["Fases da lua (magias)", () => menuFases(p)],
     ["Magos do mundo", () => escolhe(p, "Magos do mundo", "Aparece à sua frente. Para lutar, use antes Preparar para lutar, em sobrevivência.", [
       ["Andarilho (pacífico)", () => chamaMago(p, "mago_andarilho")],
       ["Mago da Brasa", () => chamaMago(p, "mago_brasa")],

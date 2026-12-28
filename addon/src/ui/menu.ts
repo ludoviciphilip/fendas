@@ -56,6 +56,7 @@ import { CATALYSTS, SCHOOL_NAME, bonusArma, catalystFor, fmtScaling, mainhand, w
 import { ARTEFATOS, CENTELHA, PRECO_ARTEFATO, makeArtefato } from "../magia/artefatos_dados";
 import { aoTrocarPovo, aparenciaFeita, criador } from "./criador";
 import { VASSOURAS, makeVassoura, vassouraDoItem } from "../magia/vassouras_dados";
+import { custoMana } from "../classes/abilities";
 
 // ---------------- paleta § (storm blues / branco / dourado) ----------------
 // Mantemos texto curto e consistente: §b título/realce frio, §e/§6 destaque quente,
@@ -626,7 +627,7 @@ function skillLine(p: Player, id: string): string {
   if (!a || !meta) return id;
   const miss = missingReq(p, id);
   const req = Object.entries(meta.req).map(([k, v]) => `${ATTR_NAMES[k as keyof typeof ATTR_NAMES]} ${v}`).join(", ");
-  return `${miss.length ? "§c" : "§a"}${a.name}§r  ${SCHOOL_NAME[meta.school]}§r\n§8Requer ${req || "nada"}${meta.weapon ? " · " + (WEAPON_NAMES[meta.weapon] ?? meta.weapon) : ""} · ${a.mp ? a.mp + " mana" : a.st + " stamina"}`;
+  return `${miss.length ? "§c" : "§a"}${a.name}§r  ${SCHOOL_NAME[meta.school]}§r\n§8Requer ${req || "nada"}${meta.weapon ? " · " + (WEAPON_NAMES[meta.weapon] ?? meta.weapon) : ""} · ${a.mp ? Math.round(custoMana(p, a) * 10) / 10 + " mana" : a.st + " stamina"}`;
 }
 
 /** v0.9: gravar Cinza de Guerra numa arma da barra rápida */

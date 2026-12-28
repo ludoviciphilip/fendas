@@ -147,6 +147,7 @@ import { testeGanchos } from "./ui/teste"; // registra o /fendas:teste
 import { definePvp, podeFerir, pvpGanchos } from "./combat/pvp";
 import { startVassouras } from "./magia/vassouras";
 import { daVassouras } from "./magia/vassouras_dados";
+import { startFavores } from "./magia/favores";
 
 // ---------------- registro (startup) ----------------
 system.beforeEvents.startup.subscribe((ev) => {
@@ -1003,6 +1004,7 @@ function start() {
   startNomades();
   startAndarilho();
   startMagos();
+  startFavores();
   startPlacement();
   startBossNames();
   startVillages();

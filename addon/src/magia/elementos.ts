@@ -15,6 +15,7 @@ import { marcaRaio, queima } from "./segundo";
 import { aplica, retira, tem } from "./estados";
 import { DOMINIOS, alcanca, area, cone, muralha, projetil, pulso, reserva, toca } from "./formas";
 import { mudaBloco, temporario } from "./temporarios";
+import { dura, larga } from "./favores";
 
 const def = (a: Ability) => ABILITIES.set(a.id, a);
 const AGUA = DOMINIOS.agua.cor;
@@ -49,7 +50,7 @@ def({
     const rumo = aimDir(p);
     const dano = forca(p, "labareda");
     const ok = cone(p, { dominio: "fogo", dano, aoTocar: (e) => queima(p, e, dano * 0.11) }, {
-      alcance: 6.5,
+      alcance: larga(p, "labareda", 6.5),
       abertura: 60,
       frente: (de, dir, dist) => {
         fx(dim, "fendas:embers", add(de, mul(dir, dist)), { count: 2, radius: 0.6 });
@@ -80,7 +81,7 @@ def({
     const ok = muralha(p, { dominio: "fogo", dano, aoTocar: (e) => system.runTimeout(() => queima(p, e, dano * 0.25, 2), 12) }, {
       centro,
       frente,
-      largura: 7,
+      largura: larga(p, "muralha_chamas", 7),
       dura: 120,
       visual: (pontos, t) => {
         if (t % 10 === 0) for (const q of [pontos[0], pontos[pontos.length >> 1], pontos[pontos.length - 1]]) lightAt(dim, up(q, 1), 13, 12);
@@ -131,7 +132,7 @@ def({
     let viva: Entity | undefined;
     const ok = area(p, { dominio: "fogo", dano: forca(p, "brasa") }, {
       centro: c,
-      raio: 1.4,
+      raio: larga(p, "brasa", 1.4),
       aviso: 0,
       dura: BRASA_DURA,
       visual: (q, t) => {
@@ -169,7 +170,7 @@ def({
     let respingos = 0;
     const ok = projetil(p, { dominio: "agua", dano: forca(p, "jato_dagua"), empurra: 1.3 }, {
       vel: 1.5,
-      vida: 12,
+      vida: Math.round(larga(p, "jato_dagua", 12)),
       raio: 0.8,
       atravessa: true,
       rastro: (q, _, idade) => {
@@ -227,7 +228,8 @@ def({
         quem = h.entity as Player;
         break;
       }
-    const b: Bolha = { resto: forca(p, "bolha"), ate: now() + BOLHA_DURA, sai: () => {} };
+    const tempo = dura(p, "bolha", BOLHA_DURA);
+    const b: Bolha = { resto: forca(p, "bolha"), ate: now() + tempo, sai: () => {} };
     let desfaz = () => {};
     const acaba = (estoura: boolean) => {
       if (bolhas.get(quem.id) === b) bolhas.delete(quem.id);
@@ -238,7 +240,7 @@ def({
       solto(quem.dimension, "mg_bolha_estoura", quem.location, 1.3);
       sound(quem.dimension, "bubble.pop", quem.location, 1, 0.9);
     };
-    const para = pulso(p, BOLHA_DURA, 10, () => (living(quem) ? void retira(quem, "chamas") : false), () => acaba(true));
+    const para = pulso(p, tempo, 10, () => (living(quem) ? void retira(quem, "chamas") : false), () => acaba(true));
     if (!para) return false;
     // bolha nova ou outra barreira: a anterior sai
     bolhas.get(quem.id)?.sai(false);
@@ -248,9 +250,9 @@ def({
       acaba(estoura);
     };
     bolhas.set(quem.id, b);
-    desfaz = segue(solto(dim, "mg_bolha", quem.location), () => (living(quem) && quem.dimension.id === dim.id ? quem.location : undefined), BOLHA_DURA);
+    desfaz = segue(solto(dim, "mg_bolha", quem.location), () => (living(quem) && quem.dimension.id === dim.id ? quem.location : undefined), tempo);
     quem.addEffect("water_breathing", 600, { amplifier: 0, showParticles: false });
-    aplica(quem, "bolha", p, BOLHA_DURA);
+    aplica(quem, "bolha", p, tempo);
     retira(quem, "chamas");
     if (quem.id !== p.id) msg(quem, `§b${p.name} envolveu você numa bolha.`);
     sound(dim, "bubble.upinside", quem.location, 1, 1);
@@ -286,7 +288,7 @@ def({
       centro: c,
       raio: 5,
       aviso: 10,
-      dura: CHUVA_DURA,
+      dura: dura(p, "chuva_mansa", CHUVA_DURA),
       visual: (q, t) => {
         for (let k = 0; k < 3; k++) {
           const a = Math.random() * Math.PI * 2;
@@ -313,6 +315,7 @@ export const TRILHA_DURA = 160; // quanto cada bloco de gelo fica
 export const TRILHA_MANA = 4;
 /** congela a superfície da água aos pés e à frente; nunca o bloco onde há alguém */
 export function congelaCaminho(p: Player) {
+  const fica = dura(p, "trilha_gelo", TRILHA_DURA);
   const l = p.location;
   const f = plano(p.getViewDirection());
   const ocupados = new Set<string>();
@@ -328,13 +331,13 @@ export function congelaCaminho(p: Player) {
         const b = bloco(p, x, y, z);
         // gelo da própria trilha sob os pés: renova o prazo e a idade, ou derrete com a gente em cima
         if (b?.typeId === "minecraft:frosted_ice" && temporario(p.dimension, b.location)) {
-          if (mudaBloco(b, "minecraft:frosted_ice", TRILHA_DURA)) b.setPermutation(BlockPermutation.resolve("minecraft:frosted_ice"));
+          if (mudaBloco(b, "minecraft:frosted_ice", fica)) b.setPermutation(BlockPermutation.resolve("minecraft:frosted_ice"));
           break;
         }
         if (!b || b.typeId !== "minecraft:water" || b.permutation.getState("liquid_depth") !== 0) continue;
         const acima = b.above();
         if (!acima || acima.isLiquid || ocupados.has(`${x},${y},${z}`)) continue;
-        if (mudaBloco(b, "minecraft:frosted_ice", TRILHA_DURA)) fx(p.dimension, "fendas:flakes", { x: x + 0.5, y: y + 1.1, z: z + 0.5 }, { color: COL.gelo, count: 1, size: 0.09, speed: 0.2 });
+        if (mudaBloco(b, "minecraft:frosted_ice", fica)) fx(p.dimension, "fendas:flakes", { x: x + 0.5, y: y + 1.1, z: z + 0.5 }, { color: COL.gelo, count: 1, size: 0.09, speed: 0.2 });
         break;
       }
     }
@@ -384,7 +387,7 @@ def({
   cast: (p) => {
     const dim = p.dimension;
     const head = p.getHeadLocation();
-    const alvo = eyeRay(p, 16);
+    const alvo = eyeRay(p, larga(p, "raio_saltador", 16));
     if (!alvo) {
       msg(p, "§7Nenhum alvo à vista.");
       return false;

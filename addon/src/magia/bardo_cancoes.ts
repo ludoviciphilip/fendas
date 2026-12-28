@@ -15,6 +15,7 @@ import { adormece, alvos, atordoa, atrai, fereSom } from "./bardo_controle";
 import { tocaEfeito } from "./bardo_efeitos";
 import { brilha } from "./brilho";
 import { aura, defineConjuracao, encerraSustentada, estaConjurando, semAura, sustenta, sustentando } from "./conjuracao";
+import { dura, larga } from "./favores";
 
 export const CANCOES = {
   alcance: 12,
@@ -62,7 +63,7 @@ function canta(p: Player, id: string, nome: string, ouve: (aliado: Player) => vo
       }
       if (now() < t0) return;
       t0 = now() + 20;
-      for (const a of playersNear(q.dimension, q.location, CANCOES.alcance)) if (living(a)) ouve(a);
+      for (const a of playersNear(q.dimension, q.location, larga(q, id, CANCOES.alcance))) if (living(a)) ouve(a);
       tocaEfeito(q.dimension, "mg_pauta", q.location, frente(q));
       sound(q.dimension, "note.harp", q.location, 0.5, id === "marcha_trovao" ? 1.2 : 0.8);
     },
@@ -125,7 +126,7 @@ def({
     const centro = add(p.location, mul(d, 3));
     tocaEfeito(p.dimension, "mg_onda_tambor", centro, d);
     sound(p.dimension, "random.explode", centro, 0.5, 1.5);
-    for (const e of alvos(p, centro, 3.2)) {
+    for (const e of alvos(p, centro, larga(p, "estrondo", 3.2))) {
       if (!fereSom(p, e, dano(p, "estrondo"), 25 * posturaDoSom(p))) continue;
       empurra(e, p, 0.9);
     }
@@ -155,7 +156,7 @@ def({
     const centro = add(p.location, mul(d, 7));
     tocaEfeito(p.dimension, "mg_pauta", centro, d);
     sound(p.dimension, "note.flute", centro, 1, 1.4);
-    for (const e of alvos(p, centro, 8)) atrai(p, e, centro, Math.round(100 * controleDoSom(p)), 25 * posturaDoSom(p));
+    for (const e of alvos(p, centro, larga(p, "coro_hipnotico", 8))) atrai(p, e, centro, Math.round(100 * controleDoSom(p)), 25 * posturaDoSom(p));
     afterSpell(p);
     return true;
   },
@@ -171,7 +172,7 @@ def({
   cast: (p) => {
     tocaEfeito(p.dimension, "mg_pauta", p.location, frente(p));
     sound(p.dimension, "note.chime", p.location, 1, 0.6);
-    for (const e of alvos(p, p.location, 7)) adormece(p, e, Math.round(120 * controleDoSom(p)), 30 * posturaDoSom(p));
+    for (const e of alvos(p, p.location, 7)) adormece(p, e, dura(p, "acalanto", Math.round(120 * controleDoSom(p))), 30 * posturaDoSom(p));
     afterSpell(p);
     return true;
   },
@@ -187,11 +188,12 @@ def({
   cd: 600,
   cast: (p) => {
     const forca = dano(p, "grande_final");
+    const fim = larga(p, "grande_final", FINAL.raio);
     const dim = p.dimension.id;
     for (let i = 0; i < FINAL.ondas; i++)
       system.runTimeout(() => {
         if (!p.isValid || !living(p) || p.dimension.id !== dim) return;
-        const raio = (FINAL.raio * (i + 2)) / (FINAL.ondas + 1);
+        const raio = (fim * (i + 2)) / (FINAL.ondas + 1);
         const ultima = i === FINAL.ondas - 1;
         tocaEfeito(p.dimension, "mg_onda_tambor", p.location, frente(p), 1 + i * 0.6);
         sound(p.dimension, "random.explode", p.location, 0.7, 1.3 - i * 0.2);
