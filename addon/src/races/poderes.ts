@@ -7,7 +7,7 @@
 import { CommandPermissionLevel, CustomCommandParamType, CustomCommandStatus, Player, system } from "@minecraft/server";
 import { ABILITIES, type Ability } from "../classes/abilities";
 import { applyVigor, getRT } from "../combat/state";
-import { type PlayerData, freshData, getData, markDirty } from "../core/data";
+import { type PlayerData, freshData, getData, markDirty, worldGet } from "../core/data";
 import { log, msg } from "../core/util";
 import { RACE_BY_ID } from "./defs";
 import { encerraForma } from "./formas";
@@ -56,13 +56,16 @@ export function poderesDe(raca: string): Poder[] {
   return out.sort((a, b) => a.ordem - b.ordem);
 }
 
+/** o quinto poder pede também a vitória sobre a Zéfira (o nível não tem mais limite) */
+const semZefira = (ordem: number) => ordem === 5 && !worldGet<boolean>("zefira_derrotada", false);
+
 export function liberado(p: Player, id: string): boolean {
   const m = tabela.get(id);
   const d = getData(p);
   if (!m || d.race !== m.raca) return false;
   if (m.ordem === 1 || d.poderesLivres) return true;
   const e = EXIGE[m.ordem];
-  return !!d.provas?.includes(id) && d.lvl >= e.nivel && (d.rep[m.raca] ?? 0) >= e.rep;
+  return !semZefira(m.ordem) && !!d.provas?.includes(id) && d.lvl >= e.nivel && (d.rep[m.raca] ?? 0) >= e.rep;
 }
 
 /** concluiu a provação (nível e reputação continuam valendo) */
@@ -82,6 +85,7 @@ export function requisitos(p: Player, id: string): string[] {
   const e = EXIGE[m.ordem], rep = d.rep[m.raca] ?? 0, out: string[] = [];
   if (d.lvl < e.nivel) out.push(`chegar ao nível ${e.nivel} (você está no ${d.lvl})`);
   if (rep < e.rep) out.push(`ter ${e.rep} de reputação com os ${RACE_BY_ID.get(m.raca)?.plural ?? m.raca} (você tem ${rep})`);
+  if (semZefira(m.ordem)) out.push("vencer a Zéfira");
   return out;
 }
 

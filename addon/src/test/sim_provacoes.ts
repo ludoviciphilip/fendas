@@ -6,7 +6,7 @@
 import { BlockVolume, EquipmentSlot, GameMode, ItemStack, Player, Vector3, system, world } from "@minecraft/server";
 import { SimulatedPlayer, spawnSimulatedPlayer } from "@minecraft/server-gametest";
 import { setClass } from "../combat/state";
-import { getData } from "../core/data";
+import { getData, worldGet, worldSet } from "../core/data";
 import { health, log } from "../core/util";
 import type { QuemFala } from "../quests/vila_conversa";
 import { encerraForma } from "../races/formas";
@@ -228,6 +228,7 @@ async function run() {
   const check = (n: string, ok: boolean, x = "") => (ok || fails++, log(ok ? "OK  " : "FALHA", "[simprovacoes]", n, x));
   const dim = world.getDimension("overworld");
   const semCena = provaTeste.semCena;
+  let zefira: boolean | undefined;
   let s: SimulatedPlayer | undefined;
   let varre: number | undefined;
   let pid = "";
@@ -261,6 +262,9 @@ async function run() {
       };
 
       // ---- a tabela ----
+      // o quinto poder pede a Zéfira vencida (devolvido no fim)
+      zefira ??= worldGet<boolean>("zefira_derrotada", false);
+      worldSet("zefira_derrotada", true);
       const esperado = RACAS.flatMap((r) => poderesDe(r).filter((q) => q.ordem > 1).map((q) => q.id));
       check("há uma provação para cada uma das 24 habilidades", PROVACOES.length === 24 && esperado.length === 24 && esperado.every((x) => PROVACOES.some((q) => q.id === x)), `${PROVACOES.length}/${esperado.length}`);
 
@@ -383,6 +387,7 @@ async function run() {
     fails++;
     log("ERRO [simprovacoes]", String(x), (x as Error).stack ?? "");
   }
+  if (zefira !== undefined) worldSet("zefira_derrotada", zefira);
   provaTeste.semCena = semCena;
   provaTeste.parado.delete(pid);
   if (varre !== undefined) system.clearRun(varre);

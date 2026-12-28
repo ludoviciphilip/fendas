@@ -7,7 +7,7 @@ import { engrave } from "../build/memory";
 import { abilitiesFor, castSelected } from "../classes/abilities";
 import { tryDodge } from "../combat/combat";
 import { getRT, maxSt, setClass } from "../combat/state";
-import { getData } from "../core/data";
+import { worldGet, worldSet, getData } from "../core/data";
 import { dealDamage, health, log } from "../core/util";
 import { withArea } from "../realm/arquipelago";
 import { spawnMob } from "../realm/mobs";
@@ -92,6 +92,9 @@ async function run() {
       const lista = () => ((p.selectedSlotIndex = 0), abilitiesFor(p).map((a) => a.id).join(","));
 
       // ---- liberação ----
+      // o quinto pede a Zéfira vencida
+      const zefira = worldGet<boolean>("zefira_derrotada", false);
+      worldSet("zefira_derrotada", true);
       check("no começo, só a fera no Emblema", lista() === "forma_bestial", lista());
       const txt = falta(p, "pele_rapina") ?? "";
       check("o que falta diz nível, reputação e provação", /nível 5/.test(txt) && /20 de reputação/.test(txt) && /provação/.test(txt), txt);
@@ -109,6 +112,9 @@ async function run() {
         d.rep.mudapele = rep;
       }
       check("os cinco no Emblema, em ordem", lista() === IDS.join(","), lista());
+      worldSet("zefira_derrotada", false);
+      check("sem vencer a Zéfira, o quinto não sai", !liberado(p, "pele_mae") && /Zéfira/.test(falta(p, "pele_mae") ?? ""), falta(p, "pele_mae") ?? "");
+      worldSet("zefira_derrotada", zefira);
       trocaDeRaca(p, "ventano");
       check("trocar de povo apaga as provações", !d.provas && !liberado(p, "pele_rapina"));
       trocaDeRaca(p, "mudapele");

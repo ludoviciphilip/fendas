@@ -1,8 +1,9 @@
 import type { Golpe } from "./golpes";
 import { EntityDamageCause, EntityHurtAfterEvent, Player, world , system } from "@minecraft/server";
-import { ATTR_KEYS, AttrKey, PlayerData, getData, markDirty, worldGet } from "../core/data";
+import { ATTR_KEYS, AttrKey, PlayerData, getData, markDirty } from "../core/data";
 import { CLASS_BY_ID } from "../classes/defs";
 import { actNow, playAct, playHold } from "./anim";
+import { ATTR_MAX } from "./curva";
 import { COL, fx, log, msg, now, particle, sound, showTitle } from "../core/util";
 import { RACE_BY_ID } from "../races/defs";
 
@@ -134,7 +135,7 @@ export function dropRT(id: string) {
   rts.delete(id);
 }
 
-export const total = (d: PlayerData, k: AttrKey) => d.attr[k] + d.bonus[k] + (RACE_BY_ID.get(d.race)?.attrs[k] ?? 0);
+export const total = (d: PlayerData, k: AttrKey) => Math.min(ATTR_MAX, d.attr[k] + d.bonus[k] + (RACE_BY_ID.get(d.race)?.attrs[k] ?? 0));
 export const isMagic = (d: PlayerData) => !!CLASS_BY_ID.get(d.cls)?.magic;
 
 export const maxSt = (d: PlayerData) => 100 + 8 * (total(d, "fol") - 1) - (d.race === "forjado" ? 10 : 0);
@@ -359,10 +360,6 @@ function trocaDeVida(p: Player, s: { cheia: boolean; repete: boolean }) {
 
 // ---------- XP / nível ----------
 export const xpToNext = (n: number) => 60 + 40 * n + 6 * n * n;
-export function levelCap(): number {
-  return worldGet<boolean>("zefira_derrotada", false) ? 35 : 20;
-}
-
 /** XP que entrou há pouco, para a HUD mostrar; ganhos seguidos somam */
 export const ganhoXp = new Map<string, { soma: number; ate: number }>();
 export function addXp(p: Player, amount: number, reason = "") {
@@ -373,17 +370,11 @@ export function addXp(p: Player, amount: number, reason = "") {
     d.rest -= bonus;
     amt += bonus;
   }
-  const cap = levelCap();
-  if (d.lvl >= cap) {
-    d.xp = Math.min(d.xp + amt, xpToNext(d.lvl));
-    markDirty(p);
-    return;
-  }
   d.xp += amt;
   const g = ganhoXp.get(p.id);
   ganhoXp.set(p.id, { soma: amt + (g && now() < g.ate ? g.soma : 0), ate: now() + 60 });
   let up = 0;
-  while (d.lvl < cap && d.xp >= xpToNext(d.lvl)) {
+  while (d.xp >= xpToNext(d.lvl)) {
     d.xp -= xpToNext(d.lvl);
     d.lvl++;
     d.pts += 2;
