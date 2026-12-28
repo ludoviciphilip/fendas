@@ -33,7 +33,7 @@ async function run() {
       const L = [await T.alvo(-4, 6), await T.alvo(0, 7), await T.alvo(4, 6)];
       B.golpes.clear();
       const c = await B.lanca();
-      check("cobra mana e recarga", c.mana > 18 && c.mana <= 29 && c.cd > 190 && c.cd <= 240, `mana ${c.mana.toFixed(1)}, recarga ${c.cd}`);
+      check("cobra mana e recarga", c.mana > 18 && c.mana <= 29 && c.cd > 290 && c.cd <= 336, `mana ${c.mana.toFixed(1)}, recarga ${c.cd}`);
       check("saem cinco", soltas().length === SEMENTES.quantas, `${soltas().length}`);
       await B.ate(() => L.every((e) => B.de(e).length > 0), 120);
       check("cada uma num inimigo diferente", L.every((e) => B.de(e).length > 0), L.map((e) => B.de(e).length).join("/"));

@@ -6,13 +6,23 @@
 import { ItemStack, Player } from "@minecraft/server";
 import { getData, markDirty } from "../core/data";
 import { log, msg } from "../core/util";
+import { forcaDe } from "./forcas";
 import type { Sinal } from "./sinais";
 
 export const VARINHA = {
-  /** quanto do tempo de conjurar de um cajado sobra (0,7 = 30% mais depressa) */
-  tempo: 0.7,
-  /** quanto da força de um cajado de mesmas letras sobra */
-  poder: 0.85,
+  /** vezes o tempo de conjurar e a recarga (sem catalisador = 1) */
+  tempo: 0.65,
+  recarga: 0.7,
+  /** vezes o custo em mana: ela conjura mais vezes, então cada uma pede menos */
+  mana: 0.65,
+  /** vezes a força nas magias médias e fortes, nas leves e nas que se sustentam */
+  poder: 0.75,
+  poderLeve: 0.9,
+  poderContinua: 0.9,
+  manaContinua: 0.8,
+  /** golpes do artefato: vezes o dano e o intervalo entre eles */
+  artefatoDano: 0.8,
+  artefatoRitmo: 0.8,
   /** Olho do Brejo: os estados ruins que ela causa duram isto vezes mais */
   duraRuim: 1.15,
   /** Estrelas: projéteis andam isto vezes mais rápido (o alcance não muda) */
@@ -21,6 +31,24 @@ export const VARINHA = {
   /** o mesmo dos cajados de elite e dos artefatos */
   preco: 45,
 };
+
+/** o cajado é o lado lento e pesado; nas magias leves não soma força nem alcance */
+export const CAJADO = {
+  tempo: 1.15,
+  recarga: 1.15,
+  poder: 1.25,
+  poderContinua: 1.15,
+  /** alcance, raio e largura das magias médias, fortes e supremas */
+  area: 1.25,
+};
+/** magias que rendem pelo tempo que ficam de pé, não por lançamento */
+export const CONSTANTES = new Set(["rajada_fogo", "jato_glacial", "corrente_raios", "mare", "coluna_aurora", "maldicao"]);
+/** "leve" (barreiras e rápidas), "constante" ou "pesada": é o que decide quanto varinha e cajado valem nela */
+export function pesoDe(id: string): "leve" | "constante" | "pesada" {
+  if (CONSTANTES.has(id)) return "constante";
+  const f = forcaDe(id);
+  return f === "barreira" || f === "rapida" ? "leve" : "pesada";
+}
 
 export interface Varinha {
   id: string;

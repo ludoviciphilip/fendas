@@ -138,11 +138,18 @@ export function dropRT(id: string) {
 export const total = (d: PlayerData, k: AttrKey) => Math.min(ATTR_MAX, d.attr[k] + d.bonus[k] + (RACE_BY_ID.get(d.race)?.attrs[k] ?? 0));
 export const isMagic = (d: PlayerData) => !!CLASS_BY_ID.get(d.cls)?.magic;
 
-export const maxSt = (d: PlayerData) => 100 + 8 * (total(d, "fol") - 1) - (d.race === "forjado" ? 10 : 0);
+/** mágicas de verdade: o Paladino é de outra faixa de mana e guarda o fôlego de quem luta de perto */
+export const eConjurador = (d: PlayerData) => isMagic(d) && d.cls !== "paladino";
+/** mana com Mente 1 em cada faixa (0.15.51): mágicas, Paladino e as outras; Mente soma igual em todas */
+export const MANA_BASE = { magica: 40, paladino: 30, outra: 20, porMente: 10 };
+export const STAMINA_BASE = { conjurador: 80, outra: 100 };
+export const maxSt = (d: PlayerData) => (eConjurador(d) ? STAMINA_BASE.conjurador : STAMINA_BASE.outra) + 8 * (total(d, "fol") - 1) - (d.race === "forjado" ? 10 : 0);
 /** quem tem um golem de gelo de pé (magia/rainha_lua.ts): a mana não volta sozinha; some com o reinício, como o golem */
 export const manaDoGolem = new WeakMap<PlayerData, number>();
 /** quem chamou de volta um familiar caído fica com parte da mana presa até descansar */
-export const maxMp = (d: PlayerData) => Math.round((50 + 10 * (total(d, "men") - 1) + (isMagic(d) ? 50 : 0)) * (1 - (d.familiares?.presa ?? 0)));
+export const maxMp = (d: PlayerData) => Math.round(((d.cls === "paladino" ? MANA_BASE.paladino : isMagic(d) ? MANA_BASE.magica : MANA_BASE.outra) + MANA_BASE.porMente * (total(d, "men") - 1)) * (1 - (d.familiares?.presa ?? 0)));
+/** para o que não é magia aprendida (povo, conjunto, artefato, lição): nunca pede mais que a barra inteira */
+export const custoPossivel = (d: PlayerData, custo: number) => Math.min(custo, maxMp(d));
 export const stRegenPerSec = (d: PlayerData) => 22 * (1 + 0.03 * (total(d, "fol") - 1));
 export function mpRegenPerSec(d: PlayerData, inCombat: boolean) {
   let r = (inCombat ? 1.5 : 3) * (1 + 0.04 * (total(d, "men") - 1));

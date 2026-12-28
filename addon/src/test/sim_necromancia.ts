@@ -1,12 +1,13 @@
 /** Necromancia: servos, limites, limpeza, osso guardião, último suspiro e a reação dos povos.
  *  scriptevent fendas:simnecromancia (SÓ no mundo de teste) */
+import { CAJADO } from "../magia/varinhas_dados";
 import { BlockPermutation, Entity, EquipmentSlot, ItemStack, system, world } from "@minecraft/server";
 import { semRequisito } from "../build/memory";
 import { castSelected } from "../classes/abilities";
 import { getRT, maxMp } from "../combat/state";
 import { getData, worldGet, worldSet } from "../core/data";
 import { dealDamage, health, living, log, todayKey } from "../core/util";
-import { conjuracaoDe } from "../magia/conjuracao";
+import { noRitmo, conjuracaoDe } from "../magia/conjuracao";
 import { GUARDA, SERVO, SUSPIRO, abreSuspiro, colhe, desfazServos, ergue, necroTeste, protege, vagasDeServo } from "../magia/necromancia";
 import { REGRA, mortosTeste, usouNecromancia, viraDiaDosMortos } from "../magia/reacao_mortos";
 import { TIPO_SERVO, chaoEm, varreSobras } from "../magia/seguidores";
@@ -29,7 +30,7 @@ async function run() {
       r.mp = maxMp(d);
       const antes = r.mp;
       castSelected(p);
-      await wait(conjuracaoDe(id).tempo + 3);
+      await wait(noRitmo(conjuracaoDe(id).tempo, CAJADO.tempo) + 3);
       return antes - r.mp;
     };
     try {

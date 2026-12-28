@@ -1,12 +1,13 @@
 /** Magia da 0.15: feitiços de Fogo, Água, Gelo e Raio, estados e reações, limites, limpeza e sustentadas.
  *  scriptevent fendas:simmagia (SÓ no mundo de teste) */
+import { CAJADO } from "../magia/varinhas_dados";
 import { BlockPermutation, EquipmentSlot, ItemStack, Player, system, world } from "@minecraft/server";
 import { semRequisito } from "../build/memory";
 import { castSelected } from "../classes/abilities";
 import { getRT, maxMp } from "../combat/state";
 import { getData, worldGet } from "../core/data";
 import { dealDamage, health, living, log } from "../core/util";
-import { conjuracaoDe, conjuracaoTeste, encerraSustentada, sustenta, sustentando, type Motivo } from "../magia/conjuracao";
+import { noRitmo, conjuracaoDe, conjuracaoTeste, encerraSustentada, sustenta, sustentando, type Motivo } from "../magia/conjuracao";
 import { TRILHA_MANA, bolhaDe } from "../magia/elementos";
 import { aoReagir, atinge, estadosTeste, tem } from "../magia/estados";
 import { MAX_POR_JOGADOR, efeitosAtivos, paraEfeitos, reserva } from "../magia/formas";
@@ -37,7 +38,7 @@ async function run() {
       r.cd.delete(id);
       const antes = r.mp;
       castSelected(p);
-      await wait(conjuracaoDe(id).tempo + extra);
+      await wait(noRitmo(conjuracaoDe(id).tempo, CAJADO.tempo) + extra);
       return antes - r.mp;
     };
     const limpa = async () => {
@@ -215,7 +216,7 @@ async function run() {
       await wait(5);
       const batedor = await T.alvo(0, 4);
       dealDamage(p, health(p)!.effectiveMax * 0.4, batedor, "entityAttack");
-      await wait(conjuracaoDe("chuva_mansa").tempo + 5);
+      await wait(noRitmo(conjuracaoDe("chuva_mansa").tempo, CAJADO.tempo) + 5);
       check("golpe desfaz a conjuração longa sem cobrar", getRT(p).mp >= mp0 - 1 && !efeitosAtivos(p.id) && !conjuracaoTeste.conjurando.has(p.id));
       T.cura();
 

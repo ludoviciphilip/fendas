@@ -1,4 +1,5 @@
 /** Apoio comum de simlivro, simsementes e simsombra: registro de golpes, lançamento pelo caminho de verdade e limpeza. */
+import { CAJADO } from "../magia/varinhas_dados";
 import { Entity, EquipmentSlot, ItemStack, system, world } from "@minecraft/server";
 import { SKILLS } from "../build/memory";
 import { castSelected } from "../classes/abilities";
@@ -6,7 +7,7 @@ import { lockTarget, toggleLock } from "../combat/lockon";
 import { getRT, maxMp, maxSt } from "../combat/state";
 import { getData } from "../core/data";
 import { now } from "../core/util";
-import { cancela, conjuracaoDe } from "../magia/conjuracao";
+import { noRitmo, cancela, conjuracaoDe } from "../magia/conjuracao";
 import { limpaEstados } from "../magia/estados";
 import { paraEfeitos } from "../magia/formas";
 import { palco, wait } from "./sim_poderes_shadar";
@@ -66,7 +67,7 @@ export function bancada(T: Palco, id: string, encerra: (dono: string) => void, e
     r.cd.delete(id);
     const antes = r.mp;
     castSelected(p);
-    await ate(pronto, conjuracaoDe(id).tempo + 16);
+    await ate(pronto, noRitmo(conjuracaoDe(id).tempo, CAJADO.tempo) + 16);
     await wait(2);
     return { mana: antes - r.mp, cd: (r.cd.get(id) ?? 0) - now(), t: now() };
   };

@@ -8,7 +8,7 @@
 import { Player, system, world } from "@minecraft/server";
 import { getData } from "../core/data";
 import { isOverworld, msg } from "../core/util";
-import { ajustes } from "./ajustes";
+import { ajustes, alargaFoco } from "./ajustes";
 
 export type Grupo = "cheia" | "minguante" | "nova" | "crescente";
 /** o que a lua estica: alcance/largura, duração, ou só o desconto */
@@ -97,7 +97,7 @@ export const favoresTeste = { consultas: new Set<string>() };
 /** alcance, raio ou largura de `id` nas mãos de `p` */
 export function larga(p: Player, id: string, v: number): number {
   favoresTeste.consultas.add(id);
-  return favorecida(p, id) && !(DE_FORMA.has(id) && reforcoDaRainha.f?.(p)) ? v * LUA.estica : v;
+  return alargaFoco(p, id, favorecida(p, id) && !(DE_FORMA.has(id) && reforcoDaRainha.f?.(p)) ? v * LUA.estica : v);
 }
 /** duração em ticks */
 export function dura(p: Player, id: string, ticks: number): number {

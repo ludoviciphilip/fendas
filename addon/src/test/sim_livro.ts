@@ -1,11 +1,12 @@
 /** Livro Faminto (magia/livro.ts). scriptevent fendas:simlivro (SÓ no mundo de teste) */
+import { CAJADO } from "../magia/varinhas_dados";
 import { Entity, system, world } from "@minecraft/server";
 import { getRT, maxMp } from "../combat/state";
 import { lockTarget, toggleLock } from "../combat/lockon";
 import { getData } from "../core/data";
 import { log, now } from "../core/util";
 import { LIVRO, LIVRO_ID, TIPO_LIVRO, encerraLivro, livroTeste } from "../magia/livro";
-import { caminhosDe, defineNivel, escolheVia } from "../magia/maestria";
+import { RECARGA_1, caminhosDe, defineNivel, escolheVia } from "../magia/maestria";
 import { ficha } from "../ui/ficha";
 import { palco, wait } from "./sim_poderes_shadar";
 import { bancada } from "./travessas_util";
@@ -83,7 +84,7 @@ async function run() {
       const antes = B.soma(e),
         gula = s?.gula ?? 0;
       check("lançar de novo fecha sem gastar mana", fechou.mana <= 0.5 && meu() === s && soltos().length === 1, `mana ${fechou.mana.toFixed(1)}, livros ${soltos().length}`);
-      check("a recarga conta do primeiro lançamento", fechou.cd > 100 && fechou.cd < LIVRO.recarga, `${fechou.cd}`);
+      check("a recarga conta do primeiro lançamento", fechou.cd > 100 && fechou.cd < LIVRO.recarga * RECARGA_1.vezesLonga * CAJADO.recarga, `${fechou.cd}`);
       check("fecha logo e some", await acabou(80), `${meu()?.fase}`);
       await wait(20);
       check("menos comida, menos páginas", B.soma(e) > antes && gula < a.mordidas && B.soma(e) - antes < (a.total - a.comido) * 0.85, `gula ${gula}: ${(B.soma(e) - antes).toFixed(2)} x cheio ${(a.total - a.comido).toFixed(2)}`);

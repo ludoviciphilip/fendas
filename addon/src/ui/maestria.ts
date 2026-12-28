@@ -4,7 +4,7 @@ import { atRestPlace } from "../build/memory";
 import { ABILITIES } from "../classes/abilities";
 import { getData } from "../core/data";
 import { msg, sound } from "../core/util";
-import { MAX_NIVEL, PONTOS, Via, caminhosDe, defineNivel, ehMagia, escolheVia, nivelDe, pontosDe, sobe, textoDaMagia } from "../magia/maestria";
+import { MAX_NIVEL, PONTOS, Via, caminhosDe, defineNivel, ehMagia, escolheVia, nivelDe, pontosDe, sobe, textoDaMagia, textoFoco, textoProximo } from "../magia/maestria";
 import { Janela } from "./janela";
 
 const nomeDe = (id: string) => ABILITIES.get(id)?.name ?? id;
@@ -37,7 +37,9 @@ async function pagina(p: Player, id: string): Promise<void> {
     const d = getData(p);
     const n = nivelDe(d, id), via = d.maestria?.[id]?.via, c = caminhosDe(id);
     const linhas = [barra(n), "", `§6Agora:§r ${textoDaMagia(id, n, via)}`];
-    if (n < MAX_NIVEL) linhas.push(`§6Próximo nível:§r ${textoDaMagia(id, n + 1)}`, `§7Faltam ${PONTOS[n] - pontosDe(d, id)} pontos.`);
+    if (n < MAX_NIVEL) linhas.push(`§6Próximo nível:§r ${textoProximo(id, n)}`, `§7Faltam ${PONTOS[n] - pontosDe(d, id)} pontos.`);
+    const foco = textoFoco(id);
+    if (foco) linhas.push("", "§6Varinha e cajado", foco);
     linhas.push("", "§6Caminhos do quinto nível", `§e${c.a.nome}:§r ${c.a.desc}`, `§e${c.b.nome}:§r ${c.b.desc}`);
     if (via) linhas.push("", "§7Para trocar de caminho, vá ao Santuário ou perto de uma cama.");
     if (aviso) linhas.push("", aviso);

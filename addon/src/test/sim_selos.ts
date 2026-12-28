@@ -1,4 +1,5 @@
 /** Barreiras e milagres de selo. scriptevent fendas:simselos (SÓ no mundo de teste) */
+import { CAJADO } from "../magia/varinhas_dados";
 import { Entity, EquipmentSlot, ItemStack, system, world } from "@minecraft/server";
 import { semRequisito } from "../build/memory";
 import { ABILITIES, castSelected } from "../classes/abilities";
@@ -7,7 +8,7 @@ import { applyVigor, getRT, maxMp } from "../combat/state";
 import { getData } from "../core/data";
 import { dealDamage, health, living, log, now } from "../core/util";
 import { barreiraTeste, escudoDe } from "../magia/barreiras_magias";
-import { conjuracaoDe, encerraSustentada, estaConjurando, sustentando } from "../magia/conjuracao";
+import { noRitmo, conjuracaoDe, encerraSustentada, estaConjurando, sustentando } from "../magia/conjuracao";
 import { paraEfeitos } from "../magia/formas";
 import { COLUNA_RAIO, SENTENCA_DURA, colunaEm, hinoDe, penaDe, selosTeste, veladoAte } from "../magia/selos";
 import { palco, wait } from "./sim_poderes_shadar";
@@ -34,7 +35,7 @@ async function run() {
       castSelected(p);
       await durante?.();
       // a mana sai na soltura e volta a encher depois: a conta é feita logo em seguida
-      await wait(conjuracaoDe(id).tempo + 2);
+      await wait(noRitmo(conjuracaoDe(id).tempo, CAJADO.tempo) + 2);
       check(`${id}: cobra mana`, antes - r.mp > ABILITIES.get(id)!.mp! * 0.5, `${(antes - r.mp).toFixed(1)} de ${ABILITIES.get(id)!.mp}`);
       await wait(Math.max(0, extra - 2));
     };

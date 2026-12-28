@@ -7,7 +7,7 @@
 import { Dimension, Entity, Player, Vector3, system, world } from "@minecraft/server";
 import { atRestPlace, semRequisito } from "../build/memory";
 import { hurtHooks } from "../combat/combat";
-import { getRT, maxMp, maxSt, total } from "../combat/state";
+import { custoPossivel, getRT, maxMp, maxSt, total } from "../combat/state";
 import { getData, markDirty } from "../core/data";
 import { RGBA, add, alive, basisFromYaw, dealDamage, distXZ, fx, health, isOverworld, living, log, msg, mul, now, rand, sound, up, vidaNoGolpe } from "../core/util";
 import { spawnMob } from "../realm/mobs";
@@ -152,7 +152,7 @@ export function impedimento(p: Player, k: Familiar): string | undefined {
   if (!semRequisito.has(p.id) && (Math.max(total(d, "fe"), total(d, "pre")) < REGRA.req.fe || Math.max(total(d, "int"), total(d, "pre")) < REGRA.req.int)) return `Pede Fé ${REGRA.req.fe} e Intelecto ${REGRA.req.int}, ou Presságio ${REGRA.req.fe}.`;
   const resta = (d.familiares!.caidos[k] ?? 0) - Date.now();
   if (resta > 0) return `Ainda se recompõe: espere ${Math.ceil(resta / 1000)} segundos.`;
-  if (getRT(p).mp < REGRA.mana) return "Falta mana para chamar.";
+  if (getRT(p).mp < custoPossivel(getData(p), REGRA.mana)) return "Falta mana para chamar.";
   return undefined;
 }
 
@@ -165,7 +165,7 @@ export function chamar(p: Player, k: Familiar): boolean {
   const f = ficha(p);
   if (!poe(p, k)) return false;
   const r = getRT(p);
-  r.mp -= REGRA.mana;
+  r.mp -= custoPossivel(getData(p), REGRA.mana);
   if (f.caidos[k] !== undefined) {
     delete f.caidos[k];
     f.presa = Math.min(REGRA.teto, f.presa + REGRA.presa);

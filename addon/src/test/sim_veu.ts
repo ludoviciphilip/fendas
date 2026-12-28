@@ -1,4 +1,5 @@
 /** Véu de Aprendiz: a barreira das origens mágicas. scriptevent fendas:simveu (SÓ no mundo de teste) */
+import { VARINHA, CAJADO } from "../magia/varinhas_dados";
 import { Entity, EntityDamageCause, EquipmentSlot, ItemStack, system, world } from "@minecraft/server";
 import { SKILLS, canUse, migrate, originKit } from "../build/memory";
 import { CATALYSTS, fits, potenciaDe } from "../build/scaling";
@@ -8,11 +9,11 @@ import { getData } from "../core/data";
 import { dealDamage, log, now } from "../core/util";
 import { bardoTeste, tocar } from "../magia/bardo";
 import { barreiraTeste, escudoDe } from "../magia/barreiras_magias";
-import { cancela, conjuracaoDe, estaConjurando } from "../magia/conjuracao";
+import { noRitmo, cancela, conjuracaoDe, estaConjurando } from "../magia/conjuracao";
 import { BARREIRA } from "../core/camadas";
 import { bolhaDe } from "../magia/elementos";
 import { paraEfeitos } from "../magia/formas";
-import { MAX_NIVEL, Via, defineNivel, efeitoDe, textoDaMagia } from "../magia/maestria";
+import { RECARGA_VEU, MAX_NIVEL, Via, defineNivel, efeitoDe, textoDaMagia } from "../magia/maestria";
 import { reflexoTeste } from "../magia/reflexo";
 import { veuDe, veuTeste } from "../magia/veu";
 import { VEU, golpesDoVeu, reservaDoVeu } from "../magia/veu_dados";
@@ -56,7 +57,7 @@ async function run() {
       Object.assign(r, { mp: maxMp(d), st: maxSt(d), exhaustedUntil: 0, dodgeUntil: 0, livreEm: 0 });
       const antes = r.mp;
       castSelected(p);
-      await wait(conjuracaoDe(id).tempo + 3);
+      await wait(noRitmo(conjuracaoDe(id).tempo, CAJADO.tempo) + 3);
       return antes - r.mp;
     };
     /** golpe de um inimigo; devolve a vida perdida (a vida volta ao cheio antes) */
@@ -164,7 +165,7 @@ async function run() {
         }
         const depois = await golpe(e, 2);
         check(`maestria ${n}: golpes fracos rasgam em ${golpes}`, segurados === golpes && !veuDe(p) && depois > 0, `segurou ${segurados}, depois ${depois}`);
-        check(`maestria ${n}: depois de rasgar a recarga é curta`, (getRT(p).cd.get(VEU.id) ?? 0) - now() <= VEU.cd, `${(getRT(p).cd.get(VEU.id) ?? 0) - now()}`);
+        check(`maestria ${n}: depois de rasgar a recarga é curta`, (getRT(p).cd.get(VEU.id) ?? 0) - now() <= VEU.cd * RECARGA_VEU[n - 1] * CAJADO.recarga + 2, `${(getRT(p).cd.get(VEU.id) ?? 0) - now()}`);
         check(`maestria ${n}: o texto diz golpes e dano`, textoDaMagia(VEU.id, n).includes(`segura ${golpes} golpe`) && textoDaMagia(VEU.id, n).includes(`até ${reserva} de dano`), textoDaMagia(VEU.id, n));
 
         await lanca(VEU.id);
@@ -209,7 +210,7 @@ async function run() {
       for (const c of Object.values(CATALYSTS).filter((c) => fits(c, "feitico")))
         for (let n = 1; n <= MAX_NIVEL; n++)
           for (const via of [undefined, "a", "b"] as (Via | undefined)[]) {
-            const arcana = SKILLS[ARCANA].base * potenciaDe(p, c) * efeitoDe(ARCANA, n, via).poder;
+            const arcana = SKILLS[ARCANA].base * potenciaDe(p, c) * efeitoDe(ARCANA, n, via).poder * (c.kind === "varinha" ? VARINHA.poderLeve : 1);
             const veu = reservaDoVeu(n);
             if (veu >= arcana) fura = `${c.id} m${n} ${via}: ${veu} >= ${arcana.toFixed(2)}`;
             if (!via) tabela.push(`${c.id.slice(7)} m${n}: véu ${veu} / arcana ${arcana.toFixed(1)}`);

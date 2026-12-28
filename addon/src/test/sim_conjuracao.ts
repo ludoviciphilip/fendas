@@ -1,4 +1,5 @@
 /** Conjuração com peso: tempos, golpe que desfaz, o que não desfaz, mana e contínuas. scriptevent fendas:simconjuracao (SÓ no mundo de teste) */
+import { CAJADO } from "../magia/varinhas_dados";
 import { Entity, EquipmentSlot, ItemStack, system } from "@minecraft/server";
 import { semRequisito } from "../build/memory";
 import { ABILITIES, castSelected } from "../classes/abilities";
@@ -9,7 +10,7 @@ import { getData } from "../core/data";
 import { LINHA_SUBTITULO, dealDamage, health, log, quebraLinhas } from "../core/util";
 import { barreiraTeste, escudoDe } from "../magia/barreiras_magias";
 import { abencoa, temBencao } from "../magia/bencaos";
-import { cancela, conjuracaoDe, encerraSustentada, estaConjurando, sustentando } from "../magia/conjuracao";
+import { noRitmo, cancela, conjuracaoDe, encerraSustentada, estaConjurando, sustentando } from "../magia/conjuracao";
 import { bolhaDe } from "../magia/elementos";
 import { FORCA_DE, TEMPOS, forcaDe } from "../magia/forcas";
 import { paraEfeitos } from "../magia/formas";
@@ -56,7 +57,7 @@ async function run() {
       // ---- tempos ----
       for (const id of ["barreira_arcana", "orbe", "labareda", "muralha_chamas", "meteoro"]) {
         await limpa();
-        const t = TEMPOS[forcaDe(id)];
+        const t = noRitmo(TEMPOS[forcaDe(id)], CAJADO.tempo);
         const gasto = comeca(id);
         await wait(t - 2);
         // a propriedade só muda no passo seguinte ao que a pediu
@@ -75,7 +76,7 @@ async function run() {
       await limpa();
       let pago = comeca("labareda");
       await wait(2);
-      check("acende em 2 ticks", Number(p.getProperty(CONJ)) > 0 && p.getProperty(CONJ_T) === TEMPOS.media, `${p.getProperty(CONJ)} ${p.getProperty(CONJ_T)}`);
+      check("acende em 2 ticks", Number(p.getProperty(CONJ)) > 0 && p.getProperty(CONJ_T) === noRitmo(TEMPOS.media, CAJADO.tempo), `${p.getProperty(CONJ)} ${p.getProperty(CONJ_T)}`);
       for (let i = 0; i < 40 && pago() < 1; i++) await wait(1);
       await wait(1);
       check("apaga junto com o soltar", p.getProperty(CONJ) === 0 && Number(p.getProperty(CONJ_T)) > 200, `${p.getProperty(CONJ)} ${p.getProperty(CONJ_T)}`);
@@ -176,7 +177,7 @@ async function run() {
       for (const [i, id] of ["rajada_fogo", "jato_glacial", "corrente_raios", "mare"].entries()) {
         await limpa();
         comeca(id);
-        await wait(conjuracaoDe(id).tempo + 6);
+        await wait(noRitmo(conjuracaoDe(id).tempo, CAJADO.tempo) + 6);
         check(`${id}: sai do corpo, sem efeito solto`, jorro() === i + 1 && soltos() === 0, `jorro ${jorro()} soltos ${soltos()} longe ${p.getProperty("fendas:jorro_longe")}`);
         await limpa();
         await wait(4);
@@ -185,7 +186,7 @@ async function run() {
       p.setDynamicProperty("fendas:camMode", undefined);
       await limpa();
       comeca("jato_glacial");
-      await wait(conjuracaoDe("jato_glacial").tempo + 6);
+      await wait(noRitmo(conjuracaoDe("jato_glacial").tempo, CAJADO.tempo) + 6);
       check("câmera padrão: continua em entidade", jorro() === 0 && soltos() === 1, `jorro ${jorro()} soltos ${soltos()}`);
       await limpa();
 
@@ -203,7 +204,7 @@ async function run() {
         health(e)!.resetToMaxValue();
         await T.olha(e);
         comeca(id);
-        await wait(conjuracaoDe(id).tempo + 2);
+        await wait(noRitmo(conjuracaoDe(id).tempo, CAJADO.tempo) + 2);
         let quedas = 0;
         let antes = T.vida(e);
         for (let i = 0; i < 20; i++) {
@@ -226,7 +227,7 @@ async function run() {
         check(`${id}: para com golpe`, !sustentando(p));
         await limpa();
         comeca(id);
-        await wait(conjuracaoDe(id).tempo + 2);
+        await wait(noRitmo(conjuracaoDe(id).tempo, CAJADO.tempo) + 2);
         getRT(p).mp = 0.2;
         await wait(3);
         check(`${id}: para sem mana`, !sustentando(p) && p.getProperty(CONJ) === 0);

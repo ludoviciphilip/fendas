@@ -1,7 +1,7 @@
 // ======================= ESCALONAMENTO (v0.8, estilo souls) =======================
 // Letras E..S (S+ só em lendárias). bônus = Σ coef(letra) × curva(atributo).
 // Armas: família → letras (overrides por lore de lendária). Catalisadores (cajado/selo) escalam magias.
-import { VARINHA, VARINHAS } from "../magia/varinhas_dados";
+import { VARINHAS } from "../magia/varinhas_dados";
 import { EquipmentSlot, ItemStack, Player } from "@minecraft/server";
 import { AttrKey, getData } from "../core/data";
 import { total } from "../combat/state";
@@ -183,13 +183,13 @@ export function fits(c: Catalyst, school: School) {
 }
 /** instrumento nas mãos de quem não é Bardo */
 export const NAO_BARDO = 0.75;
-/** quanto o catalisador multiplica nas mãos de quem segura; a varinha é mais fraca que o cajado de mesmas letras.
+/** quanto o catalisador multiplica nas mãos de quem segura; o que separa varinha de cajado vai por magia (magia/varinhas.ts).
  *  `pressagio`: nas magias desse tema, Intelecto e Fé valem no mínimo o que o Presságio vale (nunca enfraquece) */
 export function potenciaDe(p: Player, c: Catalyst, pressagio = false) {
   const d = getData(p);
   let b = 0;
   for (const [k, L] of Object.entries(c.sc) as [AttrKey, Letter][]) b += COEF[L] * curve(pressagio && (k === "int" || k === "fe") ? Math.max(total(d, k), total(d, "pre")) : total(d, k));
-  return (1 + b) * (c.kind === "varinha" ? VARINHA.poder : 1) * (c.kind === "instrumento" && d.cls !== "bardo" ? NAO_BARDO : 1);
+  return (1 + b) * (c.kind === "instrumento" && d.cls !== "bardo" ? NAO_BARDO : 1);
 }
 /** melhor catalisador nas mãos para a escola, com o multiplicador de potência */
 export function catalystFor(p: Player, school: School, pressagio = false): { cat: Catalyst; mult: number } | undefined {

@@ -376,7 +376,8 @@ function passo(t: Tentativa) {
         if (t.missao.magia && !estaConjurando(p)) {
           // a prova não pode parar por falta de mana
           const r = getRT(p);
-          if (r.mp < 30) r.mp = Math.min(30, maxMp(getData(p)));
+          const basta = Math.min(60, maxMp(getData(p))); // a magia da lição mais cara custa menos que isto
+          if (r.mp < basta) r.mp = basta;
           r.cd.delete(t.missao.magia);
         }
         t.missao.molde.etapas[t.e].passo?.(t, q, sinais(p));

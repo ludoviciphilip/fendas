@@ -24,6 +24,9 @@ export function ajusteDe(p: Player, id: string): Ajuste {
 /** quanto quem lança alarga a área das magias de forma (formas.ts) */
 export const areaDaMagia: ((p: Player) => number)[] = [];
 export const escalaArea = (p: Player) => areaDaMagia.reduce((a, f) => a * f(p), 1);
+/** quanto o catalisador na mão alarga alcance, raio e largura de `id` (varinhas.ts preenche; favores.ts aplica) */
+export const areaDoFoco: ((p: Player, id: string) => number)[] = [];
+export const alargaFoco = (p: Player, id: string, v: number) => areaDoFoco.reduce((a, f) => a * f(p, id), v);
 /** quanto a mana volta mais depressa (world/lugares_poder.ts) */
 export const regenMana: ((p: Player) => number)[] = [];
 export const fatorRegen = (p: Player) => regenMana.reduce((a, f) => a * f(p), 1);

@@ -8,6 +8,7 @@ import { Dimension, Entity, Player, Vector3, system, world } from "@minecraft/se
 import { SKILLS } from "../build/memory";
 import { ABILITIES, afterSpell, overchargeMult, potencia } from "../classes/abilities";
 import { getRT, maxMp } from "../combat/state";
+import { ajusteDe } from "./ajustes";
 import { getData } from "../core/data";
 import { flash } from "../core/light";
 import { RGBA, add, alive, dot, enemiesNear, fx, living, mul, msg, norm, now, playersNear, showTitle, sound, sub, up } from "../core/util";
@@ -332,7 +333,7 @@ function lanca(p: Player): boolean {
     system.run(() => {
       // fechar não custa; o descanso vem depois de um desenho inteiro
       r.mp = Math.max(r.mp, antes);
-      r.cd.set(CONSTELACAO_ID, now() + CONSTELA.descanso);
+      r.cd.set(CONSTELACAO_ID, now() + Math.round(CONSTELA.descanso * ajusteDe(p, CONSTELACAO_ID).recarga));
     });
     return true;
   }

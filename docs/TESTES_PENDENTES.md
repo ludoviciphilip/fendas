@@ -12,6 +12,15 @@ Servidor de teste: `192.168.100.100`, porta `19142` (o IP pode mudar; conferir a
 - [ ] Personagem já salvo: ficha igual, Presságio 1, magias de antes continuam saindo.
 - [ ] Bruxo novo: as duas magias do começo saem e a força parece a de antes?
 
+## 0.15.51, parte B: mana, maestria, varinha e cajado (`scriptevent fendas:simcomeco` antes)
+
+- [ ] Personagem novo de classe mágica: a mana acaba cedo demais? Três esquivas seguidas saem? Entre uma magia e outra ainda há o que fazer?
+- [ ] Guerreiro e companhia: Véu e poder de povo ainda saem com a barra pequena; a barra de mana curta aparece direito na tela.
+- [ ] `/fendas:maestria <magia> 1` e depois `5`: a diferença é sentida na espera, no custo e na força?
+- [ ] Mesma magia com varinha e com cajado: a varinha parece bem mais rápida e o cajado bem mais forte e largo?
+- [ ] Ficha da magia e Diário > Maestria: as linhas do próximo nível e de varinha/cajado cabem no PC e no Switch?
+- [ ] Clériga, chuva de lanças: o aro fica no chão até o golpe cair.
+
 ## 0.15.50, parte A (`scriptevent fendas:simlugarespoder`, `simbussola` e `simhud` antes)
 - [ ] Vencer um guardião (ou o botão de vencer no `/fendas:teste`): o feixe sobe do lugar? Ver os quatro, de dia e de noite, com Vibrant Visuals; a base assenta na obra?
 - [ ] Afastar-se em linha reta: até quantos blocos se vê o feixe, no PC e no Switch 2? Há salto, buraco ou feixe duplo perto dos 60? Morro na frente tapa direito?
