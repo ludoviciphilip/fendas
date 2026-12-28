@@ -3,6 +3,15 @@
 Lista única do que só o Luis consegue confirmar jogando (visual, controle, som, ritmo). Sem spoilers.
 Servidor de teste: `192.168.100.100`, porta `19142` (o IP pode mudar; conferir antes). Marcar com [x] e anotar o que ele disse.
 
+## 0.15.52 A — elementais com ideia própria
+
+- Servidor de teste: `scriptevent fendas:simelementais` (uns 3 minutos); depois `simmagia`, `simconjuracao`, `simmoldes1`.
+- No jogo: cada magia da tabela em `docs/MAGIA.md` ("Elementais com ideia própria"); o que mais importa é se divertem.
+- Ver em primeira pessoa: Fornalha e queima-roupa não tapam a mira; a onda da Maré e o Meteoro guiado se leem bem.
+- PvP: ser alvo de Lança de Gelo, Prisão e Brasa sem a marca tapar a visão; nenhum golpe mata de vida cheia.
+- Conferir se o dano forte ficou bom contra chefe (Lança de Raios, Lança de Gelo, Labareda perto do Guerreiro por minuto).
+- Cor da Orbe: olhar `docs/concept/magia_mundo/amostra_cor_orbe.png` e decidir (não está no jogo).
+
 ## 0.15.51, parte A: nível, XP e Presságio (`scriptevent fendas:simnivel` e `simpressagio` antes)
 - [ ] Subir além do 20 (`/fendas:nivel 150`): barra, "Nv150" e XP em milhares cabem na HUD no PC e no Switch 2?
 - [ ] Diário, Atributos: as oito linhas aparecem sem rolar na tela menor? Desfazer e Voltar se alcançam no controle?
