@@ -1,0 +1,32 @@
+{
+ "format_version": "1.10.0",
+ "minecraft:client_entity": {
+  "description": {
+   "identifier": "fendas:vfx_tiro_at_carta0",
+   "materials": {
+    "default": "entity_alphatest",
+    "luz": "entity_emissive_alpha"
+   },
+   "textures": {
+    "default": "textures/entity/vfx/tiro_at_carta0",
+    "luz": "textures/entity/vfx/tiro_at_carta0_luz"
+   },
+   "geometry": {
+    "default": "geometry.fendas.vfx_tiro_at_carta0"
+   },
+   "animations": {
+    "vive": "animation.fendas.vfx_tiro_at_carta0"
+   },
+   "scripts": {
+    "scale": "query.property('fendas:tam')",
+    "animate": [
+     "vive"
+    ]
+   },
+   "render_controllers": [
+    "controller.render.fendas_vfx_tiro_at_carta0",
+    "controller.render.fendas_vfx_tiro_at_carta0_luz"
+   ]
+  }
+ }
+}

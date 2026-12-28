@@ -16,6 +16,13 @@ async function run() {
     const L = (await comeca(p))!;
     check("a luta começa", !!L);
     if (!L) return;
+    let mortes = 0;
+    const morre = world.afterEvents.entityDie.subscribe((ev) => {
+      if (ev.deadEntity.id !== p.id) return;
+      mortes++;
+      log("[simreitorluta] DIÁRIO: o boneco morreu", ev.damageSource.cause, "de", ev.damageSource.damagingEntity?.typeId ?? "ninguém", "golpe", L.golpe ?? "nenhum");
+    });
+    system.runTimeout(() => world.afterEvents.entityDie.unsubscribe(morre), 12000);
     reitorTeste.pausa = true;
     await ate(() => system.currentTick > L.intocavelAte, 120);
     reitorTeste.pausa = false;
@@ -34,8 +41,11 @@ async function run() {
         health(L.e)!.resetToMaxValue();
         if (Math.hypot(p.location.x - L.e.location.x, p.location.z - L.e.location.z) > 7) p.teleport({ x: L.e.location.x, y: c.y, z: Math.max(c.z - 12, L.e.location.z - 4) });
         if (L.pergunta && L.golpe) juntas++;
-        await wait(10);
+        // curado a cada dois passos: dois golpes em meio segundo matavam o boneco parado, e a luta se desfazia
+        for (let k = 0; k < 5; k++) (await wait(2), living(p) && cura([p]));
       }
+      if (mortes) check(`fase ${fase}: o boneco segue de pé`, false, `${mortes} mortes`);
+      if (!L.e.isValid) return;
       const seq = registro.filter((x) => x[0].startsWith("usa:")).map((x) => x[0].slice(4));
       const visto = registro.filter((x) => x[0].startsWith("usa:") || x[0].startsWith("pergunta:")).map((x) => x[0].replace("usa:", "")).join();
       const usados = new Set(seq);

@@ -1,0 +1,40 @@
+{
+ "format_version": "1.10.0",
+ "minecraft:client_entity": {
+  "description": {
+   "identifier": "fendas:vfx_at_notas",
+   "materials": {
+    "default": "entity_emissive_alpha"
+   },
+   "textures": {
+    "q0": "textures/entity/vfx/at_notas_0",
+    "q1": "textures/entity/vfx/at_notas_1",
+    "q2": "textures/entity/vfx/at_notas_2",
+    "q3": "textures/entity/vfx/at_notas_3",
+    "q4": "textures/entity/vfx/at_notas_4",
+    "q5": "textures/entity/vfx/at_notas_5",
+    "q6": "textures/entity/vfx/at_notas_6",
+    "q7": "textures/entity/vfx/at_notas_7",
+    "q8": "textures/entity/vfx/at_notas_8",
+    "q9": "textures/entity/vfx/at_notas_9",
+    "q10": "textures/entity/vfx/at_notas_10",
+    "q11": "textures/entity/vfx/at_notas_11"
+   },
+   "geometry": {
+    "default": "geometry.fendas.vfx_at_notas"
+   },
+   "animations": {
+    "vive": "animation.fendas.vfx_at_notas"
+   },
+   "scripts": {
+    "scale": "query.property('fendas:tam')",
+    "animate": [
+     "vive"
+    ]
+   },
+   "render_controllers": [
+    "controller.render.fendas_vfx_at_notas"
+   ]
+  }
+ }
+}

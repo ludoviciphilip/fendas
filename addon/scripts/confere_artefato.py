@@ -15,7 +15,7 @@ from gen_artefatos import DESVIO
 # quanto a mão ainda desce (olhando para cima ou girando a câmera) e sobe (olhando para baixo), medido no vídeo de 27/12
 DESCE, SOBE = .09, .12
 
-ELEMENTOS = ("fogo", "gelo", "raio", "sombra", "arcano")
+ELEMENTOS = ("fogo", "gelo", "raio", "sombra", "arcano", "tempo", "maldicao", "musica", "vida", "destino", "almas", "mascara")
 # altura do corpo do Fendas (scripts.scale: povo e altura) sobre os 0,9375 da calibração; corpo 0 vale 1. Não se sabe se a escala
 # vale em 1ª pessoa, então o artefato tem de caber na tela nos dois casos
 ESCALAS = (.88, .92, .94, .96, 1.0, 1.06)

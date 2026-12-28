@@ -1,0 +1,32 @@
+{
+ "format_version": "1.10.0",
+ "minecraft:client_entity": {
+  "description": {
+   "identifier": "fendas:vfx_at_bailarina",
+   "materials": {
+    "default": "entity_alphatest",
+    "luz": "entity_emissive_alpha"
+   },
+   "textures": {
+    "default": "textures/entity/vfx/at_bailarina",
+    "luz": "textures/entity/vfx/at_bailarina_luz"
+   },
+   "geometry": {
+    "default": "geometry.fendas.vfx_at_bailarina"
+   },
+   "animations": {
+    "vive": "animation.fendas.vfx_at_bailarina"
+   },
+   "scripts": {
+    "scale": "query.property('fendas:tam')",
+    "animate": [
+     "vive"
+    ]
+   },
+   "render_controllers": [
+    "controller.render.fendas_vfx_at_bailarina",
+    "controller.render.fendas_vfx_at_bailarina_luz"
+   ]
+  }
+ }
+}

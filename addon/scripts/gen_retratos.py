@@ -15,7 +15,8 @@ TMP = REPO / "art/blockbench/_ret_tmp"
 RACAS = ["herdeiro", "shadar", "mudapele", "feerico", "ventano", "forjado"]
 TAM = 160
 # quem ensina e tem modelo próprio: chave de 4 letras (src/ui/dialogo.ts) -> .bbmodel em art/blockbench
-EXTRAS = {"bzul": "bruxa_zulmira", "bcan": "bruxa_candeia", "btab": "bruxa_taboa", "alqu": "alquimista", "drui": "guardiao_druida"}
+EXTRAS = {"bzul": "bruxa_zulmira", "bcan": "bruxa_candeia", "btab": "bruxa_taboa", "alqu": "alquimista", "drui": "guardiao_druida",
+          "trin": "fam_passaro"}
 
 
 def busto(src: Path, dst: Path):
@@ -79,8 +80,21 @@ def render(rel: str, lado: int = 1000, **extra) -> Image.Image:
     return im.crop(im.getchannel("A").point(lambda v: 255 if v > 20 else 0).getbbox())
 
 
+def bicho(nome, modelo):
+    """o Trinco vai inteiro, na pose de pousado: só a cabeça seria quase só chapéu"""
+    tmp = TMP / f"{nome}.bbmodel"
+    tmp.write_text((REPO / f"art/blockbench/{modelo}.bbmodel").read_text())
+    im = render(f"_ret_tmp/{tmp.name}", clip="ombro", time=0, transparent=True, lighting="outdoor")
+    im.thumbnail((TAM - 8, TAM - 8), Image.LANCZOS)
+    s = Image.new("RGBA", (TAM, TAM), (0, 0, 0, 0))
+    s.paste(im, ((TAM - im.width) // 2, TAM - im.height - 2))
+    s.save(OUT / f"ret_{nome}.png", optimize=True)
+
+
 def faz(t):
     nome, modelo = t
+    if nome == "trin":
+        return bicho(nome, modelo)
     tmp = TMP / f"{nome}.bbmodel"
     busto(REPO / f"art/blockbench/{modelo}.bbmodel", tmp)
     im = render(f"_ret_tmp/{tmp.name}")

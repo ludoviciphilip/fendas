@@ -3492,6 +3492,203 @@ _el("trovao", relampago(seed=5250), (48, 128), 10, [pe("a", 72, 192, 48, 128, 45
 # ================ FIM: magias elementais (el_) ================
 
 
+# ================ artefatos de história (at_), 0.15.53 ================
+AT_AREIA = h("fffbe6 ffe27a ffc54a f29a22 c9701c 7a3f10")
+AT_PRAGA = h("f4ffee c8ffc0 8dff8d 35c94a 1f7a35 123a22")
+AT_SOM = h("ffffff e8f8ff bfe8ff 8fd0ff 4f8ed8 2c4a96")
+AT_FLOR = h("ffffff ffe0f0 ffc2d8 ff6ab8 b8487c 4a5a24")
+AT_ALMA = h("ffffff dffffb 8ff0ee 5fd8dc 2a8c98 123c48")
+AT_NAIPES = [h("fff0d8 ffc04a ff5a1f e8361a a81c0c 4a0c08"), h("ffffff e0f8ff bfefff 4fc4ff 2878c8 123a6a"), h("ffffff fff6c0 ffe04a ffd83a b88a14 5a3c08"),
+             h("ffffff ead8ff c87aff 9a3ae0 5a1ca8 25084a"), h("ffffff d8ffe4 7aff9a 25c065 12783c 083a1e")]
+
+
+def _at_tela(N, W, H, desenha, pal):
+    """N quadros + um vazio no fim; `desenha(d, t)` pinta o calor (0 a 255) numa tela em tons de cinza, t de 0 a 1"""
+    quadros = []
+    for i in range(N - 1):
+        im = Image.new("L", (W, H))
+        desenha(ImageDraw.Draw(im), i / (N - 2))
+        quadros.append(pinta(np.asarray(im) / 255.0, pal))
+    return quadros + [Image.new("RGBA", (W, H))]
+
+
+def _at_disco(d, t):
+    """anéis de areia que abrem do meio, com um ponteiro varrendo e grãos na borda"""
+    r = 30 * min(1.0, .25 + t * 1.8)
+    apaga = max(0.0, t - .65) / .35
+    for k, q in enumerate((1.0, .8, .6, .42, .24)):
+        v = int((150, 230, 170, 250, 205)[k] * (1 - apaga * .75))
+        d.ellipse((32 - r * q, 32 - r * q, 32 + r * q, 32 + r * q), outline=v, width=3)
+    a = t * math.tau * 1.4
+    d.line((32, 32, 32 + r * math.cos(a), 32 + r * math.sin(a)), fill=255, width=2)
+    for i in range(36):
+        g = i * 2.4 + t * 3
+        q = r * (1.0 - (i % 5) * .04) * (1 + apaga * .1)
+        x, y = 32 + q * math.cos(g), 32 + q * math.sin(g)
+        d.rectangle((x, y, x + 1, y + 1), fill=int(255 * (1 - apaga * .6)))
+
+
+def _at_alfinetes(n, aperta=False):
+    def f(d, t):
+        for i in range(n):
+            a = i * math.tau / n + .4
+            r = 21 - 15 * min(1.0, t * 1.8)
+            if aperta and t > .6:
+                r = 6 + (t - .6) * 40
+            c, s = math.cos(a), math.sin(a)
+            v = int(255 * (1 - max(0, t - .7) * 2.6))
+            if v <= 0:
+                continue
+            d.line((24 + c * r, 24 + s * r, 24 + c * (r + 9), 24 + s * (r + 9)), fill=int(v * .75), width=2)
+            d.rectangle((24 + c * (r + 9) - 2, 24 + s * (r + 9) - 2, 24 + c * (r + 9) + 2, 24 + s * (r + 9) + 2), fill=v)
+        if .4 < t < .75:
+            q = 4 + 9 * math.sin((t - .4) / .35 * math.pi)
+            d.line((24 - q, 24 - q, 24 + q, 24 + q), fill=255, width=2)
+            d.line((24 - q, 24 + q, 24 + q, 24 - q), fill=255, width=2)
+    return f
+
+
+def _at_notas(d, t):
+    for i, (x, fase) in enumerate(((10, 0), (25, .2), (38, .08))):
+        u = max(0.0, t - fase) / (1 - fase)
+        if u <= 0 or u > .95:
+            continue
+        y = 40 - u * 30
+        x += math.sin(u * 7 + i * 2) * 3
+        v = int(255 * (1 - max(0, u - .6) * 2))
+        d.ellipse((x - 4, y - 1, x + 1, y + 3), fill=v)
+        d.line((x + 1, y + 1, x + 1, y - 10), fill=v, width=1)
+        d.line((x + 1, y - 10, x + 5, y - 7), fill=v, width=2)
+
+
+def _at_palco(d, t):
+    """roda no chão com notas girando: até onde a dança alcança (o quadro repete)"""
+    d.ellipse((2, 2, 61, 61), outline=190, width=2)
+    d.ellipse((8, 8, 55, 55), outline=110, width=1)
+    for i in range(10):
+        a = i * math.tau / 10 + t * math.tau / 10
+        x, y = 32 + 26 * math.cos(a), 32 + 26 * math.sin(a)
+        d.ellipse((x - 2, y - 1, x + 1, y + 2), fill=255)
+        d.line((x + 1, y, x + 1, y - 5), fill=220)
+
+
+def _at_espinhos(d, t):
+    sobe = math.sin(min(1.0, t * 1.5) * math.pi / 2) * (1 - max(0, t - .7) * 2.4)
+    for i, (x, alt, incl) in enumerate(((6, 26, -3), (13, 40, -2), (22, 52, 1), (31, 36, 3), (38, 24, 4))):
+        a = alt * sobe
+        if a < 2:
+            continue
+        d.polygon(((x - 3, 63), (x + 3, 63), (x + incl * sobe, 63 - a)), fill=130)
+        d.line((x, 62, x + incl * sobe, 64 - a), fill=235, width=1)
+        d.point((x + incl * sobe, 63 - a), fill=255)
+        d.line((x, 63 - a * .45, x + (5 if i % 2 else -5), 63 - a * .65), fill=190, width=1)
+    for i in range(10):
+        y = 60 - ((t * 50 + i * 13) % 56)
+        d.point(((i * 17) % 42 + 1, y), fill=int(255 * max(0, sobe)))
+
+
+def _at_estouro(forma):
+    """clarão que abre em raios; cada naipe tem o seu desenho no meio"""
+    def f(d, t):
+        r = 4 + 18 * min(1.0, t * 1.6)
+        v = int(255 * (1 - max(0, t - .55) * 2.1))
+        if v <= 0:
+            return
+        for i in range(8):
+            a = i * math.tau / 8 + forma * .2 + t
+            d.line((24 + math.cos(a) * r * .55, 24 + math.sin(a) * r * .55, 24 + math.cos(a) * r, 24 + math.sin(a) * r), fill=int(v * .7), width=2)
+        q = 9 * (1 - max(0, t - .7) * 3)
+        if q <= 1:
+            return
+        if forma == 0:    # chama
+            d.polygon(((24 - q * .8, 24 + q * .7), (24 - q * .3, 24 - q * .2), (24, 24 - q * 1.3), (24 + q * .3, 24 - q * .2), (24 + q * .8, 24 + q * .7)), fill=v)
+        elif forma == 1:  # floco
+            for i in range(3):
+                a = i * math.pi / 3
+                d.line((24 - math.cos(a) * q, 24 - math.sin(a) * q, 24 + math.cos(a) * q, 24 + math.sin(a) * q), fill=v, width=2)
+        elif forma == 2:  # sol
+            d.ellipse((24 - q * .55, 24 - q * .55, 24 + q * .55, 24 + q * .55), fill=v)
+        elif forma == 3:  # lua
+            d.ellipse((24 - q * .8, 24 - q * .8, 24 + q * .8, 24 + q * .8), fill=v)
+            d.ellipse((24 - q * .2, 24 - q, 24 + q * 1.2, 24 + q * .4), fill=0)
+        else:             # folha em cruz
+            d.rectangle((24 - q * .25, 24 - q * .9, 24 + q * .25, 24 + q * .9), fill=v)
+            d.rectangle((24 - q * .9, 24 - q * .25, 24 + q * .9, 24 + q * .25), fill=v)
+    return f
+
+
+def _at_alma(d, t):
+    v = int(255 * (1 - max(0, t - .6) * 2.4))
+    r = 3 + 17 * t
+    d.ellipse((24 - r, 24 - r, 24 + r, 24 + r), outline=int(v * .6), width=2)
+    for i in range(7):
+        a = i * math.tau / 7 - t * 2
+        x, y = 24 + math.cos(a) * r, 24 + math.sin(a) * r - t * 8
+        d.polygon(((x - 2, y), (x, y - 6), (x + 2, y)), fill=v)
+        d.ellipse((x - 2, y - 2, x + 2, y + 2), fill=v)
+
+
+def _at_face(qual):
+    """o rosto que aparece e cresce: riso em arco, choro com lágrimas, fúria de sobrancelha caída"""
+    def f(d, t):
+        v = int(255 * (1 - max(0, t - .65) * 2.7))
+        if v <= 0:
+            return
+        k = .55 + .45 * min(1.0, t * 2.2)
+        P = lambda x, y: (24 + x * k, 24 + y * k)
+        d.polygon([P(-15, -18), P(15, -18), P(17, -2), P(10, 14), P(0, 21), P(-10, 14), P(-17, -2)], fill=int(v * .55), outline=v)
+        for l in (-1, 1):
+            if qual == 2:
+                d.polygon([P(l * 3, -3), P(l * 11, -9), P(l * 9, -2)], fill=0)
+                d.line([P(l * 2, -5), P(l * 13, -14)], fill=v, width=3)
+            elif qual == 1:
+                d.ellipse([*P(min(l * 3, l * 11), -9), *P(max(l * 3, l * 11), -3)], fill=0)
+                d.line([P(l * 2, -13), P(l * 12, -9)], fill=v, width=2)
+                y = -1 + 14 * ((t * 2 + (l + 1) * .2) % 1)
+                d.ellipse([*P(l * 7 - 2, y), *P(l * 7 + 2, y + 4)], fill=v)
+            else:
+                d.arc([*P(min(l * 2, l * 12), -12), *P(max(l * 2, l * 12), -1)], 200, 340, fill=0, width=3)
+        if qual == 0:
+            d.chord([*P(-10, -2), *P(10, 14)], 10, 170, fill=0)
+        elif qual == 1:
+            d.arc([*P(-8, 7), *P(8, 19)], 200, 340, fill=0, width=3)
+        else:
+            d.polygon([P(-9, 7), P(9, 7), P(6, 15), P(-6, 15)], fill=0)
+            for x in (-4, 3):
+                d.polygon([P(x, 7), P(x + 2, 11), P(x + 4, 7)], fill=v)
+    return f
+
+
+def _at_cruz(nome, quadros, lado, T, dura):
+    _bx(nome, quadros, (T, T), dura, _gd_cruz(lado, T))
+
+
+_at_cruz("at_prega", _at_tela(9, 48, 48, _at_alfinetes(3), AT_PRAGA), 20, 48, 10)
+_at_cruz("at_aperta", _at_tela(12, 48, 48, _at_alfinetes(9, True), AT_PRAGA), 34, 48, 14)
+_at_cruz("at_notas", _at_tela(12, 48, 48, _at_notas, AT_SOM), 24, 48, 16)
+_at_cruz("at_alma_bate", _at_tela(10, 48, 48, _at_alma, AT_ALMA), 30, 48, 11)
+for _i in range(5):
+    _at_cruz(f"at_naipe_{_i}", _at_tela(10, 48, 48, _at_estouro(_i), AT_NAIPES[_i]), 28, 48, 12)
+for _i, (_n, _p) in enumerate((("riso", AT_NAIPES[2]), ("choro", AT_NAIPES[1]), ("furia", AT_NAIPES[0]))):
+    _at_cruz(f"at_face_{_n}", _at_tela(12, 48, 48, _at_face(_i), _p), 26, 48, 16)
+_bx("at_disco", _at_tela(16, 64, 64, _at_disco, AT_AREIA), (64, 64), 22, [plano("a", 32, 64, y=.5, pai="raiz")])
+_bx("at_palco", [pinta(np.asarray(q.convert("L")) / 255 * (np.asarray(q)[..., 3] > 0), AT_SOM) for q in _at_tela(9, 64, 64, _at_palco, AT_SOM)[:-1]], (64, 64), 122,
+    [plano("a", 32, 64, y=.4, pai="raiz")], laco=10)
+_bx("at_espinhos", _at_tela(11, 44, 64, _at_espinhos, AT_FLOR), (44, 64), 18, [pe(f"p{i}", 22, 32, 44, 64, i * 60, (0, 0, 0)) for i in range(3)])
+
+# as formas de ataque (caixas), a bailarina e o fantasma que ficam, e o que voa
+for _h in ("tempo", "maldicao", "musica", "vida", "destino", "almas", "mascara"):
+    EFEITOS[f"at_forma_{_h}"] = dict(m3d=(ART.carrega(_h).ataque, "ataca", 256), dura=18)
+EFEITOS["at_bailarina"] = dict(m3d=(ART.carrega("musica").dancarina, "danca", 256), dura=124)
+EFEITOS["at_fantasma"] = dict(m3d=(ART.carrega("almas").cacador, "caca", 256), dura=124)
+_AT_TIROS = {"tempo": ("tempo", "tiro"), "maldicao": ("maldicao", "tiro"), "musica": ("musica", "tiro"), "vida": ("vida", "tiro"), "almas": ("almas", "tiro"),
+             **{f"carta{i}": ("destino", f"tiro_{i}") for i in range(5)}, **{f"face{i}": ("mascara", f"tiro_{i}") for i in range(3)}}
+for _n, (_h, _f) in _AT_TIROS.items():
+    VOO[f"at_{_n}"] = (24, 0, 0)
+    EFEITOS[f"tiro_at_{_n}"] = dict(m3d=(getattr(ART.carrega(_h), _f), "voa", 128), dura=int(46 / 24 * 20) + 3, longo=True, voo=24)
+# ================ FIM: artefatos de história (at_) ================
+
+
 def main():
     lp_gera()
     TEX.mkdir(parents=True, exist_ok=True)

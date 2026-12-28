@@ -62,6 +62,10 @@ MATERIAL_ARMADURA = {
     "bruxa_pantano": [],                       # pano
     "vidraca": [],                             # pano e pedra; o vidro é o próprio brilho
     "viuva_lua": [PRATA],                      # beiras de prata
+    # trajes de mago: só o fio de ouro e a prata dos fechos viram metal; o pano fica fosco
+    "mago_astronomo": [OURO, PRATA], "mago_astronomo_f": [OURO],
+    "mago_viajante": [PRATA], "mago_viajante_f": [PRATA],
+    "mago_arquimago": [OURO], "mago_arquimago_f": [OURO],
     # cortes femininos da Rainha: o vestido é pano claro (nunca metal); o cristal é liso
     "rainha_lua_f": [("gelo", 0, 40)],
     "rainha_lua_cristal_f": [("gelo", 0, 40)],
@@ -392,6 +396,9 @@ def aplica():
             mer = le_mer(base, cor.size) or (emprestado and emprestado.copy()) or Image.new("RGB", cor.size, (0, 0, 255))
             if grupo == "armaduras":
                 nome = p.stem[:-5]
+                # o MER gravado pode ser de um desenho anterior da peça: o verde dele não vale, só o do passe de agora
+                vr, _, vb = mer.convert("RGB").split()
+                mer = Image.merge("RGB", (vr, Image.new("L", cor.size, 0), vb))
                 desenho = re.sub(r"(_[23])?(_f)?$", "", nome)
                 if desenho not in MATERIAL_ARMADURA:
                     raise SystemExit(f"brilho: a armadura {nome} tem brilho e não tem material em MATERIAL_ARMADURA")
@@ -418,6 +425,10 @@ def aplica():
     return feitas
 
 
+# peças que no desenho aprovado não têm luz nenhuma em repouso (o brilho delas só vem no golpe)
+APAGADAS = {"mascara_luz"}
+
+
 def confere(feitas):
     """a regra, medida nos arquivos gravados: a base emite em todo pixel que o passe desenha sobre ela, e em nenhum
     outro. Devolve {armadura: (pixels do brilho, deles emitindo na base, pixels fora emitindo)}"""
@@ -433,7 +444,7 @@ def confere(feitas):
         emitem = sum(1 for i, m in enumerate(mascara) if m and alfa[i] and verde[i])
         fora = sum(1 for i, m in enumerate(mascara) if not m and verde[i])
         # o Experimento herda o verde que a base de origem já tinha (aprovado assim no jogo)
-        if emitem != debaixo or not emitem or (fora and grupo != "experimento"):
+        if emitem != debaixo or (not emitem) != (p.stem in APAGADAS) or (fora and grupo != "experimento"):
             raise SystemExit(f"brilho: {rel_de(base)}: {emitem}/{debaixo} do brilho emitem, {fora} fora")
         if grupo == "armaduras":
             tabela[p.stem[:-5]] = (debaixo, emitem, fora)

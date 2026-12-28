@@ -4,6 +4,7 @@
 // 3 passos" de cada posto de Missões, mas qualquer código pode registerChain() e usar
 // startChain()/tryTalkAdvance()/tryCollectTurnIn() — os ganchos de "kill" e "reach" já
 // avançam sozinhos (startChains() liga no killHooks global e numa checagem periódica).
+import { entregaDoLugar } from "../magia/artefatos_dados";
 import { Dimension, Entity, ItemStack, Player, Vector3, system, world } from "@minecraft/server";
 import { getData, markDirty } from "../core/data";
 import { distXZ, isOverworld, log, msg, rand } from "../core/util";
@@ -143,6 +144,17 @@ function give(p: Player, it: ItemStack) {
   if (left) p.dimension.spawnItem(left, p.location);
 }
 
+/** a Caixinha espera quem terminar uma missão do povo feérico */
+const ajudouFeericos = (def: ChainDef) => [def.rewardRep ?? []].flat().some((r) => r.race === "feerico");
+// quem já tinha terminado antes da caixinha existir a recebe ao entrar
+world.afterEvents.playerSpawn.subscribe((ev) => {
+  if (!ev.initialSpawn) return;
+  const p = ev.player;
+  system.runTimeout(() => {
+    if (p.isValid && Object.entries(chainsOf(p)).some(([id, st]) => st.done && CHAINS.has(id) && ajudouFeericos(CHAINS.get(id)!))) entregaDoLugar(p, "vila_feerico");
+  }, 200);
+});
+
 function completeChain(p: Player, id: string, def: ChainDef) {
   const st = chainsOf(p);
   st[id].done = true;
@@ -157,6 +169,7 @@ function completeChain(p: Player, id: string, def: ChainDef) {
   }
   const reps = Array.isArray(def.rewardRep) ? def.rewardRep : def.rewardRep ? [def.rewardRep] : [];
   for (const r of reps) addChainRep(p, r.race, r.amount);
+  if (ajudouFeericos(def)) entregaDoLugar(p, "vila_feerico");
   msg(p, `§a✔ Cadeia concluída: §f${def.title}§7! §a+${def.rewardXp} XP`);
   // o fim é ouvido numa conversa, nunca numa janela no meio da luta (quests/vila_conversa.ts)
   if (def.lugar) return;
@@ -184,6 +197,13 @@ function advanceCounted(p: Player, id: string, def: ChainDef, amount = 1) {
   s.have = Math.min(need, s.have + amount);
   if (s.have >= need) nextStep(p, id, def);
   else markDirty(p);
+}
+
+/** avança um passo que a própria missão controla (quests/passaro_missao.ts) */
+export function passoAdiante(p: Player, id: string) {
+  const s = chainState(p, id);
+  const def = CHAINS.get(id);
+  if (def && s && !s.done) nextStep(p, id, def);
 }
 
 /** missões ativas cujo passo atual é falar com este NPC. Sem npcRace, vale só o povo que pediu a missão */

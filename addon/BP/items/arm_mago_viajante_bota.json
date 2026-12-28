@@ -1,0 +1,47 @@
+{
+ "format_version": "1.21.60",
+ "minecraft:item": {
+  "description": {
+   "identifier": "fendas:arm_mago_viajante_bota",
+   "menu_category": {
+    "category": "equipment",
+    "group": "minecraft:itemGroup.name.boots"
+   }
+  },
+  "components": {
+   "minecraft:icon": "fendas_arm_mago_viajante_bota",
+   "minecraft:display_name": {
+    "value": "Botas do Viajante"
+   },
+   "minecraft:max_stack_size": 1,
+   "minecraft:rarity": "rare",
+   "minecraft:wearable": {
+    "slot": "slot.armor.feet",
+    "protection": 1
+   },
+   "minecraft:durability": {
+    "max_durability": 182
+   },
+   "minecraft:enchantable": {
+    "slot": "armor_feet",
+    "value": 12
+   },
+   "minecraft:repairable": {
+    "repair_items": [
+     {
+      "items": [
+       "minecraft:purple_wool"
+      ],
+      "repair_amount": 182
+     },
+     {
+      "items": [
+       "minecraft:leather"
+      ],
+      "repair_amount": 60
+     }
+    ]
+   }
+  }
+ }
+}

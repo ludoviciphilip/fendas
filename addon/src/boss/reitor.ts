@@ -4,6 +4,7 @@
  * de longe em que ponto a luta está. Golpes em boss/reitor_golpes.ts, medidas em boss/reitor_pontas.ts.
  * Nada é gravado: depois de um reinício o que sobrou é varrido e a próxima tentativa é com vida cheia.
  */
+import { entregaDoLugar } from "../magia/artefatos_dados";
 import { Entity, ItemStack, Player, Vector3, system, world } from "@minecraft/server";
 import { CONQUISTA } from "../build/fontes";
 import { depoisDasBarreiras, getMarks } from "../combat/combat";
@@ -13,6 +14,7 @@ import { saveData } from "../core/data";
 import { add, dealDamage, distXZ, golpeAgora, hashStr, health, living, log, msg, mul, now, rand, rng, showTitle, sound, up, vidaNoGolpe } from "../core/util";
 import { apaga as tiraDesenho } from "../core/vfx";
 import { premioDoChefe } from "../magia/supremas";
+import { premioDoReitor } from "../realm/trajes";
 import { leva } from "../magia/vfx_segue";
 import { spawnMob } from "../realm/mobs";
 import { TAG_GUARDA, academias, alaEmLuta, pontoNoMundo } from "../world/academia";
@@ -328,6 +330,8 @@ function premia(L: Luta) {
     }
     msg(p, "§6A §eCera que Não Esfria§6 ficou na sua mão.");
     if (CONQUISTA.ligada) premioDoChefe(p, "reitor");
+    entregaDoLugar(p, "reitor");
+    premioDoReitor(p);
     saveData(p);
     anota("premio:" + p.id);
   }
@@ -745,17 +749,17 @@ function passo(L: Luta) {
     if (t - L.caiu >= REGRAS.morre) acaba(L, true);
     return;
   }
-  if (!L.e.isValid || !living(L.e)) return acaba(L, false); // tirado do mundo por fora da luta
+  if (!L.e.isValid || !living(L.e)) return void (log("reitor: sumiu ou morreu por fora da luta"), acaba(L, false)); // tirado do mundo por fora da luta
   L.gente = daArena(L.sitio, L.dimensao);
   if (!L.gente.length) {
     L.pergunta = undefined;
     L.vazioDesde ??= t;
-    if (t - L.vazioDesde >= REGRAS.abandono) acaba(L, false);
+    if (t - L.vazioDesde >= REGRAS.abandono) log("reitor: ninguém de pé na arena por", t - L.vazioDesde, "ticks"), acaba(L, false);
     return;
   }
   L.vazioDesde = undefined;
   for (const p of L.gente) L.participantes.add(p.id);
-  if (t - L.ultimoDano >= REGRAS.parada) return acaba(L, false);
+  if (t - L.ultimoDano >= REGRAS.parada) return void (log("reitor: luta parada"), acaba(L, false));
   if (L.gente.length > L.grupo && L.grupo < 6) {
     const n = Math.min(6, L.gente.length);
     ajusta(L.e, L.grupo, n);

@@ -16,6 +16,7 @@ import { PLANTAS } from "../world/casas_bruxa_dados";
 import { rumoDe } from "./rumo";
 import { IdCasa, Sitio, TAG_CASA, casasProntas, pontoNoMundo, poeFalando } from "../world/casas_bruxa";
 import { CHAINS, chainState, registerChain, startChain, tryCollectTurnIn } from "./chains";
+import { conversaTrinco, startPassaroMissao, topicoTrinco } from "./passaro_missao";
 
 export const PENA = "fendas:pena_celeste";
 /** quantas compras por vida a Vó Candeia faz por dia, com cada jogador */
@@ -298,8 +299,15 @@ export async function falaComBruxa(p: Player, s: Sitio, mostra?: Mostra): Promis
       const entrega = st && !st.done && step.type === "collect" && countItem(p, step.item!) >= (step.need ?? 1);
       const assunto = st?.done ? undefined : !st ? "Precisa de alguma coisa?" : entrega ? `Entregar (${step.need})` : "Sobre o pedido";
       const licao = CONQUISTA.ligada ? [VOZES[s.casa.id].botao] : [];
-      const r = await m(fala, ["Ver o que você tem", ...(assunto ? [assunto] : []), ...licao, "§7Até mais"]);
+      const corvo = s.casa.id === "torta" ? topicoTrinco(p) : undefined;
+      const r = await m(fala, ["Ver o que você tem", ...(assunto ? [assunto] : []), ...licao, ...(corvo ? [corvo] : []), "§7Até mais"]);
       if (r < 0 || !p.isValid) return;
+      if (corvo && r === 1 + (assunto ? 1 : 0) + licao.length) {
+        const volta = await conversaTrinco(p, m, pontoNoMundo(s.center, PLANTAS[s.casa.id].entrada));
+        if (volta === undefined) return;
+        fala = volta;
+        continue;
+      }
       if (licao.length && r === (assunto ? 2 : 1)) {
         if (await conversaLicoes(p, m, () => licoesEm(p, [DESTINO[s.casa.id]]), comRumor(p, s.casa.id), lugarDaLicao(s))) return;
         continue;
@@ -329,6 +337,7 @@ export async function falaComBruxa(p: Player, s: Sitio, mostra?: Mostra): Promis
 }
 
 export function startBruxas() {
+  startPassaroMissao();
   world.beforeEvents.playerInteractWithEntity.subscribe((ev) => {
     const tag = ev.target.getTags().find((t) => t.startsWith(TAG_CASA));
     if (!tag) return;

@@ -7,11 +7,16 @@ import { getData, markDirty } from "../core/data";
 import { log, msg } from "../core/util";
 
 export type ElementoArtefato = "fogo" | "gelo" | "raio" | "sombra" | "arcano";
+/** os de história (0.15.53): golpes próprios (artefatos_historia.ts) e conquistados explorando, nunca vendidos */
+export type Historia = "tempo" | "maldicao" | "musica" | "vida" | "destino" | "almas" | "mascara";
 export interface Artefato {
   id: string;
-  /** valor de `fendas:artefato` no jogador (0 = nenhum) */
+  /** número do artefato em `fendas:artefato` (0 = nenhum; o movimento vai somado, de 16 em 16) */
   n: number;
-  el: ElementoArtefato;
+  el: ElementoArtefato | "luz";
+  historia?: Historia;
+  /** onde se conquista (premioDoLugar) */
+  lugar?: string;
   nome: string;
   /** chefe de elemento parecido: entrega um na primeira vitória. A Centelha não tem */
   chefe?: string;
@@ -30,6 +35,13 @@ export const ARTEFATOS: Artefato[] = [
   { id: "fendas:artefato_raio", n: 3, el: "raio", nome: "Coração do Trovão", chefe: "zefira", chefeNome: "Zéfira", lore: "Bate fora do peito, no compasso dos trovões." },
   { id: "fendas:artefato_sombra", n: 4, el: "sombra", nome: "Olho do Abismo", chefe: "cleriga_corrompida", chefeNome: "Clériga Corrompida", lore: "Ele pisca quando você não está olhando." },
   { id: CENTELHA, n: 5, el: "arcano", nome: "Centelha do Aprendiz", preco: 6, lore: "Todo mestre guarda a sua numa gaveta." },
+  { id: "fendas:artefato_tempo", n: 6, el: "arcano", historia: "tempo", lugar: "reitor", nome: "A Hora Que Faltou", lore: "Caiu no meio de um minuto, e o minuto não acaba." },
+  { id: "fendas:artefato_maldicao", n: 7, el: "sombra", historia: "maldicao", lugar: "tres_irmas", nome: "Boneco das Mágoas", lore: "Costurado com o que ninguém quis perdoar." },
+  { id: "fendas:artefato_musica", n: 8, el: "arcano", historia: "musica", lugar: "vila_feerico", nome: "Caixinha da Última Valsa", lore: "Ela dança para uma plateia que virou estrela." },
+  { id: "fendas:artefato_vida", n: 9, el: "luz", historia: "vida", lugar: "circulo_druida", nome: "Botão da Primeira Manhã", lore: "Guarda a primavera até o céu voltar." },
+  { id: "fendas:artefato_destino", n: 10, el: "arcano", historia: "destino", lugar: "torre", nome: "As Cinco Sinas", lore: "Caíram as estrelas, e alguém as embaralhou." },
+  { id: "fendas:artefato_almas", n: 11, el: "sombra", historia: "almas", lugar: "cripta_afundada", nome: "Lanterna da Alma Só", lore: "Ela chora baixinho, para não acordar ninguém." },
+  { id: "fendas:artefato_mascara", n: 12, el: "sombra", historia: "mascara", lugar: "castelo", nome: "Rosto do Último Ato", lore: "Partiu quando o céu parou de aplaudir." },
 ];
 export const artefatoDe = (id: string | undefined) => ARTEFATOS.find((a) => a.id === id);
 
@@ -38,7 +50,8 @@ export function makeArtefato(id: string): ItemStack | undefined {
   try {
     const it = new ItemStack(id, 1);
     // o jogo aceita até 50 letras por linha
-    it.setLore(id === CENTELHA ? ["§7Vai na mão secundária.", "§7Pede cajado, varinha ou selo na principal.", "§7Cada golpe gasta 2 de mana."] : ["§7Vai na mão secundária.", "§7Pede cajado ou varinha na principal.", "§7Golpe: 3 de mana de longe, 5 de perto.", "§7Agachar + golpe: ataque forte, 35 de mana."]);
+    const a = artefatoDe(id);
+    it.setLore(a?.historia ? [`§8${a.lore}`, "§7Vai na mão secundária.", "§7Pede cajado ou varinha na principal.", "§7Agachar + golpe: ataque forte."] : id === CENTELHA ? ["§7Vai na mão secundária.", "§7Pede cajado, varinha ou selo na principal.", "§7Cada golpe gasta 2 de mana."] : ["§7Vai na mão secundária.", "§7Pede cajado ou varinha na principal.", "§7Golpe: 3 de mana de longe, 5 de perto.", "§7Agachar + golpe: ataque forte, 35 de mana."]);
     return it;
   } catch (e) {
     log("artefato sem item", id, String(e));
@@ -46,6 +59,25 @@ export function makeArtefato(id: string): ItemStack | undefined {
   }
 }
 
+/** onde cada um espera: o primeiro que a pessoa vencer ou abrir ali entrega o seu, uma vez; nunca se compra */
+export function premioDoLugar(p: Player, lugar: string): ItemStack | undefined {
+  const a = ARTEFATOS.find((x) => x.lugar === lugar);
+  if (!a || getData(p).especiais?.includes(a.id)) return undefined;
+  const it = makeArtefato(a.id);
+  if (!it) return undefined;
+  (getData(p).especiais ??= []).push(a.id);
+  markDirty(p);
+  msg(p, `§6Artefato: §f${a.nome}§7. §o${a.lore}`);
+  return it;
+}
+/** o mesmo, já na mochila (ou aos pés); para quem abre um baú */
+export function entregaDoLugar(p: Player, lugar: string): boolean {
+  const it = premioDoLugar(p, lugar);
+  if (!it) return false;
+  const sobra = p.getComponent("minecraft:inventory")?.container?.addItem(it);
+  if (sobra) p.dimension.spawnItem(sobra, p.location);
+  return true;
+}
 /** primeira vitória contra o chefe do elemento: um por pessoa (os seguintes se compram) */
 export function premioDoArtefato(p: Player, chefe: string): ItemStack | undefined {
   const a = ARTEFATOS.find((x) => x.chefe === chefe);

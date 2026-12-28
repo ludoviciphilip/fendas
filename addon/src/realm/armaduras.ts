@@ -48,6 +48,9 @@ export const HABILIDADE: Record<string, { nome: string; desc: string; lore: stri
   vidraca: { nome: "Estilhaço", desc: "Quando uma barreira sua quebra, os cacos ferem quem está em volta.", lore: "O vitral contava uma história. Sobraram os pedaços que cortam." },
   bruxa_pantano: { nome: "Herança Maldita", desc: "Quando um inimigo amaldiçoado por você morre, a maldição passa para outro que esteja perto.", lore: "No pântano nada se perde. Só muda de dono." },
   coracao_bosque: { nome: "Enraizar", desc: "Parado, você cria raízes: a vida volta aos poucos, e um golpe de tempos em tempos não desfaz a sua magia.", lore: "Plantaram nele a última semente. Ele ainda não sabe de quê." },
+  mago_astronomo: { nome: "Lua Amiga", desc: "As magias favorecidas pela lua da noite gastam um pouco menos de mana. O desconto total tem o mesmo limite de sempre.", lore: "Quem veste passa a olhar para cima antes de falar." },
+  mago_viajante: { nome: "Pé na Estrada", desc: "Fora de luta a mana volta mais depressa, e a investida e o deslize gastam menos fôlego.", lore: "Remendado tantas vezes que já não sobrou pano da primeira viagem." },
+  mago_arquimago: { nome: "Mente Descansada", desc: "Depois de descansar (dormindo, ou um tempo em paz perto de uma cama ou no Santuário), a primeira magia sai bem mais rápida.", lore: "A corte já não se reúne. O traje continua pronto." },
   pele_estacoes: { nome: "Roda do Ano", desc: "Cada magia de um tipo diferente da anterior sai mais forte, até quatro seguidas. Repetir recomeça.", lore: "Troca de pele quatro vezes por ano, e nunca devolve a antiga." },
 };
 
@@ -134,7 +137,7 @@ export function atualiza(p: Player) {
   const um = v.peca.elmo;
   if (um && HABILIDADE[um] && PECAS.every((q) => v.peca[q] === um)) v.completo = um;
   if (v.completo && v.completo !== (vestes.get(p.id)?.completo ?? "")) {
-    if (vestes.has(p.id)) msg(p, `§6${CONJUNTOS[um!].nome}: §e${HABILIDADE[um!].nome}§r§7. ${HABILIDADE[um!].desc}`);
+    if (vestes.has(p.id)) msg(p, `§6${CONJUNTOS[um!].nome}: §e${HABILIDADE[um!].nome}§r§7. ${HABILIDADE[um!].desc}${CONJUNTOS[um!].roupa ? `\n§7§o${HABILIDADE[um!].lore}` : ""}`);
   }
   if (v.completo !== vestes.get(p.id)?.completo) calor.delete(p.id);
   vestes.set(p.id, v);

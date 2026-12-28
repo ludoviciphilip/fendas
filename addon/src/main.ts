@@ -89,6 +89,7 @@ import { invocaAndarilho, startAndarilho } from "./quests/andarilho";
 import { startMagos } from "./world/magos";
 import { startPlacement } from "./world/placement";
 import { ferreiro, kitArmaduras, startArmaduras } from "./realm/armaduras";
+import { startTrajes } from "./realm/trajes";
 import "./magia/lua_viuva";
 import "./magia/rainha_lua";
 import "./magia/lua_ceu";
@@ -374,7 +375,7 @@ system.beforeEvents.startup.subscribe((ev) => {
   cr.registerCommand(
     {
       name: "fendas:familiarteste",
-      description: "Põe um familiar selvagem na sua frente: lobo, lume, vigia ou gralha (admin, teste)",
+      description: "Põe um familiar selvagem na sua frente: lobo, lume, vigia, gralha ou passaro (admin, teste)",
       permissionLevel: CommandPermissionLevel.GameDirectors,
       cheatsRequired: false,
       mandatoryParameters: [{ name: "nome", type: CustomCommandParamType.String }],
@@ -1029,6 +1030,7 @@ function start() {
   startLockOn();
   startLights();
   startArmaduras();
+  startTrajes();
   startSustento();
   startPocoes();
   startEncantador();

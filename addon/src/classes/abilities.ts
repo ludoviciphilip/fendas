@@ -910,7 +910,8 @@ def({
         const a = Math.random() * Math.PI * 2;
         const r = Math.sqrt(Math.random()) * 4;
         // um sim, um não, num inimigo: a suprema não pode errar todos num alvo sozinho
-        const perto = k % 2 ? [] : enemiesNear(dim, c, 4.5, p).sort((a, b) => Number(condutor(b)) - Number(condutor(a)));
+        // cada raio empurra: procura mais longe que a área, para não perder quem já estava apanhando
+        const perto = k % 2 ? [] : enemiesNear(dim, c, 7.5, p).sort((a, b) => Number(condutor(b)) - Number(condutor(a)));
         const at = perto.length ? { ...perto[(k / 2) % perto.length].location } : { x: c.x + Math.cos(a) * r, y: c.y, z: c.z + Math.sin(a) * r };
         solto(dim, "relampago", at, 1.8);
         solto(dim, "mg_choque", at, 1.4);

@@ -1,5 +1,6 @@
 // Diário em constelação (scripts/ui_diario.py). Cada aba tem até sete estrelas; a anotação aparece na página da direita.
 // O texto é do personagem: o que viu, ouviu ou acha. A instrução direta fica a um clique, em "O que eu sei".
+import { ARTEFATOS } from "../magia/artefatos_dados";
 import { Player } from "@minecraft/server";
 import { ActionFormData } from "@minecraft/server-ui";
 import { getData } from "../core/data";
@@ -89,15 +90,32 @@ function ceu(p: Player): Aba {
     }),
   };
 }
+/** uma estrela só, com um boato por artefato de história que a pessoa ainda não tem */
+const BOATOS_ARTEFATO: Record<string, string> = {
+  reitor: "No observatório, um relógio perdeu uma hora e nunca achou.",
+  tres_irmas: "Junto às três pedras, alguém costura de noite.",
+  vila_feerico: "O povo da clareira guarda uma música para quem os ajuda.",
+  circulo_druida: "Na árvore das quatro estações, um botão ainda não abriu.",
+  torre: "Quem contava estrelas numa torre também lia a sorte.",
+  cripta_afundada: "No fundo da água que reza, uma luz chora.",
+  castelo: "Num salão caído, a festa acabou e alguém largou o rosto.",
+};
+function coisasQueFlutuam(p: Player): Estrela[] {
+  const tem = getData(p).especiais ?? [];
+  const faltam = ARTEFATOS.filter((a) => a.lugar && !tem.includes(a.id));
+  if (!faltam.length) return [];
+  return [{ nome: "Coisas que flutuam", luz: "acesa", figura: "doc2", texto: faltam.map((a) => BOATOS_ARTEFATO[a.lugar!]).join("\n\n") }];
+}
 function estrada(p: Player): Aba {
   const h = paginaHistoria(p);
-  const e = [...notasAndarilho(p), ...encontrosDe(p)].slice(0, ESTRELAS - (h ? 1 : 0));
+  const flutua = coisasQueFlutuam(p);
+  const e = [...notasAndarilho(p), ...encontrosDe(p)].slice(0, ESTRELAS - (h ? 1 : 0) - flutua.length);
   const hist: Estrela[] = h ? [{ id: h.id, nome: h.nome, luz: h.id ? "nova" : "acesa", figura: "dob1", texto: h.texto, sei: h.sei }] : [];
   return {
     nome: "Gente da estrada",
     estrelas: e.length || h
-      ? hist.concat(e.map((n): Estrela => ({ nome: n.nome, luz: n.sei ? "nova" : "acesa", figura: "doc2", texto: n.texto, sei: n.sei ? () => n.sei! : undefined })))
-      : [{ nome: "Páginas em branco", luz: "acesa", figura: "doc2", texto: "Dizem que a estrada, longe das vilas, tem mais gente do que parece. Gente com pressa, gente perdida e gente que perdeu alguma coisa." }],
+      ? hist.concat(flutua, e.map((n): Estrela => ({ nome: n.nome, luz: n.sei ? "nova" : "acesa", figura: "doc2", texto: n.texto, sei: n.sei ? () => n.sei! : undefined })))
+      : [...flutua, { nome: "Páginas em branco", luz: "acesa", figura: "doc2", texto: "Dizem que a estrada, longe das vilas, tem mais gente do que parece. Gente com pressa, gente perdida e gente que perdeu alguma coisa." }],
   };
 }
 function sonhos(p: Player): Aba {

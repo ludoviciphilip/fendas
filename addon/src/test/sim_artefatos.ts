@@ -19,7 +19,7 @@ async function run() {
       eq().setEquipment(EquipmentSlot.Offhand, outra ? new ItemStack(outra, 1) : undefined);
     };
     const cajado = "fendas:cajado_aprendiz";
-    const arte = (el: ElementoArtefato) => `fendas:artefato_${el}`;
+    const arte = (el: ElementoArtefato | "luz") => `fendas:artefato_${el}`;
     const olhaFrente = () => T.olha({ x: C.x, y: C.y + 1.6, z: C.z + 12 });
     /** jogador no lugar, fôlego cheio, 50 de mana parada e sem esperar o ritmo nem o descanso */
     const pronto = async (el?: ElementoArtefato, mao: string | undefined = cajado) => {
@@ -87,7 +87,7 @@ async function run() {
       const gasto = maxSt(getData(p)) - getRT(p).st;
       const v1 = peca();
       await wait(27);
-      check("o tiro mexe o artefato e depois ele volta ao repouso", v1 % 6 === 1 && v1 >= 6 && peca() === 1, `${v1} -> ${peca()}`);
+      check("o tiro mexe o artefato e depois ele volta ao repouso", v1 % 16 === 1 && v1 >= 16 && peca() === 1, `${v1} -> ${peca()}`);
       check("projétil fere de longe", perdeu(a) > 0, `${perdeu(a)}`);
       check("projétil acerta só um", perdeu(b) === 0, `${perdeu(b)}`);
       check("projétil gasta fôlego", gasto > 0, `${gasto}`);
@@ -111,7 +111,7 @@ async function run() {
       const g1 = peca();
       await wait(17);
       await clica(3);
-      check("o golpe seguinte usa o outro par e recomeça", g1 >= 6 && peca() >= 6 && peca() !== g1, `${g1} -> ${peca()}`);
+      check("o golpe seguinte usa o outro par e recomeça", g1 >= 16 && peca() >= 16 && peca() !== g1, `${g1} -> ${peca()}`);
 
       // ---- sem mana o golpe sai fraco ----
       await pronto("gelo");
@@ -152,8 +152,8 @@ async function run() {
       check("olhando um bloco, sem inimigo, não dispara", getRT(p).st >= maxSt(getData(p)), `${getRT(p).st}`);
 
       // ---- ataque forte: Agachar + golpe ----
-      for (const x of ARTEFATOS.filter((q) => q.id !== CENTELHA)) {
-        await pronto(x.el);
+      for (const x of ARTEFATOS.filter((q) => q.id !== CENTELHA && !q.historia)) {
+        await pronto(x.el as ElementoArtefato);
         const alvo = await poeAlvo(0, 10);
         const junto = await poeAlvo(1.6, 10);
         const solto = await poeAlvo(0, 3);
@@ -166,7 +166,7 @@ async function run() {
         s.attack();
         await wait(FORTE.preparo - 3);
         const cedo = perdeu(alvo);
-        const preparando = peca() === x.n + 30;
+        const preparando = peca() === x.n + 80;
         const feridos = await T.ferido(async () => void (await wait(24)));
         p.isSneaking = false;
         check(`forte ${x.el}: tem preparo antes do dano`, cedo === 0, `${cedo}`);

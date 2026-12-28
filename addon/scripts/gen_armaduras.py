@@ -48,6 +48,18 @@ ESPECIAIS = {
     "carrilhao": (57, "Carrilhão", "do Carrilhão", MEDIA, 30, "ferro_coroado"),
     "fiandeira": (58, "Fiandeira de Cordas", "da Fiandeira de Cordas", LEVE, 30, "espinho_ancestral"),
 }
+# trajes clássicos de mago (0.15.53): roupa, com menos proteção que o ferro e sem a dureza das armaduras. Ganham-se explorando
+# (src/realm/trajes.ts), não no ferreiro. id: (número, nome, complemento das peças, o que conserta na bigorna)
+TECIDO = (2, 4, 3, 1)
+TRAJES = {
+    "mago_astronomo": (62, "Cartógrafo da Meia-Noite", "da Meia-Noite", ["fendas:pena_celeste", "minecraft:blue_wool"]),
+    "mago_viajante": (63, "Mago Viajante", "do Viajante", ["minecraft:purple_wool", "minecraft:leather"]),
+    "mago_arquimago": (64, "Arquimago da Corte", "do Arquimago", ["fendas:pena_celeste", "minecraft:purple_wool"]),
+}
+NOME_ROUPA = {"elmo": "Chapéu", "peito": "Manto", "calca": "Vestes", "bota": "Botas"}
+DUR_ROUPA = 14
+# receita do traje do Viajante, o único que se costura (P = lã roxa, C = couro): não repete nenhuma do jogo
+RECEITAS = {"elmo": [" P ", "PCP"], "peito": ["P P", "PCP", "PPP"], "calca": ["PCP", "P P", "P P"], "bota": ["C C", "P P"]}
 # cortes femininos (art/armaduras/<id>_f.py): só desenho; item, proteção e habilidade são os do conjunto. Número também nunca muda
 FEMININOS = {"rosa_negra_f": 17, "samurai_lua_f": 18, "sol_morto_f": 19, "catedral_f": 20, "inverno_f": 21, "dragao_f": 22, "cacador_f": 23,
              "pistoleiro_f": 24, "colosso_f": 25, "rei_sitiado_f": 26, "rei_sitiado_2_f": 27,
@@ -55,16 +67,18 @@ FEMININOS = {"rosa_negra_f": 17, "samurai_lua_f": 18, "sol_morto_f": 19, "catedr
              "couro_f": 29, "malha_f": 30, "ferro_f": 31, "ouro_f": 32, "diamante_f": 33, "netherite_f": 34, "cobre_f": 35,
              "viuva_lua_f": 43, "rainha_lua_f": 44, "astronomo_f": 45, "vidraca_f": 46, "bruxa_pantano_f": 47, "coracao_bosque_f": 48, "pele_estacoes_f": 49,
              "vidraca_2_f": 50, "bruxa_pantano_2_f": 51, "bruxa_pantano_3_f": 52,
-             "opera_tempestade_f": 59, "carrilhao_f": 60, "fiandeira_f": 61}
+             "opera_tempestade_f": 59, "carrilhao_f": 60, "fiandeira_f": 61,
+             "mago_astronomo_f": 65, "mago_viajante_f": 66, "mago_arquimago_f": 67}
 # outros visuais do corte masculino (<id>_2, <id>_3): também só desenho
 OUTROS = {"vidraca_2": 53, "bruxa_pantano_2": 54, "bruxa_pantano_3": 55}
 # todo desenho -> número, para os outros geradores
-NUMEROS = {**{i: v[0] for i, v in {**COMUNS, **ESPECIAIS}.items()}, **FEMININOS, **OUTROS}
+NUMEROS = {**{i: v[0] for i, v in {**COMUNS, **ESPECIAIS, **TRAJES}.items()}, **FEMININOS, **OUTROS}
 # os cortes comuns são de calça e abas curtas: cada lado acompanha a perna, com a passada inteira
 kit.SAIA_CURTA |= {f"{i}_f" for i in COMUNS}
 # graus: o máximo que a perna abre dentro de cada vestido longo ; o pano abre junto (kit.faixas)
-PASSO = {"rosa_negra_f": 15, "samurai_lua_f": 15, "sol_morto_f": 12, "catedral_f": 16, "inverno_f": 15, "dragao_f": 14, "pistoleiro_f": 15, "colosso_f": 15, "rei_sitiado_f": 13, "rei_sitiado_2_f": 14}
-CAPA_LONGA = ("sol_morto_f", "rei_sitiado_f", "rainha_lua", "opera_tempestade", "opera_tempestade_f")
+PASSO = {"rosa_negra_f": 15, "samurai_lua_f": 15, "sol_morto_f": 12, "catedral_f": 16, "inverno_f": 15, "dragao_f": 14, "pistoleiro_f": 15, "colosso_f": 15, "rei_sitiado_f": 13, "rei_sitiado_2_f": 14,
+         "mago_astronomo": 14, "mago_viajante": 14, "mago_arquimago": 14, "mago_astronomo_f": 13, "mago_viajante_f": 13, "mago_arquimago_f": 13}
+CAPA_LONGA = ("sol_morto_f", "rei_sitiado_f", "rainha_lua", "opera_tempestade", "opera_tempestade_f", "mago_astronomo")
 CURTOS = kit.SAIA_CURTA   # anda com a passada inteira
 # material: (nome, chefe que entrega, cores do ícone: escura, média, clara, brilho)
 MATERIAIS = {
@@ -91,10 +105,10 @@ def w(p, o):
     p.parent.mkdir(parents=True, exist_ok=True); p.write_text(json.dumps(o, indent=1, ensure_ascii=False) + "\n")
 
 
-def icone(geo, cor, peca):
+def icone(geo, cor, peca, giro=28):
     """a própria peça vista de frente, em 3/4, reduzida a 32x32 com contorno"""
     fundo = (255, 0, 255)
-    im = kit.previa([(geo, cor)], vistas=(28,), alto=640, inclina=12, fundo=fundo).convert("RGBA")
+    im = kit.previa([(geo, cor)], vistas=(giro,), alto=640, inclina=12, fundo=fundo).convert("RGBA")
     im.putdata([(0, 0, 0, 0) if q[:3] == fundo else q for q in im.getdata()])
     im = im.crop(im.getbbox()); k = 30 / max(im.size)
     im = im.resize((max(1, round(im.width * k)), max(1, round(im.height * k))), Image.BOX)
@@ -153,7 +167,7 @@ def saia_molang(A, passo):
 
 def main():
     pronto = lambda i: (Path(kit.__file__).with_name(i + ".py")).exists()
-    todos = {i: v[0] for i, v in {**COMUNS, **ESPECIAIS}.items() if pronto(i)}
+    todos = {i: v[0] for i, v in {**COMUNS, **ESPECIAIS, **TRAJES}.items() if pronto(i)}
     fem = {i: v for i, v in {**FEMININOS, **OUTROS}.items() if pronto(i)}   # tudo o que é só desenho
     ent_p = RP / "entity/player.entity.json"; ent = json.loads(ent_p.read_text()); D = ent["minecraft:client_entity"]["description"]
     itex_p = RP / "textures/item_texture.json"; itex = json.loads(itex_p.read_text())
@@ -173,19 +187,29 @@ def main():
             D["geometry"][f"arm_{i}_{p}"] = f"geometry.fendas.arm_{i}_{p}"; geos[p][k] = f"Geometry.arm_{i}_{p}"
             if any(br.crop((min(q["uv"][0], q["uv"][0] + q["uv_size"][0]), q["uv"][1], max(q["uv"][0], q["uv"][0] + q["uv_size"][0]), q["uv"][1] + q["uv_size"][1])).getbbox() for b in g["minecraft:geometry"][0]["bones"] for c in b.get("cubes", []) for q in c["uv"].values()): brilham[p].append(k)
             if i in fem: continue
-            ic = icone(g, cor, p)
+            ic = icone(g, cor, p, 0 if i in TRAJES and p == "elmo" else 28)
             if i in COMUNS:
                 # o do couro é .tga no jogo: a tinta só pega onde o alfa é 3 (medido no original), e o nosso é todo opaco
                 ic.save(RP / f"textures/items/{COMUNS[i][2].replace('golden', 'gold')}_{mc}.{'tga' if i == 'couro' else 'png'}")
                 continue
             ic.save(RP / f"textures/items/arm_{i}_{p}.png"); itex["texture_data"][f"fendas_arm_{i}_{p}"] = {"textures": f"textures/items/arm_{i}_{p}"}
-            _, _, compl, prot, dur, mat = ESPECIAIS[i]
+            if i in TRAJES:
+                _, _, compl, conserta = TRAJES[i]; prot, dur, raro, nome = TECIDO, DUR_ROUPA, "rare", NOME_ROUPA[p]
+                reparo = [{"items": [c], "repair_amount": DUR[p] * dur // (1 if k == 0 else 3)} for k, c in enumerate(conserta)]
+                if i == "mago_viajante":
+                    chave = {c: {"item": q} for c, q in (("P", "minecraft:purple_wool"), ("C", "minecraft:leather")) if any(c in l for l in RECEITAS[p])}
+                    w(BP / f"recipes/{i}_{p}.json", {"format_version": "1.21.60", "minecraft:recipe_shaped": {
+                        "description": {"identifier": f"fendas:{i}_{p}"}, "tags": ["crafting_table"], "pattern": RECEITAS[p], "key": chave,
+                        "unlock": [{"item": "minecraft:purple_wool"}], "result": {"item": f"fendas:arm_{i}_{p}", "count": 1}}})
+            else:
+                _, _, compl, prot, dur, mat = ESPECIAIS[i]; raro = "epic"
+                reparo = [{"items": [f"fendas:{mat}"], "repair_amount": DUR[p] * dur}, {"items": ["minecraft:diamond"], "repair_amount": DUR[p] * dur // 4}]
             w(BP / f"items/arm_{i}_{p}.json", {"format_version": "1.21.60", "minecraft:item": {
                 "description": {"identifier": f"fendas:arm_{i}_{p}", "menu_category": {"category": "equipment", "group": f"minecraft:itemGroup.name.{mc}"}},
-                "components": {"minecraft:icon": f"fendas_arm_{i}_{p}", "minecraft:display_name": {"value": f"{nome} {compl}"}, "minecraft:max_stack_size": 1, "minecraft:rarity": "epic",
+                "components": {"minecraft:icon": f"fendas_arm_{i}_{p}", "minecraft:display_name": {"value": f"{nome} {compl}"}, "minecraft:max_stack_size": 1, "minecraft:rarity": raro,
                                "minecraft:wearable": {"slot": f"slot.armor.{slot}", "protection": prot[list(PECAS).index(p)]}, "minecraft:durability": {"max_durability": DUR[p] * dur},
                                "minecraft:enchantable": {"slot": f"armor_{ {'chest': 'torso'}.get(slot, slot)}", "value": 12},
-                               "minecraft:repairable": {"repair_items": [{"items": [f"fendas:{mat}"], "repair_amount": DUR[p] * dur}, {"items": ["minecraft:diamond"], "repair_amount": DUR[p] * dur // 4}]}}}})
+                               "minecraft:repairable": {"repair_items": reparo}}}})
     # as do Minecraft: somem só no jogador, porque quem desenha é o render controller abaixo
     for i, (_, _, mc) in COMUNS.items():
         for p, (_, _, sufixo) in PECAS.items():
@@ -284,11 +308,12 @@ def main():
     # ---- tabela do jogo
     T = {i: {"n": v[0], "nome": v[1], "mc": v[2]} for i, v in COMUNS.items() if i in todos}
     T.update({i: {"n": v[0], "nome": v[1], "material": f"fendas:{v[5]}", "prot": list(v[3]), "dureza": 3 if v[3] is PESADA else 2} for i, v in ESPECIAIS.items() if i in todos})
+    T.update({i: {"n": v[0], "nome": v[1], "prot": list(TECIDO), "dureza": 0, "roupa": True} for i, v in TRAJES.items() if i in todos})
     for i, v in fem.items(): T[re.sub(r"(_[23])?(_f)?$", "", i)].setdefault("fem" if i.endswith("_f") else "masc", []).append(v)
     M = {f"fendas:{m}": {"nome": v[0], "chefe": v[1]} for m, v in MATERIAIS.items()}
     (ADDON / "src/realm/armaduras_dados.ts").write_text(
         "// Gerado por scripts/gen_armaduras.py. Não editar.\nexport type Peca = \"elmo\" | \"peito\" | \"calca\" | \"bota\";\n"
-        f"export const CONJUNTOS: Record<string, {{ n: number; nome: string; mc?: string; material?: string; prot?: number[]; dureza?: number; fem?: number[]; masc?: number[] }}> = {json.dumps(T, ensure_ascii=False, indent=2)};\n"
+        f"export const CONJUNTOS: Record<string, {{ n: number; nome: string; mc?: string; material?: string; prot?: number[]; dureza?: number; roupa?: boolean; fem?: number[]; masc?: number[] }}> = {json.dumps(T, ensure_ascii=False, indent=2)};\n"
         f"/** números de fendas:arm_calca com saia até o chão, e os clipes que têm versão de passo curto (<nome>_saia) */\nexport const SAIAS_LONGAS = new Set<number>({json.dumps(longos)});\n"
         f"export const CLIPES_SAIA = new Set<string>({json.dumps(clipes_de_saia())});\n"
         f"export const MATERIAIS_CHEFE: Record<string, {{ nome: string; chefe: string }}> = {json.dumps(M, ensure_ascii=False, indent=2)};\n")

@@ -11,12 +11,14 @@ import { custoPossivel, getRT, maxMp, maxSt, total } from "../combat/state";
 import { getData, markDirty } from "../core/data";
 import { RGBA, add, alive, basisFromYaw, dealDamage, distXZ, fx, health, isOverworld, living, log, msg, mul, now, rand, sound, up, vidaNoGolpe } from "../core/util";
 import { spawnMob } from "../realm/mobs";
+import { conversa } from "../ui/dialogo";
 import { paginaFamiliares } from "../ui/gancho_familiares";
 import { Janela } from "../ui/janela";
 import { viraDiaDosMortos } from "./reacao_mortos";
+import { Ave, novaAve, pensaPassaro, startPassaro, tiraDoOmbro } from "./passaro";
 import { MARCA, TIPOS_FAMILIAR, chaoEm, estado, feridoHaPouco, ganchosInimigo, golpeNoCompanheiro, golpesDePerto, golpesEm, inimigoDeCompanheiro, iscas, nasce, noChao, passo, provoca, some, startSeguidores, tomba } from "./seguidores";
 
-export type Familiar = "lobo" | "lume" | "vigia" | "gralha";
+export type Familiar = "lobo" | "lume" | "vigia" | "gralha" | "passaro";
 export interface DefFamiliar {
   nome: string;
   tipo: (typeof TIPOS_FAMILIAR)[number];
@@ -28,6 +30,9 @@ export interface DefFamiliar {
   boato: string;
   /** nome que flutua sobre ele enquanto é selvagem */
   selvagem: string;
+  /** uma linha de história, na ficha; e a imagem do botão */
+  lore?: string;
+  icone?: string;
 }
 export const FAMILIARES: Record<Familiar, DefFamiliar> = {
   lobo: {
@@ -66,6 +71,18 @@ export const FAMILIARES: Record<Familiar, DefFamiliar> = {
     boato: "Lá no alto, onde o vento não descansa, pousa uma ave que foge de qualquer pressa.",
     selvagem: "§fAve arisca",
   },
+  // não se acha no mundo: vem de um pedido de Zulmira (quests/passaro_missao.ts)
+  passaro: {
+    nome: "Trinco",
+    tipo: "fendas:fam_passaro",
+    cor: [0.95, 0.75, 0.25, 1],
+    voa: 1.6,
+    papel: "Vai pousado no seu ombro. Bica quem você enfrenta, distrai o inimigo e grasna para o que se esconde.",
+    boato: "Na Casa Torta há uma ave que não devolve o que pega.",
+    selvagem: "§7Corvo de chapéu",
+    lore: "Abre o que quer, e amarrou a chave na própria pata para ninguém mais abrir.",
+    icone: "textures/ui/fendas/ret_trin",
+  },
 };
 export const IDS = Object.keys(FAMILIARES) as Familiar[];
 const NOME_DO_TIPO = new Map<string, Familiar>(IDS.map((k) => [FAMILIARES[k].tipo, k]));
@@ -103,7 +120,9 @@ export function conquista(p: Player, k: Familiar) {
 
 // ======================= ao lado do dono =======================
 interface Ativo {
-  e: Entity;
+  /** o Trinco pousado não tem entidade: é desenhado no dono */
+  e?: Entity;
+  ave?: Ave;
   k: Familiar;
   p: Player;
   golpe: number;
@@ -128,6 +147,12 @@ function junto(p: Player, k: Familiar): Vector3 {
 
 function poe(p: Player, k: Familiar): boolean {
   recolhe(p.id);
+  if (k === "passaro") {
+    const a: Ativo = { k, p, golpe: 0, gesto: 0, ave: novaAve() };
+    ativos.set(p.id, a);
+    pensaPassaro(a, potenciaDe(p));
+    return true;
+  }
   const e = nasce(p.dimension, FAMILIARES[k].tipo, junto(p, k));
   if (!e) return false;
   e.nameTag = `§7${FAMILIARES[k].nome}`;
@@ -141,6 +166,7 @@ function recolhe(dono: string) {
   const a = ativos.get(dono);
   if (!a) return;
   ativos.delete(dono);
+  if (a.ave && a.p.isValid) tiraDoOmbro(a.p);
   some(a.e);
 }
 
@@ -149,7 +175,8 @@ export function impedimento(p: Player, k: Familiar): string | undefined {
   const d = getData(p);
   if (!tem(p, k)) return "Ele ainda não segue você.";
   // o Presságio vale no lugar da Fé ou do Intelecto
-  if (!semRequisito.has(p.id) && (Math.max(total(d, "fe"), total(d, "pre")) < REGRA.req.fe || Math.max(total(d, "int"), total(d, "pre")) < REGRA.req.int)) return `Pede Fé ${REGRA.req.fe} e Intelecto ${REGRA.req.int}, ou Presságio ${REGRA.req.fe}.`;
+  // Trinco é prêmio de missão: quem o conquistou chama sem atributo nenhum (decisão do Luis, 28/12)
+  if (k !== "passaro" && !semRequisito.has(p.id) && (Math.max(total(d, "fe"), total(d, "pre")) < REGRA.req.fe || Math.max(total(d, "int"), total(d, "pre")) < REGRA.req.int)) return `Pede Fé ${REGRA.req.fe} e Intelecto ${REGRA.req.int}, ou Presságio ${REGRA.req.fe}.`;
   const resta = (d.familiares!.caidos[k] ?? 0) - Date.now();
   if (resta > 0) return `Ainda se recompõe: espere ${Math.ceil(resta / 1000)} segundos.`;
   if (getRT(p).mp < custoPossivel(getData(p), REGRA.mana)) return "Falta mana para chamar.";
@@ -191,10 +218,12 @@ export function cai(p: Player) {
   const a = ativos.get(p.id);
   if (!a) return;
   const f = ficha(p);
-  fx(p.dimension, "fendas:smoke", up(a.e.location, 0.5), { color: FAMILIARES[a.k].cor, count: 10, radius: 0.4, size: 0.4, speed: 0.6 });
-  sound(p.dimension, "random.orb", a.e.location, 0.6, 0.5);
+  const onde = alive(a.e) ? a.e.location : p.location;
+  fx(p.dimension, "fendas:smoke", up(onde, 0.5), { color: FAMILIARES[a.k].cor, count: 10, radius: 0.4, size: 0.4, speed: 0.6 });
+  sound(p.dimension, "random.orb", onde, 0.6, 0.5);
   ativos.delete(p.id);
-  tomba(a.e);
+  if (a.ave) tiraDoOmbro(p);
+  if (a.e) tomba(a.e);
   delete f.ativo;
   f.caidos[a.k] = Date.now() + REGRA.espera;
   markDirty(p);
@@ -219,31 +248,33 @@ function inimigosPerto(dim: Dimension, c: Vector3, r: number): Entity[] {
 function pensa(a: Ativo) {
   const { p, k } = a;
   const d = FAMILIARES[k];
+  if (k === "passaro") return pensaPassaro(a, potenciaDe(p));
   if (!alive(a.e) || a.e.dimension.id !== p.dimension.id) return void poe(p, k);
-  if (distXZ(a.e.location, p.location) > 18 || Math.abs(a.e.location.y - p.location.y) > 12) return void a.e.tryTeleport(junto(p, k));
+  const e = a.e;
+  if (distXZ(e.location, p.location) > 18 || Math.abs(e.location.y - p.location.y) > 12) return void e.tryTeleport(junto(p, k));
   if (now() < a.gesto) return;
   if (k === "gralha") return voaOuPousa(a);
   if (k === "lobo") {
     const alvo = inimigosPerto(p.dimension, p.location, 9)
       .filter((e) => now() - getRT(p).lastCombat < 100 || distXZ(e.location, p.location) < 4)
-      .sort((x, y) => distXZ(x.location, a.e.location) - distXZ(y.location, a.e.location))[0];
+      .sort((x, y) => distXZ(x.location, e.location) - distXZ(y.location, e.location))[0];
     if (alvo) {
       // ataca pelo flanco, fora da linha entre o dono e o alvo
       const dx = alvo.location.x - p.location.x,
         dz = alvo.location.z - p.location.z,
         l = Math.hypot(dx, dz) || 1;
       const flanco = { x: alvo.location.x - (dz / l) * 1.2, y: alvo.location.y, z: alvo.location.z + (dx / l) * 1.2 };
-      if (distXZ(a.e.location, alvo.location) <= 1.9) {
+      if (distXZ(e.location, alvo.location) <= 1.9) {
         if (now() >= a.golpe) {
           a.golpe = now() + REGRA.mordida;
-          estado(a.e, 2);
+          estado(e, 2);
           dealDamage(alvo, 3 * potenciaDe(p), p, "magic", "arcano");
-          provoca(alvo, a.e);
-          sound(p.dimension, "mob.wolf.growl", a.e.location, 0.35, 1.5);
-        } else if (now() > a.golpe - REGRA.mordida + 10) estado(a.e, 0);
+          provoca(alvo, e);
+          sound(p.dimension, "mob.wolf.growl", e.location, 0.35, 1.5);
+        } else if (now() > a.golpe - REGRA.mordida + 10) estado(e, 0);
         return;
       }
-      if (passo(a.e, flanco, 0.55, false, 0.5)) return;
+      if (passo(e, flanco, 0.55, false, 0.5)) return;
     }
   }
   let casa = junto(p, k);
@@ -258,20 +289,20 @@ function pensa(a: Ativo) {
       const q = { x: p.location.x + (dx / l) * 1.6 - right.x, y: p.location.y, z: p.location.z + (dz / l) * 1.6 - right.z };
       const chao = chaoEm(p.dimension, q.x, q.y, q.z);
       if (chao !== undefined) casa = { ...q, y: chao };
-      if (distXZ(a.e.location, perigo.location) < 2.2 && now() >= a.golpe) {
+      if (distXZ(e.location, perigo.location) < 2.2 && now() >= a.golpe) {
         a.golpe = now() + 60;
-        estado(a.e, 2);
+        estado(e, 2);
         try {
           perigo.applyKnockback({ x: (dx / l) * 1.1, z: (dz / l) * 1.1 }, 0.25);
         } catch {} // chefes não aceitam empurrão
-        sound(p.dimension, "mob.irongolem.hit", a.e.location, 0.4, 1.8);
-        provoca(perigo, a.e);
+        sound(p.dimension, "mob.irongolem.hit", e.location, 0.4, 1.8);
+        provoca(perigo, e);
         return;
       }
       if (now() < a.golpe - 50) return;
     }
   }
-  if (!passo(a.e, casa, distXZ(a.e.location, p.location) > 6 ? 0.7 : 0.35, d.voa > 0, 0.7)) a.e.tryTeleport(casa);
+  if (!passo(e, casa, distXZ(e.location, p.location) > 6 ? 0.7 : 0.35, d.voa > 0, 0.7)) e.tryTeleport(casa);
 }
 
 /** quanto o dono fica quieto antes de a gralha pousar */
@@ -310,10 +341,11 @@ function ondePousa(p: Player): Vector3 | undefined {
  */
 function voaOuPousa(a: Ativo) {
   const { p } = a;
+  const e = a.e!;
   const l = p.location;
   const v = a.visto;
   const mexeu = !v || Math.hypot(l.x - v.x, l.y - v.y, l.z - v.z) > 0.1;
-  if (mexeu || now() - (brigas.get(p.id) ?? -BRIGA) < BRIGA || inimigosPerto(p.dimension, l, 8).some((e) => persegue(e, p, a.e))) {
+  if (mexeu || now() - (brigas.get(p.id) ?? -BRIGA) < BRIGA || inimigosPerto(p.dimension, l, 8).some((i) => persegue(i, p, e))) {
     a.visto = { ...l };
     a.quieto = now();
     a.poleiro = undefined;
@@ -324,8 +356,8 @@ function voaOuPousa(a: Ativo) {
     if (!a.poleiro && now() - a.quieto! >= POUSA) a.poleiro = ondePousa(p);
   }
   const casa = a.poleiro ?? junto(p, "gralha");
-  const vel = distXZ(a.e.location, l) > 6 ? 0.7 : 0.35;
-  if (!passo(a.e, casa, vel, true, a.poleiro ? 0.05 : 0.7, a.poleiro ? 0 : 1)) a.e.tryTeleport(casa);
+  const vel = distXZ(e.location, l) > 6 ? 0.7 : 0.35;
+  if (!passo(e, casa, vel, true, a.poleiro ? 0.05 : 0.7, a.poleiro ? 0 : 1)) e.tryTeleport(casa);
 }
 
 /** monstros do jogo e chefes ferem quem encostam (os outros golpeiam de verdade); em paz, a vida volta */
@@ -344,7 +376,7 @@ function gesticula(k: Familiar, q: Player) {
   for (const a of ativos.values())
     if (a.k === k && alcanca(a, q)) {
       a.gesto = now() + 15;
-      estado(a.e, 2);
+      estado(a.e!, 2);
     }
 }
 
@@ -600,7 +632,7 @@ export function habitat(k: Familiar, bioma: string, y: number, noite: boolean): 
   if (k === "lobo") return noite && /forest|taiga|grove/.test(bioma);
   if (k === "lume") return noite && /flower|meadow|cherry|birch|lush/.test(bioma);
   if (k === "vigia") return y < 45 || /stony|badlands|mesa|peaks|gravelly/.test(bioma);
-  return y >= 100;
+  return k === "gralha" && y >= 100;
 }
 const CHANCE = 0.04; // a cada 10 s no lugar certo: cerca de 4 minutos explorando
 
@@ -631,7 +663,7 @@ export function textoFamiliares(p: Player): string {
     return `§d${d.nome}§r (${onde}§r)\n§7${d.papel}`;
   });
   const presa = f?.presa ? `§b${Math.round(f.presa * 100)}% da sua mana máxima estão presos. Durma, ou descanse perto de uma cama ou no Santuário.§r\n\n` : "";
-  return `${presa}§7Um de cada vez. Chamar pede Fé ${REGRA.req.fe} e Intelecto ${REGRA.req.int} (ou Presságio ${REGRA.req.fe}) e um pouco de mana; a força do bônus cresce com a Fé ou o Presságio.\n\n${linhas.join("\n\n")}`;
+  return `${presa}§7Um de cada vez. Chamar pede Fé ${REGRA.req.fe} e Intelecto ${REGRA.req.int} (ou Presságio ${REGRA.req.fe}), menos o Trinco, e um pouco de mana; a força do bônus cresce com a Fé ou o Presságio.\n\n${linhas.join("\n\n")}`;
 }
 
 export async function paginaDeFamiliares(p: Player): Promise<void> {
@@ -640,12 +672,24 @@ export async function paginaDeFamiliares(p: Player): Promise<void> {
   for (const k of IDS) {
     if (!tem(p, k)) continue;
     const fora = getData(p).familiares!.ativo === k;
-    f.button(fora ? `Dispensar ${FAMILIARES[k].nome}` : `Chamar ${FAMILIARES[k].nome}`);
+    const { nome, icone, lore } = FAMILIARES[k];
+    f.button(fora ? `Dispensar ${nome}` : `Chamar ${nome}`, icone);
     acoes.push(() => void (fora ? dispensar(p) : chamar(p, k)));
+    if (lore) {
+      f.button(`Sobre ${nome}`, icone);
+      acoes.push(() => void fichaDe(p, k));
+    }
   }
   f.button("§7Fechar");
   const r = await f.show(p);
   if (!r.canceled && r.selection !== undefined && p.isValid) acoes[r.selection]?.();
+}
+
+/** retrato, história e o que ele faz */
+async function fichaDe(p: Player, k: Familiar) {
+  const d = FAMILIARES[k];
+  const r = await conversa(p, d.nome, `${d.lore}\n\n${d.papel} Em luta ele voa; na paz, volta ao ombro. O Presságio e a Fé o deixam mais forte.`, ["Voltar"], "trin");
+  if (r === 0 && p.isValid) await paginaDeFamiliares(p);
 }
 
 /** /fendas:familiarteste: põe um selvagem na frente (admin) */
@@ -658,6 +702,7 @@ export function familiarDeTeste(p: Player, nome: string) {
   if (chao === undefined) q = { ...p.location };
   else q.y = chao;
   if (k === "lume") q.y += 0.6;
+  if (k === "passaro") return conquista(p, k); // não há selvagem: entrega direto
   aparece(k, p.dimension, q);
 }
 
@@ -666,7 +711,7 @@ export function acerta(p: Player) {
   const quer = getData(p).familiares?.ativo as Familiar | undefined;
   const a = ativos.get(p.id);
   if (!quer || !living(p)) return recolhe(p.id);
-  if (!a || a.k !== quer || !alive(a.e)) poe(p, quer);
+  if (!a || a.k !== quer || (!a.ave && !alive(a.e))) poe(p, quer);
 }
 
 let ligado = false;
@@ -674,6 +719,7 @@ export function startFamiliares() {
   if (ligado) return;
   ligado = true;
   startSeguidores();
+  startPassaro();
   paginaFamiliares.abre = paginaDeFamiliares;
   system.runInterval(() => {
     for (const a of [...ativos.values()])
@@ -741,7 +787,7 @@ export function startFamiliares() {
       if (!golpeNoCompanheiro(ev)) return;
       if (ev.damage < vidaNoGolpe(e)) return;
       ev.cancel = true;
-      const a = [...ativos.values()].find((q) => q.e.id === e.id);
+      const a = [...ativos.values()].find((q) => q.e?.id === e.id);
       system.run(() => {
         if (a) cai(a.p);
         else {
@@ -762,7 +808,7 @@ export function startFamiliares() {
       if (!p.isValid) return;
       const s = [...selvagens.values()].find((q) => q.e.id === e.id);
       if (s) return interage(p, s);
-      if (ativos.get(p.id)?.e.id === e.id && p.isSneaking) dispensar(p);
+      if (ativos.get(p.id)?.e?.id === e.id && p.isSneaking) dispensar(p);
     });
   });
   world.afterEvents.playerDimensionChange.subscribe((ev) => recolhe(ev.player.id));

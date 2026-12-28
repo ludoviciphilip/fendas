@@ -1,0 +1,33 @@
+{
+ "format_version": "1.21.60",
+ "minecraft:recipe_shaped": {
+  "description": {
+   "identifier": "fendas:mago_viajante_calca"
+  },
+  "tags": [
+   "crafting_table"
+  ],
+  "pattern": [
+   "PCP",
+   "P P",
+   "P P"
+  ],
+  "key": {
+   "P": {
+    "item": "minecraft:purple_wool"
+   },
+   "C": {
+    "item": "minecraft:leather"
+   }
+  },
+  "unlock": [
+   {
+    "item": "minecraft:purple_wool"
+   }
+  ],
+  "result": {
+   "item": "fendas:arm_mago_viajante_calca",
+   "count": 1
+  }
+ }
+}

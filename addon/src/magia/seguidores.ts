@@ -7,7 +7,7 @@ import { RGBA, alive, dealDamage, fx, isEnemy, log, now, sound, up } from "../co
 import { altura } from "../core/altura";
 
 export const TIPO_SERVO = "fendas:servo_ossos";
-export const TIPOS_FAMILIAR = ["fendas:fam_lobo", "fendas:fam_lume", "fendas:fam_vigia", "fendas:fam_gralha"] as const;
+export const TIPOS_FAMILIAR = ["fendas:fam_lobo", "fendas:fam_lume", "fendas:fam_vigia", "fendas:fam_gralha", "fendas:fam_passaro"] as const;
 /** golem da Rainha da Lua (magia/rainha_lua.ts): entra na limpeza como os demais */
 export const TIPO_GOLEM = "fendas:golem_lua";
 /** o Sapo do Brejo (magia/sapo.ts) e a Nuvem (magia/nuvem.ts) */
@@ -180,7 +180,8 @@ export function golpesDePerto(e: Entity) {
   }
 }
 
-export function estado(e: Entity, n: 0 | 1 | 2 | 3) {
+/** 4 e 5 (grasnar e pousar) só o Trinco tem */
+export function estado(e: Entity, n: 0 | 1 | 2 | 3 | 4 | 5) {
   try {
     if (e.getProperty("fendas:estado") !== n) e.setProperty("fendas:estado", n);
   } catch (x) {

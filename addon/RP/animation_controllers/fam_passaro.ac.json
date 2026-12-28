@@ -1,0 +1,149 @@
+{
+  "format_version": "1.10.0",
+  "animation_controllers": {
+    "controller.animation.fam_passaro.estado": {
+      "initial_state": "parado",
+      "states": {
+        "parado": {
+          "animations": [
+            "idle"
+          ],
+          "blend_transition": 0.15,
+          "transitions": [
+            {
+              "andando": "query.property('fendas:estado') == 1"
+            },
+            {
+              "agindo": "query.property('fendas:estado') == 2"
+            },
+            {
+              "caido": "query.property('fendas:estado') == 3"
+            },
+            {
+              "grasnando": "query.property('fendas:estado') == 4"
+            },
+            {
+              "pousando": "query.property('fendas:estado') == 5"
+            }
+          ]
+        },
+        "andando": {
+          "animations": [
+            "move"
+          ],
+          "blend_transition": 0.15,
+          "transitions": [
+            {
+              "parado": "query.property('fendas:estado') == 0"
+            },
+            {
+              "agindo": "query.property('fendas:estado') == 2"
+            },
+            {
+              "caido": "query.property('fendas:estado') == 3"
+            },
+            {
+              "grasnando": "query.property('fendas:estado') == 4"
+            },
+            {
+              "pousando": "query.property('fendas:estado') == 5"
+            }
+          ]
+        },
+        "agindo": {
+          "animations": [
+            "act"
+          ],
+          "blend_transition": 0.15,
+          "transitions": [
+            {
+              "parado": "query.property('fendas:estado') == 0"
+            },
+            {
+              "andando": "query.property('fendas:estado') == 1"
+            },
+            {
+              "caido": "query.property('fendas:estado') == 3"
+            },
+            {
+              "grasnando": "query.property('fendas:estado') == 4"
+            },
+            {
+              "pousando": "query.property('fendas:estado') == 5"
+            }
+          ]
+        },
+        "caido": {
+          "animations": [
+            "queda"
+          ],
+          "blend_transition": 0.15,
+          "transitions": [
+            {
+              "parado": "query.property('fendas:estado') == 0"
+            },
+            {
+              "andando": "query.property('fendas:estado') == 1"
+            },
+            {
+              "agindo": "query.property('fendas:estado') == 2"
+            },
+            {
+              "grasnando": "query.property('fendas:estado') == 4"
+            },
+            {
+              "pousando": "query.property('fendas:estado') == 5"
+            }
+          ]
+        },
+        "grasnando": {
+          "animations": [
+            "idle",
+            "grasna"
+          ],
+          "blend_transition": 0.15,
+          "transitions": [
+            {
+              "parado": "query.property('fendas:estado') == 0"
+            },
+            {
+              "andando": "query.property('fendas:estado') == 1"
+            },
+            {
+              "agindo": "query.property('fendas:estado') == 2"
+            },
+            {
+              "caido": "query.property('fendas:estado') == 3"
+            },
+            {
+              "pousando": "query.property('fendas:estado') == 5"
+            }
+          ]
+        },
+        "pousando": {
+          "animations": [
+            "pouso"
+          ],
+          "blend_transition": 0.15,
+          "transitions": [
+            {
+              "parado": "query.property('fendas:estado') == 0"
+            },
+            {
+              "andando": "query.property('fendas:estado') == 1"
+            },
+            {
+              "agindo": "query.property('fendas:estado') == 2"
+            },
+            {
+              "caido": "query.property('fendas:estado') == 3"
+            },
+            {
+              "grasnando": "query.property('fendas:estado') == 4"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

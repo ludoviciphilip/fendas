@@ -3,6 +3,31 @@
 Lista única do que só o Luis consegue confirmar jogando (visual, controle, som, ritmo). Sem spoilers.
 Servidor de teste: `192.168.100.100`, porta `19142` (o IP pode mudar; conferir antes). Marcar com [x] e anotar o que ele disse.
 
+## 0.15.53, parte A: artefatos de história (`scriptevent fendas:simhistorias`, `simartefatos`, `simpapeis` e `simvarinhas` antes)
+- [ ] 1ª pessoa: os sete ficam no canto de baixo, sem tocar a mira? A forma de ataque atrapalha a visão?
+- [ ] Longe, perto e Agachar + golpe: a ideia de cada objeto se entende? Cartas: a cor diz o que aconteceu?
+- [ ] Em grupo: a bailarina e a flor são sentidas? Com PvP desligado, ninguém se fere.
+- [ ] Bailarina e fantasma somem no tempo certo; o fantasma não atravessa de um jeito feio.
+- [ ] Diário > Gente da estrada > "Coisas que flutuam"; vencer ou abrir o lugar entrega uma vez só.
+
+## 0.15.53, parte B: três trajes de mago
+
+- Servidor de teste: `scriptevent fendas:simtrajes` e `simarmaduras` (no node só a primeira passou).
+- Vestir: `/fendas:armaduras mago_astronomo f` (ou `m`), `mago_viajante`, `mago_arquimago`.
+- [ ] Os seis cortes em 3ª pessoa: andar, correr, agachar, sentar, vassoura e montaria; com cabelo, orelhas, chifres e asas.
+- [ ] Montado, a boca da saia vira para a frente (como nos outros vestidos): incomoda? O manto longo do Cartógrafo entra no chão?
+- [ ] No escuro (Vibrant Visuals): bordados, galões e o anel acendem sem ofuscar? Ícones legíveis no inventário.
+- [ ] Encantar e juntar duas peças na bigorna; consertar (lã, couro, pena celeste).
+- [ ] Costurar o traje do Viajante na bancada; achar peças em baú de masmorra, casa de bruxa, torre e Academia.
+- [ ] Vencer um lugar de poder (peça do Cartógrafo) e o Reitor duas vezes (conjunto do Arquimago).
+
+## 0.15.53, parte C: familiar do ombro (`scriptevent fendas:simpassaro`, `simpassaromissao`, `simfamiliares` e `simcorpo` antes)
+- [ ] Casa Torta, falar com Zulmira: o pedido se entende sem explicação? Os sons se ouvem bem no PC e no Switch 2?
+- [ ] No ombro em 3ª pessoa: acompanha correr, pular, girar e agachar? Entra em armadura, capa ou cabelo? Flutua com alguma ombreira?
+- [ ] Na hora de levantar voo e de pousar: pisca, duplica ou pula de lugar?
+- [ ] Em luta, em 1ª pessoa: ele atrapalha a mira? A distração é percebida?
+- [ ] Atalho de admin: `/fendas:familiarteste passaro`.
+
 ## 0.15.52 A — elementais com ideia própria
 
 - Servidor de teste: `scriptevent fendas:simelementais` (uns 3 minutos); depois `simmagia`, `simconjuracao`, `simmoldes1`.

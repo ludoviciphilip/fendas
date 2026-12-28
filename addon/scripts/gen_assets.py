@@ -7,7 +7,7 @@ from PIL import Image, ImageDraw
 
 ROOT = Path(__file__).resolve().parent.parent
 BP, RP = ROOT / "BP", ROOT / "RP"
-VERSION = [0, 15, 52]
+VERSION = [0, 15, 53]
 MIN_ENGINE = [1, 26, 70]
 
 uf = ROOT / "scripts" / "uuids.json"
@@ -116,6 +116,10 @@ ITEMS = {
 # artefatos flutuantes: sem cooldown e sem modelo na mão (o que flutua é desenhado no jogador, gen_artefatos.py)
 for _id, _nome in (("fogo", "Braseiro da Serpente"), ("gelo", "Lágrima da Lua Partida"), ("raio", "Coração do Trovão"), ("sombra", "Olho do Abismo"), ("arcano", "Centelha do Aprendiz")):
     ITEMS[f"artefato_{_id}"] = (_nome, 1, {"minecraft:allow_off_hand": True, "minecraft:rarity": "common" if _id == "arcano" else "epic"})
+# 0.15.53: os artefatos de história (conquistados, nunca vendidos)
+for _id, _nome in (("tempo", "A Hora Que Faltou"), ("maldicao", "Boneco das Mágoas"), ("musica", "Caixinha da Última Valsa"), ("vida", "Botão da Primeira Manhã"),
+                   ("destino", "As Cinco Sinas"), ("almas", "Lanterna da Alma Só"), ("mascara", "Rosto do Último Ato")):
+    ITEMS[f"artefato_{_id}"] = (_nome, 1, {"minecraft:allow_off_hand": True, "minecraft:rarity": "epic"})
 # instrumentos do Bardo (src/magia/bardo.ts): só na mão principal
 for _id, _nome, _raro in (("violino_tempestade", "Violino da Tempestade", "common"), ("tambores_tempestade", "Tambores da Tempestade", "uncommon"),
                           ("sinos_carrilhao", "Sinos do Carrilhão", "rare"), ("harpa_fiandeira", "Harpa da Fiandeira", "rare")):

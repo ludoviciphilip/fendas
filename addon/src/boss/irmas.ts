@@ -5,6 +5,7 @@
  * A luta começa com o coven limpo, agachando junto ao fogo. Os golpes estão em boss/irmas_golpes.ts.
  * Nada da luta é gravado além de "já foram acordadas": depois de um reinício, o que sobrou é varrido.
  */
+import { entregaDoLugar } from "../magia/artefatos_dados";
 import { Entity, ItemStack, Player, Vector3, system, world } from "@minecraft/server";
 import { CONQUISTA } from "../build/fontes";
 import { depoisDasBarreiras, getMarks } from "../combat/combat";
@@ -255,6 +256,7 @@ function premia(L: Luta) {
     }
     msg(p, "§2Uma §aBrasa das Três§2 ficou na sua mão. §7O fogo verde a reconheceria.");
     const deu = CONQUISTA.ligada && premioDoChefe(p, "tres_irmas");
+    entregaDoLugar(p, "tres_irmas");
     if (!deu) showTitle(p, "§2O coven se calou", { subtitle: "§7As três pedras ficam.", fadeInDuration: 10, stayDuration: 50, fadeOutDuration: 15 });
     saveData(p);
     anota("premio:" + p.id);

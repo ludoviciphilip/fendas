@@ -19,12 +19,13 @@ async function run() {
   const p = { id: `corpo${system.currentTick}`, isValid: true, getProperty: (k: string) => props[k] ?? 0, setProperty: (k: string, v: number) => void (k === EFEITOS && gravados.push(v), (props[k] = v)) } as unknown as Player;
   const E = EFEITOS_CORPO;
   try {
-    // cada efeito ocupa o seu lugar no número, e todos juntos cabem na faixa da propriedade (0..8191)
+    // cada efeito ocupa o seu lugar no número, e todos juntos cabem na faixa da propriedade (0..65535)
     const nomes = Object.keys(E) as EfeitoCorpo[];
-    for (const n of nomes) acende(p, n, 200, { valor: n === "ossos" ? 5 : n === "hino" ? 6 : 1 });
+    const CONTAGEM: Partial<Record<EfeitoCorpo, number>> = { ossos: 5, hino: 6, passaro: 3 };
+    for (const n of nomes) acende(p, n, 200, { valor: CONTAGEM[n] ?? 1 });
     const v = props[EFEITOS];
-    const lido = (n: EfeitoCorpo) => Math.floor(v / E[n]) % (n === "ossos" || n === "hino" ? 8 : 2);
-    check("os nove juntos, cada um lido de volta", v <= 8191 && nomes.every((n) => lido(n) === (n === "ossos" ? 5 : n === "hino" ? 6 : 1)), v);
+    const lido = (n: EfeitoCorpo) => Math.floor(v / E[n]) % (CONTAGEM[n] ? 8 : 2);
+    check("todos juntos, cada um lido de volta", v <= 65535 && nomes.every((n) => lido(n) === (CONTAGEM[n] ?? 1)), v);
     limpaCorpo(p);
     check("limpar apaga tudo", props[EFEITOS] === 0, props[EFEITOS]);
 
