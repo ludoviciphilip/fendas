@@ -715,3 +715,160 @@ de conquistar ligada, pode vir mais, conforme o registro).
   luta; não passa de 14 blocos do posto.
 - **Prêmio:** magos, o de sempre (`world/magos.ts`); raio e sombra, 3 a 5 Penas e 1 a 2 fragmentos de ametista ou pérolas
   do Ender por jogador a até 32 blocos.
+
+## Começo e peso da magia (0.15.51, pedido do Luis em 28/12)
+
+Contas feitas pelas funções do jogo (sem povo, sem medir em jogo).
+
+**Barras.** Mana = base da faixa + 10 por ponto de Mente acima de 1: mágicas 40, Paladino 30, as outras 20 (antes: 100 para mágicas
+e Paladino, 50 para as outras). Stamina: Mago, Druida, Bruxo, Feiticeiro e Bardo partem de 80 (antes 100); os demais, 100.
+Poder de povo, habilidade de conjunto, golpe forte do artefato, familiar e magia emprestada em lição nunca pedem mais que a barra inteira.
+
+**Recarga.** No nível 1 a recarga de base é multiplicada: 2x até 5 s de base, 1,4x nas longas (nunca menos que 10 s), 1,2x nas supremas,
+1,5x no Véu. Florescer mantém a regra própria; a Constelação conta a espera depois de fechar o desenho; contínuas contam depois de soltar.
+
+| Maestria | 1 | 2 | 3 | 4 | 5 |
+|---|---|---|---|---|---|
+| Recarga (parte da do nível 1) | 100% | 87,5% | 75% | 62,5% | 50% |
+| Mana | 100% | 94% | 88% | 82% | 75% |
+| Força (magias com força) | 85% | 93% | 101% | 110% | 120% |
+| Tempo de conjurar | 100% | 96% | 93% | 89% | 85% |
+
+Os caminhos do quinto nível valem por cima. Pontos (0, 24, 80, 180, 340) não mudaram: cerca de 170 usos de uma magia média.
+
+**Varinha e cajado** (selo e instrumento ficam no meio, sem fator):
+
+| | Conjurar | Recarga | Mana | Força leve | Força média/forte | Força sustentada | Alcance médias/fortes |
+|---|---|---|---|---|---|---|---|
+| Varinha | 0,65x | 0,7x | 0,65x (0,8x sustentada) | 0,9x | 0,75x | 0,9x | 1x |
+| Cajado | 1,15x | 1,15x | 1x | 1x | 1,25x | 1,15x | 1,25x |
+
+Leve = barreiras e rápidas. Sustentada = as quatro contínuas, Coluna de Aurora e Maldição Definhante. Golpes do artefato: cajado igual;
+varinha 0,8x no dano e no intervalo.
+
+### Barras por origem — antes
+
+| Origem | Nível | Mana | Stamina | Esquivas seguidas | 1ª magia | Custo | Cabem na barra | Lançamentos/min | Recarga |
+|---|---|---|---|---|---|---|---|---|---|
+| Guerreiro | 1 | 50 | 140 | 6 | Véu de Aprendiz | 10 | 5 | 5 | 12 s |
+| Guerreiro | 20 | 50 | 140 | 7 | Véu de Aprendiz | 10 | 5 | 5 | 12 s |
+| Mago | 1 | 170 | 116 | 5 | Orbe Arcana | 20 | 8 | 15 | 1,5 s |
+| Mago | 20 | 250 | 116 | 5 | Orbe Arcana | 20 | 12 | 21 | 1,5 s |
+| Paladino | 1 | 130 | 100 | 4 | Luz Restauradora | 30 | 4 | 4 | 15 s |
+| Paladino | 20 | 190 | 100 | 4 | Luz Restauradora | 30 | 6 | 4 | 15 s |
+| Arqueiro | 1 | 80 | 140 | 7 | Véu de Aprendiz | 10 | 8 | 5 | 12 s |
+| Arqueiro | 20 | 80 | 188 | 13 | Véu de Aprendiz | 10 | 8 | 5 | 12 s |
+| Assassino | 1 | 50 | 148 | 8 | Véu de Aprendiz | 10 | 5 | 5 | 12 s |
+| Assassino | 20 | 50 | 196 | 14 | Véu de Aprendiz | 10 | 5 | 5 | 12 s |
+| Druida | 1 | 160 | 124 | 5 | Bosque Vivo | 35 | 4 | 4 | 18 s |
+| Druida | 20 | 240 | 124 | 5 | Bosque Vivo | 35 | 6 | 4 | 18 s |
+| Monge | 1 | 50 | 164 | 8 | Véu de Aprendiz | 10 | 5 | 5 | 12 s |
+| Monge | 20 | 50 | 228 | 16 | Véu de Aprendiz | 10 | 5 | 5 | 12 s |
+| Bruxo | 1 | 150 | 100 | 4 | Maldição Definhante | 25 | 6 | 7 | 2,5 s |
+| Bruxo | 20 | 230 | 100 | 4 | Maldição Definhante | 25 | 9 | 7 | 2,5 s |
+| Feiticeiro | 1 | 160 | 124 | 5 | Lança de Raios | 25 | 6 | 10 | 2 s |
+| Feiticeiro | 20 | 240 | 124 | 5 | Lança de Raios | 25 | 9 | 15 | 2 s |
+| Bardo | 1 | 140 | 100 | 5 | Estrondo | 15 | 9 | 8 | 8 s |
+| Bardo | 20 | 200 | 100 | 7 | Estrondo | 15 | 13 | 8 | 8 s |
+
+### Barras por origem — depois
+
+| Origem | Nível | Mana | Stamina | Esquivas seguidas | 1ª magia | Custo | Cabem na barra | Lançamentos/min | Recarga |
+|---|---|---|---|---|---|---|---|---|---|
+| Guerreiro | 1 | 20 | 140 | 6 | Véu de Aprendiz | 10 | 2 | 4 | 18 s |
+| Guerreiro | 20 | 20 | 140 | 7 | Véu de Aprendiz | 10 | 2 | 4 | 18 s |
+| Mago | 1 | 110 | 96 | 4 | Orbe Arcana | 20 | 5 | 12 | 3,5 s |
+| Mago | 20 | 190 | 96 | 4 | Orbe Arcana | 20 | 9 | 15 | 3,5 s |
+| Paladino | 1 | 60 | 100 | 4 | Luz Restauradora | 30 | 2 | 3 | 21 s |
+| Paladino | 20 | 120 | 100 | 4 | Luz Restauradora | 30 | 4 | 3 | 21 s |
+| Arqueiro | 1 | 50 | 140 | 7 | Véu de Aprendiz | 10 | 5 | 4 | 18 s |
+| Arqueiro | 20 | 50 | 188 | 13 | Véu de Aprendiz | 10 | 5 | 4 | 18 s |
+| Assassino | 1 | 20 | 148 | 8 | Véu de Aprendiz | 10 | 2 | 4 | 18 s |
+| Assassino | 20 | 20 | 196 | 14 | Véu de Aprendiz | 10 | 2 | 4 | 18 s |
+| Druida | 1 | 100 | 104 | 5 | Bosque Vivo | 35 | 2 | 3 | 25,2 s |
+| Druida | 20 | 180 | 104 | 5 | Bosque Vivo | 35 | 5 | 3 | 25,2 s |
+| Monge | 1 | 20 | 164 | 8 | Véu de Aprendiz | 10 | 2 | 4 | 18 s |
+| Monge | 20 | 20 | 228 | 16 | Véu de Aprendiz | 10 | 2 | 4 | 18 s |
+| Bruxo | 1 | 90 | 80 | 4 | Maldição Definhante | 20 | 4 | 7 | 3,5 s |
+| Bruxo | 20 | 170 | 80 | 4 | Maldição Definhante | 20 | 8 | 7 | 3,5 s |
+| Feiticeiro | 1 | 100 | 104 | 5 | Lança de Raios | 16,3 | 6 | 13 | 2,8 s |
+| Feiticeiro | 20 | 180 | 104 | 5 | Lança de Raios | 16,3 | 11 | 17 | 2,8 s |
+| Bardo | 1 | 80 | 80 | 4 | Estrondo | 15 | 5 | 6 | 11,2 s |
+| Bardo | 20 | 140 | 80 | 5 | Estrondo | 15 | 9 | 6 | 11,2 s |
+
+### Dano por minuto num alvo, nível 1 — antes (maestria 1 → 5)
+
+| Magia | Cajado | Varinha | Recarga no cajado | Recarga na varinha | Mana (cajado) | Força (cajado) |
+|---|---|---|---|---|---|---|
+| Orbe Arcana | 142 → 199 | 120 → 169 | 1,5 → 1,3 s | 1,5 → 1,3 s | 20 → 17,6 | 1,2 → 1,5 |
+| Maldição Definhante | 119 → 147 | 101 → 125 | 2,5 → 2,1 s | 2,5 → 2,1 s | 25 → 22 | 1,2 → 1,5 |
+| Lança de Raios | 156 → 225 | 132 → 192 | 2 → 1,7 s | 2 → 1,7 s | 25 → 22 | 1,2 → 1,5 |
+| Lança de Gelo | 215 → 304 | 183 → 259 | 2,5 → 2,1 s | 2,5 → 2,1 s | 22 → 19,4 | 1,2 → 1,5 |
+| Meteoro | 71 → 132 | 60 → 112 | 30 → 25,2 s | 30 → 25,2 s | 60 → 52,8 | 1,2 → 1,5 |
+| Jato d'Água | 160 → 222 | 136 → 189 | 2,5 → 2,1 s | 2,5 → 2,1 s | 18 → 15,8 | 1,2 → 1,5 |
+| Cone de Labareda | 231 → 328 | 197 → 279 | 3 → 2,5 s | 3 → 2,5 s | 22 → 19,4 | 1,2 → 1,5 |
+| Raio Saltador | 177 → 241 | 150 → 205 | 4 → 3,4 s | 4 → 3,4 s | 30 → 26,4 | 1,2 → 1,5 |
+| Rajada de Fogo | 86 → 122 | 73 → 103 | 2 → 1,7 s | 2 → 1,7 s | 15 → 13,2 | 1,2 → 1,5 |
+| Lança Solar | 112 → 158 | - | 5 → 4,2 s | - s | 35 → 30,8 | 1,1 → 1,4 |
+| Garra de Sombra | 130 → 190 | 120 → 162 | 4,5 → 3,8 s | 4,5 → 3,8 s | 24 → 21,1 | 1,2 → 1,5 |
+| Estrondo | 82 → 114 | - | 8 → 6,7 s | - s | 15 → 13,2 | 1,3 → 1,6 |
+
+### Dano por minuto num alvo, nível 1 — depois (maestria 1 → 5)
+
+| Magia | Cajado | Varinha | Recarga no cajado | Recarga na varinha | Mana (cajado) | Força (cajado) |
+|---|---|---|---|---|---|---|
+| Orbe Arcana | 96 → 181 | 137 → 265 | 3,5 → 1,8 s | 2,1 → 1,1 s | 20 → 15 | 1 → 1,4 |
+| Maldição Definhante | 116 → 164 | 91 → 128 | 5,8 → 2,9 s | 3,5 → 1,8 s | 25 → 18,8 | 1,2 → 1,6 |
+| Lança de Raios | 138 → 253 | 124 → 234 | 4,6 → 2,3 s | 2,8 → 1,4 s | 25 → 18,8 | 1,3 → 1,8 |
+| Lança de Gelo | 147 → 345 | 137 → 318 | 5,8 → 2,9 s | 3,5 → 1,8 s | 22 → 16,5 | 1,3 → 1,8 |
+| Meteoro | 75 → 159 | 68 → 159 | 41,4 → 20,7 s | 25,2 → 12,6 s | 60 → 45 | 1,3 → 1,8 |
+| Jato d'Água | 80 → 204 | 116 → 285 | 5,8 → 2,9 s | 3,5 → 1,8 s | 18 → 13,5 | 1 → 1,4 |
+| Cone de Labareda | 140 → 322 | 126 → 327 | 6,9 → 3,5 s | 4,2 → 2,1 s | 22 → 16,5 | 1,3 → 1,8 |
+| Raio Saltador | 113 → 266 | 102 → 255 | 9,2 → 4,6 s | 5,6 → 2,8 s | 30 → 22,5 | 1,3 → 1,8 |
+| Rajada de Fogo | 59 → 114 | 59 → 113 | 4,6 → 2,3 s | 2,8 → 1,4 s | 15 → 11,3 | 1,2 → 1,6 |
+| Lança Solar | 68 → 153 | - | 10 → 5 s | - s | 35 → 26,3 | 1 → 1,4 |
+| Garra de Sombra | 75 → 177 | 68 → 170 | 10,4 → 5,2 s | 6,3 → 3,2 s | 24 → 18 | 1,3 → 1,8 |
+| Estrondo | 52 → 123 | - | 11,2 → 5,6 s | - s | 15 → 11,3 | 1,1 → 1,5 |
+
+### Dano por minuto num alvo, nível 20 — antes (maestria 1 → 5)
+
+| Magia | Cajado | Varinha | Recarga no cajado | Recarga na varinha | Mana (cajado) | Força (cajado) |
+|---|---|---|---|---|---|---|
+| Orbe Arcana | 259 → 367 | 220 → 312 | 1,5 → 1,3 s | 1,5 → 1,3 s | 20 → 17,6 | 1,5 → 1,9 |
+| Maldição Definhante | 155 → 192 | 132 → 164 | 2,5 → 2,1 s | 2,5 → 2,1 s | 25 → 22 | 1,5 → 1,9 |
+| Lança de Raios | 288 → 399 | 245 → 339 | 2 → 1,7 s | 2 → 1,7 s | 25 → 22 | 1,5 → 1,9 |
+| Lança de Gelo | 340 → 472 | 306 → 443 | 2,5 → 2,1 s | 2,5 → 2,1 s | 22 → 19,4 | 1,5 → 1,9 |
+| Meteoro | 92 → 172 | 79 → 146 | 30 → 25,2 s | 30 → 25,2 s | 60 → 52,8 | 1,5 → 1,9 |
+| Jato d'Água | 246 → 351 | 220 → 312 | 2,5 → 2,1 s | 2,5 → 2,1 s | 18 → 15,8 | 1,5 → 1,9 |
+| Cone de Labareda | 323 → 454 | 293 → 409 | 3 → 2,5 s | 3 → 2,5 s | 22 → 19,4 | 1,5 → 1,9 |
+| Raio Saltador | 231 → 344 | 216 → 317 | 4 → 3,4 s | 4 → 3,4 s | 30 → 26,4 | 1,5 → 1,9 |
+| Rajada de Fogo | 162 → 230 | 138 → 196 | 2 → 1,7 s | 2 → 1,7 s | 15 → 13,2 | 1,5 → 1,9 |
+| Lança Solar | 192 → 264 | - | 5 → 4,2 s | - s | 35 → 30,8 | 1,5 → 1,9 |
+| Garra de Sombra | 169 → 248 | 157 → 211 | 4,5 → 3,8 s | 4,5 → 3,8 s | 24 → 21,1 | 1,5 → 1,9 |
+| Estrondo | 116 → 162 | - | 8 → 6,7 s | - s | 15 → 13,2 | 1,8 → 2,3 |
+
+### Dano por minuto num alvo, nível 20 — depois (maestria 1 → 5)
+
+| Magia | Cajado | Varinha | Recarga no cajado | Recarga na varinha | Mana (cajado) | Força (cajado) |
+|---|---|---|---|---|---|---|
+| Orbe Arcana | 157 → 355 | 236 → 492 | 3,5 → 1,8 s | 2,1 → 1,1 s | 20 → 15 | 1,3 → 1,8 |
+| Maldição Definhante | 152 → 214 | 119 → 168 | 5,8 → 2,9 s | 3,5 → 1,8 s | 25 → 18,8 | 1,5 → 2,1 |
+| Lança de Raios | 198 → 457 | 184 → 457 | 4,6 → 2,3 s | 2,8 → 1,4 s | 25 → 18,8 | 1,6 → 2,3 |
+| Lança de Gelo | 191 → 450 | 179 → 450 | 5,8 → 2,9 s | 3,5 → 1,8 s | 22 → 16,5 | 1,6 → 2,3 |
+| Meteoro | 98 → 208 | 88 → 208 | 41,4 → 20,7 s | 25,2 → 12,6 s | 60 → 45 | 1,6 → 2,3 |
+| Jato d'Água | 105 → 266 | 151 → 399 | 5,8 → 2,9 s | 3,5 → 1,8 s | 18 → 13,5 | 1,3 → 1,8 |
+| Cone de Labareda | 183 → 420 | 165 → 427 | 6,9 → 3,5 s | 4,2 → 2,1 s | 22 → 16,5 | 1,6 → 2,3 |
+| Raio Saltador | 147 → 347 | 133 → 333 | 9,2 → 4,6 s | 5,6 → 2,8 s | 30 → 22,5 | 1,6 → 2,3 |
+| Rajada de Fogo | 126 → 242 | 125 → 239 | 4,6 → 2,3 s | 2,8 → 1,4 s | 15 → 11,3 | 1,5 → 2,1 |
+| Lança Solar | 90 → 230 | - | 10 → 5 s | - s | 35 → 26,3 | 1,3 → 1,8 |
+| Garra de Sombra | 98 → 231 | 88 → 222 | 10,4 → 5,2 s | 6,3 → 3,2 s | 24 → 18 | 1,6 → 2,3 |
+| Estrondo | 74 → 175 | - | 11,2 → 5,6 s | - s | 15 → 11,3 | 1,5 → 2,2 |
+
+### Guerreiro com espada de ferro (referência, não mudou)
+
+| Nível | Dano do combo | Dano por segundo batendo | Dano por minuto, contando o fôlego |
+|---|---|---|---|
+| 1 | 43,5 | 15 | 617 |
+| 20 | 69,1 | 23,8 | 982 |
+
+A conta das magias é de um alvo só: área, saltos e vários inimigos somam por cima. O golpe básico do artefato não entra.
