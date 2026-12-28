@@ -54,6 +54,17 @@ magia, usar o elemento certo); depois dela, os grupos combinam e cobram essas id
 conhecidos, em vez de só dar mais vida às antigas, e o mais perigoso fica em regiões marcadas, para quem entrar depois
 ter onde começar. Desenhos para o Luis escolher perto da 0.16.
 
+**Retorno da 0.15.48 (Luis, 28/12):** véu, bolha, efeitos dos guardiões e busca das casas aprovados. Na 0.15.49: vida real
+no indicador da mira (mostrava 32 num guardião de 132), folha do Grimório que não vira, requisitos da lição fora da tela,
+barreiras que ainda arrastam, Reitor e Três Irmãs com feitiços quadro a quadro e mais perseguição. Os outros chefes que
+usam magia (Clériga, Experimento, Devorador, Zéfira) vêm em seguida.
+
+**Vida e força dos chefes (Luis, 28/12):** sem limite de nível, cada chefe ganha um nível recomendado e números pensados
+para ele, medidos com ferro e com diamante completos. Vai num ajuste geral, na 0.15.51 com a mudança dos níveis ou no
+Combat Update 3, depois de decidir o que acontece com esses chefes no pós-Zéfira.
+
+**Familiar novo:** um pássaro no ombro, no estilo do que a bruxa da casa torta carrega.
+
 **Ideias a encaixar:** bússola mínima na tela (norte, sul, leste, oeste); gancho de escalada para as classes corpo a
 corpo; atualização de combate à distância junto dos escudos.
 
