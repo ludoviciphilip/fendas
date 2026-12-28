@@ -425,6 +425,10 @@ def aplica():
     return feitas
 
 
+# peças que no desenho aprovado não têm luz nenhuma em repouso (o brilho delas só vem no golpe)
+APAGADAS = {"mascara_luz"}
+
+
 def confere(feitas):
     """a regra, medida nos arquivos gravados: a base emite em todo pixel que o passe desenha sobre ela, e em nenhum
     outro. Devolve {armadura: (pixels do brilho, deles emitindo na base, pixels fora emitindo)}"""
@@ -440,7 +444,7 @@ def confere(feitas):
         emitem = sum(1 for i, m in enumerate(mascara) if m and alfa[i] and verde[i])
         fora = sum(1 for i, m in enumerate(mascara) if not m and verde[i])
         # o Experimento herda o verde que a base de origem já tinha (aprovado assim no jogo)
-        if emitem != debaixo or not emitem or (fora and grupo != "experimento"):
+        if emitem != debaixo or (not emitem) != (p.stem in APAGADAS) or (fora and grupo != "experimento"):
             raise SystemExit(f"brilho: {rel_de(base)}: {emitem}/{debaixo} do brilho emitem, {fora} fora")
         if grupo == "armaduras":
             tabela[p.stem[:-5]] = (debaixo, emitem, fora)
