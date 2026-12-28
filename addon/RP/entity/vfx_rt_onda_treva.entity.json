@@ -1,0 +1,39 @@
+{
+ "format_version": "1.10.0",
+ "minecraft:client_entity": {
+  "description": {
+   "identifier": "fendas:vfx_rt_onda_treva",
+   "materials": {
+    "default": "entity_emissive_alpha"
+   },
+   "textures": {
+    "q0": "textures/entity/vfx/rt_onda_treva_0",
+    "q1": "textures/entity/vfx/rt_onda_treva_1",
+    "q2": "textures/entity/vfx/rt_onda_treva_2",
+    "q3": "textures/entity/vfx/rt_onda_treva_3",
+    "q4": "textures/entity/vfx/rt_onda_treva_4",
+    "q5": "textures/entity/vfx/rt_onda_treva_5",
+    "q6": "textures/entity/vfx/rt_onda_treva_6",
+    "q7": "textures/entity/vfx/rt_onda_treva_7",
+    "q8": "textures/entity/vfx/rt_onda_treva_8",
+    "q9": "textures/entity/vfx/rt_onda_treva_9",
+    "q10": "textures/entity/vfx/rt_onda_treva_10"
+   },
+   "geometry": {
+    "default": "geometry.fendas.vfx_rt_onda_treva"
+   },
+   "animations": {
+    "vive": "animation.fendas.vfx_rt_onda_treva"
+   },
+   "scripts": {
+    "scale": "query.property('fendas:tam')",
+    "animate": [
+     "vive"
+    ]
+   },
+   "render_controllers": [
+    "controller.render.fendas_vfx_rt_onda_treva"
+   ]
+  }
+ }
+}

@@ -2252,6 +2252,267 @@ EFEITOS["gd_erupcao"] = dict(quadros=coluna(pal=BRASA, seed=975), tam=(96, 64), 
                              anim={"raiz": {"scale": 1.0}, "a": giro(160), "b": giro(-240)})
 
 
+# ================ INÍCIO: o Reitor (rt_, 0.15.49) — páginas, réguas de luz, ponteiros, giz, tinta e velas ================
+VIOLETA = h("ffffff f1e4ff c9a2ff 9566e0 5f3aa6 2c1c55")
+TINTA = h("efe3ff b98cf0 7c45c8 46208c 22104a 0c0620")
+RT_PAL = {"luz": OURO, "arcano": VIOLETA, "gelo": GELO, "treva": TINTA}
+# o arco da raiz e o alcance dele (boss/reitor_pontas.ts: ARCO e ALCANCE.reguada)
+RT_ARCO = (100, -60)
+
+
+def _rt_polar(T):
+    y, x = np.mgrid[0:T, 0:T] + .5
+    dx, dy = x - T / 2, y - T / 2
+    # ângulo a partir da frente (alto da textura), positivo para a direita
+    return np.hypot(dx, dy) / (T / 2), np.degrees(np.arctan2(dx, -dy)), x.astype(int), y.astype(int)
+
+
+def rt_aro(pal, T=96, N=8):
+    """aviso redondo: a borda de fora é o limite; riscos de relógio, um ponteiro que corre e o pontilhado de giz"""
+    r, a, x, y = _rt_polar(T)
+    quadros = []
+    for k in range(N):
+        t = k / N
+        c = np.where((r <= 1) & (r > .92), .97, 0)
+        c = np.where((r <= .92) & (r > .87), .22, c)
+        c = np.maximum(c, np.where((r <= .86) & (r > .72) & ((a % 30) < 4), .75, 0))           # as doze marcas
+        d = (a - 360 * t) % 360
+        c = np.maximum(c, np.where((r < .84) & (d < 46) & ((x + y) % 2 == 0), .75 - d / 90, 0))  # o ponteiro varre
+        c = np.maximum(c, np.where((np.abs(r - (.2 + .55 * t)) < .03) & ((a % 15) < 8), .55, 0))
+        c = np.maximum(c, np.where(r < .09, .9, 0))
+        quadros.append(pinta(c, pal))
+    return quadros
+
+
+def rt_arco(pal, T=96, N=8):
+    """aviso do arco da raiz: o setor real (100° à direita até 60° à esquerda) e o miolo de perto (1,3 de 2,8)"""
+    r, a, x, y = _rt_polar(T)
+    setor = (a >= RT_ARCO[1]) & (a <= RT_ARCO[0])
+    miolo = 1.3 / 2.8
+    quadros = []
+    for k in range(N):
+        t = k / N
+        borda = (setor & (r <= 1) & (r > .92)) | (~setor & (r <= miolo) & (r > miolo - .07))
+        lados = (r > miolo) & (r <= 1) & (((a >= RT_ARCO[1] - 3) & (a < RT_ARCO[1] + 3)) | ((a > RT_ARCO[0] - 3) & (a <= RT_ARCO[0] + 3)))
+        c = np.where(borda | lados, .97, 0)
+        c = np.maximum(c, np.where(setor & (r < .92) & (r > .78) & ((a % 20) < 3), .7, 0))     # a régua curva
+        # riscos de giz correndo da direita para a esquerda, como o golpe vem
+        c = np.maximum(c, np.where(setor & (r < .76) & (r > .2) & (((a + 80 * t) % 40) < 7) & ((x + y) % 2 == 0), .55, 0))
+        c = np.maximum(c, np.where((r <= miolo - .07) & ((x + 2 * y) % 5 == 0), .4, 0))
+        quadros.append(pinta(c, pal))
+    return quadros
+
+
+def rt_regua(pal, W=32, H=128, N=8):
+    """aviso em linha: duas réguas de luz nas bordas reais, com traços, e setas de giz que correm para a frente"""
+    y, x = np.mgrid[0:H, 0:W]
+    u = np.abs(x + .5 - W / 2) / (W / 2)
+    quadros = []
+    for k in range(N):
+        c = np.where(u > .84, .96, 0)
+        c = np.where((u <= .84) & (u > .72), .2, c)
+        c = np.maximum(c, np.where((u <= .72) & (u > .45) & (y % 16 < 2), .7, 0))
+        seta = ((y + u * 14 + k * 24 / N).astype(int) % 24)
+        c = np.maximum(c, np.where((u <= .6) & (seta < 3), .6, 0))
+        quadros.append(pinta(c, pal))
+    return quadros
+
+
+def rt_estrela4(pal, T=48, N=8):
+    """o "agora!": um estalo em cruz, branco no meio, que fecha depressa"""
+    y, x = np.mgrid[0:T, 0:T] + .5
+    dx, dy = np.abs(x - T / 2) / (T / 2), np.abs(y - T / 2) / (T / 2)
+    quadros = []
+    for k in range(N - 1):
+        t = k / (N - 2)
+        alc = 1 - .65 * t
+        cruz = ((dx < .09 * (1 - dy / alc)) & (dy < alc)) | ((dy < .09 * (1 - dx / alc)) & (dx < alc))
+        c = np.where(cruz, 1 - np.maximum(dx, dy) * .5, 0)
+        c = np.maximum(c, np.where(dx + dy < .3 * alc, 1, 0))
+        c = np.maximum(c, np.where(np.abs(np.hypot(dx, dy) - (.3 + .6 * t)) < .04, .6, 0))
+        quadros.append(pinta(c, pal))
+    return quadros + [Image.new("RGBA", (T, T))]
+
+
+def _rt_folha(d, cx, cy, ang, w, hh, papel=255, linha=110):
+    ca, sa = math.cos(ang), math.sin(ang)
+    p = lambda u, v: (cx + u * ca - v * sa, cy + u * sa + v * ca)
+    d.polygon([p(-w, -hh), p(w, -hh), p(w, hh), p(-w, hh)], fill=papel)
+    for i in range(3):
+        v = -hh * .5 + i * hh * .5
+        d.line([p(-w * .7, v), p(w * (.7 if i < 2 else .2), v)], fill=linha, width=1)
+
+
+def rt_paginas(pal, T=64, N=12, seed=1001):
+    """páginas soltas que saem girando do meio e somem"""
+    rng = np.random.default_rng(seed)
+    folhas = [(rng.uniform(0, 6.28), rng.uniform(.55, 1), rng.uniform(-3, 3), rng.uniform(-.25, .25)) for _ in range(9)]
+    quadros = []
+    for k in range(N - 1):
+        t = k / (N - 2)
+        im = Image.new("L", (T, T), 0)
+        d = ImageDraw.Draw(im)
+        for a, v, giro_, sobe in folhas:
+            if t > v + .15: continue
+            r = T * .42 * v * (1 - (1 - t) ** 2)
+            _rt_folha(d, T / 2 + math.cos(a) * r, T / 2 + math.sin(a) * r * .7 - T * sobe * t, giro_ * t * 2 + a, 4 * (1 - t * .4), 5.5 * (1 - t * .4))
+        quadros.append(pinta(np.asarray(im) / 255.0, pal))
+    return quadros + [Image.new("RGBA", (T, T))]
+
+
+def rt_bola_quadros(pal, forma, N=5, W=32, H=64, seed=1002):
+    """corpo que voa (ponta no alto da textura, cauda embaixo): página, estilhaço, lâmina ou gota de tinta"""
+    rng = np.random.default_rng(seed)
+    quadros = []
+    for k in range(N):
+        im = Image.new("L", (W, H), 0)
+        d = ImageDraw.Draw(im)
+        for i in range(5):                                                   # a cauda, em riscos
+            px = W / 2 + (i - 2) * 3.4
+            ini = 26 + abs(i - 2) * 3
+            fim = ini + rng.uniform(14, 34) - abs(i - 2) * 4
+            d.line([(px, ini), (px + math.sin(k * 1.4 + i) * 2.5, fim)], fill=110 if i % 2 else 150, width=2)
+        if forma == "pagina":
+            _rt_folha(d, W / 2, 17, math.sin(k * 1.25) * .45, 9, 12)
+            d.line([(W / 2 - 10, 4 + k % 3), (W / 2, 2), (W / 2 + 10, 4 + k % 3)], fill=190, width=1)
+        elif forma == "lasca":
+            d.polygon([(W / 2, 0), (W / 2 + 8, 18), (W / 2, 34), (W / 2 - 8, 18)], fill=170)
+            d.polygon([(W / 2, 3), (W / 2 + 3, 18), (W / 2, 29), (W / 2 - 3, 18)], fill=255)
+            d.line([(W / 2 - 12, 22 + k), (W / 2 - 8, 14 + k)], fill=220)
+        elif forma == "lamina":
+            d.chord([1, 2, W - 2, 40], 180, 360, fill=190)
+            d.chord([4, 11, W - 5, 44], 180, 360, fill=0)
+            d.arc([2, 3, W - 3, 41], 190, 350, fill=255, width=2)
+        else:                                                                 # gota de tinta
+            d.ellipse([W / 2 - 8, 8, W / 2 + 8, 26], fill=150)
+            d.polygon([(W / 2 - 7, 20), (W / 2, 40 + k % 2 * 3), (W / 2 + 7, 20)], fill=150)
+            d.ellipse([W / 2 - 3, 11, W / 2 + 2, 17], fill=255)
+            d.arc([W / 2 - 10, 6, W / 2 + 10, 28], 200 + k * 30, 320 + k * 30, fill=220, width=2)
+        quadros.append(pinta(np.asarray(im) / 255.0, pal))
+    return quadros
+
+
+def rt_marca_quadros(qual, T=32, N=6):
+    """a resposta da pergunta, em giz sobre a cabeça: parado (duas barras), sair (setas para fora), abaixar (seta que desce)"""
+    quadros = []
+    for k in range(N):
+        im = Image.new("L", (T, T), 0)
+        d = ImageDraw.Draw(im)
+        anda = k % 3
+        if qual == "parado":
+            for x in (9, 19):
+                d.rectangle([x, 6, x + 5, 26], fill=170)
+            d.rectangle([2, 2, 29, 29], outline=150 + anda * 35, width=2)
+        elif qual == "sair":
+            for a in range(4):
+                ux, uy = math.cos(a * math.pi / 2), math.sin(a * math.pi / 2)
+                p = (16 + ux * (8 + anda), 16 + uy * (8 + anda))
+                d.line([(16 + ux * 3, 16 + uy * 3), p], fill=170, width=3)
+                d.polygon([(p[0] + ux * 4, p[1] + uy * 4), (p[0] - uy * 4, p[1] + ux * 4), (p[0] + uy * 4, p[1] - ux * 4)], fill=170)
+        else:
+            y = 4 + anda * 2
+            d.rectangle([13, y, 18, y + 11], fill=170)
+            d.polygon([(6, y + 11), (25, y + 11), (16, y + 20)], fill=170)
+            d.rectangle([4, 27, 27, 29], fill=190)
+        quadros.append(pinta(np.asarray(im) / 255.0, OURO if qual != "abaixar" else GELO))
+    return quadros
+
+
+def rt_roda_quadros(pal, T=64, N=8, velas=False):
+    """em pé, à volta dele: letras de giz e, se `velas`, chamas que sobem (o canto)"""
+    r, a, x, y = _rt_polar(T)
+    quadros = []
+    for k in range(N):
+        im = Image.new("L", (T, T), 0)
+        d = ImageDraw.Draw(im)
+        d.arc([2, 2, T - 3, T - 3], 0, 360, fill=120, width=1)
+        d.arc([9, 9, T - 10, T - 10], 0, 360, fill=90, width=1)
+        for i in range(10):
+            ang = i * math.pi / 5 + k * math.pi / (5 * N)
+            px, py = T / 2 + 25 * math.cos(ang), T / 2 + 25 * math.sin(ang)
+            if velas:
+                alt = 4 + (i * 3 + k) % 5
+                d.polygon([(px - 2, py + 2), (px, py - alt), (px + 2, py + 2)], fill=255 if i % 2 else 200)
+            else:
+                d.line([(px - 2, py - 2), (px + 2, py + 1)], fill=255, width=1)
+                d.line([(px - 1, py + 2), (px + 1, py - 3)], fill=170, width=1)
+        quadros.append(pinta(np.asarray(im) / 255.0, pal))
+    return quadros
+
+
+def rt_tontos(T=32, N=6):
+    """a brecha: três estrelas de giz girando (o desenho gira pela animação)"""
+    im = Image.new("L", (T, T), 0)
+    d = ImageDraw.Draw(im)
+    for i in range(3):
+        a = i * math.tau / 3
+        px, py = 16 + 11 * math.cos(a), 16 + 11 * math.sin(a)
+        d.polygon([(px, py - 5), (px + 1.6, py - 1.6), (px + 5, py), (px + 1.6, py + 1.6), (px, py + 5), (px - 1.6, py + 1.6), (px - 5, py), (px - 1.6, py - 1.6)], fill=255)
+    q = pinta(np.asarray(im) / 255.0, OURO)
+    return [q] * N
+
+
+def _rt_chao(quadros, laco, T, lado, dura):
+    return dict(quadros=quadros, laco=laco, tam=(T, T), dura=dura, bones=[RAIZ, plano("a", lado, T, y=.45, pai="raiz")], anim={"raiz": {"scale": 1.0}})
+
+
+def _rt_faixa(quadros, dura):
+    """régua deitada que começa na entidade e vai para a frente: meia largura = `fendas:tam`, comprimento = tam x `fendas:longe` blocos"""
+    uv = {"uv": [32, 128], "uv_size": [-32, -128]}
+    return dict(quadros=quadros, laco=10, tam=(32, 128), dura=dura, longo=True, bones=[
+        RAIZ, {"name": "mira", "parent": "raiz", "pivot": [0, 0, 0]},
+        {"name": "a", "parent": "mira", "pivot": [0, 0, 0], "cubes": [{"origin": [-16, .5, -16], "size": [32, 0, 16], "uv": {"up": uv}}]}],
+        anim={"mira": {"rotation": ["query.property('fendas:inclina')", 0, 0]}, "a": {"scale": [1.0, 1.0, "query.property('fendas:longe')"]}})
+
+
+def rt_fino(pal, T=256, N=8):
+    """as bordas do vão do relógio: um aro fino, grande, com as marcas das horas por fora ou por dentro"""
+    r, a, x, y = _rt_polar(T)
+    quadros = []
+    for k in range(N):
+        c = np.where((r <= 1) & (r > .975), .97, 0)
+        c = np.maximum(c, np.where((r <= .975) & (r > .94) & (((a + 30 * k / N) % 6) < 1.5), .7, 0))
+        quadros.append(pinta(c, pal))
+    return quadros
+
+
+def _rt_cruz(lado, W, H, n=3, y=None):
+    y = -lado / 2 if y is None else y
+    return [pe(f"p{i}", lado, lado, W, H, i * 180 / n, (0, y, 0)) for i in range(n)]
+
+
+for _i, (_n, _p) in enumerate(RT_PAL.items()):
+    # 96 px = lado de 2 blocos (32 px do modelo): `tam` é o raio
+    EFEITOS[f"rt_aviso_{_n}"] = _rt_chao(rt_aro(_p), 10, 96, 32, 200)
+    EFEITOS[f"rt_arco_{_n}"] = _rt_chao(rt_arco(_p), 10, 96, 32, 90)
+    EFEITOS[f"rt_regua_{_n}"] = _rt_faixa(rt_regua(_p), 190)
+    EFEITOS[f"rt_clarao_{_n}"] = dict(quadros=gd_estrela(7, 32, _p, 1010 + _i, 6), tam=(32, 32), dura=7, bones=[RAIZ] + _gd_cruz(14, 32), anim={"raiz": {"scale": 1.0}})
+    EFEITOS[f"rt_impacto_{_n}"] = dict(quadros=gd_estrela(9, 48, _p, 1020 + _i, 9, anel=True), tam=(48, 48), dura=10, bones=[RAIZ] + _gd_cruz(26, 48), anim={"raiz": {"scale": 1.0}})
+    EFEITOS[f"rt_onda_{_n}"] = {**EFEITOS["onda"], "quadros": onda(pal=_p, seed=1030 + _i), "dura": 12}
+    EFEITOS[f"rt_corte_{_n}"] = {**EFEITOS["corte"], "quadros": lua(pal=_p, seed=1040 + _i, arco=170, grosso=.42)}
+    EFEITOS[f"rt_paginas_{_n}"] = dict(quadros=rt_paginas(_p, seed=1050 + _i), tam=(64, 64), dura=16, bones=[RAIZ] + [pe(f"p{i}", 44, 44, 64, 64, i * 60, (0, -22, 0)) for i in range(3)], anim={"raiz": giro(90)})
+EFEITOS["rt_tique"] = dict(quadros=rt_estrela4(OURO), tam=(48, 48), dura=9, bones=[RAIZ] + _gd_cruz(30, 48, 2), anim={"raiz": {"scale": 1.0}})
+for _i, (_n, _f, _p) in enumerate((("pagina", "pagina", OURO), ("lasca", "lasca", GELO), ("lamina", "lamina", GELO), ("tinta", "gota", TINTA))):
+    EFEITOS[f"rt_{_n}"] = _cle_voa(rt_bola_quadros(_p, _f, seed=1060 + _i), 18 if _n != "lamina" else 34, 36, 32, 64, 80)
+# o que cai no lugar marcado, em 0,6 s
+for _n, _f, _p in (("cai_pagina", "pagina", OURO), ("cai_lasca", "lasca", GELO), ("cai_tinta", "gota", TINTA)):
+    EFEITOS[f"rt_{_n}"] = dict(quadros=[q.transpose(Image.FLIP_TOP_BOTTOM) for q in rt_bola_quadros(_p, _f, seed=1070)], laco=10, tam=(32, 64), dura=13,
+                               bones=[RAIZ, pe("a", 18, 36, 32, 64, 45), pe("b", 18, 36, 32, 64, -45)],
+                               anim={"raiz": {"position": [0, "math.lerp(110.0, -6.0, math.min(1.0, query.life_time / 0.55))", 0]}})
+EFEITOS["rt_coluna"] = dict(quadros=coluna(pal=OURO, seed=1080), tam=(96, 64), dura=12, bones=[RAIZ, aro("a", 24, 72, 0, 96, 64, 12, "raiz"), aro("b", 11, 96, 0, 96, 64, 12, "raiz")],
+                            anim={"raiz": {"scale": 1.0}, "a": giro(140), "b": giro(-220)})
+EFEITOS["rt_raiz"] = {**EFEITOS["picos"], "quadros": pico(seed=1081, pal=TINTA, pedra="3a2e4a 2e2440 241c34 1a1428 120e1e"), "dura": 16}
+for _n in ("parado", "sair", "abaixar"):
+    EFEITOS[f"rt_marca_{_n}"] = dict(quadros=rt_marca_quadros(_n), laco=10, tam=(32, 32), dura=60, bones=[RAIZ, pe("a", 13, 13, 32, 32, 0), pe("b", 13, 13, 32, 32, 90)], anim={"raiz": {"scale": 1.0}})
+EFEITOS["rt_canto"] = dict(quadros=rt_roda_quadros(OURO, velas=True), laco=10, tam=(64, 64), dura=110, bones=[RAIZ, plano("a", 80, 64, y=1, pai="raiz"), plano("b", 56, 64, y=62, pai="raiz")],
+                           anim={"a": giro(40), "b": giro(-70)})
+EFEITOS["rt_brecha"] = dict(quadros=rt_tontos(), laco=6, tam=(32, 32), dura=44, bones=[RAIZ, plano("a", 22, 32, pai="raiz")], anim={"raiz": giro(220)})
+# 256 px = 8 blocos de lado: `tam` é o raio / 4
+# `longo`: o aro passa de 20 blocos e precisa da caixa de desenho grande
+EFEITOS["rt_vao"] = {**_rt_chao(rt_fino(OURO), 10, 256, 128, 190), "longo": True}
+# ================ FIM: o Reitor (rt_) ================
+
+
 def main():
     TEX.mkdir(parents=True, exist_ok=True)
     rcs, anims, dura = {}, {}, {}
