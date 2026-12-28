@@ -146,3 +146,6 @@ import "./test/sim_elementais";
 import "./test/sim_papeis";
 import "./test/sim_alquimia";
 import "./test/sim_preparos";
+// modo cinema do trailer (scriptevent fendas:cinema) e o teste dele (fendas:simcinema)
+import "./test/cinema_cenas";
+import "./test/sim_cinema";
