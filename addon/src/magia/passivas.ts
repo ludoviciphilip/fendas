@@ -119,6 +119,17 @@ function orbes(p: Player, n: number) {
     fx(p.dimension, "fendas:orb", { x: p.location.x + Math.cos(a) * 0.8, y: p.location.y + 1.2, z: p.location.z + Math.sin(a) * 0.8 }, { color: COL.sobrecarga, size: 0.18, life: 0.5 });
   }
 }
+/** magia que fere mais tarde (brasa que gruda, lança cravada, prisão): guarda a carga da hora em que saiu. Devolve o multiplicador
+ *  para o alvo do golpe tardio; se a carga já caiu em outro, vale 1 */
+export function guardaCarga(p: Player): (alvo: Entity) => number {
+  const f = cargas.get(p.id)?.foco;
+  const vale = f && now() <= f.ate ? f : undefined;
+  return (alvo) => {
+    if (!vale || (vale.alvo && vale.alvo !== alvo.id)) return 1;
+    vale.alvo = alvo.id;
+    return PASSIVAS.feiticeiro.mult;
+  };
+}
 /** por quanto o golpe de magia em `alvo` sai multiplicado: um alvo só por carga (magia/formas.ts chama em todo toque) */
 export function focoNoAlvo(p: Player, alvo: Entity, dominio: string): number {
   const f = cargas.get(p.id)?.foco;

@@ -11,6 +11,7 @@ import { escalaArea } from "./ajustes";
 import { aponta, move, solto, tira } from "./efeitos";
 import { forte, retira, tem } from "./estados";
 import { alcanca, pulso, toca } from "./formas";
+import { guardaCarga } from "./passivas";
 
 /** dano em vezes o golpe de partida da magia; tempos em ticks; distâncias em blocos */
 export const EL = {
@@ -108,6 +109,7 @@ export const brasas = new Set<Brasa>();
 export function brasa(p: Player, c: Vector3, alvo: Entity | undefined, o: { dano: number; raio: number; tocaia: number }): boolean {
   const dim = p.dimension;
   const B: Brasa = { nivel: 0 };
+  const carga = guardaCarga(p);
   let chao: Entity | undefined;
   let corpo: ReturnType<typeof preso> | undefined;
   let desliga: (() => void) | undefined;
@@ -137,7 +139,7 @@ export function brasa(p: Player, c: Vector3, alvo: Entity | undefined, o: { dano
         fx(dim, "fendas:embers", peito(e), { count: 8 + 4 * B.nivel, radius: 0.8 });
         flash(dim, peito(e), 15, 4);
         sound(dim, "random.explode", e.location, 0.6 + 0.1 * B.nivel, 1.3 - 0.1 * B.nivel);
-        dealDamage(e, o.dano * mult, p, "magic", "fogo");
+        dealDamage(e, o.dano * mult * carga(e), p, "magic", "fogo");
         return false;
       }
       if (voo) {
@@ -268,6 +270,7 @@ export function racha(p: Player, e: Entity, estouro: number, dura: number) {
   const id = e.id;
   const t0 = now();
   const P = { rachas: 0 };
+  const carga = guardaCarga(p);
   let corpo: ReturnType<typeof preso> | undefined;
   let quebrado = 0;
   const desliga = aoApanhar(e, (d) => {
@@ -299,7 +302,7 @@ export function racha(p: Player, e: Entity, estouro: number, dura: number) {
       if (quebrado) solto(dim, "el_estilhaco", c, 1.6);
       flash(dim, c, 13, 4);
       sound(dim, "random.glass", e.location, 1, 0.7);
-      dealDamage(e, estouro * (quebrado ? EL.prisao.quebrada : 1 + EL.prisao.racha * P.rachas), p, "magic", "gelo");
+      dealDamage(e, estouro * (quebrado ? EL.prisao.quebrada : 1 + EL.prisao.racha * P.rachas) * carga(e), p, "magic", "gelo");
       return false;
     },
     fim
