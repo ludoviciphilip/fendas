@@ -20,6 +20,9 @@ interface Golpe {
   cor: RGBA;
   malha?: Vfx;
   tam?: number;
+  /** quem tem efeitos próprios: clarão ao soltar e impacto em quem é pego */
+  clarao?: Vfx;
+  impacto?: Vfx;
   dano: number;
   /** ticks sem conseguir subir */
   peso: number;
@@ -32,9 +35,9 @@ interface Golpe {
 export const GOLPES: Record<Chefe, Golpe> = {
   rei: { aviso: "§cA corrente do Rei sobe! §eMude de rumo ou esquive", som: ["random.anvil_land", 1.7], acao: [3, 4], cor: [0.72, 0.74, 0.78, 1], dano: 8, peso: 50, puxa: 0.16, desce: 0.22 },
   capitao: { aviso: "§6O Capitão joga a sacola de areia! §eMude de rumo ou esquive", som: ["dig.sand", 0.7], acao: [15, 16], cor: [0.62, 0.52, 0.36, 1], dano: 4, peso: 40, puxa: 0, desce: 0.18 },
-  cleriga: { aviso: "§dA Clériga lança a corrente! §eMude de rumo ou esquive", som: ["random.anvil_land", 0.7], acao: [18, 19], cor: [0.86, 0.68, 0.3, 1], malha: "cle_corrente", dano: 8, peso: 100, puxa: 0, desce: 0.28, prende: true },
+  cleriga: { aviso: "§dA Clériga lança a corrente! §eMude de rumo ou esquive", som: ["random.anvil_land", 0.7], acao: [18, 19], cor: [0.86, 0.68, 0.3, 1], malha: "cle_corrente", clarao: "cl_clarao", impacto: "cl_impacto", dano: 8, peso: 100, puxa: 0, desce: 0.28, prende: true },
   guardiao: { aviso: "§bGelo nas suas asas! §eMude de rumo ou esquive", som: ["random.glass", 0.4], acao: [16, 17], cor: [0.7, 0.93, 1, 1], malha: "gua_bloco", tam: 1.2, dano: 8, peso: 80, puxa: 0, desce: 0.24 },
-  devorador: { aviso: "§aO cipó alcança o ar! §eMude de rumo ou esquive", som: ["mob.ravager.ambient", 1.2], acao: [1, 2], cor: [0.45, 0.85, 0.25, 1], malha: "dev_cipo", tam: 1.2, dano: 8, peso: 50, puxa: 0.14, desce: 0.22 },
+  devorador: { aviso: "§aO cipó alcança o ar! §eMude de rumo ou esquive", som: ["mob.ravager.ambient", 1.2], acao: [1, 2], cor: [0.45, 0.85, 0.25, 1], malha: "dev_cipo", tam: 1.2, clarao: "dv_clarao", impacto: "dv_impacto", dano: 8, peso: 50, puxa: 0.14, desce: 0.22 },
 };
 /** tempo do aviso, quanto antes de soltar a mira trava, velocidade, folga de acerto, intervalo entre tentativas e tempo de voo antes da 1ª */
 export const AR = { aviso: 22, trava: 6, vel: 1.4, raio: 1.5, recarga: 90, carencia: 20, alcance: 28, altura: 2.5 };
@@ -149,6 +152,7 @@ function poe(e: Entity, n: number) {
 function acerta(e: Entity, p: Player, g: Golpe, chefe: Chefe, dir: Vector3) {
   if (safou(p) || !dealDamage(p, g.dano, e, "entityAttack")) return;
   conta("acerto:" + chefe);
+  if (g.impacto) vfx(p.dimension, g.impacto, up(p.location, 1), dir);
   pesa(p, g.peso, g.desce);
   p.clearVelocity();
   if (g.puxa) {
@@ -173,6 +177,7 @@ function lanca(e: Entity, p: Player, g: Golpe, chefe: Chefe, para: Vector3) {
     log("antiaéreo: não inclinei o projétil", String(x));
   }
   conta("solta:" + chefe);
+  if (g.clarao) vfx(dim, g.clarao, pos, dir, { tam: 1.5 });
   sound(dim, "item.trident.throw", pos, 1, 0.6);
   const fim = () => {
     system.clearRun(id);

@@ -57,7 +57,7 @@ import { ARTEFATOS, CENTELHA, PRECO_ARTEFATO, makeArtefato } from "../magia/arte
 import { aoTrocarPovo, aparenciaFeita, criador } from "./criador";
 import { VASSOURAS, makeVassoura, vassouraDoItem } from "../magia/vassouras_dados";
 import { custoMana } from "../classes/abilities";
-import { lugarMaisProximo } from "../world/lugares_poder";
+import { lugarMaisProximo, textoDasBencaos } from "../world/lugares_poder";
 
 // ---------------- paleta § (storm blues / branco / dourado) ----------------
 // Mantemos texto curto e consistente: §b título/realce frio, §e/§6 destaque quente,
@@ -314,6 +314,8 @@ function ficha(p: Player) {
     d.pts > 0 ? `\n${HL(d.pts + " ponto(s) de atributo para distribuir!")}` : "",
     `\n§7Missões concluídas: §f${d.questsDone}`,
   ];
+  const bencaos = textoDasBencaos(p);
+  if (bencaos) lines.splice(5, 0, `${T("Bênção")} ${bencaos}`);
   const chains = activeChainLines(p);
   if (chains.length) lines.push("", T("Cadeias de missões"), ...chains);
   return lines.join("\n");
@@ -794,6 +796,7 @@ async function optionsMenu(p: Player): Promise<void> {
       [`Câmera presa no alvo: ${lig(cameraTrava(p))}`, () => setCameraTrava(p, !cameraTrava(p))],
       [`PvP entre jogadores: ${lig(pvpLigado(p))}`, () => void definePvp(p)],
       [`HUD do Fendas: ${lig(d.hud)}`, () => (d.hud = !d.hud)],
+      [`Bússola no alto: ${lig(d.bussola !== false)}`, () => (d.bussola = d.bussola === false)],
       [`Tremor e impacto: ${lig(feelEnabled(p))}`, () => setFeelEnabled(p, !feelEnabled(p))],
       [`Animações de combate: ${lig(isAnimEnabled(p))}`, () => setAnimEnabled(p, !isAnimEnabled(p))],
       [`Partículas de bioma: ${lig(d.ambient !== false)}`, () => (d.ambient = d.ambient === false)],

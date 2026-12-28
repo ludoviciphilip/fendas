@@ -3,6 +3,24 @@
 Lista única do que só o Luis consegue confirmar jogando (visual, controle, som, ritmo). Sem spoilers.
 Servidor de teste: `192.168.100.100`, porta `19142` (o IP pode mudar; conferir antes). Marcar com [x] e anotar o que ele disse.
 
+## 0.15.50, parte A (`scriptevent fendas:simlugarespoder`, `simbussola` e `simhud` antes)
+- [ ] Vencer um guardião (ou o botão de vencer no `/fendas:teste`): o feixe sobe do lugar? Ver os quatro, de dia e de noite, com Vibrant Visuals; a base assenta na obra?
+- [ ] Afastar-se em linha reta: até quantos blocos se vê o feixe, no PC e no Switch 2? Há salto, buraco ou feixe duplo perto dos 60? Morro na frente tapa direito?
+- [ ] Longe e em outra dimensão, o Diário mostra "Bênção ... faltam N minutos de jogo"? Aviso ao ganhar e ao acabar?
+- [ ] Em grupo: quem lutou (também só curando ou apoiando) ganhou; quem só olhou não.
+- [ ] Bússola no alto: N, L, S e O batem com o mundo nas duas câmeras? Não encosta nas barras nem na barra de chefe no Switch? Sai em Opções do Diário > Bússola?
+
+
+## 0.15.50: feitiços da Clériga, do Experimento e do Devorador
+
+Em sobrevivência; só provado no mundo falso.
+- [ ] Cada feitiço aparece (clarão, corpo, rastro, impacto), de dia e de noite com Vibrant Visuals, sem esconder o chefe nem quem luta?
+- [ ] O aro, a faixa ou o leque no chão bate com onde o golpe pega? Faixas sem piscar nem sair tortas (lança, espinhos, jato, lascas, raízes)?
+- [ ] Fios e raios esticados (descarga do Experimento, cipó do Devorador) ligam as duas pontas certas e apontam para o lado certo?
+- [ ] O Experimento troca de cor junto com o elemento; a casca de gelo aparece e some.
+- [ ] No Switch 2: sem queda de quadros na chuva de lanças, nas três marcas e com o chão aceso.
+- [ ] Níveis recomendados (docs/CHEFES.md): a dificuldade e a duração batem?
+
 ## 0.15.49, parte A (`scriptevent fendas:simpaginas` e `fendas:simcorpo` antes)
 - [ ] Mira travada num guardião: o número ao lado de ◎ é a vida cheia (132, não 32) e desce junto com os golpes? Igual ao Ler Inimigo?
 - [ ] Grimório: "Virar a folha" e "Folha anterior" mostram uma folha curva atravessando o livro (0,9 s)? Com o livro parado não sobra folha à vista?

@@ -1,25 +1,35 @@
 /**
- * Lugares de poder (docs/MAGIA.md, 0.15.47). A obra é de world/lugares_poder_dados.ts e placement.ts; aqui estão o
- * guardião, o estado de cada lugar (gravado no mundo, por lugar) e o efeito de quem o venceu: por dois dias do jogo, a até
- * `raio` do centro, a mana volta 50% mais depressa e a magia do elemento gasta 20% menos, para todos, também em duelo.
+ * Lugares de poder (docs/MAGIA.md, 0.15.50). A obra é de world/lugares_poder_dados.ts e placement.ts; aqui estão o
+ * guardião, o estado de cada lugar (gravado no mundo, por lugar) e a bênção. Vencido o guardião, o lugar fica ativo por
+ * dois dias do jogo e quem lutou leva a bênção do elemento em qualquer lugar e dimensão: 12% menos mana nas magias dele e
+ * mana voltando 15% mais depressa; a até `raio` de um lugar ativo do elemento, 20% e 50%. Lutou quem feriu o guardião
+ * (direto ou por criatura sua) ou lançou magia perto durante a luta. A bênção vem só do estado do mundo: sobrevive a
+ * morte, saída e reinício, e acaba na mesma hora para todos. O feixe é de world/lugares_poder_feixe.ts.
  * Nada aqui toca em bloco. Teste: fendas:simlugarespoder
  */
 import { Entity, ItemStack, Player, Vector3, system, world } from "@minecraft/server";
 import { getRT } from "../combat/state";
 import { worldGet, worldSet } from "../core/data";
 import { alive, distXZ, isOverworld, living, log, msg, now, rand } from "../core/util";
-import { regenMana } from "../magia/ajustes";
+import { aoSoltar, regenMana } from "../magia/ajustes";
 import { descontoDoLugar } from "../magia/favores";
 import type { Dominio } from "../magia/formas";
-import { sinalDe } from "../magia/sinais";
+import { Sinal, sinalDe } from "../magia/sinais";
 import { rewardItems, spawnMob } from "../realm/mobs";
 import { PROP_POSTO, TAG_GUARDA } from "./guardioes";
 import { LUGARES_PODER } from "./lugares_poder_dados";
+import { longeDosFeixes, passoDosFeixes } from "./lugares_poder_feixe";
 import { SiteRecord, nearbySites, structureSites } from "./placement";
 
 export const LUGAR = {
+  /** junto de um lugar ativo do elemento */
   desconto: 0.2,
   regen: 1.5,
+  /** no resto do mundo */
+  descontoLonge: 0.12,
+  regenLonge: 1.15,
+  /** até onde lançar magia durante a luta conta como lutar */
+  apoio: 24,
   /** dois dias do jogo */
   livre: 48000,
   /** o guardião aparece com alguém a até isto do centro */
@@ -47,6 +57,8 @@ export const GUARDIAO: Partial<Record<Dominio, { kind: string; hpmul?: number; d
   sombra: { kind: "desbotado_pranteadora", hpmul: 4.5, dmgmul: 1.5, nome: "§6Guardiã da Sombra", premio: "minecraft:ender_pearl" },
 };
 const ELEMENTO: Partial<Record<Dominio, string>> = { fogo: "fogo", gelo: "gelo", raio: "raio", sombra: "sombra" };
+/** as magias que cada bênção alivia; na de sombra, maldições e necromancia também */
+export const CONTA: Partial<Record<Dominio, Sinal[]>> = { fogo: ["fogo"], gelo: ["gelo"], raio: ["raio"], sombra: ["sombra", "maldicao", "necromancia"] };
 
 /** relógio trocável: os testes adiantam os dois dias */
 export const relogio = { agora: (): number => world.getAbsoluteTime() };
@@ -61,6 +73,12 @@ interface Estado {
   livreAte?: number;
   /** já apareceu alguma vez: daí em diante só volta com folga e fora de luta */
   visto?: boolean;
+  /** ids de quem está lutando contra o guardião de agora */
+  lutou?: string[];
+  /** ids com a bênção deste lugar (e, vencido o prazo, quem falta avisar) */
+  quem?: string[];
+  tipo?: string;
+  centro?: Vector3;
 }
 
 let cache: { t: number; v: Sitio[] } | undefined;
@@ -93,15 +111,61 @@ export function livre(chave: string): boolean {
   return falta > 0;
 }
 
-const dentro = (q: Vector3, s: Sitio) => distXZ(q, s.centro) <= LUGARES_PODER[s.tipo].raio && Math.abs(q.y - s.centro.y) <= LUGAR.altura;
-/** o lugar vencido em que `p` está */
-export const lugarDe = (p: Player): Sitio | undefined => (isOverworld(p.dimension) ? sitios().find((s) => dentro(p.location, s) && livre(s.chave)) : undefined);
+const dentro = (q: Vector3, tipo: string, c: Vector3) => distXZ(q, c) <= LUGARES_PODER[tipo].raio && Math.abs(q.y - c.y) <= LUGAR.altura;
+
+export interface Bencao {
+  dom: Dominio;
+  /** junto de um lugar ativo do elemento: valem os números maiores */
+  perto: boolean;
+  /** ticks até o guardião voltar */
+  falta: number;
+}
+/** as bênçãos de `p`, uma por elemento */
+export function bencaosDe(p: Player): Bencao[] {
+  const ativos = Object.entries(todos()).filter(([chave, e]) => e.tipo && e.centro && livre(chave));
+  const minhas = new Map<Dominio, Bencao>();
+  for (const [, e] of ativos) {
+    if (!e.quem?.includes(p.id)) continue;
+    const dom = LUGARES_PODER[e.tipo!].dominio;
+    const falta = Math.max(e.livreAte! - relogio.agora(), minhas.get(dom)?.falta ?? 0);
+    minhas.set(dom, { dom, falta, perto: false });
+  }
+  if (minhas.size && isOverworld(p.dimension))
+    for (const [, e] of ativos) {
+      const b = minhas.get(LUGARES_PODER[e.tipo!].dominio);
+      if (b && dentro(p.location, e.tipo!, e.centro!)) b.perto = true;
+    }
+  return [...minhas.values()];
+}
+/** o lugar ativo em que `p` está, se tem a bênção do elemento dele */
+export function lugarDe(p: Player): Sitio | undefined {
+  if (!isOverworld(p.dimension)) return undefined;
+  const doms = new Set(bencaosDe(p).map((b) => b.dom));
+  return sitios().find((s) => doms.has(LUGARES_PODER[s.tipo].dominio) && dentro(p.location, s.tipo, s.centro) && livre(s.chave));
+}
+
+/** minutos de jogo até o guardião voltar */
+const minutos = (ticks: number) => {
+  const n = Math.max(1, Math.ceil(ticks / 1200));
+  return n === 1 ? "falta 1 minuto" : `faltam ${n} minutos`;
+};
+/** a linha do Diário; vazia sem bênção */
+export function textoDasBencaos(p: Player): string {
+  return bencaosDe(p)
+    .map((b) => `§d${ELEMENTO[b.dom]}§7 (${minutos(b.falta)} de jogo${b.perto ? ", forte aqui" : ""})`)
+    .join("  ");
+}
 
 descontoDoLugar.f = (p, id) => {
-  const s = lugarDe(p);
-  return s && sinalDe(id) === LUGARES_PODER[s.tipo].dominio ? LUGAR.desconto : 0;
+  const s = sinalDe(id);
+  const b = bencaosDe(p).find((b) => CONTA[b.dom]?.includes(s));
+  return b ? (b.perto ? LUGAR.desconto : LUGAR.descontoLonge) : 0;
 };
-regenMana.push((p) => (lugarDe(p) ? LUGAR.regen : 1));
+// não soma entre bênçãos: vale a melhor
+regenMana.push((p) => {
+  const b = bencaosDe(p);
+  return b.some((x) => x.perto) ? LUGAR.regen : b.length ? LUGAR.regenLonge : 1;
+});
 
 export const postoDe = (s: Sitio): Vector3 => {
   const g = LUGARES_PODER[s.tipo].guarda;
@@ -133,18 +197,68 @@ function chama(s: Sitio): Entity | undefined {
   return e;
 }
 
-/** a vitória: dois dias de lugar livre e um prêmio para cada um por perto */
-function venceu(s: Sitio) {
-  grava(s.chave, { visto: true, livreAte: relogio.agora() + LUGAR.livre });
-  sumico.delete(s.chave);
-  const g = GUARDIAO[LUGARES_PODER[s.tipo].dominio];
-  for (const p of jogadores()) {
-    if (distXZ(p.location, s.centro) > 32) continue;
-    msg(p, "§dO guardião caiu. O lugar é de vocês por dois dias.");
-    // os magos do mundo já entregam o próprio prêmio (world/magos.ts)
-    if (g?.premio) rewardItems(p, [new ItemStack("fendas:pena_celeste", rand.int(3, 5)), new ItemStack(g.premio, rand.int(1, 2))]);
+/** o último golpe em cada guardião: só durante a luta lançar magia conta */
+const golpeEm = new Map<string, number>();
+function marcaLuta(chave: string, id: string) {
+  const e = estadoDoLugar(chave);
+  if (e.lutou?.includes(id)) return;
+  todos()[chave] = { ...e, lutou: [...(e.lutou ?? []), id] };
+  // pode estar dentro de um beforeEvents: a gravação fica para depois
+  system.run(() => worldSet("lugares_poder", todos()));
+}
+/** quem está por trás do golpe: o jogador ou o dono da criatura */
+function jogadorDe(e: Entity | undefined): string | undefined {
+  try {
+    if (!e) return undefined;
+    if (e.typeId === "minecraft:player") return e.id;
+    const d = e.getComponent("minecraft:tameable")?.tamedToPlayerId ?? e.getDynamicProperty("fendas:dono");
+    return typeof d === "string" ? d : undefined;
+  } catch {
+    return undefined;
   }
-  log("lugar de poder vencido", s.chave);
+}
+/** suporte: quem lança magia perto do guardião, com a luta acontecendo, também lutou */
+function apoiou(p: Player) {
+  if (!isOverworld(p.dimension)) return;
+  for (const [chave, e] of Object.entries(todos())) {
+    if (!e.guarda || now() - (golpeEm.get(chave) ?? -1e9) > LUGAR.luta) continue;
+    const g = world.getEntity(e.guarda);
+    if (g?.isValid && distXZ(g.location, p.location) <= LUGAR.apoio) marcaLuta(chave, p.id);
+  }
+}
+
+/** a vitória: dois dias de lugar ativo, a bênção de quem lutou e um prêmio para cada um por perto */
+function venceu(s: Sitio) {
+  const quem = estadoDoLugar(s.chave).lutou ?? [];
+  grava(s.chave, { visto: true, livreAte: relogio.agora() + LUGAR.livre, quem, tipo: s.tipo, centro: s.centro });
+  sumico.delete(s.chave);
+  golpeEm.delete(s.chave);
+  const dom = LUGARES_PODER[s.tipo].dominio;
+  const g = GUARDIAO[dom];
+  for (const p of world.getAllPlayers()) {
+    const perto = p.isValid && isOverworld(p.dimension) && distXZ(p.location, s.centro) <= 32;
+    if (quem.includes(p.id)) msg(p, `§dBênção do ${ELEMENTO[dom]}: §7vale em qualquer lugar até o guardião voltar.`);
+    else if (perto) msg(p, "§7O guardião caiu. A bênção é de quem lutou contra ele.");
+    // os magos do mundo já entregam o próprio prêmio (world/magos.ts)
+    if (perto && g?.premio) rewardItems(p, [new ItemStack("fendas:pena_celeste", rand.int(3, 5)), new ItemStack(g.premio, rand.int(1, 2))]);
+  }
+  passoDosFeixes(jogadores());
+  log("lugar de poder vencido", s.chave, "bênção para", quem.length);
+}
+
+/** passado o prazo, avisa quem tinha a bênção; quem está fora ouve quando voltar */
+function avisaOFim() {
+  for (const [chave, e] of Object.entries(todos())) {
+    if (!e.quem?.length || !e.tipo || livre(chave)) continue;
+    const dom = LUGARES_PODER[e.tipo].dominio;
+    const resta = e.quem.filter((id) => {
+      const p = world.getAllPlayers().find((x) => x.id === id);
+      if (!p?.isValid) return true;
+      if (!bencaosDe(p).some((b) => b.dom === dom)) msg(p, `§7A bênção do ${ELEMENTO[dom]} acabou: o guardião voltou.`);
+      return false;
+    });
+    if (resta.length !== e.quem.length) grava(chave, { ...estadoDoLugar(chave), quem: resta });
+  }
 }
 
 function cuida(s: Sitio, ps: Player[]) {
@@ -158,11 +272,11 @@ function cuida(s: Sitio, ps: Player[]) {
     return;
   }
   const achados = dim.getEntities({ tags: [TAG_GUARDA], location: s.centro, maxDistance: 96 }).filter((e) => dono(e) === s.chave && living(e));
-  const E = estadoDoLugar(s.chave);
   if (livre(s.chave)) {
     for (const e of achados) if (!caindo(e)) e.remove();
     return;
   }
+  const E = estadoDoLugar(s.chave);
   const salvo = E.guarda ? (achados.find((e) => e.id === E.guarda) ?? world.getEntity(E.guarda)) : undefined;
   const guarda = salvo && alive(salvo) && living(salvo) ? salvo : E.guarda ? undefined : achados[0];
   // nunca dois: o que sobrar (mundo que caiu no meio, pedaço que voltou) sai
@@ -182,14 +296,14 @@ function cuida(s: Sitio, ps: Player[]) {
     sumico.set(s.chave, n);
     if (n >= LUGAR.sumico) {
       sumico.delete(s.chave);
-      grava(s.chave, { visto: true });
+      grava(s.chave, { ...estadoDoLugar(s.chave), guarda: undefined, lutou: [], visto: true });
     }
     return;
   }
   if (perto > LUGAR.chega) return;
   if (E.visto && (perto < LUGAR.folga || ps.some((p) => distXZ(p.location, s.centro) <= LUGAR.chega && emLuta(p)))) return;
   const novo = chama(s);
-  if (novo) grava(s.chave, { visto: true, guarda: novo.id });
+  if (novo) grava(s.chave, { ...E, livreAte: undefined, lutou: [], visto: true, guarda: novo.id });
 }
 
 const onde = new Map<string, string>();
@@ -199,8 +313,9 @@ function avisa(p: Player) {
   if (s?.chave === antes) return;
   if (s) onde.set(p.id, s.chave);
   else onde.delete(p.id);
+  if (!s && !bencaosDe(p).length) return; // a bênção acabou: o aviso do fim já disse
   try {
-    p.onScreenDisplay.setActionBar(s ? `§dLugar de poder: §7a mana volta mais depressa e a magia de ${ELEMENTO[LUGARES_PODER[s.tipo].dominio]} pesa menos.` : "§7Você deixou o lugar de poder.");
+    p.onScreenDisplay.setActionBar(s ? "§dLugar ativo: §7aqui a sua bênção é mais forte." : "§7Longe do lugar, a bênção fica mais fraca.");
   } catch {}
 }
 
@@ -214,22 +329,38 @@ export function passoDosLugares() {
         log("lugar de poder:", s.chave, String(e));
       }
     }
+  avisaOFim();
+  passoDosFeixes(ps);
+  longeDosFeixes(ps);
   for (const p of world.getAllPlayers()) avisa(p);
 }
 
 export function startLugaresPoder() {
+  world.beforeEvents.entityHurt.subscribe((ev) => {
+    if (ev.damage <= 0) return;
+    const chave = dono(ev.hurtEntity);
+    const id = chave && jogadorDe(ev.damageSource.damagingEntity);
+    if (!chave || !id || estadoDoLugar(chave).guarda !== ev.hurtEntity.id) return;
+    golpeEm.set(chave, now());
+    marcaLuta(chave, id);
+  });
+  aoSoltar.push(apoiou);
   world.afterEvents.entityDie.subscribe((ev) => {
     const e = ev.deadEntity;
     const chave = dono(e);
     if (!chave || estadoDoLugar(chave).guarda !== e.id) return;
     const s = sitios().find((x) => x.chave === chave);
     if (!s) return;
-    // morto sem ninguém por perto (queda, /kill) não é vitória: volta pela regra de sempre
-    if (jogadores().some((p) => distXZ(p.location, s.centro) <= LUGAR.chega)) venceu(s);
+    // morto sem ninguém ter lutado nem estar por perto (queda, /kill) não é vitória: volta pela regra de sempre
+    if (estadoDoLugar(chave).lutou?.length || jogadores().some((p) => distXZ(p.location, s.centro) <= LUGAR.chega)) venceu(s);
     else grava(chave, { visto: true });
   });
   system.runInterval(() => void (lugaresTeste.parado || passoDosLugares()), 20);
 }
+
+/** world/lugares_poder_feixe.ts: os lugares ativos agora */
+export const lugaresAtivos = (): { chave: string; tipo: string; centro: Vector3 }[] =>
+  Object.entries(todos()).flatMap(([chave, e]) => (e.tipo && e.centro && livre(chave) ? [{ chave, tipo: e.tipo, centro: e.centro }] : []));
 
 // ---------------- Diário ----------------
 const BOATO: Partial<Record<Dominio, string>> = {
@@ -257,16 +388,19 @@ function tiraGuarda(s: Sitio) {
 export function venceGuardiao(p: Player): string {
   const s = maisPerto(p);
   if (!s) return "§7Nenhum lugar de poder construído. Use /fendas:irpara lugar_fogo (ou gelo, raio, sombra).";
-  grava(s.chave, { visto: true });
+  marcaLuta(s.chave, p.id); // quem aperta o botão conta como quem lutou
   tiraGuarda(s);
   venceu(s);
-  return `§aGuardião de ${s.chave} vencido: livre por dois dias do jogo.`;
+  return `§aGuardião de ${s.chave} vencido: lugar ativo por dois dias do jogo.`;
 }
 export function devolveGuardiao(p: Player): string {
   const s = maisPerto(p);
   if (!s) return "§7Nenhum lugar de poder construído.";
   tiraGuarda(s);
-  grava(s.chave, {});
+  const e = estadoDoLugar(s.chave);
+  grava(s.chave, { quem: e.quem, tipo: e.tipo, centro: e.centro });
+  avisaOFim();
+  passoDosFeixes(jogadores());
   return `§aGuardião de ${s.chave} devolvido: aparece em 1 s se você estiver a até ${LUGAR.chega} blocos.`;
 }
 
@@ -278,6 +412,7 @@ export const lugaresTeste = {
     cache = undefined;
     estados = undefined;
     sumico.clear();
+    golpeEm.clear();
     onde.clear();
   },
   esquece: (chave: string) => {
