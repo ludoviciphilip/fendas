@@ -25,7 +25,8 @@ import { comandoCabelo } from "../realm/cabelos";
 import { comandoCorpo } from "../ui/criador";
 import { testeGanchos } from "../ui/teste";
 import { COVEN } from "../world/coven_dados";
-import { origemDoFeixe } from "../world/lugares_poder_feixe";
+import { colunaDe, colunas, origemDoFeixe, poeColuna } from "../world/lugares_poder_feixe";
+import { lugaresTeste } from "../world/lugares_poder";
 import { structureSites } from "../world/placement";
 import { allVillages } from "../world/villages";
 import { Camera, Cena, Ctx, curva, foraDeBloco, startCinema } from "./cinema";
@@ -187,6 +188,9 @@ async function vista(c: Ctx, tipos: string[], vila = false) {
   if (!l) throw new Error("não há " + tipos[0] + " construído");
   c.O = { x: Math.floor(l.centro.x) + 0.5, y: l.centro.y, z: Math.floor(l.centro.z) + 0.5 };
   c.v.tipo = l.tipo;
+  c.v.centro = l.centro;
+  // a área presa vale também para o boneco dos testes, que não carrega o terreno em volta
+  await c.tickingarea(c.O, 64);
   c.corpo(c.em(0, 34, -20));
   await c.carrega([c.em(0, 0, 0), c.em(-30, 0, -30), c.em(30, 0, 30)], 400);
   // o cliente precisa de tempo para desenhar o terreno
@@ -341,6 +345,15 @@ export const CENAS = (): Cena[] => [
       await vista(c, PODERES);
       const f = origemDoFeixe(c.v.tipo, c.O);
       c.v.feixe = v(f.x - c.O.x, f.y - c.O.y, f.z - c.O.z);
+      // com o guardião de pé não há feixe: a cena acende um, e o passo normal dos lugares o apaga depois
+      const q = colunaDe(c.v.tipo, c.v.centro);
+      if (!Object.values(colunas()).some((k) => k.x === q.x && k.z === q.z)) {
+        const antes = lugaresTeste.parado;
+        lugaresTeste.parado = true;
+        c.aoFim(() => void (lugaresTeste.parado = antes));
+        poeColuna(c.dim, "cinema", q);
+      }
+      if (!c.dim.getBlock(q)?.typeId.startsWith(q.bloco)) throw new Error("o feixe não acendeu");
     },
     camera: (c) => {
       const f = c.v.feixe as Vector3;
@@ -636,7 +649,7 @@ export const CENAS = (): Cena[] => [
       await palco(c, "coven", 14);
       c.bloco(c.em(0, 0, 0), "minecraft:campfire");
       c.bloco(c.em(0, 1, 0), "minecraft:cauldron", { fill_level: 6, cauldron_liquid: "water" });
-      for (const [x, z, t] of [[-2, 1, "barrel"], [2, 1, "bookshelf"], [2, 2, "barrel"], [-2, 2, "cobweb"]] as const) c.bloco(c.em(x, 0, z), "minecraft:" + t);
+      for (const [x, z, t] of [[-2, 1, "barrel"], [2, 1, "bookshelf"], [2, 2, "barrel"], [-2, 2, "web"]] as const) c.bloco(c.em(x, 0, z), "minecraft:" + t);
       const b = c.dim.getBlock(c.em(0, 1, 0));
       if (b?.typeId !== "minecraft:cauldron") throw new Error("o caldeirão não entrou");
       c.v.panela = panela(b);

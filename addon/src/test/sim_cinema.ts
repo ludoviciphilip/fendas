@@ -6,6 +6,7 @@ import { camOcupada } from "../core/camera";
 import { DIM_ARQ, foraDeCena, log } from "../core/util";
 import { TAG_CINE, areas, estadoGuardado, para, roda, rodando } from "./cinema";
 import { CENAS } from "./cinema_cenas";
+import { colunas } from "../world/lugares_poder_feixe";
 import { TEST_ZONE_X, TEST_ZONE_Z } from "./testzone";
 
 /** ids e ordem de trailer/CONTRATO.md */
@@ -53,7 +54,7 @@ async function run() {
     const cenas = CENAS();
     check("ids e ordem do contrato", cenas.map((c) => c.id).join(" ") === CONTRATO, cenas.map((c) => c.id).join(" "));
     let hora = world.getAbsoluteTime();
-    const R = await roda(p, cenas, { rapido: true, boneco: true, semConstruir: true });
+    const R = await roda(p, cenas, { rapido: true, boneco: true });
     check("todas as cenas foram tentadas", R.length === cenas.length, `${R.length} de ${cenas.length}`);
     for (const r of R) {
       const c = cenas.find((x) => x.id === r.id)!;
@@ -62,7 +63,11 @@ async function run() {
       check(`${r.id}: sem exceção`, !r.erros.length, r.erros.join(" | "));
       check(`${r.id}: nada sobrou`, !r.sobrou.length, r.sobrou.join());
     }
+    // vista pulada por não haver o lugar não é erro, mas também não foi testada: fica dito
+    log("[simcinema] VISTAS", R.filter((r) => cenas.find((c) => c.id === r.id)?.vista).map((r) => `${r.id} ${r.ok ? "filmada" : "PULADA: " + r.motivo}`).join(" | "));
     voltou("fim da rodada", hora);
+    await wait(60);
+    check("o feixe da cena apagou", !colunas().cinema);
 
     // ---- 'para' no meio de uma cena ----
     hora = world.getAbsoluteTime();

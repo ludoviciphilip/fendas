@@ -89,18 +89,26 @@ export function passoDasColunas() {
   }
   for (const a of ativos) {
     if (c[a.chave]) continue;
-    const o = origemDoFeixe(a.tipo, a.centro);
-    const q: Coluna = { x: Math.floor(o.x), y: Math.floor(o.y), z: Math.floor(o.z), bloco: `fendas:feixe_lp_${LUGARES_PODER[a.tipo].dominio}` };
+    const q = colunaDe(a.tipo, a.centro);
     if (!dim.isChunkLoaded(q)) continue;
-    c[a.chave] = q;
-    worldSet(CHAVE_MUNDO, c);
-    try {
-      log("feixe do lugar erguido:", a.chave, ergue(dim, q), "blocos");
-    } catch (e) {
-      log("feixe do lugar: não subiu inteiro", a.chave, String(e));
-    }
+    poeColuna(dim, a.chave, q);
   }
 }
+/** anota e ergue; o modo cinema também usa, com passoDosLugares parado, e a coluna sai no passo seguinte ou num reinício */
+export function poeColuna(dim: Dimension, chave: string, q: Coluna) {
+  const c = colunas();
+  c[chave] = q;
+  worldSet(CHAVE_MUNDO, c);
+  try {
+    log("feixe do lugar erguido:", chave, ergue(dim, q), "blocos");
+  } catch (e) {
+    log("feixe do lugar: não subiu inteiro", chave, String(e));
+  }
+}
+export const colunaDe = (tipo: string, centro: Vector3): Coluna => {
+  const o = origemDoFeixe(tipo, centro);
+  return { x: Math.floor(o.x), y: Math.floor(o.y), z: Math.floor(o.z), bloco: `fendas:feixe_lp_${LUGARES_PODER[tipo].dominio}` };
+};
 
 /** cria o que falta, tira o que sobra (repetido, ou de lugar cujo guardião voltou) */
 export function passoDosFeixes(ps: Player[]) {
