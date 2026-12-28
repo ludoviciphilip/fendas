@@ -128,7 +128,8 @@ cor do povo ou da classe; chefe que muda o rosto ao trocar de fase.
 
 **Frascos em 3D (pedido do Luis, 28/12, depois de aprovar os artefatos em jogo):** os 18 frascos (5 poções, 12 preparos e a Borra)
 são só ícone hoje. Modelo de caixas na mão, no arremesso e com gesto de beber, pincelar e lançar, mantendo a silhueta por família.
-Três estilos em desenho para ele escolher antes de modelar.
+Estilo aprovado: mistura (desenhos em `docs/concept/v1555`). Boticário nas 5 poções, nos 3 óleos e nos 3 frascos de arremesso;
+celestial nos 2 elixires; bruxaria nos 4 frascos de bruxa e na Borra. Sai na 0.15.55.
 
 **Trailer e devlog (pedido do Luis, 28/12):** cenas gravadas no jogo, com câmera de cinema e sem HUD. As gravações de 27 e 28/12
 são de teste (1ª pessoa, HUD, moldura da área de trabalho, sem som) e quase não servem.
