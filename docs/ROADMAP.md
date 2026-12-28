@@ -72,8 +72,22 @@ Tempo 1 (ampulheta), Maldição 1 (boneco), Música 1 (caixinha), Vida 3 (flor n
 (lanterna e máscara, dois artefatos). Destino 2 (dados) e 3 (moeda) ficam guardados para artefatos futuros. Traje de mago:
 os TRÊS, masculino e feminino. Pássaro 2 (azul-escuro, chapéu e chave).
 
-**Em conversa (Luis, 28/12):** classe híbrida de magia e tecnologia, inspirada na imponência do Dr. Destino, com nome,
-visual e história próprios; e se vale criar atributo novo, como o Arcano de Elden Ring. Nada decidido.
+**Presságio (aprovado pelo Luis em 28/12, entra na 0.15.51):** oitavo atributo e único novo. Força e duração de maldições,
+venenos e outros efeitos ao longo do tempo; familiares e invocações; artefatos de sorte; um pouco mais de chance de item
+raro. Tecnologia não ganha atributo próprio.
+
+**Autarca (aprovado pelo Luis em 28/12):** origem de magia e tecnologia, inspirada na imponência do Dr. Destino, com nome,
+visual e história próprios. Soberano de armadura e capa que conjura pelas manoplas. Intelecto e Força. Poderes-base: Manopla
+(raio que cresce enquanto segura), Decreto (gravidade põe de joelhos; chefe só perde postura), Efígie (réplica recebe o golpe
+forte e explode), Usurpar (copia o último feitiço que o acertou), Soberania (levita com as duas manoplas). Preço: a magia
+aquece o núcleo; quente bate mais forte, passando do limite fica lento e exposto. Os poderes também se conquistam numa
+fortaleza com chefe próprio. Os poderes-base podem crescer.
+
+**Ordem nova (Luis, 28/12): a base do mod fica pronta antes dos reinos.** Combate à distância e Tecnologia vêm ANTES do
+Arquipélago. Proposta de números: fim da 0.15 e Alquimia; 0.16 Combat update 3 (escudos, armas à distância, gancho, ajuste
+geral de chefes e origens); 0.17 Tecnologia, com o Autarca; 0.18 Arquipélago Vivo; 0.19 Segundo Reino; 0.20 Mundo que reage.
+Os títulos e as menções antigas abaixo ainda usam a numeração anterior (Arquipélago 0.16, Segundo Reino 0.17, Mundo que
+reage 0.18): vale esta ordem.
 
 **Andamento (28/12, 04h):** o Luis deixou o PC ligado para seguir a fila da 0.15 sem ele. Uma versão por vez no servidor de
 teste, só com testes aprovados e servidor vazio. O que depende de escolha dele (desenhos do pássaro, do traje de mago e
