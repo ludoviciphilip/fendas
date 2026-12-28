@@ -62,7 +62,9 @@ async function run() {
     /** golpe do jogador, fora da janela do anterior; devolve a vida tirada, na escala do jogador */
     const bate = async (e: Entity, dano = 10) => {
       await wait(14);
-      // postura quebrada fere mais: sem zerar, o bicho fraco media 1,5 vez a cada dois golpes
+      // pelas costas o golpe vale 1,5, e a vaca vira sozinha: cada medida começa com o alvo de frente e a postura inteira
+      e.teleport(e.location, { facingLocation: { ...p.location, y: p.location.y + 1 }, keepVelocity: false });
+      await wait(1);
       Object.assign(getMarks(e), { post: 0, stunUntil: 0 });
       health(e)!.resetToMaxValue();
       const antes = vida(e);
@@ -178,7 +180,6 @@ async function run() {
       empunha(espada());
       const seco = await bate(sent);
       const secoM = await bate(morto);
-      await bate(bovino); // o primeiro golpe num bicho desavisado sai crítico
       const secoV = await bate(bovino);
       await bebe("fendas:oleo_fogo");
       const armada = cont(p).getItem(0)!;
