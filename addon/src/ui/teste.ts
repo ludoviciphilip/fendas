@@ -42,7 +42,7 @@ import { LAB_ID, temArte } from "../world/laboratorio";
 import { TAG_GUARDA_COVEN, covens } from "../world/coven";
 import { ensureNearest, nearbySites } from "../world/placement";
 import { type ModoLuz, lugarPerto, modoDe, mudaModo } from "../world/lugares_luz";
-import { IDS_DE_LUGAR, TIPOS_DE_LUGAR } from "../world/lugares_poder";
+import { IDS_DE_LUGAR, TIPOS_DE_LUGAR } from "../world/lugares_poder_obra";
 
 const PERSONAGEM = "fendas:teste_antes";
 const PROVA = "fendas:teste_prova";

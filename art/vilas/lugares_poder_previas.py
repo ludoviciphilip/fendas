@@ -19,7 +19,7 @@ S = 4
 MEIO = 48
 N = 2 * MEIO + 1
 HT = 52
-CORES = {"brasa": (255, 110, 30), "geada": (110, 190, 255), "raio": (160, 80, 255), "lua": (196, 210, 255), "breu": (100, 70, 170)}
+CORES = {"brasa": (255, 110, 30), "geada": (110, 228, 255), "raio": (160, 80, 255), "lua": (216, 226, 255), "breu": (180, 156, 255)}
 FORA = {"fogo": ("sand", "coarse_dirt"), "gelo": ("snow", "snow"), "raio": ("grass_block", "grass_block"), "sombra": ("podzol", "coarse_dirt")}
 CONCEITO = {"fogo": ("lugar_fogo_gelo", 0), "gelo": ("lugar_fogo_gelo", 1), "raio": ("lugar_raio_sombra", 0), "sombra": ("lugar_raio_sombra", 1)}
 
@@ -81,7 +81,7 @@ def luzes(b):
         elif n == "fendas:veio_raio":
             fontes["raio"].append((p, 11))
         elif n == "fendas:gelo_alto":
-            fontes["geada"].append((p, 5))
+            fontes["geada"].append((p, G.BLOCOS["gelo_alto"][1]))
             opaco[p] = True
         elif formas(n, st) == [(0, 4, 0, 4, 0, 4)] and "glass" not in n:
             opaco[p] = True
@@ -227,6 +227,8 @@ def quadro(nome, olho, alvo, fov, larg, alt, dia=False):
             cor[q] = rgb
         if n.startswith(("fendas:brasa", "fendas:veio")):
             emite[hi == k] = 1
+        elif n.startswith("fendas:gelo_alto"):
+            emite[hi == k] = .28                    # emissivo suave do MER
     fora = np.clip(np.floor(P + nn * .2).astype(int) + 1, 0, np.array([N + 1, HT + 1, N + 1]))
     sombra = np.where(nn[:, 1] > 0, 1.0, np.where(ei == 2, .84, .68))[:, None]
     luz = np.full((len(idx), 3), .92, np.float32) if dia else np.tile(np.array([.25, .27, .42], np.float32), (len(idx), 1))

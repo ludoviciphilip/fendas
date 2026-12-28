@@ -250,7 +250,7 @@
    "light_type": "point_light"
   },
   "fendas:luz_foco_geada": {
-   "light_color": "#6FC4FF",
+   "light_color": "#6FE4FF",
    "light_type": "point_light"
   },
   "fendas:luz_foco_raio": {
@@ -262,7 +262,7 @@
    "light_type": "point_light"
   },
   "fendas:luz_foco_breu": {
-   "light_color": "#9C86E0",
+   "light_color": "#B49CFF",
    "light_type": "static_light"
   },
   "fendas:brasa_fenda": {
@@ -274,11 +274,15 @@
    "light_type": "static_light"
   },
   "fendas:gelo_alto": {
-   "light_color": "#9FD8FF",
+   "light_color": "#8FEFFF",
    "light_type": "static_light"
   },
   "fendas:luz_foco_geada_fraca": {
-   "light_color": "#6FC4FF",
+   "light_color": "#6FE4FF",
+   "light_type": "static_light"
+  },
+  "fendas:luz_foco_lua_fraca": {
+   "light_color": "#D8E2FF",
    "light_type": "static_light"
   }
  }

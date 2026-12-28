@@ -1,4 +1,4 @@
-// ======================= LUGARES DE PODER (fogo, gelo, raio, sombra) =======================
+// ======================= lugares_poder_obra.ts: LUGARES DE PODER (fogo, gelo, raio, sombra) =======================
 // Desenho em art/vilas/lugares_poder.py (peças de até 32³ + lugares_poder_obra_dados.ts). Aqui fica o jogo: onde
 // nascem, a obra no terreno, a luz e o movimento. Guardião, mana e Diário são das regras (lugares_poder_dados.ts).
 import { Dimension, MolangVariableMap, Player, Vector3, system, world } from "@minecraft/server";
@@ -182,7 +182,7 @@ for (const tipo of IDS_DE_LUGAR) {
 }
 
 let volta = 0;
-export function startLugaresPoder() {
+export function startObraDePoder() {
   system.runInterval(() => {
     try {
       const jogadores = world.getAllPlayers().filter((p) => isOverworld(p.dimension));

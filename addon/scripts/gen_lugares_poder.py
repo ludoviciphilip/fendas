@@ -1,5 +1,5 @@
 #!/usr/bin/python3
-"""Blocos, texturas e partículas dos quatro lugares de poder (world/lugares_poder.ts). Roda no build.sh depois do
+"""Blocos, texturas e partículas dos quatro lugares de poder (world/lugares_poder_obra.ts). Roda no build.sh depois do
 gen_feixe (que reescreve o flipbook_textures.json) e do gen_focos.
 
 - fendas:brasa_fenda: a brasa lenta de dentro da fenda (não fere nem põe fogo)
@@ -25,9 +25,9 @@ QUADROS = 24
 FASES = 4
 
 # nome -> (cor, nível)
-FOCOS = {"brasa": ("#FF6418", 15), "geada": ("#6FC4FF", 15), "raio": ("#9A4DFF", 15), "lua": ("#C4D2FF", 13), "breu": ("#9C86E0", 12), "geada_fraca": ("#6FC4FF", 12)}
+FOCOS = {"brasa": ("#FF6418", 15), "geada": ("#6FE4FF", 15), "raio": ("#9A4DFF", 15), "lua": ("#C4D2FF", 13), "breu": ("#B49CFF", 14), "geada_fraca": ("#6FE4FF", 14), "lua_fraca": ("#D8E2FF", 14)}
 # pontual (com sombra) só nos pontos fortes, um ou dois por lugar; o apoio é estático, que custa menos
-APOIO = ("breu", "geada_fraca")
+APOIO = ("breu", "geada_fraca", "lua_fraca")
 
 
 def grava(p, o):
@@ -98,7 +98,7 @@ def claro(fase):
     for y in range(16):
         for x in range(16):
             k = n1(x, y // 4) * .65 + n2(x, y) * .35
-            im.putpixel((x, y), (*rampa([(128, 190, 232), (172, 220, 246), (208, 240, 253), (240, 252, 255)], (k - .15) * 1.3), 255))
+            im.putpixel((x, y), (*rampa([(144, 210, 234), (182, 232, 246), (214, 246, 253), (242, 254, 255)], (k - .15) * 1.3), 255))
     return im
 
 
@@ -125,7 +125,7 @@ BLOCOS = {
     "brasa_fenda": (QUADROS, 9, 5, [0, 190, 220], brasa),
     "veio_raio": (QUADROS, 11, 3, [0, 200, 200], veio),
     "gelo_manso": (1, 0, 1, [30, 6, 60], lambda f, q: gelo(f)),
-    "gelo_alto": (1, 5, 1, [20, 40, 70], lambda f, q: claro(f)),
+    "gelo_alto": (1, 9, 1, [0, 70, 70], lambda f, q: claro(f)),
 }
 
 
@@ -172,7 +172,7 @@ def main():
                 "minecraft:destructible_by_mining": {"seconds_to_destroy": 0}, "minecraft:destructible_by_explosion": {"explosion_resistance": 0}}}})
         luz["minecraft:local_light_settings"][ident] = {"light_color": hexa, "light_type": "static_light" if cor in APOIO else "point_light"}
         bj[ident] = {"textures": "fendas_vazio", "sound": "glass"}
-    for ident, cor in (("fendas:brasa_fenda", "#FF6418"), ("fendas:veio_raio", "#9A4DFF"), ("fendas:gelo_alto", "#9FD8FF")):
+    for ident, cor in (("fendas:brasa_fenda", "#FF6418"), ("fendas:veio_raio", "#9A4DFF"), ("fendas:gelo_alto", "#8FEFFF")):
         luz["minecraft:local_light_settings"][ident] = {"light_color": cor, "light_type": "static_light"}
     grava(RP / "textures/terrain_texture.json", tt)
     grava(pf, fb)

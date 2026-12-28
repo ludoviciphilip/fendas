@@ -4,7 +4,7 @@
 import { Dimension, Vector3, system, world } from "@minecraft/server";
 import { log } from "../core/util";
 import { withArea } from "../realm/arquipelago";
-import { IDS_DE_LUGAR, TETO, TIPOS_DE_LUGAR, chegadaDoLugar, defDoLugar, lugaresDePoder, luzesDoLugar, pontoDoLugar } from "../world/lugares_poder";
+import { IDS_DE_LUGAR, TETO, TIPOS_DE_LUGAR, chegadaDoLugar, defDoLugar, lugaresDePoder, luzesDoLugar, pontoDoLugar } from "../world/lugares_poder_obra";
 import { LUGARES_PODER } from "../world/lugares_poder_dados";
 import { OBRAS } from "../world/lugares_poder_obra_dados";
 import { ALCANCE } from "../world/lugares_poder_terreno";

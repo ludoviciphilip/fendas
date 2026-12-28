@@ -202,5 +202,9 @@
  "fendas:luz_foco_geada_fraca": {
   "textures": "fendas_vazio",
   "sound": "glass"
+ },
+ "fendas:luz_foco_lua_fraca": {
+  "textures": "fendas_vazio",
+  "sound": "glass"
  }
 }

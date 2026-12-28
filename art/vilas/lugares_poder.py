@@ -16,7 +16,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from estr_comum import AIR, ROOT, Build
 
 ADDON = Path(os.environ.get("FENDAS_ADDON_ROOT") or ROOT / "addon")
-RAIO_MANA = 14
+RAIO_MANA = 20
 ARENA = 10          # meia largura: 21x21
 PASSO = 32
 FOCO = "fendas:luz_foco_"
@@ -274,10 +274,34 @@ def fogo():
 
 
 # ====================================================================== gelo
-# prismas em volta: (u, v, largura, altura)
-PRISMAS = ((-15, -3, 1, 5), (-13, 1, 2, 9), (-12, 6, 1, 7), (-9, 8, 2, 13), (-6, 6, 1, 8), (-5, 11, 2, 16), (-12, -8, 1, 3),
-           (8, 7, 2, 15), (11, 9, 1, 9), (12, 3, 2, 11), (14, -2, 1, 7), (13, -7, 2, 4), (6, 12, 2, 18), (-8, 14, 1, 10),
-           (9, 13, 1, 12), (-15, 7, 1, 5), (16, 6, 1, 6), (0, 16, 2, 11), (-2, 14, 1, 14), (-11, -1, 1, 4), (11, -3, 1, 3))
+# a onda: (u, y, meia largura) do eixo, do pé à ponta que dobra
+ONDA = ((0, -1, 5.4), (0, 4, 5.1), (-.3, 10, 4.3), (0, 15, 3.6), (.8, 19, 3.0), (2.5, 22.5, 2.8), (5, 24.6, 2.7),
+        (7.8, 24.4, 2.5), (9.8, 22.4, 2.1), (10.8, 19.5, 1.6), (11.1, 17, 1.0))
+# colunas coladas no corpo e umas nas outras: (u, v, largura, fundo, altura), descendo em degraus para os lados
+COLUNAS = ((-7, 8, 3, 3, 18), (-10, 7, 3, 3, 14), (-12, 9, 2, 3, 11), (-14, 7, 2, 3, 9), (-16, 8, 2, 2, 6), (-18, 7, 2, 2, 3),
+           (5, 8, 3, 3, 16), (8, 8, 3, 3, 13), (11, 9, 2, 3, 10), (13, 7, 2, 3, 8), (15, 8, 2, 2, 5), (17, 7, 2, 2, 3),
+           # alas que avançam dos dois lados da poça, fora da arena
+           (-13, 4, 2, 3, 7), (-12, 1, 2, 3, 5), (-13, -2, 2, 3, 4), (-12, -5, 2, 3, 2),
+           (11, 4, 3, 3, 6), (12, 1, 2, 3, 5), (11, -2, 2, 3, 3),
+           # degraus curtos na frente do pé
+           (-4, 5, 2, 2, 6), (-2, 4, 2, 2, 3), (1, 4, 2, 2, 8), (3, 5, 2, 2, 4), (-6, 6, 2, 2, 9), (5, 6, 2, 2, 7),
+           # costas
+           (-4, 12, 3, 2, 12), (2, 12, 3, 2, 14))
+
+
+def eixo_da_onda(u, y):
+    """(folga até a borda, desvio para o lado do eixo, meia largura) no ponto mais perto da onda"""
+    melhor = None
+    for (au, ay, al), (bu, by, bl) in zip(ONDA, ONDA[1:]):
+        du, dy = bu - au, by - ay
+        t = max(0, min(1, ((u - au) * du + (y - ay) * dy) / (du * du + dy * dy)))
+        pu, py = au + du * t, ay + dy * t
+        meia = al + (bl - al) * t
+        d = math.hypot(u - pu, y - py)
+        if melhor is None or d - meia < melhor[0]:
+            lado = d if du * (y - py) - dy * (u - pu) >= 0 else -d
+            melhor = (d - meia, lado, meia)
+    return melhor
 
 
 @lru_cache(maxsize=None)
@@ -300,46 +324,38 @@ def gelo():
         else:
             L.set(u, y, v, b)
 
-    def veia(u, v, alto):
-        """uma cor por fio vertical: lê como água que correu (para cima) e parou"""
-        t = acaso(u, v, 4)
-        return "blue_ice" if t < .08 else "packed_ice" if t < .2 else "fendas:gelo_alto" if t < .84 else "snow"
-    # a queda que sobe: corpo grosso no pé, afina, e a crista quebra para a direita lá no alto
-    for y in range(1, 24):
-        t = y / 23
-        cu = 0 if y < 13 else (y - 12) * .38
-        rx = 5.2 - 2.7 * min(1, t * 1.25) + (.8 if y > 17 else 0)
-        rz = 3.4 - 1.9 * min(1, t * 1.2)
-        for u in range(-7, 13):
-            for v in range(4, 15):
-                du, dv = (u - cu) / rx, (v - 9.5) / rz
-                d = du * du + dv * dv + (acaso(u, v, 7) - .5) * .7 + (acaso(u, y // 3, v) - .5) * .25
-                if d <= 1 and y <= 23 - acaso(u, v, 9) * 5 * (abs(u - cu) / rx):
-                    poe(u, y, v, veia(u, v, y))
-    for u, y0, y1 in ((3, 19, 24), (4, 20, 25), (5, 21, 26), (6, 22, 27), (7, 21, 27), (8, 20, 26), (9, 18, 24), (10, 17, 22), (11, 16, 19)):
-        for y in range(y0, y1 + 1):
-            for v in (9, 10):
-                if v == 9 or acaso(u, y) < .7:
-                    poe(u, y, v, "snow" if y == y1 else veia(u, v, y))
-    # costelas na frente do corpo: fios que sobem a alturas diferentes
-    for u, v, h in ((-4, 6, 9), (-3, 5, 6), (-2, 6, 14), (-1, 5, 10), (0, 6, 17), (1, 5, 7), (2, 6, 12), (3, 5, 9), (4, 6, 6), (-5, 8, 12), (5, 8, 10), (0, 4, 4), (-1, 4, 2), (2, 4, 3)):
-        for y in range(1, h + 1):
-            poe(u, y, v, veia(u, v, y))
-    # colunas em volta da poça
-    for k, (cu, cv, larg, h) in enumerate(PRISMAS):
+    def tom(fio, y, fenda=False):
+        """claro por toda parte; o azul escuro só no fundo das fendas e no pé"""
+        t = acaso(fio, 5, 9)
+        if fenda:
+            return "blue_ice" if t < .3 else "packed_ice"
+        if y <= 1 and t < .35:
+            return "blue_ice"
+        return "packed_ice" if t < .2 else "fendas:gelo_alto"
+    # o corpo: uma massa só, do pé à ponta da onda, com os fios acompanhando a curva
+    for y in range(1, 28):
+        for u in range(-7, 14):
+            folga, lado, meia = eixo_da_onda(u, y)
+            if folga > .25:
+                continue
+            fio = int(round(lado * .9))
+            k = min(1, abs(lado) / (meia + .3))
+            fundo = max(1.0, (1.0 + meia * .52) * math.sqrt(1 - .62 * k * k))
+            ressalto = (-.6, .7, .1)[fio % 3]                   # caneluras: fio saliente, fio fundo
+            v0, v1 = int(round(9.5 - fundo - ressalto)), int(round(9.5 + fundo))
+            for v in range(v0, v1 + 1):
+                poe(u, y, v, tom(fio, y, fenda=v == v0 and fio % 6 == 0))
+    for k, (cu, cv, larg, prof, h) in enumerate(COLUNAS):
         for du in range(larg):
-            for dv in range(larg):
-                hh = h - int(acaso(k, du, dv) * 3 if du or dv else 0)
-                for y in range(1, hh + 1):
-                    fio = acaso(cu + du, cv + dv, k)
-                    poe(cu + du, y, cv + dv, "snow" if y == hh and fio < .5 else "blue_ice" if y <= 2 and fio < .4 else "packed_ice" if fio < .2 else "fendas:gelo_alto")
-        for du, dv in ((-1, 0), (larg, 0), (0, -1), (0, larg), (larg, 1), (-1, 1)):
-            u, v = cu + du, cv + dv
-            if not L.na_arena(u, v) and not L.cheio(u, 1, v) and acaso(u, v, 11) < .55:
-                if acaso(u, v, 12) < .5:
-                    L.set(u, 1, v, "packed_ice")
-                else:
-                    L.laje(u, 1, v, "quartz_slab")
+            for dv in range(prof):
+                # o topo de cada coluna desce para os cantos, sem tampa reta
+                hh = h - int(acaso(k, du, dv) * 2.6) - (1 if du in (0, larg - 1) and dv == prof - 1 else 0)
+                for y in range(1, max(2, hh) + 1):
+                    b = tom(k * 7 + du + 2 * dv, y)
+                    if y == max(2, hh) and acaso(cu + du, cv + dv, 3) < .45:
+                        b = "snow"
+                    if not L.cheio(cu + du, y, cv + dv):
+                        poe(cu + du, y, cv + dv, b)
     # borda da poça: lajes brancas soltas, baixas
     for u in range(-13, 14):
         for v in range(-17, 6):
@@ -349,17 +365,22 @@ def gelo():
     for u, y, v in list(L.b):
         if y and L.na_arena(u, v) and not L.get(u, y, v).endswith(MEDIA_LAJE):
             L.b.pop((u, y, v))
-    # luz: dentro da queda, embaixo e no alto
-    for u, y, v, cor in ((0, 5, 3, "geada"), (1, 17, 6, "geada"), (-10, 3, 5, "geada_fraca"), (10, 3, 5, "geada_fraca")):
+
+    def a_frente(u, y, v):
         while L.cheio(u, y, v):
             v -= 1
-        L.foco(u, y, v, cor)
-    L.luz("halo", 0, 7, 5, 96, .14, frente=3, rx=6, rz=8, r=.5, g=.8, b=1)
-    L.luz("halo", 4, 22, 9.5, 96, .2, frente=3, rx=6, rz=5, r=.55, g=.8, b=1)
+        return v
+    # luz pontual nos pontos fortes; em volta, luz de apoio ciano espalhada pela massa inteira
+    for u, y, cor in ((0, 5, "geada"), (0, 14, "geada"), (5, 23, "geada"), (-9, 8, "geada"),
+                      (-3, 9, "geada_fraca"), (3, 11, "geada_fraca"), (-1, 20, "geada_fraca"), (9, 21, "geada_fraca"),
+                      (9, 6, "geada_fraca"), (-14, 4, "geada_fraca"), (14, 4, "geada_fraca"), (-11, 11, "geada_fraca"), (10, 11, "geada_fraca")):
+        L.foco(u, y, a_frente(u, y, 6) - 1, cor)
+    L.luz("halo", 0, 9, 3, 96, .07, frente=3, rx=6.5, rz=8, r=.5, g=.92, b=1)
+    L.luz("halo", 5, 23, 6, 96, .07, frente=3, rx=5, rz=4, r=.55, g=.95, b=1)
     for k, (u, v) in enumerate(((-9, 1), (9, 2), (-5, 3), (5, 3))):
-        L.efeito("nevoa", u, 1, v, [.66, .84, 1], 16, 8, fase=k * 3)   # 1 viva cada
-    L.efeito("nevoa", 0, 1, 2, [.75, .9, 1], 16, 8, fase=2)
-    L.efeito("faisca", 2, 14, 7, [.8, .94, 1], 4, 1.2)
+        L.efeito("nevoa", u, 1, v, [.66, .9, 1], 16, 8, fase=k * 3)   # 1 viva cada
+    L.efeito("nevoa", 0, 1, 2, [.75, .93, 1], 16, 8, fase=2)
+    L.efeito("faisca", 2, 14, 3, [.8, .97, 1], 4, 1.2)
     escora(L, "snow")
     return L
 
@@ -510,7 +531,7 @@ def sombra():
             k = math.sin(a * 2 + r * .72) + (ruido(u, v, 2.2, 20) - .5) * 1.3
             if r < 2.2:
                 return "black_concrete"
-            return "black_concrete" if k < -.35 else "black_terracotta" if k < .2 else "gray_concrete" if k < .7 else "blue_terracotta" if k < 1.15 else "cyan_terracotta"
+            return "black_concrete" if k < -.3 else "black_terracotta" if k < .15 else "purple_terracotta" if k < .65 else "light_blue_terracotta" if k < 1.15 else "light_gray_concrete"
         if r <= 12.8:
             return "tuff" if acaso(u, v, 2) < .55 else "andesite"
         return mancha(u, v, 2, [(.3, "deepslate"), (.5, "cobbled_deepslate"), (.66, "tuff"), (.8, "blackstone"), (1, "coarse_dirt")])
@@ -572,6 +593,17 @@ def sombra():
     L.foco(-9, 3, -9, "breu")
     L.foco(9, 3, -9, "breu")
     L.foco(0, 4, 13, "breu")
+    # a beira: prata e violeta alternados, rente à borda da lagoa
+    for i, g in enumerate(range(0, 360, 30)):
+        u, v = (round(c) for c in polar(g + 8, 11.8))
+        L.foco(u, 2, v, "lua_fraca" if i % 2 else "breu")
+    # a face de cada pedra que olha para o centro
+    for i, (g, r, larg, fundo, alto, incl) in enumerate(PEDRAS):
+        u, v = (round(c) for c in polar(g, r - fundo / 2 - 1.6))
+        for k, y in enumerate((max(3, int(alto * .35)), int(alto * .75))):
+            while L.cheio(u, y, v):
+                y += 1
+            L.foco(u, y, v, "breu" if (i + k) % 2 else "lua_fraca")
     for k, (a, b) in enumerate(zip(FACHO, FACHO[1:])):
         d = [q - p for p, q in zip(a, b)]
         n = math.sqrt(sum(c * c for c in d))
@@ -580,7 +612,7 @@ def sombra():
               dx=round(-d[0] / n, 3), dy=round(d[1] / n, 3), dz=round(d[2] / n, 3), r=.72, g=.8, b=1)
     L.luz("halo", fu, 1.6, fv, 64, .3, rx=2.6, rz=2, r=.7, g=.78, b=1)
     for k, (u, v) in enumerate(((-5, 3), (4, -4), (-3, -5), (6, 2))):
-        L.efeito("nevoa", u, 1, v, [.2, .13, .33], 16, 8, fase=k * 4)    # 1 viva cada
+        L.efeito("nevoa", u, 1, v, [.52, .44, .78], 16, 8, fase=k * 4)   # 1 viva cada
     escora(L, "deepslate")
     return L
 
