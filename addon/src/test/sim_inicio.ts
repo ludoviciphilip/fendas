@@ -1,5 +1,5 @@
 /** Começo de jogo (0.15.20): Bruxo, penas do mundo comum e mira pelo olhar. scriptevent fendas:siminicio (SÓ no mundo de teste) */
-import { Entity, EquipmentSlot, ItemStack, system } from "@minecraft/server";
+import { Entity, EquipmentSlot, ItemStack, system, world } from "@minecraft/server";
 import { ORIGIN_EXTRA, canUse, migrate } from "../build/memory";
 import { ABILITIES, eyeRay } from "../classes/abilities";
 import { setClass } from "../combat/state";
@@ -39,6 +39,13 @@ async function run() {
     const a = await poe(0, 8), b = await poe(2.5, 9), c = await poe(0, 15);
     await frente();
     mede(a, b, c);
+    // golpes no alvo: um golpe avulso no fim já reprovou a rodada sem dizer de quem era
+    const golpes: string[] = [];
+    const ouve = world.afterEvents.entityHurt.subscribe((ev) => {
+      if (ev.hurtEntity.id !== a.e.id) return;
+      const q = ev.damageSource;
+      golpes.push(`${system.currentTick}:${ev.damage.toFixed(2)} ${q.cause} ${q.damagingEntity?.typeId ?? "-"} ${q.damagingProjectile?.typeId ?? "-"}`);
+    });
     check("maldição: lança", !!ABILITIES.get("maldicao")!.cast(p));
     await wait(2);
     check("maldição: marca quem está perto e poupa longe", [a, b, c].map((x) => getMarks(x.e).cursedUntil > system.currentTick).join() === "true,true,false", [a, b, c].map((x) => `${getMarks(x.e).cursedUntil > system.currentTick} a ${(x.e.location.z - C.z).toFixed(1)}`).join(", "));
@@ -48,7 +55,8 @@ async function run() {
     const total = perdeu(a);
     check("maldição: fere os dois ao longo do tempo", cedo > 0 && total > cedo * 1.8 && perdeu(b) > 0 && perdeu(c) === 0, `${cedo} ${total} ${perdeu(b)} ${perdeu(c)}`);
     await wait(30);
-    check("maldição: acaba", perdeu(a) === total, `${perdeu(a)}`);
+    world.afterEvents.entityHurt.unsubscribe(ouve);
+    check("maldição: acaba", perdeu(a) === total, `${perdeu(a)} golpes no alvo: ${golpes.join(" | ")}`);
 
     // inimigo do mod nasce sempre adulto
     await pronto();
