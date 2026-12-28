@@ -3341,6 +3341,157 @@ _bx("dv_esporos", ir_bolhas(9, 64, DEV, 1283, 16), (64, 64), 16, _ir_cruz(44, 40
 # ================ FIM: feitiços dos chefes (cl_, ex_, dv_) ================
 
 
+# ================ INÍCIO: magias elementais com ideia própria (el_), 0.15.52 ================
+# Tudo nasce no alvo, no chão ou longe do mago: em primeira pessoa nada fica sobre a mira.
+EL_BRANCA = h("ffffff ffffff fff6cf ffd277 ff9a2a c23a14")
+
+
+def el_carvao(N=8, T=32):
+    """carvão aceso preso no corpo: miolo que pulsa, rachas e três labaredas curtas"""
+    y, x = np.mgrid[0:T, 0:T] + .5
+    quadros = []
+    for k in range(N):
+        t = k / N * math.tau
+        c = np.zeros((T, T))
+        dx, dy = x - T / 2, y - T * .62
+        ang = np.arctan2(dy, dx)
+        r = np.hypot(dx, dy)
+        borda = 8 + 1.2 * np.sin(ang * 5) + .6 * math.sin(t)
+        c = np.where(r < borda, .2, c)
+        c = np.where(r < borda - 2, .32, c)
+        racha = np.abs(np.sin(dx * .9 + np.sin(dy * .7 + t) * 1.6)) < .22
+        c = np.where((r < borda - 1) & racha, .75 + .2 * math.sin(t * 2), c)
+        c = np.where(r < 2.6 + math.sin(t), .98, c)
+        for i, (px, alt) in enumerate(((-6, 9), (0, 14), (6, 8))):
+            h_ = alt * (.75 + .25 * math.sin(t + i * 2.1))
+            u = (T * .42 - y) / h_
+            larg = 3.4 * np.clip(1 - u, 0, 1) ** .7
+            meio = T / 2 + px + np.sin(u * 5 - t * 2 + i) * 1.8 * u
+            m = (u >= 0) & (u <= 1) & (np.abs(x - meio) < larg)
+            c = np.where(m, np.clip(.85 - u * .55, .15, 1), c)
+        quadros.append(pinta(c, BRASA))
+    return quadros
+
+
+def el_lanca_cravada(N=6, W=32, H=64):
+    """a lança de gelo fincada em diagonal, com um brilho que corre por ela"""
+    quadros = []
+    for k in range(N):
+        im = Image.new("L", (W, H), 0)
+        d = ImageDraw.Draw(im)
+        d.polygon([(15, 60), (9, 30), (13, 6), (17, 1), (21, 8), (22, 32)], fill=150)
+        d.polygon([(15, 60), (13, 28), (16, 4), (18, 30)], fill=215)
+        d.polygon([(9, 34), (2, 24), (10, 27)], fill=120)
+        d.polygon([(22, 36), (30, 24), (21, 29)], fill=120)
+        d.line([(16, 6), (15, 54)], fill=240, width=1)
+        y = 52 - k * 9
+        d.polygon([(11, y), (16, y - 5), (21, y - 2), (16, y + 3)], fill=255)
+        quadros.append(pinta(np.array(im) / 255.0, GELO))
+    return quadros
+
+
+def el_rachas(n, N=6, T=64):
+    """a casca de gelo com rachas: `n` de 1 a 3, cada vez mais abertas e claras"""
+    rng = np.random.default_rng(5201)
+    linhas = []
+    for i in range(9):
+        pts = [(rng.uniform(20, 44), rng.uniform(14, 50))]
+        ang = rng.uniform(0, math.tau)
+        for _ in range(4):
+            ang += rng.uniform(-.8, .8)
+            pts.append((pts[-1][0] + math.cos(ang) * 7, pts[-1][1] + math.sin(ang) * 7))
+        linhas.append(pts)
+    quadros = []
+    for k in range(N):
+        im = Image.new("L", (T, T), 0)
+        d = ImageDraw.Draw(im)
+        d.polygon([(32, 2), (52, 14), (56, 46), (42, 62), (20, 61), (8, 44), (12, 16)], outline=110 + n * 20, width=2)
+        for i, pts in enumerate(linhas[:n * 3]):
+            d.line(pts, fill=255 if (i + k) % 4 == 0 else 190, width=2 if n == 3 and i < 4 else 1)
+        for i in range(n * 3):
+            cx, cy = linhas[i][-1]
+            if (i + k) % 3 == 0:
+                d.polygon([(cx, cy - 3), (cx + 2, cy), (cx, cy + 3), (cx - 2, cy)], fill=255)
+        quadros.append(pinta(np.array(im) / 255.0, GELO))
+    return quadros
+
+
+def el_vagalhao(N=8, W=64, H=40):
+    """a crista de água que corre rente ao chão: corpo, lábio de espuma e respingos"""
+    y, x = np.mgrid[0:H, 0:W] + .5
+    quadros = []
+    for k in range(N):
+        t = k / N * math.tau
+        u = np.abs(x - W / 2) / (W / 2)
+        crista = H * .34 + u ** 2 * H * .5 + np.sin(x * .33 + t) * 2.4 + np.sin(x * .12 - t * 2) * 1.6
+        c = np.where((y >= crista) & (u < .97), np.clip(.72 - (y - crista) / H * 1.1, .16, .8), 0)
+        c = np.where((y >= crista) & (y < crista + 3) & (u < .97), .98, c)
+        veio = (np.sin((y - crista) * .9 + x * .2 - t * 2) > .75) & (y > crista + 4)
+        c = np.where(veio & (c > 0), .7, c)
+        rng = np.random.default_rng(5300 + k)
+        for _ in range(16):
+            px, py = rng.uniform(3, W - 3), rng.uniform(2, H * .45)
+            c = np.where((np.abs(x - px) < 1.1) & (np.abs(y - py) < 1.6), .9, c)
+        quadros.append(pinta(c, MAR))
+    return quadros
+
+
+def el_rocha(N=6, W=48, H=96):
+    """meteoro que o mago guia: rocha rachada embaixo (à frente) e a cauda de fogo para cima"""
+    y, x = np.mgrid[0:H, 0:W] + .5
+    quadros = []
+    for k in range(N):
+        t = k / N * math.tau
+        u = np.clip((H - 30 - y) / (H - 32), 0, 1)
+        larg = 17 * (1 - u) ** .8
+        meio = W / 2 + np.sin(u * 9 - t * 2) * 5 * u
+        dd = np.abs(x - meio)
+        c = np.where((y < H - 26) & (dd < larg), np.clip(.95 - dd / np.maximum(larg, 1) * .45 - u * .6, .14, 1), 0)
+        dx, dy = x - W / 2, y - (H - 20)
+        ang = np.arctan2(dy, dx)
+        r = np.hypot(dx, dy)
+        borda = 15 + 2 * np.sin(ang * 6 + 1)
+        c = np.where((r < borda + 3) & (y > H - 30), .66, c)
+        c = np.where(r < borda, .2, c)
+        c = np.where(r < borda - 4, .3, c)
+        racha = np.abs(np.sin(dx * .55 + np.sin(dy * .5 + t) * 2)) < .18
+        c = np.where((r < borda - 1) & racha, .82, c)
+        quadros.append(pinta(c, BRASA))
+    return quadros
+
+
+def _el(nome, quadros, tam, dura, bones, anim=None, laco=None):
+    _bx(f"el_{nome}", quadros, tam, dura, bones, anim, laco)
+
+
+def _el_luz(nome, pal, seed, lado, dura=10, pontas=11):
+    _el(nome, gd_estrela(9, 48, pal, seed, pontas, anel=True), (48, 48), dura, _gd_cruz(lado, 48))
+
+
+_el_pulsa = {"raiz": {"scale": "1.0 + math.sin(query.life_time * 420.0) * 0.08"}}
+# fogo
+_el("brasa_presa", el_carvao(), (32, 32), 400, _gd_cruz(15, 32), _el_pulsa, laco=10)
+EFEITOS["el_salto"] = _cle_voa([cometa(pal=BRASA, seed=5210 + j)[0].transpose(Image.FLIP_TOP_BOTTOM) for j in range(5)], 12, 34, 32, 96, 30)
+_el_luz("estouro_brasa", BRASA, 5220, 40, 11, 13)
+_el_luz("branca", EL_BRANCA, 5221, 24, 8, 9)
+_el("lambe", ir_chama(9, 24, 48, BRASA, 5222), (24, 48), 14, _ir_cruz(20, 40, 24, 48, 3))
+_el_luz("cheio", EL_BRANCA, 5224, 52, 12, 15)
+_el("meteoro", el_rocha(), (48, 96), 90, [pe(f"p{i}", 40, 80, 48, 96, i * 60, (0, -8, 0)) for i in range(3)], laco=12)
+# gelo
+_el("cravada", el_lanca_cravada(), (32, 64), 170, [pe("a", 14, 28, 32, 64, 0, (0, -12, 0), (38, 0, 0)), pe("b", 14, 28, 32, 64, 90, (0, -12, 0), (38, 0, 0))], laco=8)
+_el_luz("estilhaco", GELO, 5230, 38, 11, 14)
+for _n in (1, 2, 3):
+    _el(f"racha{_n}", el_rachas(_n), (64, 64), 120, [pe(f"p{i}", 30, 30, 64, 64, i * 90, (0, -15, 7)) for i in range(4)], laco=8)
+# água
+_el_luz("baque", MAR, 5240, 36, 11, 12)
+_el("onda", el_vagalhao(), (64, 40), 30, [pe("a", 40, 24, 64, 40, 0, (0, -1, -3), (-12, 0, 0)), pe("b", 32, 16, 64, 40, 0, (0, -1, 3), (10, 0, 0))], laco=12)
+# raio
+_el("carga", bx_elos(RAIO), (128, 16), 400, [aro("a", 9, 4, 2, 128, 16, 16, "raiz"), aro("b", 7, 3, 10, 128, 16, 16, "raiz")],
+    {"raiz": {"scale": 1.0}, "a": giro(320), "b": giro(-420)}, laco=14)
+_el("trovao", relampago(seed=5250), (48, 128), 10, [pe("a", 72, 192, 48, 128, 45), pe("b", 72, 192, 48, 128, -45)])
+# ================ FIM: magias elementais (el_) ================
+
+
 def main():
     lp_gera()
     TEX.mkdir(parents=True, exist_ok=True)
