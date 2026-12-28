@@ -133,10 +133,13 @@ async function run() {
       world.setTimeOfDay(6000);
 
       // ---- males mais longos (Olho do Brejo) ----
-      segura(BRUXA);
-      check("Bruxa estica os males em 15%", esticaRuim(p, 100) === 115);
+      // o Presságio de quem segura também estica: vale a diferença entre as varinhas
       segura(APRENDIZ);
-      check("as outras não esticam", esticaRuim(p, 100) === 100);
+      const semBrejo = esticaRuim(p, 1000);
+      segura(BRUXA);
+      check("Bruxa estica os males em 15%", Math.abs(esticaRuim(p, 1000) / semBrejo - 1.15) < 0.005, `${esticaRuim(p, 1000)} / ${semBrejo}`);
+      segura(LUA);
+      check("as outras não esticam", esticaRuim(p, 1000) === semBrejo, `${esticaRuim(p, 1000)} / ${semBrejo}`);
       await pronto(BRUXA);
       let e: Entity = await T.alvo(0, 7);
       aplica(e, "molhado", p);

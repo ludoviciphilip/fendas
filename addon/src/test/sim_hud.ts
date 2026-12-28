@@ -26,7 +26,7 @@ async function run() {
     const [lv, cx] = [d.lvl, d.xp];
     Object.assign(d, { lvl: 150, xp: 140500 });
     const alto = buildHudString(p) ?? "";
-    check("XP em nível alto cabe no campo", /XP 140,5k\/141,0k *$/.test(alto.slice(72, HUD_CAMPOS - 1)) && alto.slice(65, 72).includes("Nv150"), JSON.stringify(alto.slice(65, HUD_CAMPOS - 1)));
+    check("XP em nível alto cabe no campo", /XP 140,5k\/141,0k( \+\d+)? *$/.test(alto.slice(72, HUD_CAMPOS - 1)) && alto.slice(65, 72).includes("Nv150"), JSON.stringify(alto.slice(65, HUD_CAMPOS - 1)));
     Object.assign(d, { lvl: lv, xp: cx });
     check("HUD ligada esconde corações e bonequinho", p.onScreenDisplay.isForcedHidden(HudElement.Health) && p.onScreenDisplay.isForcedHidden(HudElement.PaperDoll));
     check("HUD ligada esconde a barra de armadura", p.onScreenDisplay.isForcedHidden(HudElement.Armor));

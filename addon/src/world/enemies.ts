@@ -20,6 +20,7 @@
 // chamadas `rise+hold+fall` do Python (ver trapezoid_len em art_enemies.py) — se o Python
 // mudar os tempos de uma clip, ATUALIZAR AQUI TAMBÉM (comentado o par rise/hold/fall de
 // origem em cada entrada para facilitar).
+import { lutaPerto } from "../boss/nevoa";
 import { ganchos } from "../magia/ganchos_adivinha";
 import { Dimension, Entity, Player, Vector3, system, world } from "@minecraft/server";
 import { LAMINAS } from "./laminas";
@@ -1151,6 +1152,7 @@ function spawnTick() {
     const acompanha = grupos.some((g) => distXZ(g, loc) < GRUPO);
     if (!acompanha) grupos.push({ ...loc });
     if (nearWorldSpawn(loc) || nearAnyVillage(loc)) continue;
+    if (lutaPerto(loc, 64)) continue; // luta de chefe não recebe visita do mundo
     let biome = "";
     try {
       biome = dim.getBiome(loc).id;

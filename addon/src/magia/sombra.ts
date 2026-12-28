@@ -223,6 +223,8 @@ function passo(s: Sombra): boolean {
     return true;
   }
   if (s.idade < s.prox || sobra <= 0.01) return true;
+  // perto do fim não levanta o braço para um golpe que não daria tempo de cair
+  if (s.idade + SOMBRA.resposta >= s.dura) return true;
   if (s.visto !== undefined) {
     arma(s, Math.min(sobra, s.dano * SOMBRA.teto[c], Math.max(s.dano * SOMBRA.piso, s.visto * SOMBRA.copia)));
     s.visto = undefined;
