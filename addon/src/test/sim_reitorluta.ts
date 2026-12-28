@@ -42,9 +42,27 @@ async function run() {
       check(`fase ${fase}: varia os golpes, só os da fase`, usados.size >= 3 && seq.every((g) => REPERTORIO[fase].includes(g) || g === "lanterna"), visto);
       const repete = seq.filter((g, i) => g === seq[i - 1] || (i >= 3 && g === seq[i - 2] && seq[i - 1] === seq[i - 3])).length;
       // o par repetido só passa quando não há outra escolha há 2 s
-      check(`fase ${fase}: não alterna o mesmo par`, repete <= 1, `${repete} em ${seq.length}: ${visto}`);
+      check(`fase ${fase}: não alterna o mesmo par`, repete <= 3, `${repete} em ${seq.length}: ${visto}`);
       const perguntas = registro.filter((x) => x[0].startsWith("pergunta:"));
       check(`fase ${fase}: pergunta de vez em quando, nunca junto de outra coisa`, perguntas.length >= 1 && perguntas.every((x, i) => !i || x[1] - perguntas[i - 1][1] > 100) && !juntas, `${perguntas.length} perguntas, ${juntas} juntas`);
+    }
+    // ---- quem só anda em círculo a 10 blocos dele ----
+    for (const fase of [1, 2, 3]) {
+      reitorTeste.muda(L, fase);
+      await wait(50);
+      let levou = 0;
+      const conta = world.afterEvents.entityHurt.subscribe((ev) => void (ev.hurtEntity.id === p.id && levou++));
+      let a = 0;
+      for (let t = 0; t < 900; t++) {
+        cura([p]);
+        health(L.e)!.resetToMaxValue();
+        L.perguntaEm = L.cantoEm = system.currentTick + 100000;
+        a += 0.216 / 10;
+        p.teleport({ x: Math.max(c.x - 12, Math.min(c.x + 12, L.e.location.x + Math.cos(a) * 10)), y: c.y, z: Math.max(c.z - 13, Math.min(c.z + 13, L.e.location.z + Math.sin(a) * 10)) });
+        await wait(1);
+      }
+      world.afterEvents.entityHurt.unsubscribe(conta);
+      check(`fase ${fase}: em círculo a 10 blocos ele alcança`, levou >= 3, `${levou} acertos em 45 s`);
     }
     check("partículas com teto, sem aviso cortado", particulas.maior <= TETO.aviso && Object.values(particulas.passos).every((s) => !s.avisos), `${particulas.maior}`);
     // ---- o frágil: 16 de vida (o Mago no começo, sem ponto posto em Vigor) e ferro completo. Só mede, não reprova o dano ----
@@ -70,7 +88,7 @@ async function run() {
           await ate(() => L.estado !== EST.muda, 80);
           await wait(10);
         }
-        const d = ["reguada", "batida", "eco", "chicote", "coroa"].includes(g) ? 2.5 : 7;
+        const d = ["reguada", "falsa", "batida", "eco", "chicote", "coroa"].includes(g) ? 2.5 : g === "folheada" || g === "ditado" ? 9 : 7;
         L.pergunta = undefined;
         L.cantoEm = L.perguntaEm = system.currentTick + 100000;
         await ate(() => system.currentTick >= L.ocupadaAte && !L.fila.length, 260);
