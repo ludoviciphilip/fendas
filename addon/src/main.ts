@@ -155,6 +155,7 @@ import { startFavores, textoDaLua } from "./magia/favores";
 grimorioGanchos.lua = textoDaLua;
 import { startLugaresPoder } from "./world/lugares_poder";
 import { startGuardioes } from "./world/guardioes";
+import { startPreparos } from "./magia/preparos_efeitos"; // por último: no alto, puxava combat.ts antes da hora
 
 // ---------------- registro (startup) ----------------
 system.beforeEvents.startup.subscribe((ev) => {
@@ -1033,6 +1034,7 @@ function start() {
   startTrajes();
   startSustento();
   startPocoes();
+  startPreparos();
   startEncantador();
   startNecromancia((p, n) => {
     const r = getRT(p);
