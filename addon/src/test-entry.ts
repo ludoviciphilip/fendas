@@ -83,6 +83,7 @@ import "./test/sim_comeco";
 import "./test/sim_combinadas";
 import "./test/sim_duelo";
 import "./test/sim_artefatos";
+import "./test/sim_historias";
 import "./test/sim_inicio";
 import "./test/sim_bardo";
 import "./test/sim_estrada";

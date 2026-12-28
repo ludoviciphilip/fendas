@@ -51,7 +51,7 @@ export function makeArtefato(id: string): ItemStack | undefined {
     const it = new ItemStack(id, 1);
     // o jogo aceita até 50 letras por linha
     const a = artefatoDe(id);
-    it.setLore(a?.historia ? [`§o§8${a.lore}`, "§7Vai na mão secundária.", "§7Pede cajado ou varinha na principal.", "§7Agachar + golpe: ataque forte."] : id === CENTELHA ? ["§7Vai na mão secundária.", "§7Pede cajado, varinha ou selo na principal.", "§7Cada golpe gasta 2 de mana."] : ["§7Vai na mão secundária.", "§7Pede cajado ou varinha na principal.", "§7Golpe: 3 de mana de longe, 5 de perto.", "§7Agachar + golpe: ataque forte, 35 de mana."]);
+    it.setLore(a?.historia ? [`§8${a.lore}`, "§7Vai na mão secundária.", "§7Pede cajado ou varinha na principal.", "§7Agachar + golpe: ataque forte."] : id === CENTELHA ? ["§7Vai na mão secundária.", "§7Pede cajado, varinha ou selo na principal.", "§7Cada golpe gasta 2 de mana."] : ["§7Vai na mão secundária.", "§7Pede cajado ou varinha na principal.", "§7Golpe: 3 de mana de longe, 5 de perto.", "§7Agachar + golpe: ataque forte, 35 de mana."]);
     return it;
   } catch (e) {
     log("artefato sem item", id, String(e));

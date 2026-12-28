@@ -955,3 +955,32 @@ parênteses, a parte do Guerreiro com espada de ferro (617, conta da 0.15.51). Q
 
 No terceiro minuto, sem mana, o Fogo cai para 309 a 349.
 
+## Artefatos de história (0.15.53, parte A)
+
+Sete artefatos a partir dos desenhos de `docs/concept/v1553`. Qualquer origem usa qualquer um; a origem ao lado é só a
+afinidade do desenho. Mão secundária, com cajado ou varinha. Nunca se vendem: cada pessoa ganha o seu uma vez.
+Regras em `magia/artefatos_historia.ts` (números em `NUM`), modelos em `art/artefatos/`, efeitos `at_` no fim do `gen_vfx.py`.
+
+| artefato (`n`) | afinidade | golpe (3 de mana longe, 5 perto) | forte (35 de mana) | onde se conquista |
+|---|---|---|---|---|
+| A Hora Que Faltou (6) | Mago | areia que atrasa; de perto o disco varre à frente | disco de areia de 4 blocos, deixa lento | Reitor |
+| Boneco das Mágoas (7) | Bruxo | alfinete que fica (até 5, dói por 8 s) | aperta todos os alfinetes em 8 blocos | Três Irmãs |
+| Caixinha da Última Valsa (8) | Bardo | três notas em leque | a bailarina dança 6 s: força, pressa e magia +10% nos aliados | 1ª missão do povo feérico |
+| Botão da Primeira Manhã (9) | Druida | espinho de luz | a flor abre: prende inimigos e cura 12% (mesmo alvo só a cada 12 s) | baú do círculo druida |
+| As Cinco Sinas (10) | Feiticeiro | carta sorteada; a cor diz o efeito | as cinco cartas, repartidas entre até 5 | baú da Torre do Mago |
+| Lanterna da Alma Só (11) | qualquer | a alma vai e volta | o fantasma persegue sozinho por 6 s | baú do fundo da Cripta Afundada |
+| Rosto do Último Ato (12) | qualquer | riso, choro e fúria, nesta ordem | as três juntas; manda a face que viria | baú do Castelo em Ruínas |
+
+- Cartas: vermelha queima, azul gela, dourada salta a outro, roxa pesa e atrasa, verde cura 2% (no máximo a cada 5 s).
+  Carta forte em 12% das vezes, vezes a sorte do Presságio; o baralho na mão dá +5% de sorte (teto do Presságio).
+- Máscara: riso atordoa, choro faz o inimigo ferir 25% menos por 5 s, fúria fere 30% mais. Parado 4 s, volta ao riso.
+- Bailarina e fantasma: um por pessoa. Alfinetes e fantasma crescem com o Presságio.
+- `fendas:artefato` agora é `n + 16 × movimento` (faixa 0 a 95).
+- Diário, "Gente da estrada": a estrela "Coisas que flutuam" dá um boato para cada um que falta.
+
+Dano por minuto num alvo comum, golpe básico com mana (ensaio em node; Guerreiro com espada = 617):
+
+| | Braseiro (régua) | Hora | Boneco | Caixinha | Botão | Sinas | Lanterna | Rosto |
+|---|---|---|---|---|---|---|---|---|
+| longe | 67% | 62% | 58% | 56% | 56% | 57% | 67% | 68% |
+| perto | 63% | 58% | 60% | 52% | 52% | 55% | 63% | 64% |

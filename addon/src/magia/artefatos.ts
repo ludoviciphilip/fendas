@@ -687,4 +687,4 @@ world.afterEvents.worldLoad.subscribe(() => {
   system.runInterval(() => ensinou.size > 2000 && ensinou.clear(), 1200);
 });
 
-export const artefatoTeste = { livre, descanso, formas, presos };
+export const artefatoTeste = { livre, descanso, formas, presos, ataca };

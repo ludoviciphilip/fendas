@@ -3,6 +3,13 @@
 Lista única do que só o Luis consegue confirmar jogando (visual, controle, som, ritmo). Sem spoilers.
 Servidor de teste: `192.168.100.100`, porta `19142` (o IP pode mudar; conferir antes). Marcar com [x] e anotar o que ele disse.
 
+## 0.15.53, parte A: artefatos de história (`scriptevent fendas:simhistorias`, `simartefatos`, `simpapeis` e `simvarinhas` antes)
+- [ ] 1ª pessoa: os sete ficam no canto de baixo, sem tocar a mira? A forma de ataque atrapalha a visão?
+- [ ] Longe, perto e Agachar + golpe: a ideia de cada objeto se entende? Cartas: a cor diz o que aconteceu?
+- [ ] Em grupo: a bailarina e a flor são sentidas? Com PvP desligado, ninguém se fere.
+- [ ] Bailarina e fantasma somem no tempo certo; o fantasma não atravessa de um jeito feio.
+- [ ] Diário > Gente da estrada > "Coisas que flutuam"; vencer ou abrir o lugar entrega uma vez só.
+
 ## 0.15.52 A — elementais com ideia própria
 
 - Servidor de teste: `scriptevent fendas:simelementais` (uns 3 minutos); depois `simmagia`, `simconjuracao`, `simmoldes1`.
