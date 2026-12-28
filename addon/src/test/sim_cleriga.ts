@@ -49,8 +49,10 @@ async function run(parte?: "golpes" | "ritual") {
       F.length = 0;
       // de noite nascem monstros na plataforma; e urso-polar, que não é "monster", já empurrou o boneco para fora dela
       const varre = system.runInterval(() => {
-        for (const m of dim.getEntities({ families: ["mob"], excludeTypes: ["minecraft:player"], location: C, maxDistance: 45 }))
-          if ((m.typeId.startsWith("minecraft:") || m.matches({ families: ["monster"] })) && !m.hasTag("fendas_teste") && !m.hasTag("fendas_boss_add")) m.remove();
+        // duas buscas: os inimigos do mod são "monster" e não "mob"; os bichos do Minecraft, o contrário
+        for (const familia of ["monster", "mob"])
+          for (const m of dim.getEntities({ families: [familia], excludeTypes: ["minecraft:player"], location: C, maxDistance: 45 }))
+            if ((familia === "monster" || m.typeId.startsWith("minecraft:")) && !m.hasTag("fendas_teste") && !m.hasTag("fendas_boss_add")) m.remove();
       }, 2);
       const e = spawnMob(dim, "cleriga_corrompida", C, { tag: "fendas_teste" })!;
       // diário: se ela ficar sem ninguém, ou se algo de fora mexer na luta, o log diz o quê
