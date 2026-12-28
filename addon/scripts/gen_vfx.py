@@ -2900,6 +2900,198 @@ EFEITOS["rt_vao"] = {**_rt_chao(rt_fino(OURO), 10, 256, 128, 190), "longo": True
 # ================ FIM: o Reitor (rt_) ================
 
 
+# ================ INÍCIO: feitiços dos chefes (0.15.50 B): cl_ Clériga, ex_ Experimento, dv_ Devorador ================
+EX_PAL = {"fogo": BRASA, "gelo": GELO, "raio": RAIO, "misto": ESPELHO}
+
+
+def bx_aro(pal, motivo, T=96, N=8):
+    """aviso redondo: a borda de fora É o limite; por dentro o sinal de quem lança, vazado"""
+    r, a, x, y = _rt_polar(T)
+    grande = T > 128
+    quadros = []
+    for k in range(N):
+        t = k / N
+        e = .972 if grande else .92
+        c = np.where((r <= 1) & (r > e), .95, 0)
+        c = np.where((r <= e) & (r > e - (.015 if grande else .045)), .2, c)
+        dente = ((a + 360 * t / 12) % 30) / 30
+        if motivo == "espinho":   # farpas viradas para dentro e uma roda de ouro
+            c = np.maximum(c, np.where((r <= e - .04) & (r > e - .2) & (np.abs(dente - .5) < (r - (e - .2)) * 1.6), .62, 0))
+            c = np.maximum(c, np.where((np.abs(r - .45) < (.006 if grande else .018)) & (((a + 90 * t) % 45) < 28), .9, 0))
+        elif motivo == "frasco":  # traços de medida e um hexágono que gira
+            c = np.maximum(c, np.where((r <= e - .04) & (r > e - .14) & (((a - 240 * t) % 20) < 8), .65, 0))
+            ang = np.radians((a + 60 * t) % 60 - 30)
+            c = np.maximum(c, np.where(np.abs(r * np.cos(ang) - .46) < .022, .75, 0))
+        else:                     # raiz que ondula e folhas
+            c = np.maximum(c, np.where(np.abs(r - .72 - .06 * np.sin(np.radians(a * 7 + 360 * t))) < .022, .6, 0))
+            c = np.maximum(c, np.where((np.abs(r - .84) < .05 * (1 - np.abs(dente - .5) * 3)), .8, 0))
+        quadros.append(pinta(c, pal))
+    return quadros
+
+
+def bx_trilho(pal, motivo, W=32, H=128, N=6):
+    """aviso em faixa: as duas bordas são os limites; as setas correm para a frente"""
+    y, x = np.mgrid[0:H, 0:W]
+    u = np.abs(x + .5 - W / 2) / (W / 2)
+    quadros = []
+    for k in range(N):
+        c = np.where(u > .86, .95, 0)
+        c = np.where((u <= .86) & (u > .76), .2, c)
+        seta = ((y + u * (12 if motivo != "folha" else -8) + k * 24 / N).astype(int) % 24)
+        c = np.maximum(c, np.where((u <= .55) & (seta < 3), .6, 0))
+        if motivo == "espinho":
+            c = np.maximum(c, np.where((u <= .76) & (u > .5 + ((y % 12) / 12) * .26) & (y % 12 < 6), .7, 0))
+        elif motivo == "folha":
+            c = np.maximum(c, np.where(np.abs(x + .5 - W / 2 - np.sin(y * .25 + k) * 4) < 1.2, .7, 0))
+        quadros.append(pinta(c, pal))
+    return quadros
+
+
+def bx_trapezio(pal, W=64, H=128, N=8):
+    """o jato: meia largura 0,7 + 0,22 por bloco, de 0,3 a 8 (a mesma conta do golpe)"""
+    y, x = np.mgrid[0:H, 0:W] + .5
+    d = (H - y) / H * 8
+    meia = (.7 + d * .22) / (.7 + 8 * .22) * (W / 2)
+    u = np.abs(x - W / 2)
+    quadros = []
+    for k in range(N):
+        dentro = (u <= meia) & (d >= .3)
+        c = np.where(dentro & (u > meia - 2.4), .95, 0)
+        c = np.where(dentro & ((y < 2.5) | (d < .55)), .95, c)
+        c = np.maximum(c, np.where(dentro & (((y + u * .7 + k * 3) % 24) < 2.5) & (u < meia * .7), .55, 0))
+        quadros.append(pinta(c, pal))
+    return quadros
+
+
+def bx_faisca(pal, seed, N=7, T=32):
+    """rastro: cacos que se soltam e somem"""
+    rng = np.random.default_rng(seed)
+    y, x = np.mgrid[0:T, 0:T] + .5
+    cx, cy, R = rng.uniform(.2, .8, 8) * T, rng.uniform(.2, .8, 8) * T, rng.uniform(2, 4.5, 8)
+    quadros = []
+    for k in range(N - 1):
+        t = k / (N - 2)
+        c = np.zeros((T, T))
+        for i in range(8):
+            d = np.abs(x - cx[i] - (cx[i] - T / 2) * t * .6) + np.abs(y - cy[i] - (cy[i] - T / 2) * t * .6) * .7
+            c = np.maximum(c, np.where(d < R[i] * (1 - t * .7), .95 - d / 14 - t * .35, 0))
+        quadros.append(pinta(c, pal))
+    return quadros + [Image.new("RGBA", (T, T))]
+
+
+def bx_fio(pal, seed, N=6, W=16, H=64, ramos=True):
+    """raio ou fio entre dois pontos (o ciclo fecha): o comprimento é a escala"""
+    rng = np.random.default_rng(seed)
+    y, x = np.mgrid[0:H, 0:W] + .5
+    quadros = []
+    for k in range(N):
+        nos = np.arange(0, H + 9, 8)
+        cx = W / 2 + rng.uniform(-4, 4, len(nos))
+        cx[0] = cx[-1] = W / 2
+        d = np.abs(x - np.interp(y, nos, cx))
+        c = np.where(d < 1.4, 1, np.where(d < 2.6, .62, 0))
+        if ramos:
+            c = np.maximum(c, np.where((np.abs(x - np.interp((y + 21) % H, nos, cx)) < .8) & (((y + k * 9) % 22) < 8), .45, 0))
+        quadros.append(pinta(c, pal))
+    return quadros
+
+
+def bx_vinha(pal, N=6, W=16, H=64):
+    y, x = np.mgrid[0:H, 0:W] + .5
+    quadros = []
+    for k in range(N):
+        m = W / 2 + np.sin(y * math.pi / 16 + k * 2 * math.pi / N) * 3
+        d = np.abs(x - m)
+        c = np.where(d < 2.6, np.where(d < 1.2, .62, .36), 0)
+        folha = ((y + k * 16 / N) % 16 < 5) & (d >= 2.6) & (d < 6 - np.abs((y + k * 16 / N) % 16 - 2.5) * 1.4)
+        c = np.maximum(c, np.where(folha, .82, 0))
+        quadros.append(pinta(c, pal))
+    return quadros
+
+
+def bx_elos(pal, N=8, W=128, H=16):
+    """cinta de elos em volta de quem foi preso"""
+    y, x = np.mgrid[0:H, 0:W] + .5
+    quadros = []
+    for k in range(N):
+        c = np.zeros((H, W))
+        for i in range(10):
+            cx = (i * 12.8 + k * 12.8 / N * 2) % W
+            larg, alt = (8, 6) if i % 2 == 0 else (6.5, 2.4)
+            dx = np.minimum(np.abs(x - cx), W - np.abs(x - cx))
+            r = np.hypot(dx / larg, (y - H / 2) / alt)
+            c = np.where((r <= 1) & (r >= .55), .95 if i % 5 == 0 else .62, c)
+        quadros.append(pinta(c, pal))
+    return quadros
+
+
+def bx_chao(pal, seed, T=64, N=8):
+    """chão aceso ou gelado: borda cheia no raio que fere e manchas vazadas por dentro"""
+    rng = np.random.default_rng(seed)
+    r, a, x, y = _rt_polar(T)
+    ru = rng.random((T // 4, T // 4)).repeat(4, 0).repeat(4, 1)
+    quadros = []
+    for k in range(N):
+        n = np.roll(ru, k * 4, 0)
+        c = np.where((r <= 1) & (r > .91), .8, 0)
+        c = np.maximum(c, np.where((r <= .91) & (n > .62), n - .35, 0))
+        c = np.maximum(c, np.where((r <= .91) & (n < .18) & ((x + y) % 2 == 0), .25, 0))
+        quadros.append(pinta(c, pal))
+    return quadros
+
+
+def _bx(nome, quadros, tam, dura, bones, anim=None, laco=None, longo=False):
+    E = dict(quadros=quadros, tam=tam, dura=dura, bones=[RAIZ] + bones, anim=anim or {"raiz": {"scale": 1.0}})
+    if laco:
+        E["laco"] = laco
+    if longo:
+        E["longo"] = True
+    EFEITOS[nome] = E
+
+
+def _bx_avisos(pre, pal, motivo, grande=False):
+    _bx(f"{pre}_aviso", bx_aro(pal, motivo), (96, 96), 200, [plano("a", 32, 96, y=.45, pai="raiz")], laco=10)  # `tam` = raio (até 6)
+    if grande:  # 256 px = 8 blocos de lado: `tam` = raio / 4
+        _bx(f"{pre}_aviso_g", bx_aro(pal, motivo, 256), (256, 256), 200, [plano("a", 128, 256, y=.45, pai="raiz")], laco=10, longo=True)
+    EFEITOS[f"{pre}_linha"] = _rt_faixa(bx_trilho(pal, motivo), 200)
+
+
+def _bx_luzes(pre, pal, seed):
+    _bx(f"{pre}_clarao", gd_estrela(7, 32, pal, seed, 7), (32, 32), 7, _gd_cruz(18, 32))
+    _bx(f"{pre}_impacto", gd_estrela(9, 48, pal, seed + 1, 11, anel=True), (48, 48), 10, _gd_cruz(26, 48))
+
+
+def _bx_anel(nome, pal, seed, raio):
+    """o anel que abre a 10 blocos por segundo (o passo do dano) até `raio`"""
+    e = f"math.max(0.1, math.min({float(raio)}, query.life_time * 10.0))"
+    _bx(nome, ir_anel(pal, seed), (128, 128), int(raio * 2) + 2,
+        [_ir_chao("a", 32, 32, 128, 128, 1.0, -16), _ir_chao("b", 31, 31, 128, 128, 6.0, -15.5)], {"raiz": {"scale": [e, "1.0", e]}}, laco=8, longo=True)
+
+
+def _bx_fio(nome, quadros, larg, dura):
+    """`longo`: 1 bloco por unidade de `fendas:longe` (vezes `tam`), na direção de `fendas:inclina`"""
+    uv = {"uv": [16, 64], "uv_size": [-16, -64]}
+    cubo = [{"origin": [-larg / 2, 0, -16], "size": [larg, 0, 16], "uv": {"up": uv}}]
+    EFEITOS[nome] = dict(quadros=quadros, laco=12, tam=(16, 64), dura=dura, longo=True, bones=[
+        RAIZ, {"name": "mira", "parent": "raiz", "pivot": [0, 0, 0]},
+        {"name": "a", "parent": "mira", "pivot": [0, 0, 0], "cubes": cubo},
+        {"name": "b", "parent": "mira", "pivot": [0, 0, 0], "rotation": [0, 0, 90], "cubes": cubo}],
+        anim={"mira": {"rotation": ["query.property('fendas:inclina')", 0, 0]}, "a": {"scale": [1.0, 1.0, "query.property('fendas:longe')"]},
+              "b": {"scale": [1.0, 1.0, "query.property('fendas:longe')"]}})
+
+
+# Clériga: trevas violeta com o fio de ouro velho (os corpos cle_ de cima continuam)
+_bx_avisos("cl", CLE, "espinho", grande=True)
+_bx_luzes("cl", CLE, 1200)
+_bx("cl_rastro", bx_faisca(CLE, 1203), (32, 32), 8, _gd_cruz(15, 32))
+_bx_anel("cl_anel_requiem", CLE, 1204, 8)
+_bx_anel("cl_anel_onda", CLE, 1205, 11)
+_bx("cl_grilhao", bx_elos(CLE), (128, 16), 24, [aro("a", 9, 4, 4, 128, 16, 16, "raiz"), aro("b", 8, 4, 15, 128, 16, 16, "raiz")],
+    {"raiz": {"scale": 1.0}, "a": giro(160), "b": giro(-200)}, laco=12)
+
+# ================ FIM: feitiços dos chefes (cl_, ex_, dv_) ================
+
+
 def main():
     TEX.mkdir(parents=True, exist_ok=True)
     rcs, anims, dura = {}, {}, {}

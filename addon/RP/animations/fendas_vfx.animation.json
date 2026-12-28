@@ -17219,6 +17219,120 @@
      ]
     }
    }
+  },
+  "animation.fendas.vfx_cl_aviso": {
+   "loop": true,
+   "animation_length": 10,
+   "bones": {
+    "raiz": {
+     "scale": 1.0
+    }
+   }
+  },
+  "animation.fendas.vfx_cl_aviso_g": {
+   "loop": true,
+   "animation_length": 10,
+   "bones": {
+    "raiz": {
+     "scale": 1.0
+    }
+   }
+  },
+  "animation.fendas.vfx_cl_linha": {
+   "loop": true,
+   "animation_length": 10,
+   "bones": {
+    "mira": {
+     "rotation": [
+      "query.property('fendas:inclina')",
+      0,
+      0
+     ]
+    },
+    "a": {
+     "scale": [
+      1.0,
+      1.0,
+      "query.property('fendas:longe')"
+     ]
+    }
+   }
+  },
+  "animation.fendas.vfx_cl_clarao": {
+   "loop": true,
+   "animation_length": 10,
+   "bones": {
+    "raiz": {
+     "scale": 1.0
+    }
+   }
+  },
+  "animation.fendas.vfx_cl_impacto": {
+   "loop": true,
+   "animation_length": 10,
+   "bones": {
+    "raiz": {
+     "scale": 1.0
+    }
+   }
+  },
+  "animation.fendas.vfx_cl_rastro": {
+   "loop": true,
+   "animation_length": 10,
+   "bones": {
+    "raiz": {
+     "scale": 1.0
+    }
+   }
+  },
+  "animation.fendas.vfx_cl_anel_requiem": {
+   "loop": true,
+   "animation_length": 10,
+   "bones": {
+    "raiz": {
+     "scale": [
+      "math.max(0.1, math.min(8.0, query.life_time * 10.0))",
+      "1.0",
+      "math.max(0.1, math.min(8.0, query.life_time * 10.0))"
+     ]
+    }
+   }
+  },
+  "animation.fendas.vfx_cl_anel_onda": {
+   "loop": true,
+   "animation_length": 10,
+   "bones": {
+    "raiz": {
+     "scale": [
+      "math.max(0.1, math.min(11.0, query.life_time * 10.0))",
+      "1.0",
+      "math.max(0.1, math.min(11.0, query.life_time * 10.0))"
+     ]
+    }
+   }
+  },
+  "animation.fendas.vfx_cl_grilhao": {
+   "loop": true,
+   "animation_length": 10,
+   "bones": {
+    "raiz": {
+     "scale": 1.0
+    },
+    "a": {
+     "rotation": [
+      0,
+      "query.life_time * 160",
+      0
+     ]
+    },
+    "b": {
+     "rotation": [
+      0,
+      "query.life_time * -200",
+      0
+     ]
+    }
+   }
   }
  }
 }

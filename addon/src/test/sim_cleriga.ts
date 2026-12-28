@@ -1,7 +1,7 @@
 /** Luta da Clériga Corrompida: cada golpe acerta parado e erra pela saída certa; o ritual protege, cura e se parte. scriptevent fendas:simcleriga (inteira), ou simclerigagolpes e simclerigaritual */
 import { BlockVolume, Entity, EntityTypes, GameMode, Player, system, world } from "@minecraft/server";
 import { LookDuration, spawnSimulatedPlayer } from "@minecraft/server-gametest";
-import { DANO, Golpe, LEQUE, PRISAO, REQUIEM, RITUAL, SELO, cleTeste, comeca, numSelos, ritual } from "../boss/cleriga";
+import { DANO, Golpe, LEQUE, MAX_EFEITOS, PRISAO, REQUIEM, RITUAL, SELO, cleTeste, comeca, numSelos, ritual } from "../boss/cleriga";
 import { getMarks } from "../combat/combat";
 import { lockTarget, toggleLock } from "../combat/lockon";
 import { getRT, setClass } from "../combat/state";
@@ -340,7 +340,8 @@ async function run(parte?: "golpes" | "ritual") {
       getMarks(e).stunUntil = 0;
 
       if (parte === "golpes") {
-        check("no máximo 16 efeitos vivos", cleTeste.maxVivos <= 16, `${cleTeste.maxVivos}`);
+        check(`efeitos dentro do teto de ${MAX_EFEITOS}, sem aviso de fora`, cleTeste.maxVivos > 0 && cleTeste.maxVivos <= MAX_EFEITOS && !cleTeste.arte?.negados.aviso, `${cleTeste.maxVivos}`);
+        check("os feitiços desenham efeito e aviso (cl_)", ["cl_clarao", "cl_linha", "cl_impacto"].every((q) => cleTeste.arte?.postos.includes(q)), [...new Set(cleTeste.arte?.postos)].join(" "));
         check("a luta nunca recomeça com alguém de pé", trocas === 0, `${trocas} vezes`);
         return;
       }
@@ -550,7 +551,8 @@ async function run(parte?: "golpes" | "ritual") {
       check("no máximo dois rituais", conta("ritual") === 0 && L.rituais === 2, F.join(","));
       const uso = new Set(F.filter((x) => x.startsWith("usa:")));
       check("luta solta na fase 3: golpes variados", uso.size >= 3, [...uso].join(" "));
-      check("no máximo 16 efeitos vivos", cleTeste.maxVivos <= 16, `${cleTeste.maxVivos}`);
+      check(`efeitos dentro do teto de ${MAX_EFEITOS}, sem aviso de fora`, cleTeste.maxVivos > 0 && cleTeste.maxVivos <= MAX_EFEITOS && !cleTeste.arte?.negados.aviso, `${cleTeste.maxVivos}`);
+        check("os feitiços desenham efeito e aviso (cl_)", ["cl_clarao", "cl_linha", "cl_impacto"].every((q) => cleTeste.arte?.postos.includes(q)), [...new Set(cleTeste.arte?.postos)].join(" "));
       cleTeste.pausa = true;
       await espera();
 
@@ -581,6 +583,7 @@ async function run(parte?: "golpes" | "ritual") {
       dealDamage(e, 99999, undefined, "override");
       await wait(20);
       check("ela morre e os selos somem", !cleTeste.lutas.has(e.id) && !selos().length, `${selos().length}`);
+      check("morta, nenhum desenho sobra", cleTeste.arte?.vivos() === 0, `${cleTeste.arte?.vivos()}`);
     });
   } catch (x) {
     fails++;
