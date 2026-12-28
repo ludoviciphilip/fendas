@@ -48,6 +48,12 @@ menos; quem está bem abaixo do grupo ganha XP extra até se aproximar.
 **Pós-Zéfira:** o que existe até ela é o começo do mod, quase um tutorial (palavras do Luis). Vencê-la muda o mundo:
 inimigos novos por região, materiais e forja. Pede bem mais variedade de inimigos, cada um com nível de referência.
 
+**Famílias de inimigos (aprovado em 28/12):** uma mesma origem e história com três ou quatro papéis: o que avança, o que
+atira, o que protege e o líder. Antes da Zéfira, cada inimigo ensina uma ideia (esquivar, quebrar postura, interromper
+magia, usar o elemento certo); depois dela, os grupos combinam e cobram essas ideias. Criaturas novas ocupam lugares já
+conhecidos, em vez de só dar mais vida às antigas, e o mais perigoso fica em regiões marcadas, para quem entrar depois
+ter onde começar. Desenhos para o Luis escolher perto da 0.16.
+
 **Ideias a encaixar:** bússola mínima na tela (norte, sul, leste, oeste); gancho de escalada para as classes corpo a
 corpo; atualização de combate à distância junto dos escudos.
 
