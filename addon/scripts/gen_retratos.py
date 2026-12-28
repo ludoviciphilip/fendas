@@ -1,6 +1,7 @@
 #!/usr/bin/python3
 """Retratos dos NPCs para a tela de diálogo, tirados dos .bbmodel atuais (uso manual: precisa do Blockbench headless).
-Saída: RP/textures/ui/fendas/ret_r<raça>p<papel>.png   Folha: --folha arquivo.png   Só alguns: r2p3 r1p0
+Saída: RP/textures/ui/fendas/ret_r<raça>p<papel>.png e ret_<chave>.png de quem tem modelo próprio (EXTRAS)
+Folha: --folha arquivo.png (só os povos)   Só alguns: r2p3 btab
 """
 import json, os, re, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
@@ -13,6 +14,8 @@ OUT = REPO / "addon/RP/textures/ui/fendas"
 TMP = REPO / "art/blockbench/_ret_tmp"
 RACAS = ["herdeiro", "shadar", "mudapele", "feerico", "ventano", "forjado"]
 TAM = 160
+# quem ensina e tem modelo próprio: chave de 4 letras (src/ui/dialogo.ts) -> .bbmodel em art/blockbench
+EXTRAS = {"bzul": "bruxa_zulmira", "bcan": "bruxa_candeia", "btab": "bruxa_taboa", "alqu": "alquimista", "drui": "guardiao_druida"}
 
 
 def busto(src: Path, dst: Path):
@@ -77,9 +80,9 @@ def render(rel: str, lado: int = 1000, **extra) -> Image.Image:
 
 
 def faz(t):
-    i, r, p = t
-    tmp = TMP / f"{r}{p}.bbmodel"
-    busto(REPO / f"art/blockbench/npc/npc_{r}_r{p}.bbmodel", tmp)
+    nome, modelo = t
+    tmp = TMP / f"{nome}.bbmodel"
+    busto(REPO / f"art/blockbench/{modelo}.bbmodel", tmp)
     im = render(f"_ret_tmp/{tmp.name}")
     # quadrado com a largura do busto, alinhado ao topo; o que sobra embaixo sai
     # centraliza pela cabeça: ombro, asa ou mochila de um lado só entortavam o busto na moldura
@@ -94,17 +97,18 @@ def faz(t):
     q = q.resize((TAM - 8, TAM - 8), Image.LANCZOS)
     s = Image.new("RGBA", (TAM, TAM), (0, 0, 0, 0))
     s.paste(q, (4, 8))
-    s.save(OUT / f"ret_r{i}p{p}.png", optimize=True)
+    s.save(OUT / f"ret_{nome}.png", optimize=True)
 
 
 if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
     TMP.mkdir(exist_ok=True)
     todos = [(i, r, p) for i, r in enumerate(RACAS) for p in range(6)]
-    quais = {a for a in sys.argv[1:] if re.fullmatch(r"r\dp\d", a)}
-    fila = [t for t in todos if not quais or f"r{t[0]}p{t[2]}" in quais]
+    nomes = [(f"r{i}p{p}", f"npc/npc_{r}_r{p}") for i, r, p in todos] + list(EXTRAS.items())
+    quais = {a for a in sys.argv[1:] if re.fullmatch(r"r\dp\d", a) or a in EXTRAS}
+    fila = [t for t in nomes if not quais or t[0] in quais]
     try:
-        with ThreadPoolExecutor(3) as ex:
+        with ThreadPoolExecutor(1) as ex:  # um render por vez: a máquina é pequena
             list(ex.map(faz, fila))
     finally:
         for f in TMP.glob("*"):

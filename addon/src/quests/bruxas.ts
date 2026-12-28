@@ -8,7 +8,7 @@ import { CONQUISTA, Destino } from "../build/fontes";
 import { SKILLS } from "../build/memory";
 import { Onde, Voz, conversaLicoes, licoesEm } from "./ensino";
 import { ondeAprende } from "../magia/onde_aprende";
-import { conversa } from "../ui/dialogo";
+import { RETRATOS, conversa } from "../ui/dialogo";
 import { ficha } from "../ui/ficha";
 import { Janela } from "../ui/janela";
 import { countItem, takeItem, vende } from "../ui/menu";
@@ -285,7 +285,7 @@ export async function falaComBruxa(p: Player, s: Sitio, mostra?: Mostra): Promis
   try {
     const m: Mostra = mostra ?? ((fala, resp) => {
       poeFalando(s.key);
-      return conversa(p, s.casa.moradora, fala, resp);
+      return conversa(p, s.casa.moradora, fala, resp, RETRATOS[s.casa.id]);
     });
     const d = PEDIDOS[s.casa.id];
     let fala = `"${rand.pick(d.falas)}"`;

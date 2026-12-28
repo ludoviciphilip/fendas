@@ -8,25 +8,106 @@ import { getData } from "../core/data";
 import { log } from "../core/util";
 
 const MARCA = "fdlg:"; // só ASCII: o binding do cliente compara este texto
-/** cabe sem rolagem na menor tela (427 px virtuais de largura) */
-const PAGINA = 290;
-
 export const retratoNpc = (racaIdx: number, papel: number) => `r${racaIdx}p${papel}`;
 export const SEM_ROSTO = "nada";
+/** quem tem modelo próprio (EXTRAS em scripts/gen_retratos.py), pelo id da casa ou do lugar */
+export const RETRATOS: Record<string, string> = { torta: "bzul", toco: "bcan", palafita: "btab", alquimista: "alqu", circulo_druida: "drui" };
 
-/** quebra a fala em páginas, de preferência entre parágrafos e frases */
-export function paginas(t: string, max = PAGINA): string[] {
-  const out: string[] = [];
-  let resto = t.trim();
-  while (resto.length > max) {
-    const janela = resto.slice(0, max);
-    const par = janela.lastIndexOf("\n\n");
-    const frase = Math.max(janela.lastIndexOf(". "), janela.lastIndexOf("? "), janela.lastIndexOf("! "));
-    const corte = par > max * 0.3 ? par : frase > max * 0.3 ? frase + 1 : Math.max(janela.lastIndexOf(" "), max >> 1);
-    out.push(resto.slice(0, corte).trim());
-    resto = resto.slice(corte).trim();
+/**
+ * A caixa da fala (scripts/gen_ui.py, fdlg_painel) tem 118 px de altura nas telas pequenas: cabem 7 linhas de 11 px sob o nome.
+ * A largura do texto na menor tela (427 px virtuais) é 278 px; a folga cobre letra que medimos a menos.
+ */
+export const CAIXA = { linhas: 7, largura: 270 };
+
+/** avanço de cada letra na fonte do jogo, em px virtuais; o que não está aqui anda 6 */
+const AVANCO: Record<string, number> = {};
+for (const [px, letras] of [[2, "i!,.:;|'í"], [3, "l`ìÌ"], [4, " I[]tÍîï"], [5, "\"()*<>fk{}"], [7, "@~"]] as const)
+  for (const c of letras) AVANCO[c] = px;
+
+/** largura de um trecho sem quebra de linha: códigos § não ocupam nada; negrito soma 1 px por letra */
+export function larguraDe(t: string): number {
+  let px = 0;
+  let negrito = false;
+  for (let i = 0; i < t.length; i++) {
+    if (t[i] === "§") {
+      const c = t[++i];
+      if (c === "l") negrito = true;
+      else if (c !== "k" && c !== "m" && c !== "n" && c !== "o") negrito = false; // cor nova ou §r
+      continue;
+    }
+    px += (AVANCO[t[i]] ?? 6) + (negrito && t[i] !== " " ? 1 : 0);
   }
-  out.push(resto);
+  return px;
+}
+
+/** as linhas que o cliente desenha: respeita \n e linhas vazias, quebra entre palavras e parte a que não cabe sozinha */
+export function linhasDe(t: string, largura = CAIXA.largura): string[] {
+  const out: string[] = [];
+  for (const paragrafo of t.split("\n")) {
+    let linha: string | undefined;
+    for (let palavra of paragrafo.split(" ")) {
+      const junta: string = linha === undefined ? palavra : `${linha} ${palavra}`;
+      if (larguraDe(junta) <= largura) {
+        linha = junta;
+        continue;
+      }
+      if (linha !== undefined) out.push(linha);
+      while (larguraDe(palavra) > largura) {
+        let n = palavra.length - 1;
+        while (n > 1 && larguraDe(palavra.slice(0, n)) > largura) n--;
+        out.push(palavra.slice(0, n));
+        palavra = palavra.slice(n);
+      }
+      linha = palavra;
+    }
+    out.push(linha ?? "");
+  }
+  return out;
+}
+
+/** a cor e o estilo que continuam valendo no fim do trecho */
+function corNoFim(t: string): string {
+  let cor = "";
+  let estilo = "";
+  for (const [, c] of t.matchAll(/§(.)/g)) {
+    if (c === "r") cor = estilo = "";
+    else if ("klmno".includes(c)) estilo += `§${c}`;
+    else {
+      cor = `§${c}`;
+      estilo = "";
+    }
+  }
+  return cor + estilo;
+}
+
+const apara = (t: string) => t.replace(/^[ \n]+|[ \n]+$/g, "");
+
+/** quebra a fala em páginas que cabem na caixa, de preferência entre parágrafos e frases */
+export function paginas(t: string, max = CAIXA.linhas, largura = CAIXA.largura): string[] {
+  const conta = (x: string) => linhasDe(x, largura).length;
+  const out: string[] = [];
+  let resto = apara(t);
+  let cor = "";
+  while (conta(cor + resto) > max) {
+    // o maior começo, terminado entre duas palavras, que ainda cabe
+    let fim = 0;
+    for (const m of resto.matchAll(/[ \n]+/g)) {
+      if (conta(cor + resto.slice(0, m.index)) > max) break;
+      fim = m.index!;
+    }
+    // palavra maior que a página inteira: corta no meio
+    if (!fim) for (fim = 1; fim < resto.length && conta(cor + resto.slice(0, fim + 1)) <= max; fim++);
+    const cabe = resto.slice(0, fim);
+    const par = cabe.lastIndexOf("\n\n");
+    let frase = 0;
+    for (const m of cabe.matchAll(/[.?!…]["”]?(?=[ \n]|$)/g)) frase = m.index! + m[0].length;
+    const corte = par > 0 && conta(cor + cabe.slice(0, par)) >= 3 ? par : frase && conta(cor + cabe.slice(0, frase)) >= 4 ? frase : fim;
+    const pagina = cor + apara(resto.slice(0, corte));
+    out.push(pagina);
+    cor = corNoFim(pagina);
+    resto = apara(resto.slice(corte));
+  }
+  out.push(cor + resto);
   return out;
 }
 
@@ -46,7 +127,8 @@ async function mostra(p: Player, titulo: string, corpo: string, respostas: strin
 export async function conversa(p: Player, quem: string, fala: string, respostas: string[], retrato = SEM_ROSTO): Promise<number> {
   if (getData(p).uiPadrao) return mostra(p, quem, fala + "\n ", respostas);
   const titulo = MARCA + (retrato.length === 4 ? retrato : SEM_ROSTO) + quem;
-  const pags = paginas(fala.replace(/^§[0-9a-v]/, "")); // a fala usa a cor da tela; a cor do povo perde contraste no azul
+  // mede o texto já com o "por cento" que a tela mostra
+  const pags = paginas(semPct(fala.replace(/^§[0-9a-v]/, ""))); // a fala usa a cor da tela; a cor do povo perde contraste no azul
   for (const pag of pags.slice(0, -1)) if ((await mostra(p, titulo, pag, ["Continuar"])) !== 0) return -1;
   return mostra(p, titulo, pags[pags.length - 1], respostas);
 }

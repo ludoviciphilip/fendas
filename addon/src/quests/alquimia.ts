@@ -3,7 +3,7 @@
 import { Player, system, world } from "@minecraft/server";
 import { CONQUISTA } from "../build/fontes";
 import { isOverworld, log, msg, rand } from "../core/util";
-import { conversa } from "../ui/dialogo";
+import { RETRATOS, conversa } from "../ui/dialogo";
 import { countItem } from "../ui/menu";
 import { IdLugar, Ponto, Sitio, TAG_LUGAR, poeFalando, pontoNoMundo, prontos } from "../world/alq";
 import { CASA_ALQ, CIRCULO } from "../world/alq_dados";
@@ -187,7 +187,7 @@ export async function falaComMorador(p: Player, s: Sitio, mostra?: Mostra): Prom
   try {
     const m: Mostra = mostra ?? ((fala, resp) => {
       poeFalando(s.key);
-      return conversa(p, s.lugar.morador, fala, resp);
+      return conversa(p, s.lugar.morador, fala, resp, RETRATOS[s.lugar.id]);
     });
     const d = MORADORES[s.lugar.id];
     let fala = `"${rand.pick(d.falas)}"`;

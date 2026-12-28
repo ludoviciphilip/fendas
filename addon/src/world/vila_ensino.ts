@@ -27,7 +27,7 @@ const trabalho = (p: Player, q: QuemFala, m: Mostra): Trabalho => ({
 });
 
 /** Mestres dos povos que ensinam: a voz de cada um */
-const MESTRES: Record<string, { destino: Destino; voz: Voz }> = {
+export const MESTRES: Record<string, { destino: Destino; voz: Voz }> = {
   shadar: { destino: "vila_shadar", voz: { oi: "\"Não vendo sombra em papel. Quem quer, faz.\"", nada: "\"Não sobrou sombra minha que você não saiba.\"", cedo: "\"Ainda não.\"", vai: "§7\"Então olhe.\"" } },
   feerico: { destino: "vila_feerico", voz: { oi: "\"Cantiga não se compra. Se aprende de ouvido.\"", nada: "\"Você já sabe tudo o que eu cantaria.\"", cedo: "\"A clareira ainda não canta para você.\"", vai: "§7\"Devagar, e com carinho.\"" } },
   ventano: { destino: "vila_ventano", voz: { oi: "\"Pergaminho o vento leva. O que se faz, fica.\"", nada: "\"O que o vento tinha, você já levou.\"", cedo: "\"Ainda não sopra para o seu lado.\"", vai: "§7\"Siga o vento.\"" } },
@@ -46,7 +46,7 @@ export async function licoesDoMestre(p: Player, q: QuemFala, mostra?: Mostra): P
   await conversaLicoes(p, m, () => licoesEm(p, [k.destino], q.raceId), k.voz, aqui(p, q), trabalho(p, q, m));
 }
 
-const VOZ_GUARDA: Voz = { oi: "\"Qual deles?\"", nada: "\"Você já viu tudo o que eu sei fazer com isso.\"", cedo: "\"Esse ainda não.\"", vai: "§7\"Olhe bem, que eu só faço devagar uma vez. Mentira: repito.\"" };
+export const VOZ_GUARDA: Voz = { oi: "\"Qual deles?\"", nada: "\"Você já viu tudo o que eu sei fazer com isso.\"", cedo: "\"Esse ainda não.\"", vai: "§7\"Olhe bem, que eu só faço devagar uma vez. Mentira: repito.\"" };
 
 /** o guarda mostra um golpe que combine com a arma na mão e que falte à pessoa */
 export async function golpeDoGuarda(p: Player, q: QuemFala, mostra: Mostra): Promise<void> {
