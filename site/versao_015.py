@@ -34,8 +34,8 @@ def pagina(c: dict, out: Path, arte) -> tuple[str, str]:
     ])
     return TITULO, f"""<h1>{TITULO}</h1>
 <p class="v11-abre">A magia do Fendas era um punhado de feitiços e um círculo branco no chão. Menos de quatro dias depois havia escola,
-bruxas, um reitor, três irmãs, pássaro de estimação e um caldeirão. Foi o maior update até então, de longe, e a gente mal via a
-hora de ele abrir a porteira para a boiada inteira.</p>
+bruxas, um reitor, três irmãs, pássaro de estimação e um caldeirão. Quando o Mundo Vivo saiu, ele era o maior update que o
+mod já tinha visto. Mal sabíamos que ele só estava abrindo a porteira: a boiada inteira veio atrás, e a maior parte dela mora aqui.</p>
 {numeros}
 <p class="v-nota">* Linhas de TypeScript acrescentadas em addon/src entre o fechamento da 0.14 e o da 0.15, contadas pelo Git, sem os
 arquivos gerados. É mais que a 0.11, a 0.12, a 0.13 e a 0.14 somadas (40 mil pela mesma conta).</p>
