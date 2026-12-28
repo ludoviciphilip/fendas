@@ -1,0 +1,7 @@
+{
+ "format_version": "1.16.100",
+ "minecraft:texture_set": {
+  "color": "pr_voa_gelo_glow",
+  "metalness_emissive_roughness": "pr_voa_gelo_mer"
+ }
+}

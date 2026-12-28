@@ -1,0 +1,7 @@
+{
+ "format_version": "1.16.100",
+ "minecraft:texture_set": {
+  "color": "oleo_fogo",
+  "metalness_emissive_roughness": "oleo_fogo_mer"
+ }
+}

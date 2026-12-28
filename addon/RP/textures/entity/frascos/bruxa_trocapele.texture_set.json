@@ -1,0 +1,7 @@
+{
+ "format_version": "1.16.100",
+ "minecraft:texture_set": {
+  "color": "bruxa_trocapele",
+  "metalness_emissive_roughness": "bruxa_trocapele_mer"
+ }
+}

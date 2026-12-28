@@ -17798,16 +17798,6 @@
    "ignore_lighting": true
   },
   "controller.render.fendas_vfx_pr_voa_nevoa": {
-   "arrays": {
-    "textures": {
-     "Array.q": [
-      "Texture.q0",
-      "Texture.q1",
-      "Texture.q2",
-      "Texture.q3"
-     ]
-    }
-   },
    "geometry": "Geometry.default",
    "materials": [
     {
@@ -17815,20 +17805,10 @@
     }
    ],
    "textures": [
-    "Array.q[math.mod(math.floor(query.life_time * 10), 4)]"
+    "Texture.default"
    ]
   },
   "controller.render.fendas_vfx_pr_voa_acido": {
-   "arrays": {
-    "textures": {
-     "Array.q": [
-      "Texture.q0",
-      "Texture.q1",
-      "Texture.q2",
-      "Texture.q3"
-     ]
-    }
-   },
    "geometry": "Geometry.default",
    "materials": [
     {
@@ -17836,20 +17816,10 @@
     }
    ],
    "textures": [
-    "Array.q[math.mod(math.floor(query.life_time * 10), 4)]"
+    "Texture.default"
    ]
   },
   "controller.render.fendas_vfx_pr_voa_gelo": {
-   "arrays": {
-    "textures": {
-     "Array.q": [
-      "Texture.q0",
-      "Texture.q1",
-      "Texture.q2",
-      "Texture.q3"
-     ]
-    }
-   },
    "geometry": "Geometry.default",
    "materials": [
     {
@@ -17857,7 +17827,7 @@
     }
    ],
    "textures": [
-    "Array.q[math.mod(math.floor(query.life_time * 10), 4)]"
+    "Texture.default"
    ]
   },
   "controller.render.fendas_vfx_pr_nevoa": {
@@ -18241,6 +18211,39 @@
    ],
    "textures": [
     "Array.q[math.min(7, math.floor(query.life_time * 10.77))]"
+   ]
+  },
+  "controller.render.fendas_vfx_pr_voa_nevoa_luz": {
+   "geometry": "Geometry.default",
+   "materials": [
+    {
+     "*": "Material.luz"
+    }
+   ],
+   "textures": [
+    "Texture.luz"
+   ]
+  },
+  "controller.render.fendas_vfx_pr_voa_acido_luz": {
+   "geometry": "Geometry.default",
+   "materials": [
+    {
+     "*": "Material.luz"
+    }
+   ],
+   "textures": [
+    "Texture.luz"
+   ]
+  },
+  "controller.render.fendas_vfx_pr_voa_gelo_luz": {
+   "geometry": "Geometry.default",
+   "materials": [
+    {
+     "*": "Material.luz"
+    }
+   ],
+   "textures": [
+    "Texture.luz"
    ]
   }
  }
