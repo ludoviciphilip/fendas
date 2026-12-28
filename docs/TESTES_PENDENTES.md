@@ -3,6 +3,16 @@
 Lista única do que só o Luis consegue confirmar jogando (visual, controle, som, ritmo). Sem spoilers.
 Servidor de teste: `192.168.100.100`, porta `19142` (o IP pode mudar; conferir antes). Marcar com [x] e anotar o que ele disse.
 
+## 0.15.54, parte B: os treze preparos (`scriptevent fendas:simpreparos` antes; no node passou)
+
+- Receber: `/fendas:teste` > Preparos da Alquimia (força I, II ou III).
+- [ ] Beber, passar óleo (gesto de pincel) e arremessar: a animação e o som soam bem? O frasco na mão tampa a mira?
+- [ ] Frascos: o arco no ar se lê? Névoa, ácido, gelo e lodo no chão aparecem sem esconder o inimigo (Vibrant Visuals, à noite)?
+- [ ] Óleo na arma: o brilho da cor dele aparece em 3ª pessoa (espada e arco), e some quando seca?
+- [ ] Olho de Coruja: as marcas ajudam ou poluem? Só quem bebeu vê?
+- [ ] Os preços (Troca-Pele, Sapo, Filtro, Lágrima) se sentem sem irritar?
+- [ ] Ícones legíveis no inventário do PC e do Switch 2.
+
 ## 0.15.53, parte A: artefatos de história (`scriptevent fendas:simhistorias`, `simartefatos`, `simpapeis` e `simvarinhas` antes)
 - [ ] 1ª pessoa: os sete ficam no canto de baixo, sem tocar a mira? A forma de ataque atrapalha a visão?
 - [ ] Longe, perto e Agachar + golpe: a ideia de cada objeto se entende? Cartas: a cor diz o que aconteceu?
