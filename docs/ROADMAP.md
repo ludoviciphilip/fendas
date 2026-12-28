@@ -89,8 +89,8 @@ demais. A Efígie acompanha o traje usado e precisa ser quase idêntica a ele, c
 saiu com elmo de cavaleiro). Sugestão ainda sem resposta: juntar ao Trono o capuz da versão feminina.
 
 **Trajes do Autarca (decidido em 28/12):** nenhuma origem começa com armadura, e o Autarca também não (Luis). Observatório se
-conquista vencendo a Fornalha. Entre os dois muda só o visual: núcleo, manoplas, raio e Efígie acompanham o traje. Proposta, ainda
-sem resposta: ele começa só com uma manopla gasta, no nível do primeiro catalisador das outras origens; o Trono se conquista
+conquista vencendo a Fornalha. Entre os dois muda só o visual: núcleo, manoplas, raio e Efígie acompanham o traje. Progressão
+aprovada pelo Luis em 28/12: ele começa só com uma manopla gasta, no nível do primeiro catalisador das outras origens; o Trono se conquista
 antes da Fornalha, por missão e forja; o calor do núcleo fica na manopla, para a origem funcionar sem a armadura. **Tecnologia (Luis, 28/12):** não precisa nem deve ser um Create; o escopo
 se define com ele ao abrir o update.
 
