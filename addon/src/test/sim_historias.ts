@@ -2,7 +2,8 @@
 import { EquipmentSlot, ItemStack, system } from "@minecraft/server";
 import { getRT, maxSt, setClass } from "../combat/state";
 import { getData } from "../core/data";
-import { health, log } from "../core/util";
+import { health, log, vidaExtra } from "../core/util";
+import { Tipo, efeitoEm } from "../realm/afinidades";
 import { artefatoTeste } from "../magia/artefatos";
 import { ARTEFATOS, Historia, premioDoLugar } from "../magia/artefatos_dados";
 import { NUM, embalado, historiaTeste, pinosDe, proximaFace } from "../magia/artefatos_historia";
@@ -10,6 +11,8 @@ import { palco, wait } from "./sim_poderes_shadar";
 
 /** dano por minuto do Guerreiro com espada contra o mesmo alvo (a conta de sim_papeis.ts) */
 const GUERREIRO = 617;
+/** tipo de dano de cada um: o alvo é morto-vivo, e a força e a fraqueza dele não entram na conta do balanço */
+const TIPO: Record<Historia | "fogo", Tipo> = { fogo: "fogo", tempo: "arcano", maldicao: "trevas", musica: "arcano", vida: "sagrado", destino: "arcano", almas: "trevas", mascara: "trevas" };
 /** quem apoia o grupo fere menos */
 const APOIO: Historia[] = ["musica", "vida"];
 const HISTORIAS = ARTEFATOS.filter((a) => a.historia);
@@ -92,8 +95,10 @@ async function run() {
           artefatoTeste.livre.delete(p.id);
           getRT(p).mp = 50;
           const meio = vidaAmigo.currentValue;
+          const ate = historiaTeste.descansoFlor.get(amigo.p.id);
           await golpe(50, true);
-          check("flor: a cura tem descanso (sem laço)", vidaAmigo.currentValue - meio < vidaAmigo.effectiveMax * NUM.flor.cura * 0.5, n(vidaAmigo.currentValue - meio));
+          // a vida que volta sozinha sobe durante a espera: o que prova é a flor não ter contado outra cura
+          check("flor: a cura tem descanso (sem laço)", !!ate && historiaTeste.descansoFlor.get(amigo.p.id) === ate, n(vidaAmigo.currentValue - meio));
         }
         if (h === "almas") {
           const total = perdeu(x);
@@ -113,6 +118,9 @@ async function run() {
       const y = await alvo(0, 9);
       await fixa(y);
       for (let i = 0; i < 8; i++) {
+        // cada golpe empurra: sem voltar ao lugar, os seguintes passavam longe
+        y.e.teleport(T.em(0, 9), { keepVelocity: false });
+        await wait(3);
         artefatoTeste.livre.delete(p.id);
         getRT(p).mp = 50;
         health(y.e)!.resetToMaxValue();
@@ -124,11 +132,13 @@ async function run() {
       await wait(41);
       check("alfinetes: doem sozinhos", T.vida(y.e) < h1, `${n(h1)} -> ${n(T.vida(y.e))}`);
       health(y.e)!.resetToMaxValue();
+      y.e.teleport(T.em(0, 9), { keepVelocity: false });
+      await wait(3);
       const h2 = T.vida(y.e);
       artefatoTeste.livre.delete(p.id);
       getRT(p).mp = 50;
       await golpe(36, true);
-      check("aperto: gasta os alfinetes e dói mais que um golpe", pinosDe(y.e) === 0 && h2 - T.vida(y.e) > 14, `${pinosDe(y.e)} ${n(h2 - T.vida(y.e))}`);
+      check("aperto: gasta os alfinetes e dói mais que um golpe", y.e.isValid && pinosDe(y.e) === 0 && (h2 - T.vida(y.e)) * vidaExtra(y.e) > 14, `${pinosDe(y.e)} ${y.e.isValid ? n((h2 - T.vida(y.e)) * vidaExtra(y.e)) : "o alvo sumiu"}`);
       // ---- máscara: a ordem das faces ----
       await pronto("mascara");
       const z = await alvo(0, 2.5);
@@ -171,6 +181,8 @@ async function run() {
             ultima = T.vida(m.e);
             getRT(p).st = maxSt(getData(p));
           }
+          // a vida nativa vezes a vida extra é o que o jogador vê
+          soma = (soma * vidaExtra(m.e)) / efeitoEm(m.e, [TIPO[h]]).mult;
           const pct = (100 * soma) / GUERREIRO;
           const [min, max] = APOIO.includes(h as Historia) ? [45, 66] : [55, 74];
           check(`balanço ${h} ${onde}: ${min} a ${max}% do Guerreiro`, h === "fogo" || (pct >= min && pct <= max), `${soma.toFixed(0)} por minuto (${pct.toFixed(0)}%)`);
