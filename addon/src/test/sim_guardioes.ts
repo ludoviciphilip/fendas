@@ -208,7 +208,7 @@ async function run() {
         antes = s.golpe;
         // o mago recua: o boneco fica a repor a distância do trecho
         if (t % 10 === 0) {
-          const dz = [8, 5, 3][Math.floor(t / 100) % 3];
+          const dz = [8, 3, 5, 3][Math.floor(t / 100) % 4];
           vai(e.location.x - C.x, e.location.z - C.z + dz);
         }
         if (vida() < 10) cura();
