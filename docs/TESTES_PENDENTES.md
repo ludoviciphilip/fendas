@@ -3,6 +3,12 @@
 Lista única do que só o Luis consegue confirmar jogando (visual, controle, som, ritmo). Sem spoilers.
 Servidor de teste: `192.168.100.100`, porta `19142` (o IP pode mudar; conferir antes). Marcar com [x] e anotar o que ele disse.
 
+## 0.15.55: feixe dos lugares de poder preso na torre (`scriptevent fendas:simlugarespoder` antes)
+- [ ] Andar, correr e girar olhando o feixe de longe: um só, parado na torre?
+- [ ] Até que distância aparece com a sua distância de visão? E no Switch 2?
+- [ ] As quatro cores se leem de dia e à noite? O feixe ficou mais fino que o antigo: incomoda?
+- [ ] Guardião de volta: o feixe some.
+
 ## 0.15.54, Alquimia no caldeirão (`scriptevent fendas:simalquimia` e `simdiario` antes, já com os itens dos preparos no pacote)
 - [ ] Caldeirão com água sobre fogueira, fogo e magma: mão vazia abre a janela no PC, no controle e no Switch 2?
 - [ ] Balde, garrafa, tinta e armadura de couro continuam como no jogo; agachado nada abre.

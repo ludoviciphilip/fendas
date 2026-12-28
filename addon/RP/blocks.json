@@ -206,5 +206,29 @@
  "fendas:luz_foco_lua_fraca": {
   "textures": "fendas_vazio",
   "sound": "glass"
+ },
+ "fendas:feixe_lp_fogo": {
+  "sound": "glass"
+ },
+ "fendas:feixe_lp_fogo_base": {
+  "sound": "glass"
+ },
+ "fendas:feixe_lp_gelo": {
+  "sound": "glass"
+ },
+ "fendas:feixe_lp_gelo_base": {
+  "sound": "glass"
+ },
+ "fendas:feixe_lp_raio": {
+  "sound": "glass"
+ },
+ "fendas:feixe_lp_raio_base": {
+  "sound": "glass"
+ },
+ "fendas:feixe_lp_sombra": {
+  "sound": "glass"
+ },
+ "fendas:feixe_lp_sombra_base": {
+  "sound": "glass"
  }
 }

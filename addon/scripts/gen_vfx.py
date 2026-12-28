@@ -3048,12 +3048,8 @@ def lp_quadro(el, k):
 
 
 def _lp_ossos(el):
-    W, H = LP_W, LP_H
-    feixe = []
-    for i in range(LP_SEG):
-        uv = {"uv": [0, 0 if i == LP_SEG - 1 else H], "uv_size": [W, H]}
-        for g in (0, 60, 120):
-            feixe.append({"origin": [-LP_LARG / 2, i * H, 0], "size": [LP_LARG, H, 0], "pivot": [0, 0, 0], "rotation": [0, g, 0], "uv": {"north": uv}})
+    W = LP_W
+    # a coluna é de blocos (gen_feixe.py, _lp_*): fica presa na torre e aparece até onde o cliente desenha o mundo
     anel = [{"origin": [-40, 1, -40], "size": [80, 0, 80], "uv": {"up": {"uv": [128, 80], "uv_size": [-80, -80]}}}]
     coroa = []
     n, raio = 16, 30
@@ -3061,24 +3057,11 @@ def _lp_ossos(el):
     for i in range(n):
         coroa.append({"origin": [round(-w / 2, 3), 0, -raio], "size": [round(w, 3), 16, 0], "pivot": [0, 0, 0], "rotation": [0, i * 360 / n, 0],
                       "uv": {"north": {"uv": [W + i * 5, 80], "uv_size": [5, 16]}}})
-    return [{"name": "raiz", "pivot": [0, 0, 0]}, {"name": "feixe", "parent": "raiz", "pivot": [0, 0, 0], "cubes": feixe},
-            {"name": "anel", "parent": "raiz", "pivot": [0, 0, 0], "cubes": anel}, {"name": "coroa", "parent": "raiz", "pivot": [0, 0, 0], "cubes": coroa}]
+    return [{"name": "raiz", "pivot": [0, 0, 0]}, {"name": "anel", "parent": "raiz", "pivot": [0, 0, 0], "cubes": anel}, {"name": "coroa", "parent": "raiz", "pivot": [0, 0, 0], "cubes": coroa}]
 
 
 # (quadros por segundo, giro do anel em graus por segundo)
 LP_RITMO = {"fogo": (12, 20), "gelo": (6, 9), "raio": (14, 45), "sombra": (6, -24)}
-
-
-def lp_longe(el):
-    """a mesma coluna para a partícula de longe: 8 quadros de 32x256 lado a lado, com a ponta se desfazendo"""
-    S = Image.new("RGBA", (32 * LP_N, 256), (0, 0, 0, 0))
-    for k in range(LP_N):
-        c, forca = _lp_coluna(el, k)
-        c, forca = np.vstack([c, c]), np.vstack([forca, forca])
-        ate = np.clip(np.linspace(0, 2.2, 256), 0, 1)[:, None]
-        im = pinta(_lp_pontilhado(c, np.minimum(forca, ate)), LP_PAL[el])
-        S.paste(im.resize((32, 256), Image.Resampling.NEAREST), (k * 32, 0))
-    return S
 
 
 def lp_gera():
@@ -3097,7 +3080,7 @@ def lp_gera():
             "materials": [{"*": "Material.default"}], "textures": [f"Array.q[math.mod(math.floor(query.life_time * {fps}), {LP_N})]"], "ignore_lighting": True}
         pulso = "1.0 + math.sin(query.life_time * 130.0) * 0.07"
         anims[f"animation.fendas.{n}"] = {"loop": True, "animation_length": 10, "bones": {
-            "feixe": {"scale": [pulso, "math.min(1.0, query.life_time * 0.7)", pulso]},
+            "raiz": {"scale": [pulso, 1, pulso]},
             "anel": {"rotation": [0, f"query.life_time * {gira}", 0]}, "coroa": {"rotation": [0, f"query.life_time * {-gira * 2}", 0]}}}
         grava(RP / f"entity/{n}.entity.json", {"format_version": "1.10.0", "minecraft:client_entity": {"description": {
             "identifier": f"fendas:{n}", "materials": {"default": "entity_emissive_alpha"}, "textures": {f"q{k}": f"textures/entity/vfx/{n}_{k}" for k in range(LP_N)},
@@ -3109,15 +3092,6 @@ def lp_gera():
                            "minecraft:custom_hit_test": {"hitboxes": [{"width": 0.0, "height": 0.0, "pivot": [0, -60, 0]}]}, "minecraft:health": {"value": 1, "max": 1},
                            "minecraft:physics": {"has_gravity": False, "has_collision": False}, "minecraft:pushable": {"is_pushable": False, "is_pushable_by_piston": False},
                            "minecraft:damage_sensor": {"triggers": [{"cause": "all", "deals_damage": "no"}]}, "minecraft:fire_immune": {}}}})
-        lp_longe(el).save(RP / f"textures/particle/lp_longe_{el}.png")
-        grava(RP / f"particles/lp_longe_{el}.json", {"format_version": "1.10.0", "particle_effect": {
-            "description": {"identifier": f"fendas:lp_longe_{el}", "basic_render_parameters": {"material": "particles_alpha", "texture": f"textures/particle/lp_longe_{el}"}},
-            "components": {
-                "minecraft:emitter_lifetime_once": {"active_time": 0.05}, "minecraft:emitter_rate_instant": {"num_particles": 1},
-                "minecraft:emitter_shape_point": {}, "minecraft:particle_initial_speed": 0, "minecraft:particle_lifetime_expression": {"max_lifetime": 1.1},
-                "minecraft:particle_appearance_billboard": {"size": ["variable.meia_l", "variable.meia_a"], "facing_camera_mode": "rotate_y", "uv": {
-                    "texture_width": 32 * LP_N, "texture_height": 256,
-                    "flipbook": {"base_UV": [0, 0], "size_UV": [32, 256], "step_UV": [32, 0], "frames_per_second": fps, "max_frame": LP_N, "loop": True}}}}}})
     grava(RP / "render_controllers/fendas_lp.rc.json", {"format_version": "1.10.0", "render_controllers": rcs})
     grava(RP / "animations/fendas_lp.animation.json", {"format_version": "1.8.0", "animations": anims})
     print("gen_vfx lp_:", ", ".join(LP_RITMO))

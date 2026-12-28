@@ -70,49 +70,63 @@
   "ticks_per_frame": 1
  },
  {
-  "flipbook_texture": "textures/blocks/fendas_fogo_coven",
-  "atlas_tile": "fendas_fogo_coven",
-  "ticks_per_frame": 3,
-  "blend_frames": false
+  "flipbook_texture": "textures/blocks/fendas_feixe_lp_fogo_0",
+  "atlas_tile": "fendas_feixe_lp_fogo_0",
+  "ticks_per_frame": 2
  },
  {
-  "flipbook_texture": "textures/blocks/fendas_brasa_fenda_0",
-  "atlas_tile": "fendas_brasa_fenda_0",
-  "ticks_per_frame": 5
+  "flipbook_texture": "textures/blocks/fendas_feixe_lp_fogo_3",
+  "atlas_tile": "fendas_feixe_lp_fogo_3",
+  "ticks_per_frame": 2
  },
  {
-  "flipbook_texture": "textures/blocks/fendas_brasa_fenda_1",
-  "atlas_tile": "fendas_brasa_fenda_1",
-  "ticks_per_frame": 5
+  "flipbook_texture": "textures/blocks/fendas_feixe_lp_fogo_5",
+  "atlas_tile": "fendas_feixe_lp_fogo_5",
+  "ticks_per_frame": 2
  },
  {
-  "flipbook_texture": "textures/blocks/fendas_brasa_fenda_2",
-  "atlas_tile": "fendas_brasa_fenda_2",
-  "ticks_per_frame": 5
+  "flipbook_texture": "textures/blocks/fendas_feixe_lp_gelo_0",
+  "atlas_tile": "fendas_feixe_lp_gelo_0",
+  "ticks_per_frame": 2
  },
  {
-  "flipbook_texture": "textures/blocks/fendas_brasa_fenda_3",
-  "atlas_tile": "fendas_brasa_fenda_3",
-  "ticks_per_frame": 5
+  "flipbook_texture": "textures/blocks/fendas_feixe_lp_gelo_3",
+  "atlas_tile": "fendas_feixe_lp_gelo_3",
+  "ticks_per_frame": 2
  },
  {
-  "flipbook_texture": "textures/blocks/fendas_veio_raio_0",
-  "atlas_tile": "fendas_veio_raio_0",
-  "ticks_per_frame": 3
+  "flipbook_texture": "textures/blocks/fendas_feixe_lp_gelo_5",
+  "atlas_tile": "fendas_feixe_lp_gelo_5",
+  "ticks_per_frame": 2
  },
  {
-  "flipbook_texture": "textures/blocks/fendas_veio_raio_1",
-  "atlas_tile": "fendas_veio_raio_1",
-  "ticks_per_frame": 3
+  "flipbook_texture": "textures/blocks/fendas_feixe_lp_raio_0",
+  "atlas_tile": "fendas_feixe_lp_raio_0",
+  "ticks_per_frame": 2
  },
  {
-  "flipbook_texture": "textures/blocks/fendas_veio_raio_2",
-  "atlas_tile": "fendas_veio_raio_2",
-  "ticks_per_frame": 3
+  "flipbook_texture": "textures/blocks/fendas_feixe_lp_raio_3",
+  "atlas_tile": "fendas_feixe_lp_raio_3",
+  "ticks_per_frame": 2
  },
  {
-  "flipbook_texture": "textures/blocks/fendas_veio_raio_3",
-  "atlas_tile": "fendas_veio_raio_3",
-  "ticks_per_frame": 3
+  "flipbook_texture": "textures/blocks/fendas_feixe_lp_raio_5",
+  "atlas_tile": "fendas_feixe_lp_raio_5",
+  "ticks_per_frame": 2
+ },
+ {
+  "flipbook_texture": "textures/blocks/fendas_feixe_lp_sombra_0",
+  "atlas_tile": "fendas_feixe_lp_sombra_0",
+  "ticks_per_frame": 2
+ },
+ {
+  "flipbook_texture": "textures/blocks/fendas_feixe_lp_sombra_3",
+  "atlas_tile": "fendas_feixe_lp_sombra_3",
+  "ticks_per_frame": 2
+ },
+ {
+  "flipbook_texture": "textures/blocks/fendas_feixe_lp_sombra_5",
+  "atlas_tile": "fendas_feixe_lp_sombra_5",
+  "ticks_per_frame": 2
  }
 ]

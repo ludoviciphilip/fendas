@@ -18,7 +18,7 @@ import { Sinal, sinalDe } from "../magia/sinais";
 import { rewardItems, spawnMob } from "../realm/mobs";
 import { PROP_POSTO, TAG_GUARDA } from "./guardioes";
 import { LUGARES_PODER } from "./lugares_poder_dados";
-import { longeDosFeixes, passoDosFeixes } from "./lugares_poder_feixe";
+import { passoDosFeixes } from "./lugares_poder_feixe";
 import { SiteRecord, nearbySites, structureSites } from "./placement";
 
 export const LUGAR = {
@@ -340,7 +340,6 @@ export function passoDosLugares() {
     }
   avisaOFim();
   passoDosFeixes(ps);
-  longeDosFeixes(ps);
   for (const p of world.getAllPlayers()) avisa(p);
 }
 

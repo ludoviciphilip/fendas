@@ -1,7 +1,7 @@
 /**
  * Lugares de poder (world/lugares_poder.ts): guardião que aparece, não abandona o lugar, não se duplica, some e volta,
  * sobrevive a reinício; a bênção de quem lutou (e não de quem só olhou), perto, longe e em outra dimensão, duas juntas, o
- * teto com a lua, o fim por tempo, o feixe único e a partícula de longe. O relógio é trocado e o sítio é gravado como um
+ * teto com a lua, o fim por tempo, o feixe único, preso ao lugar. O relógio é trocado e o sítio é gravado como um
  * forçado, sem obra nenhuma.
  * scriptevent fendas:simlugarespoder
  */
@@ -10,7 +10,7 @@ import { getRT, maxMp } from "../combat/state";
 import { getData, worldGet, worldSet } from "../core/data";
 import { dealDamage, distXZ, living } from "../core/util";
 import { CONTA, bencaosDe, textoDasBencaos } from "../world/lugares_poder";
-import { feixeDeLonge, origemDoFeixe, passoDosFeixes } from "../world/lugares_poder_feixe";
+import { FEIXE, colunas, origemDoFeixe, passoDosFeixes, releColunas } from "../world/lugares_poder_feixe";
 import { sinalDe } from "../magia/sinais";
 import { aoSoltar, fatorRegen } from "../magia/ajustes";
 import { desconto, fingeLua } from "../magia/favores";
@@ -157,10 +157,20 @@ async function run() {
       await roda(2);
       check("sumiu (pedaço descarregado, reinício): volta, um só", feixes().length === 1, String(feixes().length));
       const o = origemDoFeixe(s.tipo, s.centro);
-      const olho = { x: o.x + 500, y: o.y, z: o.z };
-      const l = feixeDeLonge(olho, o);
-      check("de longe, a partícula a 48 blocos na direção certa", !!l && Math.abs(distXZ(l.pos, olho) - 48) < 0.01 && l.pos.x < olho.x && l.alto >= 26, JSON.stringify(l));
-      check("de perto e longe demais, nada de partícula", !feixeDeLonge({ x: o.x + 40, y: o.y, z: o.z }, o) && !feixeDeLonge({ x: o.x + 5000, y: o.y, z: o.z }, o));
+      const col = { x: Math.floor(o.x), z: Math.floor(o.z) };
+      const blocos = () => {
+        let n = 0;
+        for (let y = Math.floor(o.y); y <= FEIXE.topo; y++) if (dim.getBlock({ ...col, y })?.typeId.startsWith("fendas:feixe_lp_fogo")) n++;
+        return n;
+      };
+      const cheio = blocos();
+      check("a coluna sobe do lugar até o céu, na cor dele", cheio > 60 && !!colunas()[s.chave], String(cheio));
+      await T.poe(T.eu, -12, -9);
+      await roda(3);
+      check("andar não muda a coluna de lugar nem a repete", blocos() === cheio && Object.keys(colunas()).filter((k) => k === s.chave).length === 1, String(blocos()));
+      releColunas();
+      await roda(2);
+      check("reinício: a mesma coluna, ainda anotada", blocos() === cheio && !!colunas()[s.chave], String(blocos()));
 
       // ---- dois dias e a volta ----
       hora += LUGAR.livre - 10;
@@ -176,8 +186,9 @@ async function run() {
       p.teleport(casa, { dimension: dim });
       await wait(10);
       await T.poe(T.eu, 0, 0);
+      releColunas();
       await roda(3);
-      check("passados dois dias o lugar deixa de valer, e o feixe sai", !livre(s.chave) && !lugarDe(p) && feixes().length === 0, String(feixes().length));
+      check("passados dois dias o lugar deixa de valer, e o feixe sai", !livre(s.chave) && !lugarDe(p) && feixes().length === 0 && blocos() === 0 && !colunas()[s.chave], `${feixes().length} ${blocos()}`);
       check("não volta com alguém a menos de 24", guardas().length === 0, String(guardas().length));
       await longe();
       getRT(p).lastCombat = system.currentTick;
