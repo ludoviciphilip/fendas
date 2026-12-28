@@ -60,6 +60,8 @@ export interface PlayerData {
   abil: number;
   dodge: "sj" | "dd";
   hud: boolean;
+  /** a fita de N, L, S e O no alto da tela; ausente = ligada */
+  bussola?: boolean;
   quests: Quest[];
   questDay: string;
   rerolls: number;
