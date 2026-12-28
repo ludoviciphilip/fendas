@@ -4,13 +4,12 @@
   "description": {
    "identifier": "fendas:vfx_pr_voa_nevoa",
    "materials": {
-    "default": "entity_emissive_alpha"
+    "default": "entity_alphatest",
+    "luz": "entity_emissive_alpha"
    },
    "textures": {
-    "q0": "textures/entity/vfx/pr_voa_nevoa_0",
-    "q1": "textures/entity/vfx/pr_voa_nevoa_1",
-    "q2": "textures/entity/vfx/pr_voa_nevoa_2",
-    "q3": "textures/entity/vfx/pr_voa_nevoa_3"
+    "default": "textures/entity/vfx/pr_voa_nevoa",
+    "luz": "textures/entity/vfx/pr_voa_nevoa_glow"
    },
    "geometry": {
     "default": "geometry.fendas.vfx_pr_voa_nevoa"
@@ -25,7 +24,8 @@
     ]
    },
    "render_controllers": [
-    "controller.render.fendas_vfx_pr_voa_nevoa"
+    "controller.render.fendas_vfx_pr_voa_nevoa",
+    "controller.render.fendas_vfx_pr_voa_nevoa_luz"
    ]
   }
  }

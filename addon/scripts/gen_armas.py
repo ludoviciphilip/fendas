@@ -675,6 +675,8 @@ import varinhas; varinhas.liga(globals())
 import bardos; bardos.liga(globals())
 # 0.15.25: gesto de conjuração dos cajados (art/armas/cajados_gesto.py)
 import cajados_gesto; cajados_gesto.liga(globals())
+# 0.15.55: os frascos da Alquimia em caixas (art/armas/frascos.py): atlas, poses e gestos próprios, fora de ARMAS
+import frascos; frascos.liga(globals())
 
 
 if __name__ == "__main__":

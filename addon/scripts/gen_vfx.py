@@ -2086,6 +2086,7 @@ def grava(p, d):
 # Entram em EFEITOS com "m3d": (função do modelo, nome do clipe, textura máxima). Frente do modelo = -Z = para onde a entidade olha.
 import sys as _sys
 _sys.path.append(str(Path(__file__).resolve().parents[2] / "art/artefatos"))
+_sys.path.append(str(Path(__file__).resolve().parents[2] / "art/armas"))
 import comum as ART
 import tiros as ART_TIROS
 
@@ -3821,18 +3822,10 @@ def _pr_cruz(larg, alt, W, H, y=0):
     return [pe("a", larg, alt, W, H, 0, (0, y, 0)), pe("b", larg, alt, W, H, 90, (0, y, 0))]
 
 
-def _pr_frasco(nome):
-    """o ícone do próprio frasco, girando no ar em quatro poses"""
-    import importlib.util
-    e = importlib.util.spec_from_file_location("gen_preparos", Path(__file__).with_name("gen_preparos.py"))
-    mod = importlib.util.module_from_spec(e); e.loader.exec_module(mod)
-    im = mod.icone(f"frasco_{nome}")
-    return [im.rotate(-90 * k) for k in range(4)]
-
-
 _pr_cresce = {"raiz": {"scale": "math.min(1.0, 0.3 + query.life_time * 2.0)"}}
+# o frasco arremessado é o próprio modelo 3D (art/armas/frascos_gesto.py): gira, deixa rastro e segue o arco por `fendas:inclina`
 for _n in ("nevoa", "acido", "gelo"):
-    _bx(f"pr_voa_{_n}", _pr_frasco(_n), (16, 16), 70, _pr_cruz(10, 10, 16, 16, -4), laco=10)
+    EFEITOS[f"pr_voa_{_n}"] = dict(frasco=_n, dura=70, longo=True)
 _puffs = [pe(f"p{i}", 62, 46, 64, 48, i * 67, (round(math.cos(i * 1.047) * 38), -4 + (i % 3) * 3, round(math.sin(i * 1.047) * 38))) for i in range(6)]
 _bx("pr_nevoa", _pr_alfa(_pr_tela(8, 64, 48, _pr_nuvem(541), PR_NEVOA), 150), (64, 48), 260, _puffs + [pe("c", 70, 52, 64, 48, 20, (0, 0, 0)), pe("c2", 70, 52, 64, 48, 110, (0, 0, 0))],
     {"raiz": {"scale": "math.min(1.0, 0.25 + query.life_time * 2.5)", "rotation": [0, "query.life_time * 8.0", 0]}}, laco=5)
@@ -3920,7 +3913,11 @@ def main():
             grava(TEX / f"{n}_{k}.texture_set.json", {"format_version": "1.16.100", "minecraft:texture_set": {"color": f"{n}_{k}", "metalness_emissive_roughness": E.get("mer", [0, 255, 255])}})
         seg = E["dura"] / 20
         dura[n] = E["dura"]
-        if "m3d" in E:
+        if "frasco" in E:
+            import frascos_gesto
+            novos, anims[f"animation.fendas.vfx_{n}"], cliente = frascos_gesto.voo(E["frasco"], grava, RP, TEX)
+            rcs.update(novos)
+        elif "m3d" in E:
             novos, anims[f"animation.fendas.vfx_{n}"], cliente = modelo3d(n, E)
             rcs.update(novos)
         else:

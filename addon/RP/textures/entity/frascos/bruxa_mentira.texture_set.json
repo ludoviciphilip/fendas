@@ -1,0 +1,7 @@
+{
+ "format_version": "1.16.100",
+ "minecraft:texture_set": {
+  "color": "bruxa_mentira",
+  "metalness_emissive_roughness": "bruxa_mentira_mer"
+ }
+}

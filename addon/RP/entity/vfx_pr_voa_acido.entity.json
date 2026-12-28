@@ -4,13 +4,12 @@
   "description": {
    "identifier": "fendas:vfx_pr_voa_acido",
    "materials": {
-    "default": "entity_emissive_alpha"
+    "default": "entity_alphatest",
+    "luz": "entity_emissive_alpha"
    },
    "textures": {
-    "q0": "textures/entity/vfx/pr_voa_acido_0",
-    "q1": "textures/entity/vfx/pr_voa_acido_1",
-    "q2": "textures/entity/vfx/pr_voa_acido_2",
-    "q3": "textures/entity/vfx/pr_voa_acido_3"
+    "default": "textures/entity/vfx/pr_voa_acido",
+    "luz": "textures/entity/vfx/pr_voa_acido_glow"
    },
    "geometry": {
     "default": "geometry.fendas.vfx_pr_voa_acido"
@@ -25,7 +24,8 @@
     ]
    },
    "render_controllers": [
-    "controller.render.fendas_vfx_pr_voa_acido"
+    "controller.render.fendas_vfx_pr_voa_acido",
+    "controller.render.fendas_vfx_pr_voa_acido_luz"
    ]
   }
  }

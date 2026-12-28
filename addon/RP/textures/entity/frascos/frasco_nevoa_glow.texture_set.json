@@ -1,0 +1,7 @@
+{
+ "format_version": "1.16.100",
+ "minecraft:texture_set": {
+  "color": "frasco_nevoa_glow",
+  "metalness_emissive_roughness": "frasco_nevoa_mer"
+ }
+}
