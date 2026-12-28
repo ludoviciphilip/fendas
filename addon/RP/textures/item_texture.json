@@ -394,6 +394,18 @@
   },
   "fendas_arm_fiandeira_bota": {
    "textures": "textures/items/arm_fiandeira_bota"
+  },
+  "fendas_arm_mago_astronomo_elmo": {
+   "textures": "textures/items/arm_mago_astronomo_elmo"
+  },
+  "fendas_arm_mago_astronomo_peito": {
+   "textures": "textures/items/arm_mago_astronomo_peito"
+  },
+  "fendas_arm_mago_astronomo_calca": {
+   "textures": "textures/items/arm_mago_astronomo_calca"
+  },
+  "fendas_arm_mago_astronomo_bota": {
+   "textures": "textures/items/arm_mago_astronomo_bota"
   }
  }
 }
