@@ -37,7 +37,8 @@ async function run() {
       castSelected(p);
       await wait(noRitmo(conjuracaoDe(id).tempo, CAJADO.tempo) + extra);
       const gasto = antes - r.mp;
-      check(`${id}: cobra mana`, Math.abs(gasto - preco) < 6, `${gasto.toFixed(1)} de ${preco.toFixed(1)} (cheio ${ABILITIES.get(id)!.mp})`);
+      check(`${id}: cobra mana`, gasto <= preco + 0.5 && gasto > preco * 0.75, // no fim da espera, parte da mana já voltou
+        `${gasto.toFixed(1)} de ${preco.toFixed(1)} (cheio ${ABILITIES.get(id)!.mp})`);
     };
     const limpa = async () => {
       desfazManto(p);
