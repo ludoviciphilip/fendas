@@ -269,6 +269,9 @@ const falling = new Set<string>();
 
 /** esquiva: multiplicadores do custo, ao esquivar, e ao esquivar na hora certa (este roda dentro do evento de dano) */
 export const custoDaEsquiva: ((p: Player) => number)[] = [];
+/** quanto investida, investida no ar e deslize custam para quem usa (realm/trajes.ts) */
+export const custoDeCorrida: ((p: Player) => number)[] = [];
+export const deCorrida = (p: Player, custo: number) => custoDeCorrida.reduce((a, f) => a * f(p), custo);
 export const aoEsquivar: ((p: Player) => void)[] = [];
 export const aoEsquivarBem: ((p: Player) => void)[] = [];
 
@@ -661,7 +664,7 @@ export function tryDash(p: Player) {
   const r = getRT(p);
   const t = now();
   if (t < r.dashCdUntil || exhausted(p)) return;
-  if (!spendSt(p, DASH_COST)) return;
+  if (!spendSt(p, deCorrida(p, DASH_COST))) return;
   r.dashCdUntil = t + DASH_CD;
   let { fwd } = basisFromYaw(p.getRotation().y);
   const lt = lockTarget(p);
@@ -680,7 +683,7 @@ export function tryAirDash(p: Player) {
   if (!canAct(p)) return;
   const r = getRT(p);
   if (r.airDashUsed || exhausted(p)) return;
-  if (!spendSt(p, AIRDASH_COST)) return;
+  if (!spendSt(p, deCorrida(p, AIRDASH_COST))) return;
   r.airDashUsed = true;
   const { fwd } = basisFromYaw(p.getRotation().y);
   try {
@@ -696,7 +699,7 @@ export function trySlide(p: Player) {
   const r = getRT(p);
   const t = now();
   if (t < r.slideUntil + SLIDE_CD || exhausted(p) || !p.isOnGround) return;
-  if (!spendSt(p, SLIDE_COST)) return;
+  if (!spendSt(p, deCorrida(p, SLIDE_COST))) return;
   r.slideUntil = t;
   const { fwd } = basisFromYaw(p.getRotation().y);
   try {

@@ -227,6 +227,8 @@ function apoiou(p: Player) {
   }
 }
 
+/** quem lutou e venceu um lugar de poder (realm/trajes.ts) */
+export const aoVencerLugar: ((quem: Player[], s: Sitio) => void)[] = [];
 /** a vitória: dois dias de lugar ativo, a bênção de quem lutou e um prêmio para cada um por perto */
 function venceu(s: Sitio) {
   const quem = estadoDoLugar(s.chave).lutou ?? [];
@@ -243,6 +245,13 @@ function venceu(s: Sitio) {
     if (perto && g?.premio) rewardItems(p, [new ItemStack("fendas:pena_celeste", rand.int(3, 5)), new ItemStack(g.premio, rand.int(1, 2))]);
   }
   passoDosFeixes(jogadores());
+  const lutaram = world.getAllPlayers().filter((p) => p.isValid && quem.includes(p.id));
+  for (const f of aoVencerLugar)
+    try {
+      f(lutaram, s);
+    } catch (e) {
+      log("lugar de poder: prêmio", String(e));
+    }
   log("lugar de poder vencido", s.chave, "bênção para", quem.length);
 }
 

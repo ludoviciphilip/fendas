@@ -20,9 +20,11 @@ CORTES = {"longo_solto": (1, "Longo solto"), "tranca": (2, "Trança no ombro"), 
 CORES = {"preto": (0, "Preto"), "castanho": (1, "Castanho"), "loiro": (2, "Loiro"), "ruivo": (3, "Ruivo"), "prata": (4, "Prata"),
          "vinho": (5, "Vinho"), "noite": (6, "Azul-noite"), "rosa": (7, "Rosa"), "lilas": (8, "Lilás"), "verde": (9, "Verde")}
 ABERTOS = ("rosa_negra_f", "samurai_lua_f", "sol_morto_f", "catedral_f", "inverno_f", "dragao_f", "pistoleiro_f", "rei_sitiado_f", "rei_sitiado_2_f",
-           "rainha_lua_f", "rainha_lua", "astronomo_f", "bruxa_pantano_f", "bruxa_pantano_2_f", "bruxa_pantano_3_f", "coracao_bosque_f")
+           "rainha_lua_f", "rainha_lua", "astronomo_f", "bruxa_pantano_f", "bruxa_pantano_2_f", "bruxa_pantano_3_f", "coracao_bosque_f",
+           "mago_astronomo", "mago_viajante", "mago_arquimago", "mago_astronomo_f", "mago_viajante_f", "mago_arquimago_f")
 # chapéu, aro cruzado e galhada: a peça inteira cresce por igual; recuar só a parte de trás abriria a aba ao meio
-INTEIROS = ("rainha_lua_f", "rainha_lua", "astronomo_f", "bruxa_pantano_f", "bruxa_pantano_2_f", "bruxa_pantano_3_f", "coracao_bosque_f")
+INTEIROS = ("rainha_lua_f", "rainha_lua", "astronomo_f", "bruxa_pantano_f", "bruxa_pantano_2_f", "bruxa_pantano_3_f", "coracao_bosque_f",
+            "mago_astronomo", "mago_viajante", "mago_arquimago", "mago_astronomo_f", "mago_viajante_f", "mago_arquimago_f")
 COM_DISCO = ("sol_morto_f", "catedral_f")
 LARGO, DISCO = 1.12, 2.0   # quanto o elmo aberto alarga; quanto o disco da nuca recua
 

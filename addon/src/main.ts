@@ -89,6 +89,7 @@ import { invocaAndarilho, startAndarilho } from "./quests/andarilho";
 import { startMagos } from "./world/magos";
 import { startPlacement } from "./world/placement";
 import { ferreiro, kitArmaduras, startArmaduras } from "./realm/armaduras";
+import { startTrajes } from "./realm/trajes";
 import "./magia/lua_viuva";
 import "./magia/rainha_lua";
 import "./magia/lua_ceu";
@@ -1029,6 +1030,7 @@ function start() {
   startLockOn();
   startLights();
   startArmaduras();
+  startTrajes();
   startSustento();
   startPocoes();
   startEncantador();
