@@ -38,10 +38,15 @@ montado pelos jogadores. A chave se faz com pedaços de três chefes do Overworl
 grupo todo. Moldura com pedra luminosa e um bloco próprio; o Fragmento de Fenda acende o portal em vez de ser passagem.
 Antes disso, os serviços do Santuário (ferreiro, encantador, mercador, troca de povo) precisam existir no Overworld.
 
-**Nível (proposta, falta o Luis confirmar):** sem limite de nível; cada atributo vai até 99. Ele não quer teto baixo, nem
+**Nível (aprovado pelo Luis em 28/12, entra na 0.15.51):** sem limite de nível; cada atributo vai até 99. Ele não quer teto baixo, nem
 99 de nível, por causa do fim de jogo. XP cai quando o inimigo está muito abaixo do jogador; repetir o mesmo lugar rende
 cada vez menos; ninguém ganha XP parado. Zéfira libera conteúdo, não níveis; o 5º poder passa a exigir a vitória sobre ela.
 A curva dos atributos depois de 40 precisa render mais, senão os níveis altos não servem para nada.
+XP só para quem participou da luta (hoje quem está a 32 blocos leva 70% parado); gerador rende pouco; chefe repetido rende
+menos; quem está bem abaixo do grupo ganha XP extra até se aproximar.
+
+**Pós-Zéfira:** o que existe até ela é o começo do mod, quase um tutorial (palavras do Luis). Vencê-la muda o mundo:
+inimigos novos por região, materiais e forja. Pede bem mais variedade de inimigos, cada um com nível de referência.
 
 **Ideias a encaixar:** bússola mínima na tela (norte, sul, leste, oeste); gancho de escalada para as classes corpo a
 corpo; atualização de combate à distância junto dos escudos.
