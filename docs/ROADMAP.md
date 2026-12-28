@@ -115,7 +115,7 @@ reage 0.18): vale esta ordem.
 teste, só com testes aprovados e servidor vazio. O que depende de escolha dele (desenhos do pássaro, do traje de mago e
 dos artefatos) espera a volta.
 
-**Ideias do vídeo da foice de Voxelia (Luis, 28/12; propostas para a 0.16, a confirmar com ele).** Só a ideia de movimento, sem
+**Ideias do vídeo da foice de Voxelia (Luis, 28/12: aprovadas para a 0.16; número de dano desligado por padrão).** Só a ideia de movimento, sem
 copiar arte (youtube.com/watch?v=utixoj1oMmc): alvo pisca em branco por um instante no impacto; no golpe final e na técnica, rastro
 largo em degraus, do branco à cor da arma, que fica no ar e se desfaz (golpe comum segue com a linha fina que o Luis escolheu);
 número de dano saltando do alvo, opcional; arma lançada que fica girando no alvo e volta, com o jogador livre para se mexer;
@@ -123,6 +123,8 @@ foice como tipo próprio (hoje só existe a Ceifadora do Inverno, entre as alaba
 
 **Trailer e devlog (pedido do Luis, 28/12):** cenas gravadas no jogo, com câmera de cinema e sem HUD. As gravações de 27 e 28/12
 são de teste (1ª pessoa, HUD, moldura da área de trabalho, sem som) e quase não servem.
+Decidido: trailer de 60 a 90 s e devlog de 3 a 5 min, em português com legenda em inglês, horizontal e vertical; o devlog
+é só texto e música, sem narração. Sem segredos da história nem surpresas.
 
 **Ideias a encaixar:** bússola mínima na tela (norte, sul, leste, oeste); gancho de escalada para as classes corpo a
 corpo; atualização de combate à distância junto dos escudos.
