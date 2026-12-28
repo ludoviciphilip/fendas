@@ -230,6 +230,9 @@ export function crava(p: Player, e: Entity, dano: number) {
       partida = true;
       desliga();
       if (cravadas.get(k) === eu) cravadas.delete(k);
+      // o golpe empurra o alvo antes de o gelo estourar: quem estava ao lado dele na hora também leva
+      const raio = 3 * escalaArea(p);
+      const aoLado = e.isValid && p.isValid ? enemiesNear(dim, e.location, raio, p) : [];
       system.runTimeout(() => {
         corpo.fim();
         if (!p.isValid || !e.isValid) return;
@@ -237,11 +240,14 @@ export function crava(p: Player, e: Entity, dano: number) {
         solto(dim, "el_estilhaco", up(c, 1), 1.2);
         sound(dim, "random.glass", c, 1, 0.8);
         flash(dim, up(c, 1), 12, 3);
-        const outros = enemiesNear(dim, c, 3 * escalaArea(p), p).filter((x) => x.id !== e.id);
+        const outros = new Map([...aoLado, ...enemiesNear(dim, c, raio, p)].filter((x) => x.id !== e.id && alive(x) && living(x)).map((x) => [x.id, x]));
         estilhacado.set(e.id, now());
         system.runTimeout(() => estilhacado.delete(e.id), 2);
         if (living(e)) dealDamage(e, dano * EL.lanca.estilhaco, p, "magic", "gelo");
-        for (const x of outros) dealDamage(x, dano * EL.lanca.roda, p, "magic", "gelo");
+        for (const x of outros.values()) {
+          if (dist(x.location, c) > raio) solto(dim, "el_estilhaco", up(x.location, 1), 0.8); // longe do estouro, o gelo dele também se vê
+          dealDamage(x, dano * EL.lanca.roda, p, "magic", "gelo");
+        }
       }, DEPOIS);
     },
   };
@@ -337,7 +343,7 @@ export function baque(p: Player, e: Entity, dano: number, de: Vector3) {
 
 // ======================= MARÉ: A ONDA QUE CORRE =======================
 /** ao soltar a Maré, o que sobrou vira uma onda rasteira que segue sozinha; `calor` 0 a 1 = quanto foi segurada */
-export function onda(p: Player, dir: Vector3, dano: number, calor: number) {
+export function onda(p: Player, dir: Vector3, dano: number, calor: number, longe: number = EL.mare.longe) {
   const dim = p.dimension;
   const rumo = norm({ x: dir.x, y: 0, z: dir.z });
   let q = add(p.location, mul(rumo, 1.6));
@@ -346,13 +352,13 @@ export function onda(p: Player, dir: Vector3, dano: number, calor: number) {
   let andou = 0;
   pulso(
     p,
-    Math.ceil(EL.mare.longe / EL.mare.vel) + 2,
+    Math.ceil(longe / EL.mare.vel) + 2,
     1,
     () => {
       const prox = add(q, mul(rumo, EL.mare.vel));
       const b = dim.getBlock(up(prox, 0.6));
       // para na parede; passa por cima de água, planta e luz
-      if (!b || andou >= EL.mare.longe || (!b.isAir && !b.isLiquid && !b.typeId.includes("light") && !b.typeId.includes("grass"))) return false;
+      if (!b || andou >= longe || (!b.isAir && !b.isLiquid && !b.typeId.includes("light") && !b.typeId.includes("grass"))) return false;
       q = prox;
       andou += EL.mare.vel;
       move(d, q, rumo);

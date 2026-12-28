@@ -344,7 +344,7 @@ const MARE: Continua = {
   gesto: "conj_onda",
   som: ["random.splash", 0.8],
   fim: (p, dir, dano, t, motivo) => {
-    if (["vontade", "mana", "item", "troca"].includes(motivo) && t >= EL.mare.minimo && p.isValid) onda(p, dir, dano, Math.min(1, t / EL.mare.cheia));
+    if (["vontade", "mana", "item", "troca"].includes(motivo) && t >= EL.mare.minimo && p.isValid) onda(p, dir, dano, Math.min(1, t / EL.mare.cheia), larga(p, "mare", EL.mare.longe));
   },
   fere: ({ p, boca, dir, longe, dano }) => {
     for (const e of enemiesAlong(p.dimension, boca, dir, longe, 1.8, p)) {
