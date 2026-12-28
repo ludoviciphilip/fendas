@@ -271,7 +271,7 @@ async function run() {
       const cheio = await apanha();
       desafina(p);
       desafina(p);
-      const fraco = await apanha();
+      const fraco = Math.max(await apanha(), (await wait(12), await apanha())); // a vida que volta sozinha pode cair no meio da medida
       check("bardo: o desafinado fere menos, e não soma", cheio > 0 && Math.abs(fraco / cheio - PASSIVAS.bardo.dano) < 0.03, `${cheio.toFixed(2)} -> ${fraco.toFixed(2)}`);
       passivaTeste.desafinados.clear();
       semRequisito.add(p.id);

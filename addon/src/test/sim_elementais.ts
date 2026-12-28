@@ -1,7 +1,7 @@
 /** Elementais com ideia própria (0.15.52): cada magia e as reações entre elas. scriptevent fendas:simelementais (SÓ no mundo de teste; uns 3 minutos) */
 import { Entity, EquipmentSlot, ItemStack, system, world } from "@minecraft/server";
 import { migrate, semRequisito } from "../build/memory";
-import { castSelected } from "../classes/abilities";
+import { castSelected, targetPoint } from "../classes/abilities";
 import { getRT, maxMp } from "../combat/state";
 import { PVP } from "../combat/pvp";
 import { getData } from "../core/data";
@@ -25,8 +25,8 @@ async function run() {
     semRequisito.add(p.id);
     migrate(p); // no primeiro uso ela reescreveria as magias equipadas
     /** vida perdida por golpe, na escala que o jogador vê (a nativa vezes a vida extra), já com a couraça */
-    const golpes: { em: string; dano: number; t: number }[] = [];
-    const ouve = world.afterEvents.entityHurt.subscribe((ev) => void golpes.push({ em: ev.hurtEntity.id, dano: ev.damage * vidaExtra(ev.hurtEntity), t: now() }));
+    const golpes: { em: string; dano: number; t: number; de?: string }[] = [];
+    const ouve = world.afterEvents.entityHurt.subscribe((ev) => void golpes.push({ em: ev.hurtEntity.id, dano: ev.damage * vidaExtra(ev.hurtEntity), t: now(), de: `${ev.damageSource.cause}/${ev.damageSource.damagingEntity?.typeId ?? "ninguém"}` }));
     const de = (e: Entity, desde = 0) => golpes.filter((g) => g.em === e.id && g.t >= desde).map((g) => g.dano);
     const maior = (v: number[]) => Math.max(0, ...v);
     const soma = (v: number[]) => v.reduce((a, b) => a + b, 0);
@@ -75,7 +75,7 @@ async function run() {
     const zde = (e: Entity) => e.location.z - C.z;
     /** diário: onde está, quanto tem de vida e quando apanhou */
     const nota = (que: string, ...es: Entity[]) =>
-      log("[simelementais] DIÁRIO", que, "t", now(), "mana", getRT(p).mp.toFixed(0), "segura", sustentando(p) ?? "nada", ...es.map((e) => (e.isValid ? `| ${(e.location.x - C.x).toFixed(1)} ${(e.location.y - C.y).toFixed(1)} ${zde(e).toFixed(1)} vida ${health(e)?.currentValue.toFixed(2)}/${health(e)?.effectiveMax} nome ${e.nameTag} golpes ${golpes.filter((x) => x.em === e.id).map((x) => `${x.dano.toFixed(1)}@${x.t}`).join(" ")}` : "| sumiu")));
+      log("[simelementais] DIÁRIO", que, "t", now(), "mana", getRT(p).mp.toFixed(0), "segura", sustentando(p) ?? "nada", ...es.map((e) => (e.isValid ? `| ${(e.location.x - C.x).toFixed(1)} ${(e.location.y - C.y).toFixed(1)} ${zde(e).toFixed(1)} vida ${health(e)?.currentValue.toFixed(2)}/${health(e)?.effectiveMax} nome ${e.nameTag} golpes ${golpes.filter((x) => x.em === e.id).map((x) => `${x.dano.toFixed(1)}@${x.t}(${x.de})`).join(" ")}` : "| sumiu")));
 
     try {
       await T.poe(amigo, -12, -12);
@@ -308,7 +308,16 @@ async function run() {
       await limpa();
       a = await alvo(0, 8);
       await T.olha(a);
-      // sem mexer na sorte: zerada, ela chamava nômade e bandos do mundo para cima do teste. Metade dos raios já procura o alvo
+      // a sorte fica como é: metade dos raios já procura o alvo. Uma sobra da magia anterior jogava o alvo para o alto bem na hora de mirar
+      nota("tempestade: alvo nasceu", a);
+      await wait(30);
+      a.teleport(T.em(0, 8), { keepVelocity: false });
+      health(a)!.resetToMaxValue();
+      await wait(10);
+      await T.olha(a);
+      golpes.length = 0;
+      const mirado = targetPoint(p, 26);
+      log("[simelementais] DIÁRIO tempestade mira", (mirado.x - C.x).toFixed(1), (mirado.y - C.y).toFixed(1), (mirado.z - C.z).toFixed(1));
       await lanca("tempestade", 5);
       for (let i = 0; i < 9; i++) {
         nota("tempestade", a);
