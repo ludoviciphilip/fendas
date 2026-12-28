@@ -3,6 +3,7 @@
 // Acampamento de Bandidos. Desenhadas a partir dos concepts em art/vilas/<nome>.py; aqui fica só o jogo:
 // saque, guardas, chefe e descoberta, nos pontos de art/vilas/<nome>_marcos.json (MARCOS).
 // Reaproveita a infra de sala-de-chefe/descoberta de world/dungeons.ts.
+import { entregaDoLugar } from "../magia/artefatos_dados";
 import { Dimension, ItemStack, Player, Vector3, system, world } from "@minecraft/server";
 import { hashStr, isOverworld, log, rng } from "../core/util";
 import { CONQUISTA, type Destino } from "../build/fontes";
@@ -168,7 +169,10 @@ export function bausDePremio(agora = false): BauDePremio[] {
   return baus.v;
 }
 /** vale com o baú já vazio: o prêmio não está dentro dele */
-export const abreBauDePremio = (p: Player, b: BauDePremio) => premioDoBau(p, b.lugar, listaDoLugar(b.destino));
+export const abreBauDePremio = (p: Player, b: BauDePremio) => {
+  entregaDoLugar(p, b.destino);
+  return premioDoBau(p, b.lugar, listaDoLugar(b.destino));
+};
 
 const bauEm = (b: { typeId: string; location: Vector3; dimension: Dimension }) =>
   CONQUISTA.ligada && b.typeId === "minecraft:chest" && isOverworld(b.dimension) ? bausDePremio().find((q) => q.pos.x === b.location.x && q.pos.y === b.location.y && q.pos.z === b.location.z) : undefined;

@@ -1,0 +1,32 @@
+{
+ "format_version": "1.10.0",
+ "minecraft:client_entity": {
+  "description": {
+   "identifier": "fendas:vfx_tiro_at_almas",
+   "materials": {
+    "default": "entity_alphatest",
+    "luz": "entity_emissive_alpha"
+   },
+   "textures": {
+    "default": "textures/entity/vfx/tiro_at_almas",
+    "luz": "textures/entity/vfx/tiro_at_almas_luz"
+   },
+   "geometry": {
+    "default": "geometry.fendas.vfx_tiro_at_almas"
+   },
+   "animations": {
+    "vive": "animation.fendas.vfx_tiro_at_almas"
+   },
+   "scripts": {
+    "scale": "query.property('fendas:tam')",
+    "animate": [
+     "vive"
+    ]
+   },
+   "render_controllers": [
+    "controller.render.fendas_vfx_tiro_at_almas",
+    "controller.render.fendas_vfx_tiro_at_almas_luz"
+   ]
+  }
+ }
+}

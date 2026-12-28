@@ -29,7 +29,7 @@ import { cinzasPara, listaDoLugar, pergaminhosPara, premioDoBau, premioDoChefe, 
 import { CONQUISTA, type Tema } from "../build/fontes";
 import { primeiraVez } from "../quests/concede";
 import { CUSTOM_WEAPONS } from "../build/scaling";
-import { premioDoArtefato } from "../magia/artefatos_dados";
+import { entregaDoLugar, premioDoArtefato } from "../magia/artefatos_dados";
 import { premioDaVarinha } from "../magia/varinhas_dados";
 import { buildLayout } from "./estruturas";
 import { CELL, H, DIRS, MEIO, QUEDA_SALAO, SALAO_RAIO, TEMAS_SALAO, arenaDe, distMinima, examina, limitesDe, montaAndar, obraSalao, planejaSalao, portaDe, volumes, type Dir, type DRoom, type Porta, type RoomType, type Salao } from "./arenas";
@@ -391,6 +391,7 @@ export function abreBauDoFundo(p: Player, siteId: string): "habilidade" | "compe
     msg(p, "§7O baú não cede: só leva algo daqui quem venceu o guardião.");
     return "fora";
   }
+  entregaDoLugar(p, tema.id.slice("dungeon_".length));
   const r = premioDoBau(p, "m" + hashStr(siteId).toString(36), listaDoLugar("masmorra", tema.id.slice("dungeon_".length) as Tema));
   if (r === "ja") msg(p, "§7Não há mais nada seu aqui.");
   return r;

@@ -1,6 +1,7 @@
 // ======================= CASA ALQUÍMICA E CÍRCULO DRUIDA =======================
 // Desenho em art/vilas/casa_alquimica.py e circulo_druida.py (peças + alq_dados.ts). Aqui fica o jogo: colocação no
 // terreno, morador, lugar pacífico por dentro, baú por jogador, luz e ar. Falas, loja e pedido em quests/alquimia.ts.
+import { entregaDoLugar } from "../magia/artefatos_dados";
 import { Dimension, Entity, ItemStack, Player, Vector3, system, world } from "@minecraft/server";
 import { CONQUISTA, Destino, FONTE, porDestino } from "../build/fontes";
 import { worldGet, worldSet } from "../core/data";
@@ -278,7 +279,10 @@ function premio(p: Player, s: Sitio): boolean {
 }
 export function abreBau(p: Player, s: Sitio, i: number): boolean {
   const ja = worldGet<string[]>(chaveBau(s, i), []);
+  // uma vez por pessoa, mesmo para quem já tinha levado o saque
+  const artefato = entregaDoLugar(p, s.lugar.id);
   if (ja.includes(p.id)) {
+    if (artefato) return true;
     if (premio(p, s)) return true;
     msg(p, "§7Não há mais nada seu aqui.");
     return false;

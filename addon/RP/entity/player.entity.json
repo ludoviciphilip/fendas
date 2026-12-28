@@ -673,16 +673,6 @@
     "fendas_luz_mg_mare_5": "textures/entity/vfx/mg_mare_5",
     "fendas_luz_mg_mare_6": "textures/entity/vfx/mg_mare_6",
     "fendas_luz_mg_mare_7": "textures/entity/vfx/mg_mare_7",
-    "fendas_art_fogo": "textures/entity/artefatos/fogo",
-    "fendas_art_fogo_luz": "textures/entity/artefatos/fogo_luz",
-    "fendas_art_gelo": "textures/entity/artefatos/gelo",
-    "fendas_art_gelo_luz": "textures/entity/artefatos/gelo_luz",
-    "fendas_art_raio": "textures/entity/artefatos/raio",
-    "fendas_art_raio_luz": "textures/entity/artefatos/raio_luz",
-    "fendas_art_sombra": "textures/entity/artefatos/sombra",
-    "fendas_art_sombra_luz": "textures/entity/artefatos/sombra_luz",
-    "fendas_art_arcano": "textures/entity/artefatos/arcano",
-    "fendas_art_arcano_luz": "textures/entity/artefatos/arcano_luz",
     "fendas_lua_0": "textures/entity/lua/lua_0",
     "fendas_lua_0_luz": "textures/entity/lua/lua_0_luz",
     "fendas_lua_1": "textures/entity/lua/lua_1",
@@ -694,7 +684,31 @@
     "fendas_lua_4": "textures/entity/lua/lua_4",
     "fendas_lua_4_luz": "textures/entity/lua/lua_4_luz",
     "fendas_lua_5": "textures/entity/lua/lua_5",
-    "fendas_lua_5_luz": "textures/entity/lua/lua_5_luz"
+    "fendas_lua_5_luz": "textures/entity/lua/lua_5_luz",
+    "fendas_art_fogo": "textures/entity/artefatos/fogo",
+    "fendas_art_fogo_luz": "textures/entity/artefatos/fogo_luz",
+    "fendas_art_gelo": "textures/entity/artefatos/gelo",
+    "fendas_art_gelo_luz": "textures/entity/artefatos/gelo_luz",
+    "fendas_art_raio": "textures/entity/artefatos/raio",
+    "fendas_art_raio_luz": "textures/entity/artefatos/raio_luz",
+    "fendas_art_sombra": "textures/entity/artefatos/sombra",
+    "fendas_art_sombra_luz": "textures/entity/artefatos/sombra_luz",
+    "fendas_art_arcano": "textures/entity/artefatos/arcano",
+    "fendas_art_arcano_luz": "textures/entity/artefatos/arcano_luz",
+    "fendas_art_tempo": "textures/entity/artefatos/tempo",
+    "fendas_art_tempo_luz": "textures/entity/artefatos/tempo_luz",
+    "fendas_art_maldicao": "textures/entity/artefatos/maldicao",
+    "fendas_art_maldicao_luz": "textures/entity/artefatos/maldicao_luz",
+    "fendas_art_musica": "textures/entity/artefatos/musica",
+    "fendas_art_musica_luz": "textures/entity/artefatos/musica_luz",
+    "fendas_art_vida": "textures/entity/artefatos/vida",
+    "fendas_art_vida_luz": "textures/entity/artefatos/vida_luz",
+    "fendas_art_destino": "textures/entity/artefatos/destino",
+    "fendas_art_destino_luz": "textures/entity/artefatos/destino_luz",
+    "fendas_art_almas": "textures/entity/artefatos/almas",
+    "fendas_art_almas_luz": "textures/entity/artefatos/almas_luz",
+    "fendas_art_mascara": "textures/entity/artefatos/mascara",
+    "fendas_art_mascara_luz": "textures/entity/artefatos/mascara_luz"
    },
    "geometry": {
     "default": "geometry.humanoid.custom",
@@ -1105,12 +1119,19 @@
     "fendas_luz_jorro_mg_jato_gelo": "geometry.fendas.jorro_mg_jato_gelo",
     "fendas_luz_jorro_mg_feixe_raio": "geometry.fendas.jorro_mg_feixe_raio",
     "fendas_luz_jorro_mg_mare": "geometry.fendas.jorro_mg_mare",
+    "fendas_lua_viuva": "geometry.fendas.lua_viuva",
     "fendas_art_fogo": "geometry.fendas.art_repouso_fogo",
     "fendas_art_gelo": "geometry.fendas.art_repouso_gelo",
     "fendas_art_raio": "geometry.fendas.art_repouso_raio",
     "fendas_art_sombra": "geometry.fendas.art_repouso_sombra",
     "fendas_art_arcano": "geometry.fendas.art_repouso_arcano",
-    "fendas_lua_viuva": "geometry.fendas.lua_viuva"
+    "fendas_art_tempo": "geometry.fendas.art_repouso_tempo",
+    "fendas_art_maldicao": "geometry.fendas.art_repouso_maldicao",
+    "fendas_art_musica": "geometry.fendas.art_repouso_musica",
+    "fendas_art_vida": "geometry.fendas.art_repouso_vida",
+    "fendas_art_destino": "geometry.fendas.art_repouso_destino",
+    "fendas_art_almas": "geometry.fendas.art_repouso_almas",
+    "fendas_art_mascara": "geometry.fendas.art_repouso_mascara"
    },
    "scripts": {
     "scale": "(query.property('fendas:forma') == 1 || query.property('fendas:forma') == 3 || query.property('fendas:forma') == 5 || query.property('fendas:forma') == 8 || query.property('fendas:forma') == 9) ? 0.9375 : (query.property('fendas:corpo') > 0 ? 0.9375 * (math.floor(query.property('fendas:pele') / 8) == 3 ? (math.floor((query.property('fendas:corpo') - 1) / 6) == 0 ? 0.88 : (math.floor((query.property('fendas:corpo') - 1) / 6) == 1 ? 0.92 : 0.96)) : (math.floor((query.property('fendas:corpo') - 1) / 6) == 0 ? 0.94 : (math.floor((query.property('fendas:corpo') - 1) / 6) == 1 ? 1.0 : 1.06))) : 0.9375)",
@@ -1216,7 +1237,7 @@
      "variable.fendas_art = math.clamp((variable.fendas_art ?? 1.0) + (query.property('fendas:artefato_some') ? -5.0 : 5.0) * query.delta_time, 0.0, 1.0);",
      "temp.fendas_art_z = (((query.property('fendas:race') == 4 && !query.is_item_name_any('slot.armor.chest', 'minecraft:elytra'))) ? 10.0 : ((query.property('fendas:arm_peito') == 46) ? 7.0 : ((query.property('fendas:arm_elmo') == 44 || query.property('fendas:arm_elmo') == 45 || query.property('fendas:arm_elmo') == 20 || query.property('fendas:arm_elmo') == 19) ? 5.0 : ((query.property('fendas:arm_elmo') == 10 || query.property('fendas:arm_elmo') == 38 || query.property('fendas:arm_elmo') == 40 || query.property('fendas:arm_elmo') == 19 || query.property('fendas:arm_elmo') == 12 || query.property('fendas:arm_elmo') == 20 || query.property('fendas:arm_elmo') == 47 || query.property('fendas:arm_elmo') == 54 || query.property('fendas:arm_elmo') == 51 || query.property('fendas:arm_elmo') == 52 || query.property('fendas:arm_elmo') == 53 || query.property('fendas:arm_elmo') == 50 || query.property('fendas:arm_peito') == 39 || query.property('fendas:forma') == 2) ? 3.0 : 0.0)))) + (query.property('fendas:arm_elmo') > 0 ? math.clamp(query.target_x_rotation * -0.2, 0.0, 10.0) : 0.0);",
      "variable.fendas_art_z = (variable.fendas_art_z ?? temp.fendas_art_z) + (temp.fendas_art_z - (variable.fendas_art_z ?? temp.fendas_art_z)) * math.clamp(query.delta_time * 6.0, 0.0, 1.0);",
-     "variable.fendas_art_g_n = math.floor((query.property('fendas:artefato')) / 6.0);",
+     "variable.fendas_art_g_n = math.floor((query.property('fendas:artefato')) / 16.0);",
      "variable.fendas_art_g_t = (variable.fendas_art_g_n != (variable.fendas_art_g ?? 0.0)) ? 0.0 : ((variable.fendas_art_g_t ?? 9.0) + query.delta_time);",
      "variable.fendas_art_g = variable.fendas_art_g_n;",
      "variable.fendas_art_g_a = (variable.fendas_art_g_n == 1.0 || variable.fendas_art_g_n == 2.0) ? (variable.fendas_art_g_t < 0.07 ? -variable.fendas_art_g_t / 0.07 : (variable.fendas_art_g_t < 0.13 ? -1.0 + (variable.fendas_art_g_t - 0.07) / 0.03 : (variable.fendas_art_g_t < 0.55 ? math.cos((variable.fendas_art_g_t - 0.13) * 900.0) * math.pow(1.0 - (variable.fendas_art_g_t - 0.13) / 0.42, 2.0) : 0.0))) : ((variable.fendas_art_g_n == 3.0 || variable.fendas_art_g_n == 4.0) ? (variable.fendas_art_g_t < 0.15 ? 1.5 * math.sin(variable.fendas_art_g_t * 600.0) : (variable.fendas_art_g_t < 0.9 ? 1.5 : (variable.fendas_art_g_t < 1.25 ? 1.5 * math.cos((variable.fendas_art_g_t - 0.9) * 900.0) * math.pow(1.0 - (variable.fendas_art_g_t - 0.9) / 0.35, 2.0) : 0.0))) : 0.0);",
@@ -1432,49 +1453,112 @@
       "fendas_luz_conj_quadros": "!variable.is_first_person && (query.property('fendas:conj') > 0 || query.property('fendas:conj_t') > 200)"
      },
      {
-      "fendas_art_fogo_flutua": "!variable.is_first_person && math.mod(query.property('fendas:artefato'), 6.0) == 1"
+      "fendas_art_fogo_flutua": "!variable.is_first_person && math.mod(query.property('fendas:artefato'), 16.0) == 1"
      },
      {
-      "fendas_art_fogo_pairar": "!variable.is_first_person && math.mod(query.property('fendas:artefato'), 6.0) == 1"
+      "fendas_art_fogo_pairar": "!variable.is_first_person && math.mod(query.property('fendas:artefato'), 16.0) == 1"
      },
      {
-      "fendas_art_fogo_golpe": "!variable.is_first_person && math.mod(query.property('fendas:artefato'), 6.0) == 1"
+      "fendas_art_fogo_golpe": "!variable.is_first_person && math.mod(query.property('fendas:artefato'), 16.0) == 1"
      },
      {
-      "fendas_art_gelo_flutua": "!variable.is_first_person && math.mod(query.property('fendas:artefato'), 6.0) == 2"
+      "fendas_art_gelo_flutua": "!variable.is_first_person && math.mod(query.property('fendas:artefato'), 16.0) == 2"
      },
      {
-      "fendas_art_gelo_pairar": "!variable.is_first_person && math.mod(query.property('fendas:artefato'), 6.0) == 2"
+      "fendas_art_gelo_pairar": "!variable.is_first_person && math.mod(query.property('fendas:artefato'), 16.0) == 2"
      },
      {
-      "fendas_art_gelo_golpe": "!variable.is_first_person && math.mod(query.property('fendas:artefato'), 6.0) == 2"
+      "fendas_art_gelo_golpe": "!variable.is_first_person && math.mod(query.property('fendas:artefato'), 16.0) == 2"
      },
      {
-      "fendas_art_raio_flutua": "!variable.is_first_person && math.mod(query.property('fendas:artefato'), 6.0) == 3"
+      "fendas_art_raio_flutua": "!variable.is_first_person && math.mod(query.property('fendas:artefato'), 16.0) == 3"
      },
      {
-      "fendas_art_raio_pairar": "!variable.is_first_person && math.mod(query.property('fendas:artefato'), 6.0) == 3"
+      "fendas_art_raio_pairar": "!variable.is_first_person && math.mod(query.property('fendas:artefato'), 16.0) == 3"
      },
      {
-      "fendas_art_raio_golpe": "!variable.is_first_person && math.mod(query.property('fendas:artefato'), 6.0) == 3"
+      "fendas_art_raio_golpe": "!variable.is_first_person && math.mod(query.property('fendas:artefato'), 16.0) == 3"
      },
      {
-      "fendas_art_sombra_flutua": "!variable.is_first_person && math.mod(query.property('fendas:artefato'), 6.0) == 4"
+      "fendas_art_sombra_flutua": "!variable.is_first_person && math.mod(query.property('fendas:artefato'), 16.0) == 4"
      },
      {
-      "fendas_art_sombra_pairar": "!variable.is_first_person && math.mod(query.property('fendas:artefato'), 6.0) == 4"
+      "fendas_art_sombra_pairar": "!variable.is_first_person && math.mod(query.property('fendas:artefato'), 16.0) == 4"
      },
      {
-      "fendas_art_sombra_golpe": "!variable.is_first_person && math.mod(query.property('fendas:artefato'), 6.0) == 4"
+      "fendas_art_sombra_golpe": "!variable.is_first_person && math.mod(query.property('fendas:artefato'), 16.0) == 4"
      },
      {
-      "fendas_art_arcano_flutua": "!variable.is_first_person && math.mod(query.property('fendas:artefato'), 6.0) == 5"
+      "fendas_art_arcano_flutua": "!variable.is_first_person && math.mod(query.property('fendas:artefato'), 16.0) == 5"
      },
      {
-      "fendas_art_arcano_pairar": "!variable.is_first_person && math.mod(query.property('fendas:artefato'), 6.0) == 5"
+      "fendas_art_arcano_pairar": "!variable.is_first_person && math.mod(query.property('fendas:artefato'), 16.0) == 5"
      },
      {
-      "fendas_art_arcano_golpe": "!variable.is_first_person && math.mod(query.property('fendas:artefato'), 6.0) == 5"
+      "fendas_art_arcano_golpe": "!variable.is_first_person && math.mod(query.property('fendas:artefato'), 16.0) == 5"
+     },
+     {
+      "fendas_art_tempo_flutua": "!variable.is_first_person && math.mod(query.property('fendas:artefato'), 16.0) == 6"
+     },
+     {
+      "fendas_art_tempo_pairar": "!variable.is_first_person && math.mod(query.property('fendas:artefato'), 16.0) == 6"
+     },
+     {
+      "fendas_art_tempo_golpe": "!variable.is_first_person && math.mod(query.property('fendas:artefato'), 16.0) == 6"
+     },
+     {
+      "fendas_art_maldicao_flutua": "!variable.is_first_person && math.mod(query.property('fendas:artefato'), 16.0) == 7"
+     },
+     {
+      "fendas_art_maldicao_pairar": "!variable.is_first_person && math.mod(query.property('fendas:artefato'), 16.0) == 7"
+     },
+     {
+      "fendas_art_maldicao_golpe": "!variable.is_first_person && math.mod(query.property('fendas:artefato'), 16.0) == 7"
+     },
+     {
+      "fendas_art_musica_flutua": "!variable.is_first_person && math.mod(query.property('fendas:artefato'), 16.0) == 8"
+     },
+     {
+      "fendas_art_musica_pairar": "!variable.is_first_person && math.mod(query.property('fendas:artefato'), 16.0) == 8"
+     },
+     {
+      "fendas_art_musica_golpe": "!variable.is_first_person && math.mod(query.property('fendas:artefato'), 16.0) == 8"
+     },
+     {
+      "fendas_art_vida_flutua": "!variable.is_first_person && math.mod(query.property('fendas:artefato'), 16.0) == 9"
+     },
+     {
+      "fendas_art_vida_pairar": "!variable.is_first_person && math.mod(query.property('fendas:artefato'), 16.0) == 9"
+     },
+     {
+      "fendas_art_vida_golpe": "!variable.is_first_person && math.mod(query.property('fendas:artefato'), 16.0) == 9"
+     },
+     {
+      "fendas_art_destino_flutua": "!variable.is_first_person && math.mod(query.property('fendas:artefato'), 16.0) == 10"
+     },
+     {
+      "fendas_art_destino_pairar": "!variable.is_first_person && math.mod(query.property('fendas:artefato'), 16.0) == 10"
+     },
+     {
+      "fendas_art_destino_golpe": "!variable.is_first_person && math.mod(query.property('fendas:artefato'), 16.0) == 10"
+     },
+     {
+      "fendas_art_almas_flutua": "!variable.is_first_person && math.mod(query.property('fendas:artefato'), 16.0) == 11"
+     },
+     {
+      "fendas_art_almas_pairar": "!variable.is_first_person && math.mod(query.property('fendas:artefato'), 16.0) == 11"
+     },
+     {
+      "fendas_art_almas_golpe": "!variable.is_first_person && math.mod(query.property('fendas:artefato'), 16.0) == 11"
+     },
+     {
+      "fendas_art_mascara_flutua": "!variable.is_first_person && math.mod(query.property('fendas:artefato'), 16.0) == 12"
+     },
+     {
+      "fendas_art_mascara_pairar": "!variable.is_first_person && math.mod(query.property('fendas:artefato'), 16.0) == 12"
+     },
+     {
+      "fendas_art_mascara_golpe": "!variable.is_first_person && math.mod(query.property('fendas:artefato'), 16.0) == 12"
      },
      {
       "fendas_vassoura_montado": "!variable.is_first_person && variable.attack_time <= 0.0 && !query.is_using_item && query.is_riding_any_entity_of_type('fendas:vassoura_bruxa', 'fendas:vassoura_lua', 'fendas:vassoura_vento', 'fendas:vassoura_viva')"
@@ -1649,6 +1733,8 @@
     "fendas_luz_jorro": "animation.fendas.camada_jorro",
     "fendas_luz_conj": "animation.fendas.camada_conj",
     "fendas_luz_conj_quadros": "animation.fendas.camada_conj_quadros",
+    "fendas_vassoura_montado": "animation.fendas.vassoura_montado",
+    "fendas_lua_viuva": "animation.fendas.lua_viuva",
     "fendas_art_fogo_flutua": "animation.fendas.art_fogo_flutua",
     "fendas_art_fogo_pairar": "animation.fendas.art_fogo_pairar",
     "fendas_art_fogo_golpe": "animation.fendas.art_fogo_golpe",
@@ -1664,8 +1750,27 @@
     "fendas_art_arcano_flutua": "animation.fendas.art_arcano_flutua",
     "fendas_art_arcano_pairar": "animation.fendas.art_arcano_pairar",
     "fendas_art_arcano_golpe": "animation.fendas.art_arcano_golpe",
-    "fendas_vassoura_montado": "animation.fendas.vassoura_montado",
-    "fendas_lua_viuva": "animation.fendas.lua_viuva"
+    "fendas_art_tempo_flutua": "animation.fendas.art_tempo_flutua",
+    "fendas_art_tempo_pairar": "animation.fendas.art_tempo_pairar",
+    "fendas_art_tempo_golpe": "animation.fendas.art_tempo_golpe",
+    "fendas_art_maldicao_flutua": "animation.fendas.art_maldicao_flutua",
+    "fendas_art_maldicao_pairar": "animation.fendas.art_maldicao_pairar",
+    "fendas_art_maldicao_golpe": "animation.fendas.art_maldicao_golpe",
+    "fendas_art_musica_flutua": "animation.fendas.art_musica_flutua",
+    "fendas_art_musica_pairar": "animation.fendas.art_musica_pairar",
+    "fendas_art_musica_golpe": "animation.fendas.art_musica_golpe",
+    "fendas_art_vida_flutua": "animation.fendas.art_vida_flutua",
+    "fendas_art_vida_pairar": "animation.fendas.art_vida_pairar",
+    "fendas_art_vida_golpe": "animation.fendas.art_vida_golpe",
+    "fendas_art_destino_flutua": "animation.fendas.art_destino_flutua",
+    "fendas_art_destino_pairar": "animation.fendas.art_destino_pairar",
+    "fendas_art_destino_golpe": "animation.fendas.art_destino_golpe",
+    "fendas_art_almas_flutua": "animation.fendas.art_almas_flutua",
+    "fendas_art_almas_pairar": "animation.fendas.art_almas_pairar",
+    "fendas_art_almas_golpe": "animation.fendas.art_almas_golpe",
+    "fendas_art_mascara_flutua": "animation.fendas.art_mascara_flutua",
+    "fendas_art_mascara_pairar": "animation.fendas.art_mascara_pairar",
+    "fendas_art_mascara_golpe": "animation.fendas.art_mascara_golpe"
    },
    "render_controllers": [
     {
@@ -1840,10 +1945,10 @@
      "controller.render.fendas_luz_jorro": "!variable.is_first_person && !variable.map_face_icon && !query.is_spectator && !query.is_invisible && query.is_alive && query.property('fendas:jorro') > 0"
     },
     {
-     "controller.render.fendas_art": "!variable.is_first_person && !variable.map_face_icon && !query.is_spectator && !query.is_invisible && query.is_alive && math.mod(query.property('fendas:artefato'), 6.0) > 0"
+     "controller.render.fendas_art": "!variable.is_first_person && !variable.map_face_icon && !query.is_spectator && !query.is_invisible && query.is_alive && math.mod(query.property('fendas:artefato'), 16.0) > 0"
     },
     {
-     "controller.render.fendas_art_luz": "!variable.is_first_person && !variable.map_face_icon && !query.is_spectator && !query.is_invisible && query.is_alive && math.mod(query.property('fendas:artefato'), 6.0) > 0"
+     "controller.render.fendas_art_luz": "!variable.is_first_person && !variable.map_face_icon && !query.is_spectator && !query.is_invisible && query.is_alive && math.mod(query.property('fendas:artefato'), 16.0) > 0"
     },
     {
      "controller.render.fendas_lua": "!variable.is_first_person && !variable.map_face_icon && !query.is_spectator && !query.is_invisible && query.is_alive && query.property('fendas:lua') > 0 && query.property('fendas:lua') < 4"

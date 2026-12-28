@@ -15,12 +15,17 @@ BP, RP = ADDON / "BP", ADDON / "RP"
 sys.path.append(str(AQUI.parent.parent / "art/artefatos"))
 import comum as C
 import icones
+import icones_historia
+icones.ICONES.update(icones_historia.ICONES)
 import numpy as np
 import gen_armas as GA
 from gen_armaduras import NUMEROS
 from render_geo import rot_matrix
 
-ELEMENTOS = ("fogo", "gelo", "raio", "sombra", "arcano")   # ordem = número da propriedade (arcano = Centelha do Aprendiz)
+# ordem = número da propriedade (arcano = Centelha do Aprendiz; do sexto em diante, os de história)
+HISTORIA = ("tempo", "maldicao", "musica", "vida", "destino", "almas", "mascara")
+ELEMENTOS = ("fogo", "gelo", "raio", "sombra", "arcano") + HISTORIA
+PASSO = 16   # `fendas:artefato` = número + PASSO x movimento
 # +x = esquerda do jogador, +z = atrás. Centro da forma, em px do modelo
 ONDE = (15.0, 31.0, 12.0)
 # recuo a mais (px em +z) para o que não cabe em ONDE; vale o MAIOR entre elmo, peitoral, raça e forma. Medido nas geometrias geradas,
@@ -30,7 +35,8 @@ RECUO_ELMO = {3: ("sol_morto", "astronomo", "bruxa_pantano", "sol_morto_f", "cat
               5: ("rainha_lua_f", "astronomo_f", "catedral_f", "sol_morto_f")}
 RECUO_PEITO = {3: ("vidraca",), 7: ("vidraca_f",)}
 RECUO_FEERICO, RECUO_ASAS = 10, 3   # asas de libélula (raça) e asas da forma (fendas:forma 2)
-ESCALA = {"fogo": .82, "gelo": .82, "raio": .82, "sombra": .72, "arcano": .7}
+ESCALA = {"fogo": .82, "gelo": .82, "raio": .82, "sombra": .72, "arcano": .7,
+          "tempo": .68, "maldicao": .62, "musica": .68, "vida": .68, "destino": .68, "almas": .68, "mascara": .68}
 SEM_MAO_3P = ("arcano",)   # nada na mão em 3ª pessoa, mesmo na principal: só a forma que flutua
 PREFIXO, RC = "fendas_art_", "controller.render.fendas_art"
 
@@ -68,7 +74,7 @@ def forma(el):
 
 
 # ---------------- os golpes: o artefato se mexe ----------------
-# `fendas:artefato` = número (1 a 5) + 6 x movimento: 1 e 2 tiro, 3 e 4 forma de perto, 5 preparo do forte (magia/artefatos.ts).
+# `fendas:artefato` = número (1 a 12) + 16 x movimento: 1 e 2 tiro, 3 e 4 forma de perto, 5 preparo do forte (magia/artefatos.ts).
 # Variáveis (só destes dois lugares, jogador e attachable), todas com o prefixo variable.fendas_art_g:
 #   _g movimento e _t segundos desde que começou; _a avanço (-1 recua, +1 à frente); _c juntando força; _s solta; _k preparo do forte;
 #   _b batida (o coração); _w giro em graus (a lágrima)
@@ -79,7 +85,7 @@ def gesto_molang(prop):
     t = f"{G}_t"
     tiro, perto = f"({G}_n == 1.0 || {G}_n == 2.0)", f"({G}_n == 3.0 || {G}_n == 4.0)"
     return [
-        f"{G}_n = math.floor(({prop}) / 6.0);",
+        f"{G}_n = math.floor(({prop}) / {PASSO}.0);",
         f"{t} = ({G}_n != ({G} ?? 0.0)) ? 0.0 : (({t} ?? 9.0) + query.delta_time);",
         f"{G} = {G}_n;",
         # tiro: recua em 0,07 s, está à frente em 0,13 s (quando o projétil sai) e volta balançando até 0,55 s
@@ -120,8 +126,28 @@ def golpe(el):
                 "iris": {"scale": [f"1.0 + 0.3 * {abre}", f"1.0 - 0.5 * {c} + 0.4 * {abre}", 1]},
                 "pupila": {"scale": [f"1.0 - 0.6 * {abre}", f"1.0 + 0.2 * {abre}", 1]},
                 "olho": esc(f"1.0 + 0.18 * {s}"), "lascas": esc(f"1.0 - 0.15 * {c} + 0.35 * {abre}")}
+    if el in HISTORIA:
+        return golpe_historia(el, abre, c, s, k, b)
     return {"cristal": esc(f"1.0 - 0.2 * {c} + 0.45 * {b} + 0.25 * {s} + 0.2 * {k}"),   # a centelha pulsa e os aros se afastam
             "aro_cima": {"position": [0, f"-0.6 * {c} + 1.8 * {abre} + 0.5 * {b}", 0]}, "aro_baixo": {"position": [0, f"0.6 * {c} - 1.8 * {abre} - 0.5 * {b}", 0]}}
+
+
+def golpe_historia(el, abre, c, s, k, b):
+    esc = lambda e: {"scale": [e] * 3}
+    pulsa = lambda base: esc(f"1.0 - 0.18 * {c} + 0.4 * {abre}" if base else f"1.0 + 0.3 * {b} + 0.25 * {abre}")
+    if el == "tempo":   # a ampulheta vira e a areia espirra
+        return {"corpo": {"rotation": [0, 0, f"180.0 * {abre}"]}, "graos": pulsa(False)}
+    if el == "maldicao":   # os alfinetes recuam e cravam
+        return {f"pino_{i}": esc(f"1.0 + 0.35 * {c} - 0.45 * {s} + 0.3 * {k}") for i in range(5)} | {"corpo": {"rotation": [0, 0, f"-14.0 * {s} + 8.0 * {c}"]}}
+    if el == "musica":   # a tampa abre e a bailarina salta
+        return {"dama": {"position": [0, f"3.0 * {abre}", 0], "rotation": [0, f"360.0 * {abre}", 0]}, "tampa": {"rotation": [0, 0, f"22.0 * {abre} - 8.0 * {c}"]}}
+    if el == "vida":   # o botão incha e a gaiola se abre
+        return {"botao": pulsa(False), "gaiola": {"scale": [f"1.0 + 0.45 * {abre}", f"1.0 - 0.2 * {abre}", f"1.0 + 0.45 * {abre}"]}}
+    if el == "destino":   # as cartas escorregam para os lados
+        return {f"carta_{i}": {"position": [f"{(i - 2) * 2.2} * {abre}", f"{(2 - abs(i - 2)) * .9} * {abre}", 0], "rotation": [0, 0, f"{(i - 2) * -16} * {abre}"]} for i in range(5)}
+    if el == "almas":   # a chama sai pela frente
+        return {"chama": {"position": [0, f"3.0 * {abre}", f"-5.0 * {s}"], "scale": [f"1.0 + 0.7 * {abre}"] * 3}, "lados": pulsa(True), "topo": {"position": [0, f"2.4 * {abre}", 0]}}
+    return {"alto": {"position": [0, f"2.4 * {abre}", 0]}, "queixo": {"position": [0, f"-2.6 * {abre}", 0]}, "cacos": pulsa(True)}   # a máscara se abre
 
 
 def recuo_molang():
@@ -265,7 +291,7 @@ def main():
     D["materials"]["fendas_art"] = "entity_alphatest"
     D["materials"]["fendas_luz"] = "entity_emissive_alpha"
     VALOR = "query.property('fendas:artefato')"
-    P = f"math.mod({VALOR}, 6.0)"   # só o número do artefato; o resto é o movimento em curso
+    P = f"math.mod({VALOR}, {PASSO}.0)"   # só o número do artefato; o resto é o movimento em curso
     anims = {}
     TEX = RP / "textures/entity/artefatos"
     TEX.mkdir(parents=True, exist_ok=True)

@@ -4,6 +4,7 @@
  * de longe em que ponto a luta está. Golpes em boss/reitor_golpes.ts, medidas em boss/reitor_pontas.ts.
  * Nada é gravado: depois de um reinício o que sobrou é varrido e a próxima tentativa é com vida cheia.
  */
+import { entregaDoLugar } from "../magia/artefatos_dados";
 import { Entity, ItemStack, Player, Vector3, system, world } from "@minecraft/server";
 import { CONQUISTA } from "../build/fontes";
 import { depoisDasBarreiras, getMarks } from "../combat/combat";
@@ -328,6 +329,7 @@ function premia(L: Luta) {
     }
     msg(p, "§6A §eCera que Não Esfria§6 ficou na sua mão.");
     if (CONQUISTA.ligada) premioDoChefe(p, "reitor");
+    entregaDoLugar(p, "reitor");
     saveData(p);
     anota("premio:" + p.id);
   }
