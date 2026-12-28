@@ -42,7 +42,14 @@ export function quebraLinhas(texto: string, max: number): string {
   }
   return [...linhas, linha].join("\n");
 }
+/** quem está no modo cinema (só no pacote de teste): não conta como vivo, para chefe não mirar nem falar, e não recebe
+ *  título nenhum além da marca do cinema */
+export const foraDeCena = new Set<string>();
+/** só códigos de cor, não desenha nada: o RP esconde chat e barras de chefe enquanto ele estiver no título */
+export const TITULO_CINE = "§c§i§n§e";
+
 export function showTitle(p: Player, title: string, opts?: TitleDisplayOptions) {
+  if (foraDeCena.has(p.id) && title !== TITULO_CINE) return;
   const total = (opts?.fadeInDuration ?? 10) + (opts?.stayDuration ?? 50) + (opts?.fadeOutDuration ?? 10) + 4;
   titleSuppressUntil.set(p.id, now() + total);
   const sub = opts?.subtitle;
@@ -257,6 +264,7 @@ export function alive(e: Entity | undefined): e is Entity {
 /** vivo de verdade (entidades morrendo continuam válidas por ~1 s) */
 export function living(e: Entity) {
   try {
+    if (foraDeCena.has(e.id)) return false;
     const h = e.getComponent("minecraft:health");
     return e.isValid && (!h || h.currentValue > 0);
   } catch {

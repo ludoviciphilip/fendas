@@ -3331,6 +3331,17 @@
   ]
  },
  "fendas_chefes": {
+  "bindings": [
+   {
+    "binding_name": "#hud_title_text_string",
+    "binding_type": "global"
+   },
+   {
+    "binding_type": "view",
+    "source_property_name": "((#hud_title_text_string - '§c§i§n§e') = #hud_title_text_string)",
+    "target_property_name": "#visible"
+   }
+  ],
   "type": "panel",
   "size": [
    170,
@@ -3370,6 +3381,17 @@
   "visible": false
  },
  "root_panel/chat_stack": {
+  "bindings": [
+   {
+    "binding_name": "#hud_title_text_string",
+    "binding_type": "global"
+   },
+   {
+    "binding_type": "view",
+    "source_property_name": "((#hud_title_text_string - '§c§i§n§e') = #hud_title_text_string)",
+    "target_property_name": "#visible"
+   }
+  ],
   "modifications": [
    {
     "array_name": "controls",

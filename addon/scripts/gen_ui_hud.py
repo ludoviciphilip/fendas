@@ -272,6 +272,11 @@ def reserva():
         {f"rumo_{k}": {"type": "image", "texture": f"{T}hud_bus_{k}", "keep_ratio": False, "size": [1, 1], "layer": 1}} for k in "abcdefgh"]}
 
 
+# modo cinema (só no pacote de teste): título só de códigos de cor, invisível; com ele no ar somem chat e barras de chefe
+CINE = "§c§i§n§e"
+SEM_CINE = f"((#hud_title_text_string - '{CINE}') = #hud_title_text_string)"
+
+
 def tela():
     marcado = MARCADO
     esconde = {"modifications": [
@@ -309,10 +314,10 @@ def tela():
         },
         "fendas_bussola": bussola(),
         "fendas_chefe": chefe(),
-        "fendas_chefes": chefes(),
+        "fendas_chefes": {**chefes(), "bindings": [TITULO, ve(SEM_CINE, "#visible")]},
         "root_panel/boss_health_panel": {"visible": False},
         # o jogo só reserva o espaço do bonequinho enquanto ele aparece; com a HUD ligada, coordenadas e chat descem por conta dela
-        "root_panel/chat_stack": {"modifications": [{"array_name": "controls", "operation": "insert_front", "value": [{"fendas_espaco": {
+        "root_panel/chat_stack": {"bindings": [TITULO, ve(SEM_CINE, "#visible")], "modifications": [{"array_name": "controls", "operation": "insert_front", "value": [{"fendas_espaco": {
             "type": "panel", "size": ["100%", 67], "bindings": [TITULO, ve(f"(not {marcado})", "#visible")],
         }}]}]},
         "root_panel/chat_stack/paper_doll_padding": {"modifications": [

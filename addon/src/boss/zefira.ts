@@ -73,7 +73,7 @@ function arenaPlayers(): Player[] {
   try {
     return arqDim()
       .getPlayers({ location: TRONO.c, maxDistance: 34 })
-      .filter((p) => distXZ(p.location, TRONO.c) <= ARENA_R + 4 && (p.getComponent("minecraft:health")?.currentValue ?? 0) > 0);
+      .filter((p) => distXZ(p.location, TRONO.c) <= ARENA_R + 4 && living(p));
   } catch {
     return [];
   }
