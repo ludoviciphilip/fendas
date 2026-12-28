@@ -1012,14 +1012,222 @@ def servo():
     return encolhe(m, .82)
 
 
-MODELOS = (lobo, lume, vigia, gralha, servo)
+# ================================================================ Trinco (corvo de chapéu torto, com a chave na pata)
+# alvo: docs/concept/v1553/familiar_passaro_1.webp, a ave do meio
+CLIPES_PASSARO = ("idle", "move", "act", "queda", "ombro", "grasna", "pouso")
+
+
+def passaro():
+    m = K.Rig("fam_passaro")
+    m.bone("root", None, (0, 0, 0))
+    m.bone("body", "root", (0, 2.6, 0))
+    m.bone("head", "body", (0, 5.8, -1.2))
+    m.bone("bico_baixo", "head", (0, 6.0, -3.3))
+    m.bone("chapeu", "head", (0, 8.7, -1.6))
+    m.bone("tail", "body", (0, 3.2, 2.2))
+    pena, pena2, breu = mott("1d2739", 0.8, 1), mott("28354b", 0.8, 2), mott("131a28", 0.7, 3)
+    bico, bico2 = mott("454e61", 0.8, 4), mott("30384a", 0.8, 5)
+    perna = mott("525c74", 0.8, 6)
+    aba, copa, copa2 = mott("3a2734", 0.9, 7), mott("33222f", 0.9, 8), mott("241823", 0.8, 9)
+    ferro, latao, latao2 = mott("80848b", 1.0, 10), mott("8c8660", 0.8, 11), mott("605b41", 0.8, 12)
+    olho = luz("e8a41c", "f7c443", 3)
+
+    # pernas e pés: três dedos para a frente e um para trás; não sobem com o corpo
+    for sg, lado in ((1, "d"), (-1, "e")):
+        n, x = "pata_" + lado, sg * 1.15
+        m.bone(n, "root", (x, 2.6, 0.1))
+        m.box(n, n + "_coxa", (x - .65, 1.7, -.6), (x + .65, 2.9, .7), breu)
+        m.box(n, n + "_canela", (x - .35, .4, -.35), (x + .35, 1.8, .35), perna)
+        for i, dx in enumerate((-.62, 0, .62)):
+            m.box(n, f"{n}_dedo{i}", (x + dx - .27, 0, -1.75 - (.3 if i == 1 else 0)), (x + dx + .27, .55, .2), perna)
+        m.box(n, n + "_tras", (x - .25, .06, .15), (x + .25, .6, 1.3), perna)
+
+    # corpo cheio, de peito para cima
+    piv = (0, 3.9, 0)
+
+    def t(bone, nome, frm, to, pint, ang=20, p=piv):
+        m.box(bone, nome, frm, to, pint, rot=[ang, 0, 0], pivot=p)
+    t("body", "tronco", (-2.2, 2.45, -2.25), (2.2, 5.7, 2.2), pena)
+    t("body", "dorso", (-1.85, 5.45, -1.2), (1.85, 6.2, 2.0), pena2)
+    t("body", "garupa", (-1.55, 2.7, 1.9), (1.55, 4.8, 3.2), breu)
+    m.box("body", "peito", (-1.95, 2.9, -2.8), (1.95, 5.3, -1.1), trapo(pena2, 91, 2))
+    m.box("body", "ventre", (-1.7, 2.05, -2.0), (1.7, 3.0, 1.0), trapo(breu, 92, 2))
+    m.box("body", "pescoco", (-1.5, 5.0, -2.45), (1.5, 6.4, .2), pena)
+
+    # cabeça grande, olhos amarelos nas quinas
+    m.box("head", "cabeca", (-1.95, 5.9, -3.2), (1.95, 8.9, .3), pena)
+    m.box("head", "nuca", (-1.6, 5.7, .1), (1.6, 8.4, .75), breu)
+    m.box("head", "papo", (-1.3, 5.45, -2.9), (1.3, 6.1, -.6), pena2)
+    for sg, lado in ((1, "d"), (-1, "e")):
+        x0, x1 = sorted((sg * 1.05, sg * 2.2))
+        m.box("head", "olho_" + lado, (x0, 7.0, -3.45), (x1, 8.15, -2.3), olho)
+        x0, x1 = sorted((sg * 1.0, sg * 2.3))
+        m.box("head", "sobr_" + lado, (x0, 8.15, -3.55), (x1, 8.65, -2.1), breu)
+    m.box("head", "bico_raiz", (-.75, 6.25, -4.3), (.75, 7.35, -3.1), bico)
+    m.box("head", "bico", (-.6, 6.1, -5.45), (.6, 6.95, -4.25), bico)
+    m.box("head", "bico_ponta", (-.45, 5.55, -6.2), (.45, 6.55, -5.35), bico2)
+    m.box("bico_baixo", "bico_baixo", (-.5, 5.55, -4.9), (.5, 6.18, -3.1), bico2)
+
+    # chapéu pontudo e torto: aba larga, três degraus e a ponta que dobra para trás
+    m.box("chapeu", "aba", (-3.15, 8.75, -4.35), (3.15, 9.35, 1.05), aba)
+    m.box("chapeu", "aba_borda", (-2.55, 8.6, -4.75), (2.55, 9.05, -4.3), aba)
+    m.box("chapeu", "copa0", (-2.05, 9.3, -3.0), (2.05, 10.4, .35), copa)
+    m.box("chapeu", "fita", (-2.12, 9.35, -3.07), (2.12, 9.8, .42), copa2)
+    m.box("chapeu", "copa1", (-1.6, 10.35, -2.4), (1.4, 11.45, .3), copa)
+    m.box("chapeu", "copa2", (-1.25, 11.4, -1.7), (.85, 12.4, .45), copa2)
+    m.bone("ponta", "chapeu", (-.2, 12.3, -.5))
+    m.box("ponta", "ponta0", (-1.0, 12.25, -1.0), (.45, 13.2, .9), copa)
+    m.box("ponta", "ponta1", (-1.35, 12.35, .7), (-.1, 13.05, 2.0), copa)
+    m.box("ponta", "ponta2", (-1.55, 11.45, 1.75), (-.6, 12.5, 2.5), copa2)
+
+    # asas fechadas: ombro redondo e penas em degraus, passando da garupa
+    for sg, lado in ((1, "d"), (-1, "e")):
+        n = "dobrada_" + lado
+        p = (sg * 2.3, 5.2, -.6)
+        m.bone(n, "body", p)
+        for nome, xa, xb, y0, y1, z0, z1, pint in (
+                ("ombro", 2.05, 3.15, 3.45, 5.75, -1.55, .85, pena2), ("ombro_a", 2.1, 2.95, 5.6, 6.15, -1.1, .45, pena2),
+                ("ombro_b", 2.1, 3.0, 2.95, 3.55, -1.05, .5, pena2), ("cober", 2.15, 2.85, 3.25, 5.35, .7, 2.55, pena),
+                ("rem0", 2.0, 2.65, 3.55, 4.55, 2.4, 4.5, pontas(pena, pena2, .5)),
+                ("rem1", 2.1, 2.8, 2.7, 3.6, 2.0, 5.2, pontas(breu, pena2, .6)),
+                ("rem2", 2.0, 2.6, 2.1, 2.8, 1.5, 3.8, breu)):
+            x0, x1 = sorted((sg * xa, sg * xb))
+            t(n, f"{n}_{nome}", (x0, y0, z0), (x1, y1, z1), pint, 14, p)
+
+    # rabo curto em três penas
+    for i, (x, y, z1) in enumerate(((-.85, 2.55, 5.3), (0, 2.85, 6.0), (.85, 2.45, 5.1))):
+        t("tail", f"rabo{i}", (x - .5, y, 2.3 - .09 * i), (x + .5, y + .65, z1), pontas(breu, pena, .55), 12, (0, 3.2, 2.3))
+
+    # asas abertas (voo): braço largo, cotovelo e quatro dedos de pena soltos
+    for sg, n in ((1, "wingR"), (-1, "wingL")):
+        m.bone(n, "body", (sg * 1.9, 5.0, -.6))
+        m.bone(n + "2", n, (sg * 5.6, 5.0, -.6))
+
+        def placa(bone, nome, a, b, y, z0, z1, pint, e=.6):
+            x0, x1 = sorted((sg * a, sg * b))
+            m.box(bone, f"{n}_{nome}", (x0, y - e / 2, z0), (x1, y + e / 2, z1), pint)
+        placa(n, "braco", 1.8, 5.8, 5.15, -1.8, .2, pena2, .75)
+        placa(n, "cob", 2.0, 5.7, 5.0, 0, 2.0, pena)
+        placa(n, "rem0", 2.3, 3.9, 4.9, 1.8, 3.6, breu, .45)
+        placa(n, "rem1", 3.85, 5.7, 4.93, 1.8, 4.2, pena, .45)
+        placa(n + "2", "osso", 5.5, 8.2, 5.1, -1.55, .15, pena2, .65)
+        placa(n + "2", "meio", 5.6, 7.9, 4.96, .05, 2.4, pena)
+        placa(n + "2", "d0", 7.8, 11.0, 5.02, -1.5, -.3, pena2, .4)
+        placa(n + "2", "d1", 7.7, 11.6, 4.94, -.15, 1.0, pena, .4)
+        placa(n + "2", "d2", 7.5, 10.8, 4.9, 1.15, 2.3, breu, .4)
+        placa(n + "2", "d3", 6.4, 9.3, 4.86, 2.25, 3.4, pena, .4)
+
+    # a corrente e a chave penduradas na pata esquerda, por fora dos dedos
+    m.bone("chave", "pata_e", (-1.15, .75, -1.75))
+    m.bone("chave2", "chave", (-1.15, -1.35, -3.45))
+    m.box("pata_e", "anel_pata", (-1.65, .55, -.6), (-.65, 1.0, .5), ferro)
+    m.box("chave", "elo0", (-1.3, .25, -3.50), (-1.0, .75, -1.55), ferro)
+    m.box("chave", "elo1", (-1.45, -.35, -3.60), (-.85, .3, -3.30), ferro)
+    m.box("chave", "elo2", (-1.3, -.95, -3.65), (-1.0, -.3, -3.25), ferro)
+    m.box("chave", "elo3", (-1.45, -1.45, -3.60), (-.85, -.9, -3.30), ferro)
+    for nome, xa, xb, ya, yb in (("arco_cima", -1.95, -.35, -1.9, -1.4), ("arco_baixo", -1.95, -.35, -3.1, -2.65),
+                                 ("arco_esq", -1.95, -1.5, -2.7, -1.85), ("arco_dir", -.8, -.35, -2.7, -1.85)):
+        m.box("chave2", nome, (xa, ya, -3.70), (xb, yb, -3.25), latao)
+    m.box("chave2", "haste", (-1.4, -5.1, -3.67), (-.9, -3.05, -3.28), latao)
+    m.box("chave2", "dente0", (-.95, -5.1, -3.65), (-.2, -4.65, -3.30), latao2)
+    m.box("chave2", "dente1", (-.95, -4.3, -3.65), (-.4, -3.9, -3.30), latao2)
+
+    def asas(p, aberta, bate=0.0, ponta=0.0, sobe=0.0):
+        for sg, lado, n in ((1, "d", "wingR"), (-1, "e", "wingL")):
+            p[n] = {"s": [aberta] * 3, "r": [0, sg * -6, sg * (bate + sobe)]}
+            p[n + "2"] = {"r": [0, 0, sg * ponta]}
+            p["dobrada_" + lado] = {"s": [1 - aberta] * 3}
+        return p
+
+    def pousado(k, chao):
+        a = TAU * k
+        # olha para um lado e para o outro, inclina a cabeça, ajeita as penas da asa esquerda e sacode o rabo
+        olha = trecho(k, (.06, 0), (.11, 1), (.2, 1), (.25, -1), (.34, -1), (.39, 0))
+        tomba = trecho(k, (.42, 0), (.46, 1), (.56, 1), (.6, 0))
+        limpa = trecho(k, (.64, 0), (.69, 1), (.84, 1), (.89, 0))
+        bica = limpa * abs(S(TAU * k * 14))
+        rabo = trecho(k, (.9, 0), (.92, 1), (.94, -.5), (.96, .7), (.98, 0))
+        p = {"body": {"p": [0, .14 * S(a * 4), 0]},
+             "head": {"r": [-12 * limpa - 9 * bica + 1.5 * S(a * 4), 34 * olha - 78 * limpa, 24 * tomba]},
+             "chapeu": {"r": [0, 0, -5 * tomba + 2 * S(a * 2)]}, "ponta": {"r": [4 * S(a * 4), 0, 6 * S(a * 4 + 1)]},
+             "tail": {"r": [3 * S(a * 4) + 12 * rabo, 10 * rabo, 0]},
+             "bico_baixo": {"r": [-14 * bica, 0, 0]},
+             "chave": {"r": [80, 0, 0] if chao else [3 * S(a * 4), 0, 5 * S(a * 3)]},
+             "chave2": {"r": [0, 0, 0] if chao else [4 * S(a * 4 - 1), 0, 8 * S(a * 3 - 1)]}}
+        asas(p, 0)
+        p["dobrada_e"]["r"] = [6 * bica, -16 * limpa, -14 * limpa]
+        p["dobrada_d"]["r"] = [0, 6 * rabo, 4 * abs(rabo)]
+        return p
+
+    def move(k):
+        a = TAU * k
+        w = S(a)
+        p = {"body": {"p": [0, -.7 * w, 0], "r": [-14, 0, 0]}, "head": {"r": [14, 0, 0]}, "ponta": {"r": [18 + 6 * S(a - 1), 0, 0]},
+             "tail": {"r": [-8 - 8 * w, 0, 0]}, "pata_d": {"r": [-34, 0, 0], "p": [0, -.7 * w, 0]},
+             "pata_e": {"r": [-34, 0, 0], "p": [0, -.7 * w, 0]}, "chave": {"r": [6 + 8 * S(a - 1), 0, 5 * S(a)]},
+             "chave2": {"r": [-10 + 14 * S(a - 2), 0, 0]}}
+        return asas(p, 1, 36 * w + 6, 26 * S(a - 1.2))
+
+    def act(k):
+        # mergulho de asas erguidas, bicada em 0,3 s e volta a bater
+        mergulho = trecho(k, (0, 0), (.3, 1), (.62, 1), (1, 0))
+        golpe = trecho(k, (.28, 0), (.4, 1), (.52, -.2), (.66, 0))
+        p = {"root": {"p": [0, -1.0 * golpe, -2.4 * golpe]}, "body": {"r": [-30 * mergulho, 0, 0]},
+             "head": {"r": [30 * mergulho - 62 * golpe, 0, 0]}, "bico_baixo": {"r": [-30 * trecho(k, (.1, 0), (.3, 1), (.4, 0)), 0, 0]},
+             "ponta": {"r": [32 * mergulho, 0, 0]}, "tail": {"r": [22 * mergulho, 0, 0]},
+             "pata_d": {"r": [-30 + 70 * golpe, 0, 0]}, "pata_e": {"r": [-30 + 70 * golpe, 0, 0]},
+             "chave": {"r": [-28 * mergulho, 0, 0]}, "chave2": {"r": [-20 * mergulho, 0, 0]}}
+        return asas(p, 1, 14 * S(TAU * k * 2), 20 * S(TAU * k * 2 - 1), 40 * mergulho)
+
+    def queda(k):
+        e = suave(k / .8)
+        p = {"root": {"p": [3 * S(math.pi * e), 3.0 * S(math.pi * e) + 1.6 * e, 0]}, "body": {"r": [-16 * e, 24 * S(math.pi * e), 74 * e]},
+             "head": {"r": [-20 * e, 0, 20 * e]}, "chapeu": {"r": [0, 0, 24 * e], "p": [-1.6 * e, .6 * S(math.pi * e), 0]},
+             "tail": {"r": [20 * e, 0, 0]}, "pata_d": {"r": [46 * e, 0, 0]}, "pata_e": {"r": [20 * e, 0, 0]},
+             "chave": {"r": [70 * e, 0, 0]}}
+        return asas(p, 1, 40 * S(k * 22) * (1 - e), 0, -18 * e)
+
+    def grasna(k):
+        # só cabeça, bico e um pulinho: soma por cima do pousado sem brigar com ele
+        abre = trecho(k, (0, 0), (.16, 1), (.3, .1), (.46, 1), (.66, .1), (.78, .7), (.92, 0))
+        sobe = trecho(k, (0, 0), (.14, 1), (.8, 1), (1, 0))
+        p = {"head": {"r": [22 * sobe + 6 * abre, 0, 0]}, "bico_baixo": {"r": [-34 * abre, 0, 0]},
+             "body": {"p": [0, .5 * abre, 0], "r": [6 * sobe, 0, 0]}, "ponta": {"r": [-14 * abre, 0, 0]},
+             "tail": {"r": [-14 * abre, 0, 0]}, "chave": {"r": [0, 0, 0]}}
+        asas(p, 0)  # sozinho na entidade, as asas abertas continuam escondidas
+        return p
+
+    def pouso(k):
+        # freia de asas altas, joga os pés para a frente e só então recolhe
+        freia = trecho(k, (0, 1), (.62, 1), (.8, 0))
+        aberta = 1 if k < .72 else 0
+        p = {"root": {"p": [0, trecho(k, (0, 1.6), (.65, 0), (.8, -.45), (1, 0)), 0]}, "body": {"r": [20 * freia, 0, 0]},
+             "head": {"r": [-16 * freia, 0, 0]}, "tail": {"r": [-26 * freia, 0, 0]}, "ponta": {"r": [-12 * freia, 0, 0]},
+             "pata_d": {"r": [36 * freia, 0, 0]}, "pata_e": {"r": [36 * freia, 0, 0]}, "chave": {"r": [24 * freia, 0, 0]}}
+        return asas(p, aberta, 18 * S(k * 26) * freia, -12 * freia, 30 * freia)
+
+    desencosta(m)
+    clipe(m, "idle", 8.0, "loop", lambda k: pousado(k, True))
+    clipe(m, "move", .5, "loop", move)
+    clipe(m, "act", .75, "hold", act)
+    clipe(m, "queda", .875, "hold", queda)
+    clipe(m, "ombro", 8.0, "loop", lambda k: pousado(k, False))
+    clipe(m, "grasna", .875, "hold", grasna)
+    clipe(m, "pouso", .5, "hold", pouso)
+    return encolhe(m, .8)
+
+
+MODELOS = (lobo, lume, vigia, gralha, servo, passaro)
 
 
 def main():
+    so = sys.argv[1:]
     for fn in MODELOS:
+        if so and fn.__name__ not in so:
+            continue
         # a Cria usa 3 px por unidade (estrelas pequenas) e precisa de um atlas maior
         K.SIZE = D.SIZE = 512 if fn is lobo else 256
-        K.write(fn(), CLIPES)
+        K.write(fn(), CLIPES_PASSARO if fn is passaro else CLIPES)
 
 
 if __name__ == "__main__":

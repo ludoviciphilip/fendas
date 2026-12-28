@@ -103,6 +103,7 @@ import "./test/sim_sementes";
 import "./test/sim_transmuta";
 import "./test/sim_necromancia";
 import "./test/sim_familiares";
+import "./test/sim_passaro";
 import "./test/sim_comandoteste";
 import "./test/sim_tempovida";
 import "./test/sim_pvp";

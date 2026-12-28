@@ -1,0 +1,37 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "fendas:fam_passaro",
+      "materials": {
+        "default": "entity_alphatest",
+        "glow": "entity_emissive_alpha"
+      },
+      "textures": {
+        "default": "textures/entity/fam_passaro",
+        "glow": "textures/entity/fam_passaro_glow"
+      },
+      "geometry": {
+        "default": "geometry.fendas.fam_passaro"
+      },
+      "animations": {
+        "idle": "animation.fendas.fam_passaro.idle",
+        "move": "animation.fendas.fam_passaro.move",
+        "act": "animation.fendas.fam_passaro.act",
+        "queda": "animation.fendas.fam_passaro.queda",
+        "grasna": "animation.fendas.fam_passaro.grasna",
+        "pouso": "animation.fendas.fam_passaro.pouso",
+        "estado": "controller.animation.fam_passaro.estado"
+      },
+      "scripts": {
+        "animate": [
+          "estado"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.fam_passaro_base",
+        "controller.render.fam_passaro_glow"
+      ]
+    }
+  }
+}

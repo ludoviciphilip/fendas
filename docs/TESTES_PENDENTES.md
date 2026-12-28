@@ -21,6 +21,13 @@ Servidor de teste: `192.168.100.100`, porta `19142` (o IP pode mudar; conferir a
 - [ ] Costurar o traje do Viajante na bancada; achar peças em baú de masmorra, casa de bruxa, torre e Academia.
 - [ ] Vencer um lugar de poder (peça do Astrônomo) e o Reitor duas vezes (conjunto do Arquimago).
 
+## 0.15.53, parte C: familiar do ombro (`scriptevent fendas:simpassaro`, `simpassaromissao`, `simfamiliares` e `simcorpo` antes)
+- [ ] Casa Torta, falar com Zulmira: o pedido se entende sem explicação? Os sons se ouvem bem no PC e no Switch 2?
+- [ ] No ombro em 3ª pessoa: acompanha correr, pular, girar e agachar? Entra em armadura, capa ou cabelo? Flutua com alguma ombreira?
+- [ ] Na hora de levantar voo e de pousar: pisca, duplica ou pula de lugar?
+- [ ] Em luta, em 1ª pessoa: ele atrapalha a mira? A distração é percebida?
+- [ ] Atalho de admin: `/fendas:familiarteste passaro`.
+
 ## 0.15.52 A — elementais com ideia própria
 
 - Servidor de teste: `scriptevent fendas:simelementais` (uns 3 minutos); depois `simmagia`, `simconjuracao`, `simmoldes1`.

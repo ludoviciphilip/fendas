@@ -457,6 +457,19 @@ Abadia e nascem em pântano, floresta escura, floresta e taiga. Dentro é seguro
 - Código: `art/vilas/casas_bruxa.py` (casas), `art/blockbench/build_bruxas.py` (moradoras), `world/casas_bruxa*.ts`, `quests/bruxas.ts`,
   `world/luz.ts` (luz por partícula, a mesma da Abadia), `scripts/gen_bruxas.py` e `scripts/gen_casas_luz.py`.
 
+## Trinco, o familiar do ombro (0.15.53)
+Desenho: `docs/concept/v1553/familiar_passaro_1.webp`, a ave do meio. Não se compra nem se acha no mundo: vem de um pedido de Zulmira na
+Casa Torta (a solução fica no jogo). "Abre o que quer, e amarrou a chave na própria pata para ninguém mais abrir."
+
+- **No ombro:** camada no próprio jogador (`scripts/passaro_camada.py`), como o Véu; sobe conforme o peitoral. Não aparece em 1ª pessoa.
+  Nas formas que trocam o corpo ele voa ao lado.
+- **Em luta:** voa e bica o alvo travado ou quem o dono fere (2 × a força dos familiares, a cada 2,5 s). A cada 12 s o inimigo comum erra por
+  1,5 s; chefe só anda mais devagar por meio segundo, uma vez por minuto.
+- **Fora de luta:** grasna na direção de inimigo sem linha de vista a até 14 blocos. Não aponta baú nem segredo.
+- **Regras:** as dos outros familiares (um por vez, requisito, mana, queda no voo, mana presa).
+- **Salvo no jogador:** bits 13 a 15 de `fendas:efeitos` (faixa agora 0..65535). Nenhuma propriedade nova.
+- **Código:** `magia/passaro.ts`, `quests/passaro_missao.ts`, sims `fendas:simpassaro` e `fendas:simpassaromissao`.
+
 ## Coven das Três Pedras
 - **Desenho:** `docs/concept/magia_mundo/coven_1_1.webp`. Gerador `art/vilas/coven.py`, regras `addon/src/world/coven*.ts`,
   fogo e luz `addon/scripts/gen_coven.py`.

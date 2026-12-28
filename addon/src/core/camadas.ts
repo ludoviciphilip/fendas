@@ -37,10 +37,11 @@ export function barreira(p: Player, dono: Dono, v: number) {
 
 /**
  * Efeitos longos presos ao corpo (scripts/efeitos_camada.py): vários ao mesmo tempo numa propriedade só.
- * `peso` é o lugar de cada um no número; ossos e hino guardam uma contagem (até 7).
+ *
+ * `peso` é o lugar de cada um no número; ossos, hino e o Trinco no ombro (magia/passaro.ts) guardam uma contagem (até 7).
  */
 export const EFEITOS = "fendas:efeitos";
-export const EFEITOS_CORPO = { ossos: 1, hino: 8, pedrinhas: 64, forca: 128, amparo: 256, asas: 512, halo: 1024, egide: 2048, pressa: 4096 } as const;
+export const EFEITOS_CORPO = { ossos: 1, hino: 8, pedrinhas: 64, forca: 128, amparo: 256, asas: 512, halo: 1024, egide: 2048, pressa: 4096, passaro: 8192 } as const;
 export type EfeitoCorpo = keyof typeof EFEITOS_CORPO;
 
 interface Aceso {
@@ -77,7 +78,7 @@ export function acende(p: Player, nome: EfeitoCorpo, ticks: number, o: { valor?:
   grava(p);
 }
 /** muda a contagem sem recomeçar o desenho */
-export function conta(p: Player, nome: "ossos" | "hino", valor: number) {
+export function conta(p: Player, nome: "ossos" | "hino" | "passaro", valor: number) {
   const a = noCorpo.get(p.id)?.m.get(nome);
   if (!a) return;
   a.v = Math.max(0, Math.min(7, valor));

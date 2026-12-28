@@ -1,0 +1,19 @@
+{
+  "entity": "fam_passaro",
+  "generator": "art_enemies",
+  "geometry_identifier": "geometry.fendas.fam_passaro",
+  "animations": [
+    "idle",
+    "move",
+    "act",
+    "queda",
+    "ombro",
+    "grasna",
+    "pouso"
+  ],
+  "textures": {
+    "color": "fam_passaro",
+    "glow": "fam_passaro_glow",
+    "mer": "fam_passaro_mer"
+  }
+}

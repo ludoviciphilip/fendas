@@ -119,7 +119,7 @@ async function run() {
       check("dispensar", dispensar(p) && !meu() && fora() === 0);
       chamar(p, "lobo");
       await wait(20);
-      const lobo = meu()!.e;
+      const lobo = meu()!.e!;
       const vl = vida(lobo);
       dealDamage(lobo, 50, p, "entityAttack");
       await wait(2);
@@ -204,10 +204,10 @@ async function run() {
           monta(); // atrás do dono, onde o familiar aparece e acompanha
           getRT(p).mp = maxMp(getData(p));
           chamar(p, k);
-          const h = () => meu()!.e.location.y - C.y;
+          const h = () => meu()!.e!.location.y - C.y;
           check(`${k} nasce em pé sobre ${nome}`, Math.abs(h() - alto) < 0.02, h().toFixed(2));
           await wait(20);
-          check(`${k} continua em pé sobre ${nome}`, noChao(meu()!.e), h().toFixed(2));
+          check(`${k} continua em pé sobre ${nome}`, noChao(meu()!.e!), h().toFixed(2));
           for (const q2 of mexidos.splice(0)) dim.getBlock(q2)?.setType("minecraft:air");
         }
         dispensar(p);
@@ -218,7 +218,7 @@ async function run() {
       await T.poe(T.eu, 0, 0);
       getRT(p).mp = maxMp(getData(p));
       chamar(p, "gralha");
-      const ave = meu()!.e;
+      const ave = meu()!.e!;
       const pose = () => Number(ave.getProperty("fendas:estado"));
       let errada = 0;
       const olha = system.runInterval(() => {
@@ -243,7 +243,7 @@ async function run() {
       await T.poe(T.eu, -6, 0);
       getRT(p).mp = maxMp(getData(p));
       chamar(p, "lobo");
-      const presa = meu()!.e;
+      const presa = meu()!.e!;
       const bandido = spawnMob(dim, "bandido_raso", em(-2, 0), { tag: "fendas_teste" })!;
       let golpes = 0;
       let t0 = system.currentTick;
@@ -271,7 +271,7 @@ async function run() {
       const solto = dim.spawnEntity(FAMILIARES.lume.tipo, em(3, 3));
       varreSobras();
       await wait(2);
-      check("sobra sem dono é limpa, o meu fica", !solto.isValid && !!meu()?.e.isValid);
+      check("sobra sem dono é limpa, o meu fica", !solto.isValid && !!meu()?.e?.isValid);
       recomeca(p);
       await wait(25);
       check("trocar de povo leva os familiares", !getData(p).familiares && !meu() && fora() === 0, `${fora()}`);
