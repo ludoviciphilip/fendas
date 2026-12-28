@@ -9,6 +9,7 @@ import { IdLugar, Ponto, Sitio, TAG_LUGAR, poeFalando, pontoNoMundo, prontos } f
 import { CASA_ALQ, CIRCULO } from "../world/alq_dados";
 import { Artigo, PENA, abreLoja, item, pocao } from "./bruxas";
 import { CHAINS, chainState, registerChain, startChain, tryCollectTurnIn } from "./chains";
+import { conversaReceita, topicoReceita } from "./alquimia_favores";
 import { Onde, Voz, conversaLicoes, licoesEm } from "./ensino";
 import { Missao, MISSOES, Opcoes } from "./etapas";
 import { colher } from "./moldes/colher";
@@ -200,8 +201,16 @@ export async function falaComMorador(p: Player, s: Sitio, mostra?: Mostra): Prom
       const entrega = st && !st.done && countItem(p, step.item!) >= (step.need ?? 1);
       const assunto = st?.done ? undefined : !st ? "Precisa de alguma coisa?" : entrega ? `Entregar (${step.need})` : "Sobre o pedido";
       const licao = CONQUISTA.ligada ? [d.voz.botao] : [];
-      const r = await m(fala, ["Ver o que você tem", ...(assunto ? [assunto] : []), ...licao, "§7Até mais"]);
+      const receita = topicoReceita(p, s.lugar.id);
+      const opcoes = ["Ver o que você tem", ...(assunto ? [assunto] : []), ...licao, ...(receita ? [receita] : []), "§7Até mais"];
+      const r = await m(fala, opcoes);
       if (r < 0 || !p.isValid) return;
+      if (receita && opcoes[r] === receita) {
+        const volta = await conversaReceita(p, s.lugar.id, m, pontoNoMundo(s.center, s.lugar.entrada));
+        if (volta === undefined) return;
+        fala = volta;
+        continue;
+      }
       if (licao.length && r === (assunto ? 2 : 1)) {
         if (await conversaLicoes(p, m, () => licoesEm(p, [s.lugar.id]), d.voz, lugarDaLicao(s))) return;
         continue;
