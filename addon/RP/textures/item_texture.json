@@ -418,6 +418,18 @@
   },
   "fendas_arm_mago_viajante_bota": {
    "textures": "textures/items/arm_mago_viajante_bota"
+  },
+  "fendas_arm_mago_arquimago_elmo": {
+   "textures": "textures/items/arm_mago_arquimago_elmo"
+  },
+  "fendas_arm_mago_arquimago_peito": {
+   "textures": "textures/items/arm_mago_arquimago_peito"
+  },
+  "fendas_arm_mago_arquimago_calca": {
+   "textures": "textures/items/arm_mago_arquimago_calca"
+  },
+  "fendas_arm_mago_arquimago_bota": {
+   "textures": "textures/items/arm_mago_arquimago_bota"
   }
  }
 }
