@@ -88,8 +88,10 @@ manoplas 1 (Trono) e 2 (Observatório), os dois. O 3 (Fornalha) vira o chefe da 
 demais. A Efígie acompanha o traje usado e precisa ser quase idêntica a ele, com juntas à mostra e olhos vazios (no desenho
 saiu com elmo de cavaleiro). Sugestão ainda sem resposta: juntar ao Trono o capuz da versão feminina.
 
-**Trajes do Autarca (decidido em 28/12):** Trono é o inicial; Observatório se conquista vencendo a Fornalha. Muda só o visual:
-núcleo, manoplas, raio e Efígie acompanham o traje. **Tecnologia (Luis, 28/12):** não precisa nem deve ser um Create; o escopo
+**Trajes do Autarca (decidido em 28/12):** nenhuma origem começa com armadura, e o Autarca também não (Luis). Observatório se
+conquista vencendo a Fornalha. Entre os dois muda só o visual: núcleo, manoplas, raio e Efígie acompanham o traje. Proposta, ainda
+sem resposta: ele começa só com uma manopla gasta, no nível do primeiro catalisador das outras origens; o Trono se conquista
+antes da Fornalha, por missão e forja; o calor do núcleo fica na manopla, para a origem funcionar sem a armadura. **Tecnologia (Luis, 28/12):** não precisa nem deve ser um Create; o escopo
 se define com ele ao abrir o update.
 
 **Cor da magia (ideia do Luis, 28/12, a avaliar):** quem usa magia escolhe a cor dominante das magias de mana pura (orbes e
