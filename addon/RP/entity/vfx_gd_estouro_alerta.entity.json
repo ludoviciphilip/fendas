@@ -1,0 +1,37 @@
+{
+ "format_version": "1.10.0",
+ "minecraft:client_entity": {
+  "description": {
+   "identifier": "fendas:vfx_gd_estouro_alerta",
+   "materials": {
+    "default": "entity_emissive_alpha"
+   },
+   "textures": {
+    "q0": "textures/entity/vfx/gd_estouro_alerta_0",
+    "q1": "textures/entity/vfx/gd_estouro_alerta_1",
+    "q2": "textures/entity/vfx/gd_estouro_alerta_2",
+    "q3": "textures/entity/vfx/gd_estouro_alerta_3",
+    "q4": "textures/entity/vfx/gd_estouro_alerta_4",
+    "q5": "textures/entity/vfx/gd_estouro_alerta_5",
+    "q6": "textures/entity/vfx/gd_estouro_alerta_6",
+    "q7": "textures/entity/vfx/gd_estouro_alerta_7",
+    "q8": "textures/entity/vfx/gd_estouro_alerta_8"
+   },
+   "geometry": {
+    "default": "geometry.fendas.vfx_gd_estouro_alerta"
+   },
+   "animations": {
+    "vive": "animation.fendas.vfx_gd_estouro_alerta"
+   },
+   "scripts": {
+    "scale": "query.property('fendas:tam')",
+    "animate": [
+     "vive"
+    ]
+   },
+   "render_controllers": [
+    "controller.render.fendas_vfx_gd_estouro_alerta"
+   ]
+  }
+ }
+}
