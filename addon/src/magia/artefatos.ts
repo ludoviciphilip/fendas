@@ -12,7 +12,7 @@ import { COST, addPostureExt, cliqueHooks } from "../combat/combat";
 import { viraParaAlvo } from "../combat/camera_acao";
 import { hitFeel } from "../combat/feel";
 import { aimDir, lockTarget } from "../combat/lockon";
-import { exhausted, getRT, semFolego, spendSt } from "../combat/state";
+import { custoPossivel, exhausted, getRT, semFolego, spendSt } from "../combat/state";
 import { getData } from "../core/data";
 import { COL, add, alive, distXZ, enemiesNear, fx, isEnemy, isTarget, living, log, mul, norm, now, sound, sub, up } from "../core/util";
 import { apaga, voa, vfx } from "../core/vfx";
@@ -184,7 +184,7 @@ function potencia(p: Player, el: ElementoArtefato): number {
   const d = getData(p);
   let n = 1;
   for (const id of Object.keys(d.maestria ?? {})) if (SINAL_DE[id] === el) n = Math.max(n, nivelDe(d, id));
-  return (1 + bonusArma(p, cat.sc)) * (1 + 0.04 * (n - 1)) * (cat.kind === "varinha" ? VARINHA.poder : 1);
+  return (1 + bonusArma(p, cat.sc)) * (1 + 0.04 * (n - 1)) * (cat.kind === "varinha" ? VARINHA.artefatoDano : 1);
 }
 
 /** um golpe que acertou: a cada tantos, ensina uma magia memorizada do domínio */
@@ -447,7 +447,8 @@ function golpeiaForte(p: Player, a: Artefato, onde: Vector3, mira?: Entity) {
 /** Agachar + golpe: 0,9 s juntando força, depois a forma nasce em cima do alvo travado, de quem está na mira ou à frente */
 function ataqueForte(p: Player, a: Artefato) {
   const r = getRT(p);
-  if (r.mp < FORTE.mana) {
+  const forte = custoPossivel(getData(p), FORTE.mana);
+  if (r.mp < forte) {
     livre.set(p.id, now() + 10);
     aviso(p, `§9Falta mana: o ataque forte pede ${FORTE.mana}.`);
     return;
@@ -471,11 +472,11 @@ function ataqueForte(p: Player, a: Artefato) {
     system.runTimeout(() => {
       try {
         // esquivar, ser atordoado ou ficar sem mana no preparo desiste do golpe, sem cobrar mana
-        if (!vale() || now() < r.dodgeUntil || (p.getEffect("slowness")?.amplifier ?? 0) >= 3 || r.mp < FORTE.mana) {
+        if (!vale() || now() < r.dodgeUntil || (p.getEffect("slowness")?.amplifier ?? 0) >= 3 || r.mp < forte) {
           livre.delete(p.id);
           return desfaz(p.id);
         }
-        r.mp -= FORTE.mana;
+        r.mp -= forte;
         r.lastCombat = now();
         descanso.set(p.id, now() - FORTE.preparo + FORTE.ritmo);
         solta_preparo(p.id);
@@ -555,7 +556,8 @@ function ataca(p: Player, agachado: boolean) {
   cobra(p, custo, cheio);
   move(p, a, perto ? "forma" : "tiro");
   spendSt(p, COST.light);
-  livre.set(p.id, now() + (perto ? RITMO_FORMA : RITMO_TIRO));
+  const passo = CATALYSTS[mainhand(p)?.typeId ?? ""]?.kind === "varinha" ? VARINHA.artefatoRitmo : 1;
+  livre.set(p.id, now() + Math.round((perto ? RITMO_FORMA : RITMO_TIRO) * passo));
 }
 
 // o clique pode chegar de dentro do evento de dano: aqui só se lê; o golpe do cajado é engolido por combat.ts
