@@ -374,7 +374,7 @@ system.beforeEvents.startup.subscribe((ev) => {
   cr.registerCommand(
     {
       name: "fendas:familiarteste",
-      description: "Põe um familiar selvagem na sua frente: lobo, lume, vigia ou gralha (admin, teste)",
+      description: "Põe um familiar selvagem na sua frente: lobo, lume, vigia, gralha ou passaro (admin, teste)",
       permissionLevel: CommandPermissionLevel.GameDirectors,
       cheatsRequired: false,
       mandatoryParameters: [{ name: "nome", type: CustomCommandParamType.String }],
