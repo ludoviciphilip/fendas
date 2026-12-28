@@ -9,7 +9,7 @@ import { ABILITIES } from "../classes/abilities";
 import { getData } from "../core/data";
 import { log, sound } from "../core/util";
 import { COMBINADAS } from "../magia/combinadas";
-import { ABRE, abertos, achadas, fechaLivro, sobeLivro } from "../magia/grimorio";
+import { ABRE, abertos, achadas, fechaLivro, sobeLivro, viraFolha } from "../magia/grimorio";
 import { PAGINA, PAGINAS } from "../magia/grimorio_paginas";
 import { MAX_NIVEL, ehMagia, nivelDe } from "../magia/maestria";
 import { SINAIS, Sinal, sinalDe } from "../magia/sinais";
@@ -204,7 +204,9 @@ export async function abreGrimorio(p: Player): Promise<void> {
       const r = await f.show(p);
       if (!p.isValid || r.canceled || r.selection === undefined || !t.botoes[r.selection]) break;
       veio = onde;
-      onde = t.botoes[r.selection].vai;
+      const { vai, texto } = t.botoes[r.selection];
+      onde = vai;
+      viraFolha(p, texto === "Folha anterior" || texto === "§7Voltar");
       marcador.set(p.id, onde);
       sound(p.dimension, "item.book.page_turn", p.location, 0.7, 1.1);
     }

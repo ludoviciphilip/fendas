@@ -221,14 +221,53 @@ def cantos(x_fora, sinal):
     return out
 
 
+PAG_Z = -4.24        # um fio à frente da página de cima
+VIRA_Z = -4.66       # a folha que vira passa por cima das fitas deitadas
+VIRA_SEG = 3         # pedaços, para a folha curvar no ar
+VIRA_LARG = 3.75
+
+
+def orelha(nome, pai, topo, a, b, dobra):
+    """placa de a até b com o trecho correspondente do desenho da página `topo`"""
+    f = topo["uv"]["north"]
+    x0, w = topo["origin"][0], topo["size"][0]
+    y0, h = topo["origin"][1], topo["size"][1]
+    uv = {"uv": [round(f["uv"][0] + (a - x0) / w * f["uv_size"][0], 3), f["uv"][1]],
+          "uv_size": [round((b - a) / w * f["uv_size"][0], 3), f["uv_size"][1]]}
+    return osso(nome, [dobra, 0, PAG_Z], [{"origin": [a, y0, PAG_Z], "size": [round(b - a, 3), h, 0], "uv": {"north": uv}}], pai)
+
+
+def folha_que_vira():
+    """a folha inteira, presa na costura: só aparece enquanto vira (clipes folha_*)"""
+    linhas = pagina(1)
+
+    def solta(x, y, w, h):
+        # a beirada de fora e os cantos mais escuros: sem eles a folha no ar some contra a página de baixo
+        if x == w - 1 or (y in (0, h - 1) and x > w // 2):
+            return CREME_ESC, 0, 0, 240
+        return linhas(x, y, w, h)
+
+    f = pinta(12, 18, solta, "vira")
+    out, pai = [], "livro"
+    for i in range(VIRA_SEG):
+        x = i * VIRA_LARG
+        uv = {"uv": [f["uv"][0] + i * 4, f["uv"][1]], "uv_size": [4, f["uv_size"][1]]}
+        verso = {"uv": [uv["uv"][0] + 4, uv["uv"][1]], "uv_size": [-4, uv["uv_size"][1]]}
+        out.append(osso(f"vira{i}", [x, 0, VIRA_Z], [{"origin": [x, -8.6, VIRA_Z], "size": [VIRA_LARG, 17.4, 0],
+                                                      "uv": {"north": uv, "south": verso}}], pai))
+        pai = f"vira{i}"
+    return out
+
+
 def modelo():
     capa_e = [caixa(-17.2, 0, -10, 10, 0, 1.6, couro, couro_fora)] + cantos(-17.6, -1)
     capa_d = [caixa(0, 13.5, -10, 10, 0, 1.6, couro, couro_fora)] + cantos(13.9, 1)
     # o miolo: maços de folhas em degraus desencontrados (o de baixo é o maior); só o de cima leva as linhas
-    capa_e += [caixa(-11.4, -0.1, -10.0, 9.3, -1.4, 0, folhas), caixa(-10.7, -0.1, -9.2, 9.6, -2.8, -1.4, folhas),
-               caixa(-10.2, -0.1, -8.5, 8.7, -4.2, -2.8, pagina(-1), folhas, folhas)]
-    capa_d += [caixa(0.1, 12.6, -10.2, 9.1, -1.4, 0, folhas), caixa(0.1, 12.0, -9.1, 9.7, -2.8, -1.4, folhas),
-               caixa(0.1, 11.4, -8.6, 8.9, -4.2, -2.8, pagina(1), folhas, folhas)]
+    topo_e = caixa(-10.2, -0.1, -8.5, 8.7, -4.2, -2.8, pagina(-1), folhas, folhas)
+    capa_e += [caixa(-11.4, -0.1, -10.0, 9.3, -1.4, 0, folhas), caixa(-10.7, -0.1, -9.2, 9.6, -2.8, -1.4, folhas), topo_e]
+    capa_d += [caixa(0.1, 12.6, -10.2, 9.1, -1.4, 0, folhas), caixa(0.1, 12.0, -9.1, 9.7, -2.8, -1.4, folhas)]
+    topo_d = caixa(0.1, 11.4, -8.6, 8.9, -4.2, -2.8, pagina(1), folhas, folhas)
+    capa_d.append(topo_d)
     # a janela redonda, por dentro e por fora
     lx, ly = LUA
     capa_e += [placa(lx, ly, -0.05, 6, 12, aro, "north", "aro_n"), placa(lx, ly, 1.65, 6, 12, aro, "south", "aro_s")]
@@ -243,6 +282,10 @@ def modelo():
     lombada += [caixa(-1.3, 1.3, y, y + 1.2, 0.2, 2.7, bronze, chave="nervo") for y in (-8.5, -0.6, 7.3)]
     ossos = [osso("raiz", [0, 0, 0]), osso("livro", [0, 0, 0], (), "raiz"), osso("lombada", [0, 0, 1.4], lombada, "livro"),
              osso("capa_e", [0, 0, DOBRA], capa_e, "livro"), osso("capa_d", [0, 0, DOBRA], capa_d, "livro"), *luas]
+    # páginas que se mexem: a beirada de fora de cada página é uma orelha com o mesmo desenho, deitada sobre ela
+    ossos.append(orelha("pag_e", "capa_e", topo_e, -10.2, -5.4, -5.4))
+    ossos.append(orelha("pag_d", "capa_d", topo_d, 6.3, 11.4, 6.3))  # fora das fitas
+    ossos += folha_que_vira()
     for nome, x, y, z, pai, segs, torto in PONTAS:
         anterior = pai
         for i in range(segs):
@@ -287,14 +330,39 @@ def animacoes():
         "livro": {"scale": chaves(((0, 1), (0.25, 0.85), (0.4, 0))), "position": chaves(((0, [0, 0, 0]), (0.4, [0, -6, 0])))},
         "lombada": {"scale": chaves(((0, [1, 1, 1]), (0.25, [5, 1, 1])))}}}
     # sempre: a inclinação que o script manda, o sobe e desce e as fitas como debaixo d'água
-    ossos = {"raiz": {"rotation": ["query.property('fendas:inclina')", 0, 0], "position": [0, "math.sin(query.life_time * 90) * 0.6", 0]}}
+    ossos = {"raiz": {"rotation": ["query.property('fendas:inclina') + math.sin(query.life_time * 83) * 2.5",
+                                   "math.sin(query.life_time * 47) * 4.0", "math.sin(query.life_time * 71) * 3.0"],
+                      "position": ["math.sin(query.life_time * 57) * 0.9", "math.sin(query.life_time * 104) * 3.2", 0]},
+             # as beiradas das páginas levantam e assentam, cada lado no seu tempo (nunca para dentro da capa)
+             "pag_e": {"rotation": [0, "-math.max(0.0, math.sin(query.life_time * 97) + 0.45 * math.sin(query.life_time * 263)) * 11.0", 0]},
+             "pag_d": {"rotation": [0, "math.max(0.0, math.sin(query.life_time * 113 + 140) + 0.45 * math.sin(query.life_time * 229)) * 11.0", 0]}}
     for n, (nome, _x, _y, _z, _pai, segs, _t) in enumerate(PONTAS):
         for i in range(segs):
             fase = n * 67 - i * 55
-            ossos[f"f_{nome}_{i}"] = {"rotation": [f"math.sin(query.life_time * 80 + {fase + 40}) * {min(2 + i, 5)}",
-                                                   0, f"math.sin(query.life_time * 100 + {fase}) * {min(3 + i, 6)}"]}
+            ossos[f"f_{nome}_{i}"] = {"rotation": [f"math.sin(query.life_time * 120 + {fase + 40}) * {min(4 + 2 * i, 10)}",
+                                                   0, f"math.sin(query.life_time * 150 + {fase}) * {min(6 + 2 * i, 13)}"]}
     boia = {"loop": True, "bones": ossos}
-    return {f"animation.fendas.{NOME}.{k}": v for k, v in (("abre", abre), ("fecha", fecha), ("boia", boia))}
+    clipes = [("abre", abre), ("fecha", fecha), ("boia", boia), ("parado", {"loop": True, "bones": {"vira0": {"scale": 0}}})]
+    # duas cópias de cada sentido: duas viradas seguidas trocam de estado e o clipe recomeça
+    clipes += [(f"folha_{s}_{p}", virada(s == "tras")) for s in ("frente", "tras") for p in "ab"]
+    return {f"animation.fendas.{NOME}.{k}": v for k, v in clipes}
+
+
+VIRA_DURA = 0.6
+
+
+def virada(volta):
+    """a folha sai de uma página (ângulo da capa), passa de pé pela frente e deita na outra; a ponta atrasa"""
+    de, ate = (180 - ABERTO, ABERTO) if volta else (ABERTO, 180 - ABERTO)
+    sinal = 1 if volta else -1
+    passos = [i / 8 for i in range(9)]
+    t = lambda u: round(u * VIRA_DURA, 4)
+    suave = lambda u: u * u * (3 - 2 * u)
+    ossos = {"vira0": {"rotation": chaves((t(u), [0, round(de + (ate - de) * suave(u), 2), 0]) for u in passos),
+                       "scale": {"0": 1, f"{VIRA_DURA:g}": {"pre": 1, "post": 0}}}}
+    for i in range(1, VIRA_SEG):
+        ossos[f"vira{i}"] = {"rotation": chaves((t(u), [0, round(sinal * 24 * math.sin(math.pi * u), 2), 0]) for u in passos)}
+    return {"loop": "hold_on_last_frame", "animation_length": VIRA_DURA, "bones": ossos}
 
 
 def grava(p, d):
@@ -313,7 +381,7 @@ def entidade():
     prop = lambda a, b, d: {"type": "float", "range": [a, b], "default": d, "client_sync": True}
     grava(BP / "entities" / f"{NOME}.json", {"format_version": "1.26.0", "minecraft:entity": {
         "description": {"identifier": f"fendas:{NOME}", "is_spawnable": False, "is_summonable": True, "is_experimental": False,
-                        "properties": {"fendas:fecha": prop_int(1), "fendas:fase": prop_int(3),
+                        "properties": {"fendas:fecha": prop_int(1), "fendas:fase": prop_int(3), "fendas:folha": prop_int(4),
                                        "fendas:inclina": prop(-90.0, 90.0, 0.0), "fendas:tam": prop(0.2, 1.0, 1.0)}},
         "components": {
             "minecraft:collision_box": {"width": 0.1, "height": 0.1},
@@ -325,7 +393,13 @@ def entidade():
         }}})
 
     fecha = "query.property('fendas:fecha')"
+    # `fendas:folha` (magia/grimorio.ts): 1 e 2 = vira para a frente, 3 e 4 = para trás, 0 = nenhuma
+    folha = "query.property('fendas:folha')"
+    estados = {0: "parado", 1: "folha_frente_a", 2: "folha_frente_b", 3: "folha_tras_a", 4: "folha_tras_b"}
     grava(RP / "animation_controllers" / f"{NOME}.ac.json", {"format_version": "1.10.0", "animation_controllers": {
+        f"controller.animation.{NOME}_folha": {"initial_state": "parado", "states": {
+            e: {"animations": [e], "transitions": [{o: f"{folha} == {m}"} for m, o in estados.items() if m != n]}
+            for n, e in estados.items()}},
         f"controller.animation.{NOME}": {"initial_state": "aberto", "states": {
             "aberto": {"animations": ["abre"], "transitions": [{"fechando": f"{fecha} == 1"}]},
             "fechando": {"animations": ["fecha"], "transitions": [{"aberto": f"{fecha} == 0"}]}}}}})
@@ -338,8 +412,9 @@ def entidade():
     grava(RP / "entity" / f"{NOME}.entity.json", {"format_version": "1.10.0", "minecraft:client_entity": {"description": {
         "identifier": f"fendas:{NOME}", "materials": {"default": "entity_alphatest", "luz": "entity_emissive_alpha"},
         "textures": {"default": TEX, "luz": f"{TEX}_luz"}, "geometry": {"default": f"geometry.fendas.{NOME}"},
-        "animations": {**{k: f"animation.fendas.{NOME}.{k}" for k in ("abre", "fecha", "boia")}, "estado": f"controller.animation.{NOME}"},
-        "scripts": {"animate": ["boia", "estado"], "scale": f"query.property('fendas:tam') * {ESCALA}"},
+        "animations": {**{k.rsplit(".", 1)[1]: k for k in animacoes()}, "estado": f"controller.animation.{NOME}",
+                       "folhas": f"controller.animation.{NOME}_folha"},
+        "scripts": {"animate": ["boia", "estado", "folhas"], "scale": f"query.property('fendas:tam') * {ESCALA}"},
         "render_controllers": [f"controller.render.{NOME}", f"controller.render.{NOME}_luz"]}}})
 
 
@@ -377,7 +452,7 @@ def icone_do_modelo(ossos, lado=32):
     z = np.full((tela, tela), 1e9)
     tex = np.array(atlas)
     for b in ossos:
-        if b["name"] in ("lua_1", "lua_2", "lua_3"):
+        if b["name"] in ("lua_1", "lua_2", "lua_3") or b["name"].startswith(("pag_", "vira")):
             continue
         M, t = T(b["name"])
         for c in b["cubes"]:

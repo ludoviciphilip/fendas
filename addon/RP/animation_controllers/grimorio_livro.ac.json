@@ -1,6 +1,106 @@
 {
  "format_version": "1.10.0",
  "animation_controllers": {
+  "controller.animation.grimorio_livro_folha": {
+   "initial_state": "parado",
+   "states": {
+    "parado": {
+     "animations": [
+      "parado"
+     ],
+     "transitions": [
+      {
+       "folha_frente_a": "query.property('fendas:folha') == 1"
+      },
+      {
+       "folha_frente_b": "query.property('fendas:folha') == 2"
+      },
+      {
+       "folha_tras_a": "query.property('fendas:folha') == 3"
+      },
+      {
+       "folha_tras_b": "query.property('fendas:folha') == 4"
+      }
+     ]
+    },
+    "folha_frente_a": {
+     "animations": [
+      "folha_frente_a"
+     ],
+     "transitions": [
+      {
+       "parado": "query.property('fendas:folha') == 0"
+      },
+      {
+       "folha_frente_b": "query.property('fendas:folha') == 2"
+      },
+      {
+       "folha_tras_a": "query.property('fendas:folha') == 3"
+      },
+      {
+       "folha_tras_b": "query.property('fendas:folha') == 4"
+      }
+     ]
+    },
+    "folha_frente_b": {
+     "animations": [
+      "folha_frente_b"
+     ],
+     "transitions": [
+      {
+       "parado": "query.property('fendas:folha') == 0"
+      },
+      {
+       "folha_frente_a": "query.property('fendas:folha') == 1"
+      },
+      {
+       "folha_tras_a": "query.property('fendas:folha') == 3"
+      },
+      {
+       "folha_tras_b": "query.property('fendas:folha') == 4"
+      }
+     ]
+    },
+    "folha_tras_a": {
+     "animations": [
+      "folha_tras_a"
+     ],
+     "transitions": [
+      {
+       "parado": "query.property('fendas:folha') == 0"
+      },
+      {
+       "folha_frente_a": "query.property('fendas:folha') == 1"
+      },
+      {
+       "folha_frente_b": "query.property('fendas:folha') == 2"
+      },
+      {
+       "folha_tras_b": "query.property('fendas:folha') == 4"
+      }
+     ]
+    },
+    "folha_tras_b": {
+     "animations": [
+      "folha_tras_b"
+     ],
+     "transitions": [
+      {
+       "parado": "query.property('fendas:folha') == 0"
+      },
+      {
+       "folha_frente_a": "query.property('fendas:folha') == 1"
+      },
+      {
+       "folha_frente_b": "query.property('fendas:folha') == 2"
+      },
+      {
+       "folha_tras_a": "query.property('fendas:folha') == 3"
+      }
+     ]
+    }
+   }
+  },
   "controller.animation.grimorio_livro": {
    "initial_state": "aberto",
    "states": {

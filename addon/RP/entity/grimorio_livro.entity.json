@@ -18,12 +18,19 @@
     "abre": "animation.fendas.grimorio_livro.abre",
     "fecha": "animation.fendas.grimorio_livro.fecha",
     "boia": "animation.fendas.grimorio_livro.boia",
-    "estado": "controller.animation.grimorio_livro"
+    "parado": "animation.fendas.grimorio_livro.parado",
+    "folha_frente_a": "animation.fendas.grimorio_livro.folha_frente_a",
+    "folha_frente_b": "animation.fendas.grimorio_livro.folha_frente_b",
+    "folha_tras_a": "animation.fendas.grimorio_livro.folha_tras_a",
+    "folha_tras_b": "animation.fendas.grimorio_livro.folha_tras_b",
+    "estado": "controller.animation.grimorio_livro",
+    "folhas": "controller.animation.grimorio_livro_folha"
    },
    "scripts": {
     "animate": [
      "boia",
-     "estado"
+     "estado",
+     "folhas"
     ],
     "scale": "query.property('fendas:tam') * 0.48"
    },

@@ -153,6 +153,8 @@ interface Livro {
   p: Player;
   e: Entity;
   dim: string;
+  /** alterna a cada folha virada: duas no mesmo sentido precisam mudar o número da propriedade */
+  par?: boolean;
 }
 export const abertos = new Map<string, Livro>();
 
@@ -214,11 +216,22 @@ export function tiraLivro(id: string) {
   } catch {} // chunk descarregado: a entidade não é salva
 }
 
+/** uma folha vira no ar: para a frente ou, `volta`, para trás (o clipe está em scripts/gen_grimorio.py) */
+export function viraFolha(p: Player, volta: boolean) {
+  const l = abertos.get(p.id);
+  if (!l) return;
+  l.par = !l.par;
+  try {
+    l.e.setProperty("fendas:folha", (volta ? 3 : 1) + (l.par ? 0 : 1));
+  } catch {} // chunk descarregado
+}
+
 /** fecha as capas e some; um livro novo aberto no meio disso não é tocado */
 export function fechaLivro(p: Player) {
   const l = abertos.get(p.id);
   if (!l) return;
   try {
+    l.e.setProperty("fendas:folha", 0);
     l.e.setProperty("fendas:fecha", 1);
     sound(p.dimension, "item.book.put", l.e.location, 1, 1);
   } catch {}
@@ -251,6 +264,15 @@ system.runInterval(() => {
   if (abertos.size) acompanha();
 }, 1);
 world.afterEvents.playerLeave.subscribe((ev) => tiraLivro(ev.playerId));
+// scripts recarregados com um livro no ar: ninguém mais o conhece, e ele ficaria solto
+world.afterEvents.worldLoad.subscribe(() =>
+  system.run(() => {
+    for (const d of ["overworld", "nether", "the_end"])
+      try {
+        for (const e of world.getDimension(d).getEntities({ type: LIVRO })) if (![...abertos.values()].some((l) => l.e.id === e.id)) e.remove();
+      } catch {}
+  }),
+);
 world.afterEvents.entityDie.subscribe((ev) => {
   if (ev.deadEntity?.typeId === "minecraft:player") tiraLivro(ev.deadEntity.id);
 });
