@@ -13,7 +13,8 @@ import { add, distXZ, golpeAgora, hashStr, health, living, log, msg, mul, now, r
 import { premioDoChefe } from "../magia/supremas";
 import { spawnMob } from "../realm/mobs";
 import { Elemento, LABORATORIO, Marco } from "../world/laboratorio_dados";
-import { COR, Corpo, EL, EST, GOLPES, NOME_EL, REPERTORIO, anota, clareia, em, mostra, passaRastros, solo, toca, vira } from "./experimento_golpes";
+import { COR, Corpo, EL, EST, GOLPES, MAX_EFEITOS, NOME_EL, REPERTORIO, Tom, anota, clareia, desenho, em, impacto, limpaAvisos, mostra, passaRastros, semRastros, solo, toca, tomDe, vira } from "./experimento_golpes";
+import { Desenhos } from "./chefe_vfx";
 import { poe, rumo } from "./irmas_golpes";
 import { Porta, abreNevoa, registraForma, vigiaArena } from "./nevoa";
 
@@ -125,6 +126,8 @@ export interface Luta extends Corpo {
   /** vida que a casca de gelo ainda aguenta */
   casca: number;
   cascaEm: number;
+  /** o desenho da casca em volta dele */
+  cascaArte?: Entity;
   cristalEm: Record<string, number>;
   cristalGeral: number;
   participantes: Set<string>;
@@ -187,6 +190,8 @@ function define(L: Luta, el: number) {
 function racha(L: Luta, n: number) {
   L.racha = n;
   L.e.setProperty("fendas:racha", n);
+  impacto(L, n > 1 ? "misto" : tomDe(L), up(L.e.location, 2), 3);
+  if (n > 1) desenho(L, "ex_misto_onda", up(L.e.location, 0.1), { tam: 2 });
   anota("racha", n);
   sound(dimDe(L), "random.glass", L.e.location, 2, 0.6);
   poe(L.e, "fendas:shards", up(L.e.location, 2), { color: [0.75, 0.9, 0.95, 1], count: 24, speed: 4, size: 0.14 });
@@ -221,6 +226,8 @@ export function comeca(s: Sitio, dimensao = "overworld"): string | Luta {
     fila: [],
     rastros: [],
     zonas: [],
+    arte: new Desenhos(MAX_EFEITOS, 14),
+    avisos: [],
     batido: new Map(),
     gente,
     grupo,
@@ -275,6 +282,8 @@ function acaba(L: Luta, venceu: boolean) {
   L.fila = [];
   L.rastros = [];
   L.zonas = [];
+  L.avisos = [];
+  L.arte.limpa();
   abreNevoa(L.id, venceu ? "vitória" : "luta desfeita");
   if (L.e.isValid) {
     if (!venceu) poe(L.e, "fendas:smoke", up(L.e.location, 1.2), { color: [0.4, 0.55, 0.55, 0.8], count: 20, radius: 1, size: 0.8, speed: 0.6 });
@@ -311,7 +320,9 @@ function para(L: Luta) {
   L.caiu = now();
   L.troca = undefined;
   L.casca = 0;
-  L.rastros = [];
+  semRastros(L);
+  L.arte.limpa();
+  impacto(L, "misto", up(L.e.location, 1.6), 2);
   anota("para");
   mostra(L, EST.para);
   // o que havia dentro se apaga
@@ -330,6 +341,7 @@ function corta(L: Luta) {
   L.golpe = undefined;
   L.ocupadaAte = 0;
   L.zonas = [];
+  limpaAvisos(L);
   L.fila = L.fila.filter((s) => s.vez === -1);
 }
 /** pose longa: cansado, travado, rugindo */
@@ -370,18 +382,22 @@ function cobre(L: Luta) {
   sound(dimDe(L), "block.amethyst_block.place", L.e.location, 2, 0.5);
   L.ocupadaAte = L.livreEm = now() + 40;
   for (let t = 2; t < 30; t += 5) em(L, t, () => poe(L.e, "fendas:converge", up(L.e.location, 1.4), { color: COR[2], count: 12, radius: 2 }));
+  desenho(L, "ex_gelo_clarao", up(L.e.location, 2), { tam: 2.6 });
   em(L, 30, () => {
     const h = health(L.e)!;
     L.casca = h.effectiveMax * REGRAS.cascaVida;
     L.cascaAte = now() + REGRAS.cascaDura;
     anota("casca", L.casca);
     sound(dimDe(L), "random.glass", L.e.location, 1, 0.5);
+    L.cascaArte = L.arte.segue(desenho(L, "ex_casca", L.e.location, { ticks: REGRAS.cascaDura, aviso: true }), () => (L.casca ? { pos: L.e.location } : undefined));
   });
 }
 function quebraCasca(L: Luta) {
   L.casca = 0;
   L.cascaEm = now() + REGRAS.cascaVolta;
   anota("casca:quebrada");
+  L.arte.apaga(L.cascaArte);
+  impacto(L, "gelo", up(L.e.location, 1.4), 3);
   sound(dimDe(L), "random.glass", L.e.location, 2, 1.2);
   poe(L.e, "fendas:shards", up(L.e.location, 1.4), { color: COR[2], count: 30, radius: 0.8, speed: 5, size: 0.18 });
   ocupa(L, EST.cansado, 50, true);
@@ -469,6 +485,7 @@ function conduzTroca(L: Luta) {
     return;
   }
   if (t % 10 === 0) sound(dimDe(L), "random.drink", L.e.location, 1.5, 0.5);
+  if (t % 8 === 0) L.arte.fio(dimDe(L), `ex_${NOME_EL[T.para] as Tom}_fio`, up(poca, 0.4), up(L.e.location, 1.4), 9, 2);
   for (let f = 0.2; f < 1; f += 0.3) poe(L.e, "fendas:mote", up(add(poca, mul({ x: L.e.location.x - poca.x, y: 0, z: L.e.location.z - poca.z }, f)), 0.6), { color: COR[T.para], count: 1, size: 0.2, life: 0.2, speed: 0.2 });
   if (t < T.ate) return;
   L.troca = undefined;
@@ -478,6 +495,8 @@ function conduzTroca(L: Luta) {
   mostra(L, EST.idle);
   L.livreEm = t + 30;
   sound(dimDe(L), "respawn_anchor.charge", L.e.location, 2, 1);
+  impacto(L, NOME_EL[T.para] as Tom, up(L.e.location, 1.8), 3);
+  desenho(L, `ex_${NOME_EL[T.para]}_onda`, up(L.e.location, 0.1), { tam: 1.2 });
   poe(L.e, "fendas:burst", up(L.e.location, 1.8), { color: COR[T.para], count: 30, speed: 5, size: 0.2 });
 }
 function estraga(L: Luta) {
@@ -489,6 +508,7 @@ function estraga(L: Luta) {
   L.trocaEm = now() + REGRAS.depoisDeEstragar;
   L.trocaNaVida = L.vida - health(L.e)!.effectiveMax * REGRAS.trocaVida;
   sound(dimDe(L), "random.fizz", L.e.location, 2, 0.6);
+  impacto(L, "misto", up(L.e.location, 1.4), 2);
   poe(L.e, "fendas:smoke", up(L.e.location, 1.2), { color: [0.8, 0.8, 0.85, 0.8], count: 20, radius: 1, size: 0.7, speed: 1.2 });
 }
 
@@ -508,6 +528,8 @@ function cristais(L: Luta) {
     anota("cristal:" + el);
     sound(dimDe(L), "random.glass", q, 2, 0.8);
     sound(dimDe(L), "item.trident.thunder", q, 0.8, 1);
+    L.arte.fio(dimDe(L), `ex_${el}_fio`, up(q, 1), up(L.e.location, 1.6), 12, 2.4);
+    impacto(L, el, up(L.e.location, 1.6), 3);
     poe(L.e, "fendas:burst", up(q, 1), { color: COR[EL[el]], count: 30, speed: 6, size: 0.2 });
     const h = health(L.e)!;
     h.setCurrentValue((L.vida = Math.max(Math.min(L.vida, piso(L, h.effectiveMax)), L.vida - h.effectiveMax * REGRAS.cristal)));
@@ -531,7 +553,7 @@ function fases(L: Luta, max: number) {
   } else if (L.racha === 1 && f <= REGRAS.finalEm + 0.001) {
     racha(L, 2);
     L.troca = undefined;
-    L.rastros = [];
+    semRastros(L);
     define(L, EL.misto);
     L.intocavelAte = now() + 30;
     ocupa(L, EST.luta, 30);
@@ -652,6 +674,7 @@ function passo(L: Luta) {
     if (t % 20 === 0 && L.vida > h.effectiveMax * REGRAS.gastaAte) h.setCurrentValue((L.vida = Math.max(h.effectiveMax * REGRAS.gastaAte, L.vida - h.effectiveMax * REGRAS.gasta)));
     if (t % 5 === 0) poe(L.e, "fendas:burst", up(L.e.location, 1.9), { color: COR[1 + ((t / 5) % 3 | 0)], count: 6, speed: 4, size: 0.14 });
   } else if (t % 6 === 0) poe(L.e, "fendas:mote", up(L.e.location, 2), { color: COR[L.elemento], count: 4, size: 0.2, life: 0.4, speed: 0.6 });
+  if (!L.casca && L.cascaArte) (L.arte.apaga(L.cascaArte), (L.cascaArte = undefined));
   if (L.casca && t >= L.cascaAte) {
     L.casca = 0;
     anota("casca:derrete");

@@ -7,6 +7,8 @@ import { Entity, Player, Vector3 } from "@minecraft/server";
 import { chao } from "../classes/golpe_util";
 import { getRT } from "../combat/state";
 import { RGBA, add, dealDamage, distXZ, living, mul, now, sound, sub, up } from "../core/util";
+import { Vfx } from "../core/vfx";
+import { Arte, Desenhos } from "./chefe_vfx";
 import { LABORATORIO } from "../world/laboratorio_dados";
 import { ALCANCE, IMPACTO, PONTAS, QUEDA_DO_JATO, SAI_DO_CHAO, pontaEm, type Clipe } from "./experimento_pontas";
 import { guinada, poe, rumo } from "./irmas_golpes";
@@ -41,6 +43,8 @@ export interface Rastro {
   raio: number;
   nasce: number;
   ate: number;
+  /** as manchas no chão: saem quando o rastro sai */
+  desenho?: Entity[];
 }
 export interface Zona {
   /** quando cai */
@@ -63,7 +67,12 @@ export interface Corpo {
   gente: Player[];
   /** brecha depois de golpe grande: sofre 25% a mais */
   abertaAte: number;
+  arte: Desenhos;
+  /** os desenhos do golpe em curso: saem se ele for cortado */
+  avisos: Entity[];
 }
+/** desenhos vivos na luta, avisos e chão aceso incluídos; o enfeite para 14 antes */
+export const MAX_EFEITOS = 44;
 
 /** o que aconteceu, para o teste: [o que, tick, valor] */
 export const registro: [string, number, number?][] = [];
@@ -117,6 +126,30 @@ export function clareia(C: Corpo, p: Vector3, folga = 1.6): Vector3 {
   return solo(C, { x, y: C.chao, z });
 }
 
+// ------------------------------------------------------------------ desenhos (efeitos ex_, na cor de cada elemento)
+export type Tom = "fogo" | "gelo" | "raio" | "misto";
+export const tomDe = (C: Corpo): Tom => (["fogo", "fogo", "gelo", "raio", "misto"] as const)[C.e.getProperty("fendas:elemento") as number] ?? "misto";
+/** golpe que fere com magia -> a cor do impacto; os físicos (pisada, mangueiras) não entram */
+const TOM_DE: Record<string, Tom> = { jato: "fogo", avanco: "fogo", lascas: "gelo", espinhos: "gelo", cadeia: "raio", elo: "raio", marcas: "raio", investida: "raio" };
+export function desenho(C: Corpo, qual: string, pos: Vector3, o: Arte = {}): Entity | undefined {
+  return C.arte.poe(C.e.dimension, qual as Vfx, pos, { dir: C.dir, ...o });
+}
+const clarao = (C: Corpo, tom: Tom, pos: Vector3, tam = 1) => desenho(C, `ex_${tom}_clarao`, pos, { tam });
+export const impacto = (C: Corpo, tom: Tom, pos: Vector3, tam = 1) => desenho(C, `ex_${tom}_impacto`, pos, { tam });
+const marcado = (C: Corpo, e: Entity | undefined) => (e && C.avisos.push(e), e);
+export function limpaAvisos(C: Corpo) {
+  for (const e of C.avisos) C.arte.apaga(e);
+  C.avisos = [];
+}
+const apagaRastro = (C: Corpo, R: Rastro) => R.desenho?.forEach((e) => C.arte.apaga(e));
+export function semRastros(C: Corpo) {
+  for (const R of C.rastros) apagaRastro(C, R);
+  C.rastros = [];
+}
+const noPisoDe = (C: Corpo, p: Vector3): Vector3 => ({ x: p.x, y: C.chao, z: p.z });
+const aro = (C: Corpo, tom: Tom, pos: Vector3, raio: number, ticks: number) => marcado(C, C.arte.aro(C.e.dimension, `ex_${tom}`, pos, raio, ticks));
+const faixa = (C: Corpo, tom: Tom, o: Vector3, d: Vector3, de: number, ate: number, meia: number, ticks: number) => marcado(C, C.arte.faixa(C.e.dimension, `ex_${tom}`, noPisoDe(C, o), d, de, ate, meia, ticks));
+
 // ------------------------------------------------------------------ dano
 const esquivando = (p: Player) => now() < getRT(p).dodgeUntil;
 const nivel = (C: Corpo, p: Vector3) => Math.abs(p.y - C.chao) < 2.2;
@@ -128,6 +161,8 @@ export function acerta(C: Corpo, p: Player, dano: number, oque: string): boolean
   C.batido.set(p.id, now() + 10);
   anota("acerto:" + oque, dano);
   poe(C.e, "fendas:burst", up(p.location, 1), { color: [0.8, 0.8, 0.8, 1], count: 6, speed: 3, size: 0.09 });
+  const tom = oque === "salto" ? tomDe(C) : TOM_DE[oque];
+  if (tom) impacto(C, tom, up(p.location, 1), 0.8);
   return true;
 }
 /** atrás de uma cobertura baixa, o que vem reto não chega */
@@ -170,7 +205,9 @@ function risco(C: Corpo, o: Vector3, d: Vector3, de: number, ate: number, cor: R
 export function deixa(C: Corpo, R: Rastro) {
   const teto = C.gente.length <= 1 ? 1 : 3;
   C.rastros.push(R);
-  while (C.rastros.length > teto) C.rastros.shift();
+  while (C.rastros.length > teto) apagaRastro(C, C.rastros.shift()!);
+  // a mancha no chão tem o raio que fere
+  if (C.rastros.includes(R)) R.desenho = R.pontos.map((q) => desenho(C, `ex_chao_${R.tipo}`, up(q, 0.04), { tam: R.raio, ticks: R.ate - now(), aviso: true })!).filter((e) => !!e);
   anota("efeito:" + R.tipo, C.rastros.length);
 }
 const dura = (C: Corpo) => (C.gente.length <= 1 ? 80 : 130);
@@ -178,9 +215,11 @@ const dura = (C: Corpo) => (C.gente.length <= 1 ? 80 : 130);
 export function passaRastros(C: Corpo) {
   const t = now();
   C.zonas = C.zonas.filter((z) => z.ate > t);
-  if (C.gente.length <= 1 && C.rastros.length > 1) C.rastros.splice(0, C.rastros.length - 1);
+  if (C.gente.length <= 1 && C.rastros.length > 1) for (const R of C.rastros.splice(0, C.rastros.length - 1)) apagaRastro(C, R);
+  for (const R of C.rastros) if (R.ate <= t) apagaRastro(C, R);
   C.rastros = C.rastros.filter((R) => R.ate > t);
   for (const R of C.rastros) {
+    if (t % 16 === 0 && R.tipo === "fogo") for (const q of R.pontos) desenho(C, "ex_labareda", q, { tam: R.raio * 0.7 });
     if (t % 6 === 0)
       for (const q of R.pontos) {
         if (R.tipo === "fogo") poe(C.e, "fendas:embers", up(q, 0.2), { color: COR[1], count: 3, radius: R.raio * 0.7, size: 0.14 });
@@ -224,6 +263,18 @@ function corrida(C: Corpo, alvo: Player, aviso: number, vel: number, passos: num
   const alcance = vel * passos;
   C.zonas.push({ ate: now() + aviso + passos, oque, dentro: (p) => { const [r, l] = naLinha(origem, C.dir, p); return r > -1 && r <= alcance + 1.4 && l <= 1.4; } });
   anota("aviso:" + oque);
+  const tom = TOM_DE[oque];
+  clarao(C, tom, up(origem, 2), 2);
+  /** até onde a corrida vai antes da parede */
+  const fim = () => {
+    let r = 0;
+    while (r < alcance - 0.01 && distXZ(clareia(C, add(origem, mul(C.dir, r + vel))), add(origem, mul(C.dir, r + vel))) < 0.5) r += vel;
+    return r + 1.5;
+  };
+  // a faixa acompanha a mira até ela travar; meia largura 1,5, a do acerto
+  const trilho = faixa(C, tom, origem, C.dir, -1, fim(), 1.5, aviso + passos);
+  for (let t = 1; t <= aviso - 2; t++) em(C, t, () => C.arte.moveFaixa(trilho, noPisoDe(C, origem), C.dir, -1, fim(), 1.5));
+  em(C, aviso - 1, () => C.arte.moveFaixa(trilho, noPisoDe(C, origem), d, -1, fim(), 1.5));
   for (let t = 1; t < aviso; t += 4) em(C, t, () => { risco(C, C.e.location, C.dir, 1, alcance, cor, 1.6); poe(C.e, "fendas:smoke", up(C.e.location, 0.2), { color: [cor[0], cor[1], cor[2], 0.5], count: 3, radius: 0.8, size: 0.5, speed: 0.6 }); });
   em(C, aviso - 4, () => mostra(C, EST.corre));
   const ja = new Set<string>();
@@ -237,6 +288,8 @@ function corrida(C: Corpo, alvo: Player, aviso: number, vel: number, passos: num
       const q = clareia(C, add(antes, mul(d, vel)));
       if (distXZ(q, antes) < vel * 0.4) return void (parou = true);
       C.e.teleport(q);
+      if (k % 2 === 0) desenho(C, `ex_${tom}_rastro`, up(antes, 1.2), { tam: 2.6 });
+      if (k % 4 === 1) desenho(C, tom === "fogo" ? "ex_labareda" : `ex_${tom}_clarao`, up(antes, 0.2), { tam: 1.6 });
       if (rastro && k % 4 === 0) marcas.push(solo(C, antes));
       for (const p of C.gente) if (!ja.has(p.id) && nivel(C, p.location) && distXZ(p.location, q) <= 1.5 && acerta(C, p, dano, oque)) ja.add(p.id);
     });
@@ -309,6 +362,15 @@ export const GOLPES: Record<string, Golpe> = {
         return r > 0.3 && r <= 8 && l <= 0.7 + r * 0.22 && !coberto(C, C.e.location, p);
       };
       zona(C, 24, "jato", noJato);
+      // o leque no chão é a conta do golpe (meia largura 0,7 + 0,22 por bloco, até 8) e acompanha a mira
+      const cone = marcado(C, desenho(C, "ex_cone_jato", up(noPisoDe(C, C.e.location), 0.06), { ticks: 53, aviso: true }));
+      C.arte.segue(cone, () => ({ pos: up(noPisoDe(C, C.e.location), 0.06), dir: C.dir }));
+      clarao(C, "fogo", ponta(C, "jorra"), 1.6);
+      for (let t = 24; t <= 52; t += 4)
+        em(C, t, () => {
+          desenho(C, "ex_jato", ponta(C, "jorra"), { tam: 1.1 });
+          if (t % 8 === 0) for (const r of [2.5, 4, 5.5, 7]) desenho(C, "ex_labareda", solo(C, add(C.e.location, mul(C.dir, r))), { tam: 0.6 + r * 0.13 });
+        });
       for (let t = 2; t < 24; t += 4) em(C, t, () => { poe(C.e, "fendas:embers", ponta(C, "jorra"), { color: COR[1], count: 6, radius: 0.4, size: 0.16 }); for (const a of [-13, 0, 13]) risco(C, C.e.location, gira(C.dir, a), 2, 8, COR[1], 2); });
       em(C, 14, () => mostra(C, EST.jorra));
       const ja = new Set<string>();
@@ -343,6 +405,9 @@ export const GOLPES: Record<string, Golpe> = {
       const destino = clareia(C, alvo.location);
       const RAIO = 3.2;
       zona(C, 30, "salto", (p) => distXZ(p, destino) <= RAIO);
+      const tom = tomDe(C);
+      aro(C, tom, destino, RAIO, 30);
+      clarao(C, tom, up(C.e.location, 1.8), 2);
       for (let t = 1; t < 30; t += 4) em(C, t, () => marca(C, destino, RAIO, C.estado === EST.salto ? [1, 0.7, 0.3, 1] : [0.8, 0.6, 0.4, 0.9], 12));
       const INICIO = 30 - IMPACTO.salto;
       let de = { ...C.e.location };
@@ -350,11 +415,14 @@ export const GOLPES: Record<string, Golpe> = {
       em(C, INICIO, () => (toca(C, EST.salto), vira(C, destino), (de = { ...C.e.location }), (pouso = clareia(C, sub(destino, mul(C.dir, PONTAS.salto[0]))))));
       for (let t = SAI_DO_CHAO + 1; t <= IMPACTO.salto; t++)
         em(C, INICIO + t, () => {
+          if (t % 3 === 0) desenho(C, `ex_${tom}_rastro`, up(C.e.location, 0.8), { tam: 2.4 });
           const f = (t - SAI_DO_CHAO) / (IMPACTO.salto - SAI_DO_CHAO);
           C.e.teleport(f >= 1 ? pouso : { x: de.x + (pouso.x - de.x) * f, y: pouso.y + Math.sin(f * Math.PI) * 3, z: de.z + (pouso.z - de.z) * f });
         });
       em(C, 30, () => {
         sound(C.e.dimension, "random.explode", destino, 1, 0.7);
+        desenho(C, `ex_${tom}_onda`, up(destino, 0.1), { tam: RAIO / 4 });
+        impacto(C, tom, up(destino, 0.8), 2.4);
         for (let i = 0; i < 14; i++) {
           const a = (i / 14) * Math.PI * 2;
           poe(C.e, "fendas:burst", up(solo(C, { x: destino.x + Math.cos(a) * RAIO * 0.8, y: 0, z: destino.z + Math.sin(a) * RAIO * 0.8 }), 0.4), { color: COR[C.e.getProperty("fendas:elemento") as number] ?? COR[1], count: 6, speed: 3, size: 0.15 });
@@ -379,11 +447,25 @@ export const GOLPES: Record<string, Golpe> = {
       const LEQUE = [-50, -25, 0, 25, 50];
       const noLeque = (p: Vector3) => !coberto(C, C.e.location, p) && LEQUE.some((a) => { const [r, l] = naLinha(C.e.location, gira(C.dir, a), p); return r > 0.6 && r <= 12 && l <= 0.55; });
       zona(C, 28, "lascas", noLeque);
+      /** até onde a lasca vai antes de bater numa cobertura */
+      const vao = (d: Vector3) => {
+        let r = 0.6;
+        while (r < 12 && !coberto(C, C.e.location, add(C.e.location, mul(d, r + 0.4)))) r += 0.4;
+        return Math.min(12, r);
+      };
+      clarao(C, "gelo", ponta(C, "solta"), 1.4);
+      const faixas = LEQUE.map((a) => faixa(C, "gelo", C.e.location, gira(C.dir, a), 0.6, vao(gira(C.dir, a)), 0.55, 29));
+      for (let t = 1; t <= 19; t++) em(C, t, () => faixas.forEach((f, i) => C.arte.moveFaixa(f, noPisoDe(C, C.e.location), gira(C.dir, LEQUE[i]), 0.6, vao(gira(C.dir, LEQUE[i])), 0.55)));
       for (let t = 2; t < 28; t += 5) em(C, t, () => { poe(C.e, "fendas:converge", ponta(C, "solta"), { color: COR[2], count: 8, radius: 1 }); for (const a of LEQUE) risco(C, C.e.location, gira(C.dir, a), 2, 12, COR[2], 2.4); });
       em(C, 28 - IMPACTO.solta, () => toca(C, EST.solta));
       em(C, 28, () => {
         const de = ponta(C, "solta");
         sound(C.e.dimension, "random.glass", de, 1.5, 1.4);
+        clarao(C, "gelo", de, 2.2);
+        for (const a of LEQUE) {
+          const d = gira(C.dir, a);
+          C.arte.voa(C.e.dimension, "ex_lasca", de, up(noPisoDe(C, add(C.e.location, mul(d, vao(d)))), 0.9), 5);
+        }
         poe(C.e, "fendas:burst", de, { color: COR[2], count: 10, speed: 4, size: 0.14 });
         for (const a of LEQUE) for (let r = 2; r <= 12; r += 2) poe(C.e, "fendas:shards", up(solo(C, add(C.e.location, mul(gira(C.dir, a), r))), Math.max(0.6, PONTAS.solta[1] - r * 0.12)), { color: COR[2], count: 3, speed: 2, size: 0.14 });
         for (const p of C.gente)
@@ -403,6 +485,10 @@ export const GOLPES: Record<string, Golpe> = {
       mostra(C, EST.idle);
       sound(C.e.dimension, "block.powder_snow.step", C.e.location, 2, 0.5);
       zona(C, 28, "espinhos", (p) => { const [r, l] = naLinha(C.e.location, C.dir, p); return r > 0.6 && r <= 13 && l <= 1.1; });
+      // os espinhos brotam de 1,5 a 12,7 e pegam 1,3 em volta: a faixa cobre isso
+      const chao_ = faixa(C, "gelo", C.e.location, C.dir, 0.2, 14, 1.3, 43);
+      for (let t = 1; t <= 19; t++) em(C, t, () => C.arte.moveFaixa(chao_, noPisoDe(C, C.e.location), C.dir, 0.2, 14, 1.3));
+      clarao(C, "gelo", ponta(C, "area"), 1.4);
       for (let t = 2; t < 28; t += 5) em(C, t, () => { poe(C.e, "fendas:converge", ponta(C, "area"), { color: COR[2], count: 6, radius: 1 }); for (const a of [-5, 5]) risco(C, C.e.location, gira(C.dir, a), 1.5, 13, COR[2], 1.6); });
       em(C, 28 - IMPACTO.area, () => toca(C, EST.area));
       const pontos: Vector3[] = [];
@@ -413,6 +499,8 @@ export const GOLPES: Record<string, Golpe> = {
           const q = solo(C, add(C.e.location, mul(C.dir, r)));
           if (k % 2 === 0 && r > 3) pontos.push(q);
           sound(C.e.dimension, "random.glass", q, 0.5, 0.8 + k * 0.08);
+          desenho(C, "ex_espinho", q, { tam: 1.3 });
+          if (k % 2 === 0) clarao(C, "gelo", up(q, 1), 1.2);
           for (const h of [0.2, 0.9, 1.6]) poe(C.e, "fendas:shards", up(q, h), { color: COR[2], count: 4, speed: 1.5, size: 0.17 });
           for (const p of C.gente) if (!ja.has(p.id) && nivel(C, p.location) && distXZ(p.location, q) <= 1.3 && acerta(C, p, DANO.espinhos, "espinhos")) ja.add(p.id);
         });
@@ -434,6 +522,11 @@ export const GOLPES: Record<string, Golpe> = {
       const perto = (p: Vector3) => Math.hypot(p.x - para.x, p.y + 0.9 - para.y, p.z - para.z) <= 1.7;
       C.zonas.push({ ate: now() + 26, oque: "cadeia", dentro: perto });
       anota("aviso:cadeia");
+      // o aro (1,7) fica na altura dos pés de quem está na mira, e para quando ela trava
+      const pes = () => ({ x: para.x, y: para.y - 0.84, z: para.z });
+      const alvoNoChao = marcado(C, desenho(C, "ex_raio_aviso", pes(), { tam: 1.7, ticks: 26, aviso: true }));
+      C.arte.segue(alvoNoChao, () => ({ pos: pes() }));
+      clarao(C, "raio", ponta(C, "solta"), 1.2);
       for (let t = 1; t < 26; t += 2)
         em(C, t, () => {
           if (t <= 16 && living(alvo)) (para = up(alvo.location, 0.9)), vira(C, alvo.location);
@@ -441,11 +534,18 @@ export const GOLPES: Record<string, Golpe> = {
           for (let f = 0.15; f < 1; f += 0.2) poe(C.e, "fendas:mote", add(de, mul(sub(para, de), f)), { color: COR[3], count: 1, size: 0.09, life: 0.12, speed: 0.3 });
           if (t > 16) marca(C, para, 1.6, COR[3]);
           // o elo aparece entre quem está junto demais
-          for (const a of C.gente) for (const b of C.gente) if (a.id < b.id && distXZ(a.location, b.location) <= 4) poe(C.e, "fendas:mote", up(mul(add(a.location, b.location), 0.5), 1), { color: COR[3], count: 2, size: 0.1, life: 0.15, speed: 0.6 });
+          for (const a of C.gente) for (const b of C.gente) if (a.id < b.id && distXZ(a.location, b.location) <= 4) {
+            poe(C.e, "fendas:mote", up(mul(add(a.location, b.location), 0.5), 1), { color: COR[3], count: 2, size: 0.1, life: 0.15, speed: 0.6 });
+            // o fio no chão mostra por onde a descarga pula
+            if (t % 6 === 1) marcado(C, C.arte.fio(C.e.dimension, "ex_raio_fio", up(a.location, 0.15), up(b.location, 0.15), 6, 0.8, true));
+          }
         });
       em(C, 26 - IMPACTO.solta, () => toca(C, EST.solta));
       em(C, 26, () => {
         sound(C.e.dimension, "item.trident.thunder", para, 0.8, 1.6);
+        clarao(C, "raio", ponta(C, "solta"), 2.2);
+        C.arte.fio(C.e.dimension, "ex_raio_fio", ponta(C, "solta"), para, 8, 1.6);
+        impacto(C, "raio", para, 2);
         poe(C.e, "fendas:burst", para, { color: COR[3], count: 16, speed: 5, size: 0.14 });
         const fila = C.gente.filter((p) => perto(p.location));
         const ja = new Set(fila.map((p) => p.id));
@@ -455,7 +555,7 @@ export const GOLPES: Record<string, Golpe> = {
             if (!ja.has(q.id) && distXZ(q.location, fila[i].location) <= 4) {
               ja.add(q.id);
               fila.push(q);
-              for (let f = 0.1; f < 1; f += 0.15) poe(C.e, "fendas:burst", up(add(fila[i].location, mul(sub(q.location, fila[i].location), f)), 1), { color: COR[3], count: 1, speed: 1, size: 0.11 });
+              C.arte.fio(C.e.dimension, "ex_raio_fio", up(fila[i].location, 1), up(q.location, 1), 8);
               acerta(C, q, DANO.cadeia, "elo");
             }
       });
@@ -479,6 +579,8 @@ export const GOLPES: Record<string, Golpe> = {
         em(C, cai - 23, () => {
           const lugares = C.gente.map((p) => solo(C, clareia(C, p.location, 0.6)));
           zona(C, 23, "marcas", (p) => lugares.some((q) => distXZ(p, q) <= 1.8));
+          for (const q of lugares) aro(C, "raio", q, 1.8, 23);
+          clarao(C, "raio", ponta(C, "area"), 1.4);
           for (const q of lugares) {
             sound(C.e.dimension, "note.pling", q, 1.5, 0.8 + k * 0.3);
             for (let t = 0; t < 22; t += 4) em(C, t + 1, () => marca(C, q, 1.8, COR[3], 6));
@@ -486,6 +588,8 @@ export const GOLPES: Record<string, Golpe> = {
           em(C, 23, () => {
             for (const q of lugares) {
               sound(C.e.dimension, "item.trident.thunder", q, 0.6, 1.8);
+              desenho(C, "relampago", q);
+              impacto(C, "raio", up(q, 0.4), 1.4);
               for (const h of [0.3, 1.5, 3, 4.5]) poe(C.e, "fendas:burst", up(q, h), { color: COR[3], count: 5, speed: 3, size: 0.13 });
             }
             for (const p of C.gente) if (nivel(C, p.location) && lugares.some((q) => distXZ(p.location, q) <= 1.8)) acerta(C, p, DANO.marcas, "marcas");

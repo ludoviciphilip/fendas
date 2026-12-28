@@ -13,7 +13,9 @@ import { camAtual, camOcupada, reapplyCameraMode } from "../core/camera";
 import { RGBA, add, dealDamage, distXZ, fx, health, living, log, mul, now, playersNear, showTitle, sound, sub, up } from "../core/util";
 import { alvoDaVez, esqueceChefe } from "./coop";
 import { antiaereo } from "./antiaereo";
-import { Base, CEU, abre, acerta, alvos, aviso, cancela, conta, ef, em, fecha, guinada, livre, lugar, mira, naLinha, noChao, noLeque, parado, porDistancia, rumo, safou, setAcao, sorteia, trava, umaVez, vira } from "./guardiao";
+import { Vfx } from "../core/vfx";
+import { Desenhos } from "./chefe_vfx";
+import { Base, CEU, abre, acerta, alvos, aviso, cancela, conta, em, fecha, guinada, livre, lugar, mira, naLinha, noChao, noLeque, parado, porDistancia, rumo, safou, setAcao, sorteia, trava, umaVez, vira } from "./guardiao";
 
 const FOLHA: RGBA = [0.45, 0.85, 0.25, 1];
 const SEIVA: RGBA = [0.75, 0.95, 0.3, 1];
@@ -38,9 +40,31 @@ interface Preso {
 }
 export interface Luta extends Base {
   preso?: Preso;
+  arte: Desenhos;
+  avisos: Entity[]; // os desenhos no chão do golpe em curso: saem se ele for cortado
 }
+/** desenhos vivos na luta, avisos incluídos; o enfeite para 8 antes */
+export const MAX_EFEITOS = 28;
 const lutas = new Map<string, Luta>();
-export const devTeste = { lutas, feitos: [] as string[], pausa: false };
+export const devTeste = { lutas, feitos: [] as string[], pausa: false, maxVivos: 0, arte: undefined as Desenhos | undefined };
+
+// ================================ desenhos ================================
+function ef(L: Luta, qual: Vfx, pos: Vector3, dir: Vector3 = CEU, o: { rola?: number; tam?: number; ticks?: number } = {}): Entity | undefined {
+  const m = L.arte.poe(L.e.dimension, qual, pos, { dir, ...o });
+  devTeste.maxVivos = Math.max(devTeste.maxVivos, L.arte.pico);
+  return m;
+}
+function marcado(L: Luta, m: Entity | undefined) {
+  if (m) L.avisos.push(m);
+  devTeste.maxVivos = Math.max(devTeste.maxVivos, L.arte.pico);
+}
+function limpaAvisos(L: Luta) {
+  for (const m of L.avisos) L.arte.apaga(m);
+  L.avisos = [];
+}
+const piso = (e: Entity) => chao(e.dimension, e.location).y;
+/** a boca dele */
+const boca = (e: Entity, d: Vector3, frente = 0.9) => up(add(e.location, mul(d, frente)), 1.5);
 
 // ================================ prender e soltar ================================
 const presoDe = (id: string) => [...lutas.values()].find((L) => L.preso?.id === id);
@@ -143,6 +167,7 @@ function cospe(L: Luta, aberto: boolean) {
   L.golpe = "cospe";
   setAcao(L.e, 15);
   sound(L.e.dimension, "mob.llama.spit", L.e.location, 1, 0.5);
+  ef(L, "dv_esporos", boca(L.e, L.dir, 1.4), L.dir);
   if (aberto) return fecha(L, 8, ENGOLE.brecha, 18);
   em(L, 16, () => {
     L.golpe = undefined;
@@ -195,7 +220,7 @@ function acabou(L: Luta, motivo: Motivo) {
 system.runInterval(() => {
   for (const [id, L] of lutas) {
     if (!L.preso) {
-      if (!L.e.isValid) (L.vez++, lutas.delete(id), esqueceChefe(id));
+      if (!L.e.isValid) (L.vez++, L.arte.limpa(), lutas.delete(id), esqueceChefe(id));
       continue;
     }
     try {
@@ -241,8 +266,17 @@ function puxao(L: Luta, alvo: Player) {
     parado(e, 24);
     vira(L, rumo(e.location, alvo.location));
     sound(e.dimension, "mob.ravager.ambient", e.location, 1, 1.2);
+    ef(L, "dv_clarao", boca(e, L.dir), L.dir, { tam: 1.6 });
   });
   mira(L, alvo, 1, 22, 9);
+  /** até onde o cipó chega antes da parede, de meio em meio bloco como o golpe confere */
+  const alcance = (d: Vector3) => {
+    let k = 2;
+    while (k < 10 && livre(e.dimension, up(e.location, 1.5), up(add(e.location, mul(d, k + 0.5)), 1))) k += 0.5;
+    return k;
+  };
+  // a mira travou no 13
+  em(L, 14, () => marcado(L, L.arte.faixa(e.dimension, "dv", { x: e.location.x, y: piso(e), z: e.location.z }, L.dir, 0, alcance(L.dir), 1.1, 12)));
   for (const t of [14, 18])
     em(L, t, () => {
       for (let k = 2; k <= 10; k += 1.5) fx(e.dimension, "fendas:mote", up(add(e.location, mul(L.dir, k)), 0.3), { color: CASCA, count: 2, speed: 0.4, size: 0.1 });
@@ -253,13 +287,17 @@ function puxao(L: Luta, alvo: Player) {
     conta(L, "solta:puxao");
     sound(e.dimension, "item.trident.throw", e.location, 1, 0.6);
     for (let k = 2; k <= 10; k++) if (livre(e.dimension, up(e.location, 1.2), up(add(e.location, mul(d, k)), 1.2))) fx(e.dimension, "fendas:streak", up(add(e.location, mul(d, k)), 1.1), { color: FOLHA, dir: d, radius: 1.2, size: 0.14, life: 0.3 });
-    ef(e.dimension, "dev_cipo", add(up(e.location, 1.2), mul(d, 4)), d, { tam: 2 });
+    L.arte.fio(e.dimension, "dv_vinha", boca(e, d), up(add(e.location, mul(d, alcance(d))), 1), 9, 1.3);
+    ef(L, "dev_cipo", add(up(e.location, 1.2), mul(d, 4)), d, { tam: 2 });
     for (const p of alvos(e, 11)) {
       const r = naLinha(e.location, d, p.location);
       if (r.frente < 0 || r.frente > 10 || r.lado > 1.1 || Math.abs(p.location.y - e.location.y) > 2.5 || !livre(e.dimension, up(e.location, 1.5), up(p.location, 1))) continue;
       const volta = rumo(p.location, e.location);
       const forca = Math.max(0, Math.min(2.2, (r.frente - 2.5) * 0.3)); // para antes de entrar nele
-      acerta(L, p, DANO.puxao, volta, forca, 0.25, "puxao", FOLHA);
+      acerta(L, p, DANO.puxao, volta, forca, 0.25, "puxao", FOLHA, () => {
+        ef(L, "dv_impacto", up(p.location, 1), d, { tam: 0.8 });
+        L.arte.fio(e.dimension, "dv_vinha", boca(e, d), up(p.location, 1), 6);
+      });
     }
   });
   fecha(L, 30, 28, 3);
@@ -278,7 +316,7 @@ function morde(L: Luta, alvo: Player) {
   em(L, 13, () => {
     const d = trava(L);
     conta(L, "solta:morde");
-    ef(e.dimension, "dev_mordida", up(add(e.location, mul(d, 1.6)), 1.3), d, { rola: 90, tam: 1.2 });
+    ef(L, "dev_mordida", up(add(e.location, mul(d, 1.6)), 1.3), d, { rola: 90, tam: 1.2 });
     sound(e.dimension, "mob.ravager.bite", e.location, 1, 0.8);
     for (const p of noLeque(e, d, 3.6, 0.5, 1)) acerta(L, p, DANO.morde, d, 0.7, 0.3, "morde", SEIVA);
   });
@@ -303,7 +341,7 @@ function chicote(L: Luta, alvo: Player) {
   em(L, 16, () => {
     const d = trava(L);
     conta(L, "solta:chicote");
-    ef(e.dimension, "dev_chicote", up(add(e.location, mul(d, 1.5)), 0.5), d, { tam: 2.4 });
+    ef(L, "dev_chicote", up(add(e.location, mul(d, 1.5)), 0.5), d, { tam: 2.4 });
     sound(e.dimension, "item.trident.riptide_1", e.location, 1, 1.3);
     for (const p of noLeque(e, d, 5.5, -0.2, 1)) if (noChao(e.dimension, p)) acerta(L, p, DANO.chicote, rumo(e.location, p.location), 1, 0.35, "chicote", FOLHA);
   });
@@ -339,6 +377,8 @@ function salto(L: Luta, alvo: Player, t0: number) {
       }
     }
     fx(e.dimension, "fendas:burst", up(de, 0.2), { color: CASCA, count: 16, speed: 2.5, size: 0.12 });
+    // investida: o aro é o raio da queda (2,8)
+    marcado(L, L.arte.aro(e.dimension, "dv", para, 2.8, 17));
   });
   em(L, t0 + 16, () => {
     setAcao(e, 11);
@@ -356,7 +396,7 @@ function salto(L: Luta, alvo: Player, t0: number) {
     });
   em(L, t0 + 27, () => {
     const c = e.location;
-    ef(e.dimension, "dev_onda", up(c, 0.1), CEU, { tam: 1 });
+    ef(L, "dev_onda", up(c, 0.1), CEU, { tam: 0.7 });
     sound(e.dimension, "mob.ravager.step", c, 1, 0.4);
     sound(e.dimension, "random.explode", c, 0.5, 0.9);
     for (const p of alvos(e, 4)) if (distXZ(p.location, c) <= 2.8 && Math.abs(p.location.y - c.y) < 2) acerta(L, p, DANO.bote, rumo(c, p.location), 0.9, 0.35, "bote", SEIVA);
@@ -393,7 +433,7 @@ function engole(L: Luta, alvo: Player) {
     conta(L, "solta:engole");
     const q = lugar(e.dimension, add(e.location, mul(d, 1)), e.location.y);
     if (q && livre(e.dimension, up(e.location, 1.5), up(add(e.location, mul(d, 1.8)), 1.5))) e.teleport({ x: e.location.x + d.x, y: q.y, z: e.location.z + d.z }, { rotation: guinada(d) });
-    ef(e.dimension, "dev_mordida", up(add(e.location, mul(d, 1.6)), 1.3), d, { rola: 90, tam: 1.8 });
+    ef(L, "dev_mordida", up(add(e.location, mul(d, 1.6)), 1.3), d, { rola: 90, tam: 1.8 });
     sound(e.dimension, "mob.ravager.bite", e.location, 1, 0.5);
     const pego = porDistancia(e, noLeque(e, d, 3.6, 0.75, 0.8)).find((p) => !safou(p) && !p.getDynamicProperty(MARCA));
     if (!pego) return;
@@ -410,6 +450,7 @@ function raizes(L: Luta, alvo: Player) {
     parado(e, 40);
     vira(L, rumo(e.location, alvo.location));
     sound(e.dimension, "mob.warden.roar", e.location, 0.7, 1.4);
+    ef(L, "dv_clarao", up(e.location, 2), L.dir, { tam: 2 });
   });
   mira(L, alvo, 1, 9, 1);
   let linhas: Vector3[] = [];
@@ -417,6 +458,16 @@ function raizes(L: Luta, alvo: Player) {
     sound(e.dimension, "dig.grass", e.location, 1, 0.5);
     const a = Math.atan2(L.dir.z, L.dir.x);
     linhas = [-0.75, 0, 0.75].map((d) => ({ x: Math.cos(a + d), y: 0, z: Math.sin(a + d) }));
+    ef(L, "dv_esporos", up(e.location, 0.2), L.dir, { tam: 1.2 });
+    // cada faixa vai até onde a linha de raízes vai (parede e barranco cortam), com 0,8 para cada lado
+    for (const d of linhas) {
+      let n = 0;
+      for (; n < 8; n++) {
+        const q = chao(e.dimension, add(e.location, mul(d, (n + 1) * 1.5)));
+        if (Math.abs(q.y - e.location.y) > 2 || !livre(e.dimension, up(e.location, 1.2), up(q, 0.8))) break;
+      }
+      if (n) marcado(L, L.arte.faixa(e.dimension, "dv", { x: e.location.x, y: piso(e), z: e.location.z }, d, 0, n * 1.5 + 0.4, 0.8, 22 + n - 9));
+    }
   });
   for (const t of [10, 14, 18])
     em(L, t, () => {
@@ -431,7 +482,7 @@ function raizes(L: Luta, alvo: Player) {
         if (paradas.has(i)) return;
         const q = chao(e.dimension, add(e.location, mul(d, r)));
         if (Math.abs(q.y - e.location.y) > 2 || !livre(e.dimension, up(e.location, 1.2), up(q, 0.8))) return void paradas.add(i);
-        if (k % 2 === 0 || i === 1) ef(e.dimension, "dev_raiz", q, d, { tam: 0.9 });
+        if (k % 2 === 0 || i === 1) ef(L, "dev_raiz", q, d, { tam: 0.9 });
         fx(e.dimension, "fendas:shards", up(q, 0.4), { color: FOLHA, count: 6, speed: 2.5, size: 0.11 });
       });
       if (k === 1) conta(L, "solta:raizes");
@@ -445,6 +496,8 @@ function raizes(L: Luta, alvo: Player) {
         if (!pega) continue;
         ja.add(p.id);
         acerta(L, p, DANO.raizes, CEU, 0, 0, "raizes", FOLHA, () => {
+          ef(L, "dv_impacto", up(p.location, 0.6), CEU, { tam: 0.8 });
+          L.arte.segue(ef(L, "dv_laco", p.location, CEU, { ticks: RAIZ_PRENDE }), () => (living(p) ? { pos: p.location } : undefined));
           p.clearVelocity();
           p.addEffect("slowness", RAIZ_PRENDE, { amplifier: 7, showParticles: false });
           for (const h of [0.2, 0.7]) fx(p.dimension, "fendas:runes", up(p.location, h), { color: FOLHA, radius: 0.6, count: 8 });
@@ -502,8 +555,10 @@ function trocaFase(L: Luta, fase: number) {
   em(L, 1, () => {
     setAcao(e, 17);
     sound(e.dimension, "mob.warden.roar", e.location, 1, 1);
-    ef(e.dimension, "dev_onda", up(e.location, 0.1), CEU, { tam: 1.8 });
-    ef(e.dimension, "dev_racha", e.location, L.dir, { tam: 1.5 });
+    ef(L, "dev_onda", up(e.location, 0.1), CEU, { tam: 1.8 });
+    ef(L, "dev_racha", e.location, L.dir, { tam: 1.5 });
+    ef(L, "dv_esporos", up(e.location, 0.2), L.dir, { tam: 2.2 });
+    ef(L, "dv_clarao", up(e.location, 2.2), L.dir, { tam: 3 });
     for (const p of alvos(e, 5)) tentar("abrir espaço", () => p.applyKnockback({ x: rumo(e.location, p.location).x * 1.3, z: rumo(e.location, p.location).z * 1.3 }, 0.35));
   });
   em(L, 28, () => {
@@ -519,8 +574,8 @@ export function lutaDevorador(e: Entity, fase: number) {
     lutas,
     e,
     (b) => {
-      const L: Luta = b;
-      L.aoCancelar = () => solta(L, "cancelado");
+      const L: Luta = Object.assign(b, { arte: (devTeste.arte = new Desenhos(MAX_EFEITOS, 8)), avisos: [] as Entity[] });
+      L.aoCancelar = () => (limpaAvisos(L), solta(L, "cancelado"));
       return L;
     },
     devTeste.feitos,
@@ -559,6 +614,7 @@ export function morreDevorador(e: Entity) {
   esqueceChefe(e.id);
   solta(L, "chefe");
   L.vez++;
+  L.arte.limpa();
   lutas.delete(e.id);
 }
 hurtHooks.push((ev) => {

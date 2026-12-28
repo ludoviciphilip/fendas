@@ -1,0 +1,39 @@
+{
+ "format_version": "1.10.0",
+ "minecraft:client_entity": {
+  "description": {
+   "identifier": "fendas:vfx_ex_espinho",
+   "materials": {
+    "default": "entity_emissive_alpha"
+   },
+   "textures": {
+    "q0": "textures/entity/vfx/ex_espinho_0",
+    "q1": "textures/entity/vfx/ex_espinho_1",
+    "q2": "textures/entity/vfx/ex_espinho_2",
+    "q3": "textures/entity/vfx/ex_espinho_3",
+    "q4": "textures/entity/vfx/ex_espinho_4",
+    "q5": "textures/entity/vfx/ex_espinho_5",
+    "q6": "textures/entity/vfx/ex_espinho_6",
+    "q7": "textures/entity/vfx/ex_espinho_7",
+    "q8": "textures/entity/vfx/ex_espinho_8",
+    "q9": "textures/entity/vfx/ex_espinho_9",
+    "q10": "textures/entity/vfx/ex_espinho_10"
+   },
+   "geometry": {
+    "default": "geometry.fendas.vfx_ex_espinho"
+   },
+   "animations": {
+    "vive": "animation.fendas.vfx_ex_espinho"
+   },
+   "scripts": {
+    "scale": "query.property('fendas:tam')",
+    "animate": [
+     "vive"
+    ]
+   },
+   "render_controllers": [
+    "controller.render.fendas_vfx_ex_espinho"
+   ]
+  }
+ }
+}

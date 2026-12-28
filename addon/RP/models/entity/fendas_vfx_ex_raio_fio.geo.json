@@ -1,0 +1,113 @@
+{
+ "format_version": "1.12.0",
+ "minecraft:geometry": [
+  {
+   "description": {
+    "identifier": "geometry.fendas.vfx_ex_raio_fio",
+    "texture_width": 16,
+    "texture_height": 64,
+    "visible_bounds_width": 100,
+    "visible_bounds_height": 100,
+    "visible_bounds_offset": [
+     0,
+     2,
+     0
+    ]
+   },
+   "bones": [
+    {
+     "name": "raiz",
+     "pivot": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "mira",
+     "parent": "raiz",
+     "pivot": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "a",
+     "parent": "mira",
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "cubes": [
+      {
+       "origin": [
+        -4.5,
+        0,
+        -16
+       ],
+       "size": [
+        9,
+        0,
+        16
+       ],
+       "uv": {
+        "up": {
+         "uv": [
+          16,
+          64
+         ],
+         "uv_size": [
+          -16,
+          -64
+         ]
+        }
+       }
+      }
+     ]
+    },
+    {
+     "name": "b",
+     "parent": "mira",
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "rotation": [
+      0,
+      0,
+      90
+     ],
+     "cubes": [
+      {
+       "origin": [
+        -4.5,
+        0,
+        -16
+       ],
+       "size": [
+        9,
+        0,
+        16
+       ],
+       "uv": {
+        "up": {
+         "uv": [
+          16,
+          64
+         ],
+         "uv_size": [
+          -16,
+          -64
+         ]
+        }
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

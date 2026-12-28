@@ -287,6 +287,46 @@ fura metade) = 8,8 a cada 0,6 s = 14,7 por segundo com mana, uns 10 depois que e
 por segundo com velas e brechas. Com 400 de vida a luta durava 50 a 65 s (abaixo de 2 min); com 900, **de 1min50 a
 2min30**. Guerreiro de ferro (6,5 por golpe a cada 0,5 s, 40% do tempo): uns 3 min. O diamante do nível 15+ encurta.
 
+## Clériga, Experimento e Devorador: feitiços com efeito e nível recomendado (0.15.50)
+
+Efeitos quadro a quadro em `scripts/gen_vfx.py` (`cl_`, `ex_`, `dv_`), postos por `boss/chefe_vfx.ts`: clarão ao conjurar,
+corpo, rastro, impacto e aviso no chão do tamanho da área que fere (exceção à regra 3, como nas Irmãs e no Reitor:
+feitiços e investidas). Golpe físico continua avisando só com pose e som (varrida da Clériga; pisada e mangueiras do
+Experimento; mordida, chicote e engolida do Devorador). Dano, tempos, alcance e comportamento não mudaram.
+
+**Teto de desenhos vivos por luta** (o aviso usa o teto todo; o enfeite para antes): Clériga 40, Experimento 44,
+Devorador 28. Pior caso medido no mundo falso com seis bonecos: 31, 28 e 20. Saem todos quando o chefe morre, reinicia
+ou a luta se desfaz.
+
+**Zéfira** fica para a atualização do Arquipélago, onde será refeita.
+
+### Nível recomendado (proposta)
+
+| Chefe | Ferro completo | Diamante completo | Tempo sozinho (estimativa) |
+|---|---|---|---|
+| Clériga Corrompida (vida 170) | 15 | 12 | 1,5 a 2,5 min, com os dois rituais |
+| Devorador da Selva (vida 200) | 18 | 15 | 1 a 2 min |
+| O Experimento (vida 340) | 16 | 14 | 2 a 3 min, com as trocas de elemento |
+
+Golpes até morrer por vida máxima (16: mago sem Vigor; 30: Guerreiro novo; 44: Vigor 13, por volta do nível 15 a 18).
+**Tudo abaixo é estimativa:** dano de tabela x multiplicador do bicho (Clériga 1,2; Devorador 1,3; Experimento 1) x elite
+1,35 x Difícil 1,5, menos 75% da fórmula de armadura do jogo (os 75% ajustam os pontos medidos com ferro no Experimento,
+com erro de até 0,8). Diamante nunca foi medido. Grupo não muda o dano.
+
+| Chefe | Golpe (tabela) | Ferro, por golpe | 16 / 30 / 44 | Diamante, por golpe | 16 / 30 / 44 |
+|---|---|---|---|---|---|
+| Clériga | lança, pulso, réquiem, chuva, corrente (8) | 11,5 | 2 / 3 / 4 | 5,8 | 3 / 6 / 8 |
+| Clériga | espinhos, varrida, lança dupla (12) | 19,2 | 1 / 2 / 3 | 10,8 | 2 / 3 / 5 |
+| Clériga | onda do prazo (14) | 22,5 | 1 / 2 / 2 | 13,8 | 2 / 3 / 4 |
+| Devorador | puxão, chicote, raízes (8) | 13 | 2 / 3 / 4 | 6,5 | 3 / 5 / 7 |
+| Devorador | mordida, bote, cuspe (12) | 20,8 | 1 / 2 / 3 | 12,2 | 2 / 3 / 4 |
+| Experimento | marcas (7) | 7,3 | 3 / 5 / 7 | 3,6 | 5 / 9 / 13 |
+| Experimento | jato, pisada, investida (8 a 8,7) | 8,8 a 9,9 | 2 / 4 / 5 | 4,4 a 5 | 4 / 7 / 9 |
+| Experimento | avanço, espinhos, lascas, salto, mangueiras, descarga (9 a 10) | 10,4 a 12,2 | 2 / 3 / 4 | 5,2 a 6,1 | 3 / 5 / 8 |
+
+Tempo de luta: conta com 5 a 7 de dano por segundo de um personagem do nível indicado (couraça 4 já descontada), mais o
+que cada luta obriga a esperar. Não foi medido no jogo.
+
 ## Próximos (aprovados pelo Luis em 2026-12-23: "Li e adorei TUDO!!!")
 | Chefe | Ideia central | Fase que muda tudo |
 |---|---|---|
