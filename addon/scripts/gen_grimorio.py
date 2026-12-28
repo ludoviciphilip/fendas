@@ -246,19 +246,24 @@ def modelo():
     for nome, x, y, z, pai, segs, torto in PONTAS:
         anterior = pai
         for i in range(segs):
-            topo = y - i * 2.6
-            dx = 0.55 if i % 2 else -0.55  # o ziguezague do desenho
+            # tira contínua: cada pedaço começa dentro do anterior (pivô na ponta de cima) e a onda vem só do giro
+            topo = y - i * PASSO
+            g = 0.3 - i * 0.015  # um fio mais fino que o de cima: faces sobrepostas não piscam
             b = f"f_{nome}_{i}"
-            ossos.append(osso(b, [x, topo, z], [caixa(x - 0.6 + dx, x + 0.6 + dx, topo - 3.0, topo, z - 0.3, z + 0.3, fita(nome.rstrip("2")), chave=nome.rstrip("2"))],
-                              anterior, [0, 0, torto] if i == 0 and torto else None))
+            giro = torto + ONDA if i == 0 else ONDA_REL[(i - 1) % 4]
+            ossos.append(osso(b, [x, topo, z], [caixa(x - 0.6, x + 0.6, topo - 3.0, topo, z - g, z + g, fita(nome.rstrip("2")), chave=nome.rstrip("2"))],
+                              anterior, [0, 0, giro]))
             anterior = b
     return ossos
 
 
-# pontas soltas: nome, x, y, z, preso em, segmentos, inclinação do primeiro
-PONTAS = (("vermelha", 2.2, -8.8, -4.4, "capa_d", 4, 0), ("turquesa", 5.2, -8.8, -4.4, "capa_d", 3, 0),
-          ("laranja", -8.0, -9.8, -2.2, "capa_e", 3, -8), ("azul", -4.0, -9.0, -3.6, "capa_e", 4, 4),
-          ("amarela", 9.4, -9.4, -2.4, "capa_d", 3, 10), ("turquesa2", 10.6, 4.8, -4.6, "capa_d", 4, -52))
+# pontas soltas: nome, x, y, z, preso em, segmentos, inclinação do primeiro. y começa dentro das folhas
+PONTAS = (("vermelha", 2.2, -8.4, -4.4, "capa_d", 5, 0), ("turquesa", 5.2, -8.4, -4.4, "capa_d", 4, 0),
+          ("laranja", -8.0, -8.6, -2.2, "capa_e", 4, -8), ("azul", -4.0, -7.8, -3.6, "capa_e", 5, 4),
+          ("amarela", 9.4, -8.4, -2.4, "capa_d", 4, 10), ("turquesa2", 10.6, 4.8, -4.35, "capa_d", 5, -52))
+PASSO = 1.9  # caixas de 3: sobra 1,1 dentro do pedaço de cima
+ONDA = 7  # graus do primeiro pedaço
+ONDA_REL = (-11, -11, 11, 11)  # giro de cada pedaço sobre o anterior: a tira vai e volta
 
 ABERTO = 32  # graus de cada capa, para o V do desenho
 
@@ -286,8 +291,8 @@ def animacoes():
     for n, (nome, _x, _y, _z, _pai, segs, _t) in enumerate(PONTAS):
         for i in range(segs):
             fase = n * 67 - i * 55
-            ossos[f"f_{nome}_{i}"] = {"rotation": [f"math.sin(query.life_time * 80 + {fase + 40}) * {4 + i * 3}",
-                                                   0, f"math.sin(query.life_time * 100 + {fase}) * {7 + i * 3}"]}
+            ossos[f"f_{nome}_{i}"] = {"rotation": [f"math.sin(query.life_time * 80 + {fase + 40}) * {min(2 + i, 5)}",
+                                                   0, f"math.sin(query.life_time * 100 + {fase}) * {min(3 + i, 6)}"]}
     boia = {"loop": True, "bones": ossos}
     return {f"animation.fendas.{NOME}.{k}": v for k, v in (("abre", abre), ("fecha", fecha), ("boia", boia))}
 
