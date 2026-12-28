@@ -1,0 +1,109 @@
+{
+ "format_version": "1.12.0",
+ "minecraft:geometry": [
+  {
+   "description": {
+    "identifier": "geometry.fendas.vfx_rt_canto",
+    "texture_width": 64,
+    "texture_height": 64,
+    "visible_bounds_width": 14,
+    "visible_bounds_height": 12,
+    "visible_bounds_offset": [
+     0,
+     2,
+     0
+    ]
+   },
+   "bones": [
+    {
+     "name": "raiz",
+     "pivot": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "a",
+     "parent": "raiz",
+     "pivot": [
+      0,
+      1,
+      0
+     ],
+     "rotation": [
+      0,
+      0,
+      0
+     ],
+     "cubes": [
+      {
+       "origin": [
+        -40.0,
+        1,
+        -40.0
+       ],
+       "size": [
+        80,
+        0,
+        80
+       ],
+       "uv": {
+        "up": {
+         "uv": [
+          64,
+          64
+         ],
+         "uv_size": [
+          -64,
+          -64
+         ]
+        }
+       }
+      }
+     ]
+    },
+    {
+     "name": "b",
+     "parent": "raiz",
+     "pivot": [
+      0,
+      62,
+      0
+     ],
+     "rotation": [
+      0,
+      0,
+      0
+     ],
+     "cubes": [
+      {
+       "origin": [
+        -28.0,
+        62,
+        -28.0
+       ],
+       "size": [
+        56,
+        0,
+        56
+       ],
+       "uv": {
+        "up": {
+         "uv": [
+          64,
+          64
+         ],
+         "uv_size": [
+          -64,
+          -64
+         ]
+        }
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

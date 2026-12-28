@@ -1,0 +1,37 @@
+{
+ "format_version": "1.10.0",
+ "minecraft:client_entity": {
+  "description": {
+   "identifier": "fendas:vfx_rt_impacto_treva",
+   "materials": {
+    "default": "entity_emissive_alpha"
+   },
+   "textures": {
+    "q0": "textures/entity/vfx/rt_impacto_treva_0",
+    "q1": "textures/entity/vfx/rt_impacto_treva_1",
+    "q2": "textures/entity/vfx/rt_impacto_treva_2",
+    "q3": "textures/entity/vfx/rt_impacto_treva_3",
+    "q4": "textures/entity/vfx/rt_impacto_treva_4",
+    "q5": "textures/entity/vfx/rt_impacto_treva_5",
+    "q6": "textures/entity/vfx/rt_impacto_treva_6",
+    "q7": "textures/entity/vfx/rt_impacto_treva_7",
+    "q8": "textures/entity/vfx/rt_impacto_treva_8"
+   },
+   "geometry": {
+    "default": "geometry.fendas.vfx_rt_impacto_treva"
+   },
+   "animations": {
+    "vive": "animation.fendas.vfx_rt_impacto_treva"
+   },
+   "scripts": {
+    "scale": "query.property('fendas:tam')",
+    "animate": [
+     "vive"
+    ]
+   },
+   "render_controllers": [
+    "controller.render.fendas_vfx_rt_impacto_treva"
+   ]
+  }
+ }
+}
