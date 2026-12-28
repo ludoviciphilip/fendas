@@ -186,6 +186,13 @@ function advanceCounted(p: Player, id: string, def: ChainDef, amount = 1) {
   else markDirty(p);
 }
 
+/** avança um passo que a própria missão controla (quests/passaro_missao.ts) */
+export function passoAdiante(p: Player, id: string) {
+  const s = chainState(p, id);
+  const def = CHAINS.get(id);
+  if (def && s && !s.done) nextStep(p, id, def);
+}
+
 /** missões ativas cujo passo atual é falar com este NPC. Sem npcRace, vale só o povo que pediu a missão */
 export function falaCom(p: Player, npcTag: string, raceId?: string): string[] {
   return Object.entries(chainsOf(p))
