@@ -36,14 +36,17 @@ export interface Golpe {
   /** golpe enfraquecido: fere com o tipo do domínio, sem o estado nem a reação do elemento */
   semElemento?: boolean;
   aoTocar?: (alvo: Entity) => void;
+  /** vezes o dano neste alvo (queima-roupa, metal) */
+  mult?: (alvo: Entity) => number;
 }
 
 /** o efeito encostou: dano com o tipo certo, depois estado e reação */
 export function toca(p: Player, alvo: Entity, g: Golpe, de: Vector3 = p.location) {
   if (!alive(alvo) || !living(alvo)) return;
   const d = DOMINIOS[g.dominio];
-  if (g.dano > 0 && dealDamage(alvo, g.dano, p, "magic", d.tipo, g.miudo) && g.postura) addPostureExt(alvo, g.postura);
-  if (d.elemento && !g.semElemento) atinge(alvo, d.elemento, p, g.dano, { semReacao: g.semReacao });
+  const dano = g.dano * (g.mult?.(alvo) ?? 1);
+  if (dano > 0 && dealDamage(alvo, dano, p, "magic", d.tipo, g.miudo) && g.postura) addPostureExt(alvo, g.postura);
+  if (d.elemento && !g.semElemento) atinge(alvo, d.elemento, p, dano, { semReacao: g.semReacao });
   if (g.empurra && alive(alvo)) {
     const q = sub(alvo.location, de);
     const dir = norm({ x: q.x, y: 0, z: q.z });

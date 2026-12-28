@@ -5,7 +5,7 @@ import { ABILITIES, Ability, afterSpell, eyeRay, overchargeMult, potencia, rayRe
 import { playAct as anim } from "../combat/anim";
 import { aimDir } from "../combat/lockon";
 import { flash, lightAt } from "../core/light";
-import { COL, add, enemiesNear, fx, living, msg, mul, norm, now, playersNear, sound, up, naMira } from "../core/util";
+import { COL, add, dist, enemiesNear, fx, living, msg, mul, norm, now, playersNear, sound, up, naMira } from "../core/util";
 import type { Entity } from "@minecraft/server";
 import { aponta, liga, solto, tira } from "./efeitos";
 import { BARREIRA_BOLHA, barreira } from "../core/camadas";
@@ -13,7 +13,8 @@ import { soltaSinal } from "./sinais";
 import { defineConjuracao, sustenta } from "./conjuracao";
 import { aoTrocarBarreira, quebrou, registraBarreira, trocaBarreira } from "./barreiras";
 import { marcaRaio, queima } from "./segundo";
-import { aplica, retira, tem } from "./estados";
+import { EL, baque, brasa } from "./elementais";
+import { aplica, congela, retira, tem } from "./estados";
 import { DOMINIOS, alcanca, area, cone, muralha, projetil, pulso, reserva, toca } from "./formas";
 import { mudaBloco, temporario } from "./temporarios";
 import { dura, larga } from "./favores";
@@ -40,7 +41,7 @@ defineConjuracao("labareda", { tempo: 7, gesto: "cast_forward", cor: COL.fogo, s
 def({
   id: "labareda",
   name: "Cone de Labareda",
-  desc: "Um sopro de fogo curto e largo que incendeia todos à frente. Causa 14 de dano e deixa brasa em quem pegar, que ainda queima três vezes. Melhora com o cajado.",
+  desc: "Um sopro de fogo curto e largo. Quanto mais perto, mais forte: encostado, a chama sai branca, dobra o dano e joga o inimigo para trás. Causa 14 de dano e deixa brasa em quem pegar. Melhora com o cajado.",
   mp: 22,
   cd: 60,
   cast: (p) => {
@@ -50,7 +51,19 @@ def({
     const boca = { x: head.x, y: head.y - 0.4, z: head.z };
     const rumo = aimDir(p);
     const dano = forca(p, "labareda");
-    const ok = cone(p, { dominio: "fogo", dano, aoTocar: (e) => queima(p, e, dano * 0.11) }, {
+    const de = { ...p.location };
+    const colado = (e: Entity) => dist(de, e.location) <= EL.labareda.perto;
+    const aoTocar = (e: Entity) => {
+      queima(p, e, dano * 0.11);
+      if (!colado(e)) return;
+      solto(dim, "el_branca", up(e.location, 0.5), 1);
+      sound(dim, "random.explode", e.location, 0.5, 1.7);
+      const d = plano({ x: e.location.x - de.x, y: 0, z: e.location.z - de.z });
+      try {
+        e.applyKnockback({ x: d.x * EL.labareda.empurra, z: d.z * EL.labareda.empurra }, 0.3);
+      } catch {} // chefes não saem do lugar
+    };
+    const ok = cone(p, { dominio: "fogo", dano, mult: (e) => (colado(e) ? EL.labareda.mult : 1), aoTocar }, {
       alcance: larga(p, "labareda", 6.5),
       abertura: 60,
       frente: (de, dir, dist) => {
@@ -70,7 +83,7 @@ defineConjuracao("muralha_chamas", { tempo: 14, gesto: "slam", cor: COL.fogo, so
 def({
   id: "muralha_chamas",
   name: "Muralha de Chamas",
-  desc: "Ergue uma parede de fogo por 6 segundos. Quem a atravessa se queima: 7 de dano a cada segundo dentro dela, e a brasa segue queimando quem sair.",
+  desc: "Ergue uma parede de fogo por 6 segundos. Ela não deixa passar: quem encosta se queima e é jogado de volta, com 7 de dano, e a brasa segue queimando. Chefes atravessam, mas se queimam.",
   mp: 35,
   cd: 360,
   cast: (p) => {
@@ -79,7 +92,17 @@ def({
     const centro = add(p.location, mul(frente, 4));
     let cortina: Entity | undefined;
     const dano = forca(p, "muralha_chamas");
-    const ok = muralha(p, { dominio: "fogo", dano, aoTocar: (e) => system.runTimeout(() => queima(p, e, dano * 0.25, 2), 12) }, {
+    const volta = (e: Entity) => {
+      system.runTimeout(() => queima(p, e, dano * 0.25, 2), 12);
+      // de volta para o lado de onde veio; uma língua de fogo mostra quem empurrou
+      const lado = (e.location.x - centro.x) * frente.x + (e.location.z - centro.z) * frente.z >= 0 ? 1 : -1;
+      solto(dim, "el_lambe", e.location, 1.2);
+      sound(dim, "mob.blaze.shoot", e.location, 0.5, 1.4);
+      try {
+        e.applyKnockback({ x: frente.x * lado * EL.muralha.empurra, z: frente.z * lado * EL.muralha.empurra }, 0.3);
+      } catch {} // chefes não saem do lugar
+    };
+    const ok = muralha(p, { dominio: "fogo", dano, aoTocar: volta }, {
       centro,
       frente,
       largura: larga(p, "muralha_chamas", 7),
@@ -124,31 +147,15 @@ defineConjuracao("brasa", { tempo: 8, gesto: "cast_forward", cor: COL.fogo, som:
 def({
   id: "brasa",
   name: "Brasa Viva",
-  desc: "Deixa uma brasa onde você olha por 20 segundos: ela ilumina, derrete neve e gelo em volta e queima quem encostar.",
+  desc: "Uma brasa que gruda. Lançada num inimigo, fica presa nele; no chão, espera e pula no primeiro que passar. Cada golpe forte a alimenta e no terceiro ela estoura, ou estoura sozinha depois de um tempo. Água a apaga. No chão ela ilumina e derrete neve e gelo.",
   mp: 15,
   cd: 200,
   cast: (p) => {
     const dim = p.dimension;
     const c = targetPoint(p, 16);
-    let viva: Entity | undefined;
-    const ok = area(p, { dominio: "fogo", dano: forca(p, "brasa") }, {
-      centro: c,
-      raio: larga(p, "brasa", 1.4),
-      aviso: 0,
-      dura: BRASA_DURA,
-      visual: (q, t) => {
-        if (t % 20 === 0) {
-          fx(dim, "fendas:embers", up(q, 0.6), { count: 3, radius: 0.4 });
-          lightAt(dim, up(q, 0.7), 15, 25);
-        }
-      },
-      fim: () => tira(viva),
-    });
-    if (ok) {
-      viva = aponta(dim, "mg_brasa", c, { x: 0, y: 0, z: 1 });
-      soltaSinal(dim, up(c, 0.5), aimDir(p), "fogo", 1.6);
-    }
+    const ok = brasa(p, c, eyeRay(p, 16), { dano: forca(p, "brasa"), raio: larga(p, "brasa", EL.brasa.pulo), tocaia: BRASA_DURA });
     if (!ok) return false;
+    soltaSinal(dim, up(c, 0.5), aimDir(p), "fogo", 1.6);
     derrete(p, c, BRASA_DURA);
     sound(dim, "item.firecharge.use", c, 1, 1.2);
     afterSpell(p);
@@ -161,7 +168,7 @@ defineConjuracao("jato_dagua", { tempo: 7, gesto: "cast_forward", cor: AGUA, som
 def({
   id: "jato_dagua",
   name: "Jato d'Água",
-  desc: "Um jato que molha e empurra. Quem está molhado conduz raio e congela com gelo. Causa 8 de dano.",
+  desc: "Um jato que molha, apaga o fogo e empurra com força. Quem é jogado contra uma parede leva um segundo baque, mais forte que o primeiro. Molhado conduz raio e congela com gelo. Causa 8 de dano.",
   mp: 18,
   cd: 50,
   cast: (p) => {
@@ -169,7 +176,8 @@ def({
     const dir = aimDir(p);
     const boca = add(p.getHeadLocation(), mul(dir, 0.9));
     let respingos = 0;
-    const ok = projetil(p, { dominio: "agua", dano: forca(p, "jato_dagua"), empurra: 1.3 }, {
+    const dano = forca(p, "jato_dagua");
+    const ok = projetil(p, { dominio: "agua", dano, empurra: 1.3, aoTocar: (e) => baque(p, e, dano, boca) }, {
       vel: 1.5,
       vida: Math.round(larga(p, "jato_dagua", 12)),
       raio: 0.8,
@@ -351,7 +359,7 @@ defineConjuracao("trilha_gelo", { tempo: 8, gesto: "cast_forward", cor: COL.gelo
 def({
   id: "trilha_gelo",
   name: "Trilha de Gelo",
-  desc: "Enquanto durar, a água congela sob os seus pés e à sua frente. Gasta mana o tempo todo; use de novo para encerrar.",
+  desc: "Enquanto durar, a água congela sob os seus pés e à sua frente, e o frio prende o inimigo molhado que chegar perto. Gasta mana o tempo todo; use de novo para encerrar.",
   mp: 10,
   cd: 40,
   cast: (p) => {
@@ -364,6 +372,8 @@ def({
       golpeEncerra: false,
       passo: (q, t) => {
         congelaCaminho(q);
+        if (t % 20 === 0)
+          for (const e of enemiesNear(q.dimension, q.location, EL.trilha.raio, q)) if (living(e) && tem(e, "molhado")) congela(e, q);
         const l = q.location;
         const d = Math.hypot(l.x - ultimo.x, l.z - ultimo.z);
         if (d < 1.2 || t - quando < 6) return;
