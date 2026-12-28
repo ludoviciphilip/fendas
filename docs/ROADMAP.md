@@ -88,6 +88,15 @@ manoplas 1 (Trono) e 2 (Observatório), os dois. O 3 (Fornalha) vira o chefe da 
 demais. A Efígie acompanha o traje usado e precisa ser quase idêntica a ele, com juntas à mostra e olhos vazios (no desenho
 saiu com elmo de cavaleiro). Sugestão ainda sem resposta: juntar ao Trono o capuz da versão feminina.
 
+**Trajes do Autarca (decidido em 28/12):** Trono é o inicial; Observatório se conquista vencendo a Fornalha. Muda só o visual:
+núcleo, manoplas, raio e Efígie acompanham o traje. **Tecnologia (Luis, 28/12):** não precisa nem deve ser um Create; o escopo
+se define com ele ao abrir o update.
+
+**Cor da magia (ideia do Luis, 28/12, a avaliar):** quem usa magia escolhe a cor dominante das magias de mana pura (orbes e
+afins). Fogo, gelo, raio, vida, maldição e outras com cor própria não mudam, porque a cor avisa o que vem. Caminho provável:
+paletas prontas trocadas no gerador, com a textura escolhida por propriedade do efeito. Primeiro uma amostra de uma magia em
+seis cores, junto da 0.15.52, para ele julgar o visual e nós o peso do pacote.
+
 **Ordem nova (Luis, 28/12): a base do mod fica pronta antes dos reinos.** Combate à distância e Tecnologia vêm ANTES do
 Arquipélago. Proposta de números: a 0.15 termina com a Alquimia, na 0.15.54; 0.16 Combat update 3 (escudos, armas à distância, gancho, ajuste
 geral de chefes e origens); 0.17 Tecnologia, com o Autarca; 0.18 Arquipélago Vivo; 0.19 Segundo Reino; 0.20 Mundo que reage.
