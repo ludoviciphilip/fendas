@@ -72,6 +72,9 @@ async function run() {
       await wait(1);
     };
     const zde = (e: Entity) => e.location.z - C.z;
+    /** diário: onde está, quanto tem de vida e quando apanhou */
+    const nota = (que: string, ...es: Entity[]) =>
+      log("[simelementais] DIÁRIO", que, "t", now(), "mana", getRT(p).mp.toFixed(0), "segura", sustentando(p) ?? "nada", ...es.map((e) => (e.isValid ? `| ${(e.location.x - C.x).toFixed(1)} ${(e.location.y - C.y).toFixed(1)} ${zde(e).toFixed(1)} vida ${health(e)?.currentValue.toFixed(2)}/${health(e)?.effectiveMax} nome ${e.nameTag} golpes ${golpes.filter((x) => x.em === e.id).map((x) => `${x.dano.toFixed(1)}@${x.t}`).join(" ")}` : "| sumiu")));
 
     try {
       await T.poe(amigo, -12, -12);
@@ -173,10 +176,12 @@ async function run() {
       await T.olha(a);
       await lanca("lanca_gelo", 14);
       const l0 = de(a)[0] ?? 0;
+      nota("lança cravada", a, viz);
       check("lança: fica cravada", estaCravada(p, a) && l0 > 0, txt(de(a)));
       golpes.length = 0;
       await bate(a, l0 + 4);
       await wait(16);
+      nota("lança partida", a, viz);
       check("lança: outro golpe a parte em estilhaços", !estaCravada(p, a) && maior(de(a)) > l0 * 1.05 && de(viz).length >= 1, `alvo ${txt(de(a))}, vizinho ${txt(de(viz))}`);
       await limpa();
       a = await alvo(0, 6);
@@ -254,7 +259,12 @@ async function run() {
       await limpa();
       a = await alvo(0, 13.8);
       await T.olha({ x: C.x, y: C.y + 1.2, z: C.z + 12 });
-      await lanca("mare", 50);
+      nota("maré antes", a);
+      await lanca("mare", 10);
+      for (let i = 0; i < 8; i++) {
+        nota("maré", a);
+        await wait(5);
+      }
       check("maré: o jorro não chega lá", sustentando(p) === "mare" && !de(a).length, txt(de(a)));
       encerraSustentada(p, "vontade");
       await wait(30);
@@ -297,7 +307,11 @@ async function run() {
       const sorte = Math.random;
       Math.random = () => 0;
       try {
-        await lanca("tempestade", 90);
+        await lanca("tempestade", 5);
+        for (let i = 0; i < 9; i++) {
+          nota("tempestade", a);
+          await wait(10);
+        }
       } finally {
         Math.random = sorte;
       }
