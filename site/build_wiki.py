@@ -21,6 +21,7 @@ except Exception:
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import wiki_arte as arte
 import versao_011
+import versao_012, versao_013, versao_014, versao_015, versoes_comum, historia
 import wiki_jogo as jogo
 
 # --------------------------------------------------------------------------------------
@@ -842,7 +843,12 @@ NAV = [
     ("missoes", "Missões", "📯"),
     ("estruturas", "Estruturas", "🏛"),
     ("galeria", "Galeria", "🖼"),
+    ("historia", "História das versões", "📖"),
     ("versao-0-11", "Especial: a versão 0.11", "🌟"),
+    ("versao-0-12", "Especial: a versão 0.12", "🌟"),
+    ("versao-0-13", "Especial: a versão 0.13", "🌟"),
+    ("versao-0-14", "Especial: a versão 0.14", "🌟"),
+    ("versao-0-15", "Especial: a versão 0.15", "🌟"),
     ("comandos", "Comandos", "⌨"),
 ]
 
@@ -875,6 +881,7 @@ BANNER_SECTION = {
     "index": "inicio", "primeiros-passos": "primeiros-passos", "combate": "combate",
     "builds": "builds", "oficios": "oficios", "magia": "builds", "arquipelago": "arquipelago",
     "mundo-vivo": "mundo-vivo", "inimigos": "bestiario", "versao-0-11": "versao-0-11",
+    **{f"versao-0-{n}": f"versao-0-{n}" for n in (12, 13, 14, 15)},
 }
 BANNER_FALLBACK_CONCEPT = {
     "inicio": "shadar_village_1", "primeiros-passos": "herdeiro_village_1", "combate": "enemy_bandit_captain_1",
@@ -1170,7 +1177,7 @@ def page_shell(slug: str, title: str, body_html: str, version: str, search_entri
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{html.escape(title)} — Wiki Fendas</title>
-<style>{CSS}{arte.CSS}{jogo.CSS}{versao_011.CSS if slug == versao_011.SLUG else ""}</style>
+<style>{CSS}{arte.CSS}{jogo.CSS}{versoes_comum.CSS if slug.startswith("versao-") else ""}</style>
 <script>document.documentElement.className="js"</script>
 </head>
 <body>
@@ -1443,6 +1450,9 @@ em vitórias sobre chefes.</p>
 
     # ---- Especial da 0.11 ----
     pages[versao_011.SLUG] = versao_011.pagina(c, ctx["built"], ctx["vilas"], ctx["races"], OUT, arte)
+    for m in (versao_012, versao_013, versao_014, versao_015):
+        pages[m.SLUG] = m.pagina(c, OUT, arte)
+    pages[historia.SLUG] = historia.pagina(OUT, arte, pages)
 
     return pages
 
