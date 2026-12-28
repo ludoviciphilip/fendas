@@ -67,6 +67,14 @@ Combat Update 3, depois de decidir o que acontece com esses chefes no pós-Zéfi
 missão dela, nunca da loja. Fica pousado no jogador e voa para bicar ou distrair o inimigo. Entra na 0.15.53, com os
 artefatos; precisa de desenho para o Luis escolher.
 
+**Desenhos escolhidos para a 0.15.53 (Luis, 28/12; folhas em `docs/concept/v1553`, opções da esquerda para a direita):**
+Tempo 1 (ampulheta), Maldição 1 (boneco), Música 1 (caixinha), Vida 3 (flor na gaiola), Destino 1 (cartas), Almas 1 e 3
+(lanterna e máscara, dois artefatos). Destino 2 (dados) e 3 (moeda) ficam guardados para artefatos futuros. Traje de mago:
+os TRÊS, masculino e feminino. Pássaro 2 (azul-escuro, chapéu e chave).
+
+**Em conversa (Luis, 28/12):** classe híbrida de magia e tecnologia, inspirada na imponência do Dr. Destino, com nome,
+visual e história próprios; e se vale criar atributo novo, como o Arcano de Elden Ring. Nada decidido.
+
 **Andamento (28/12, 04h):** o Luis deixou o PC ligado para seguir a fila da 0.15 sem ele. Uma versão por vez no servidor de
 teste, só com testes aprovados e servidor vazio. O que depende de escolha dele (desenhos do pássaro, do traje de mago e
 dos artefatos) espera a volta.
