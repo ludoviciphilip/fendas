@@ -396,6 +396,9 @@ def aplica():
             mer = le_mer(base, cor.size) or (emprestado and emprestado.copy()) or Image.new("RGB", cor.size, (0, 0, 255))
             if grupo == "armaduras":
                 nome = p.stem[:-5]
+                # o MER gravado pode ser de um desenho anterior da peça: o verde dele não vale, só o do passe de agora
+                vr, _, vb = mer.convert("RGB").split()
+                mer = Image.merge("RGB", (vr, Image.new("L", cor.size, 0), vb))
                 desenho = re.sub(r"(_[23])?(_f)?$", "", nome)
                 if desenho not in MATERIAL_ARMADURA:
                     raise SystemExit(f"brilho: a armadura {nome} tem brilho e não tem material em MATERIAL_ARMADURA")
