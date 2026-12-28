@@ -84,6 +84,7 @@ async function run(parte: "golpes" | "ordens") {
       }, 1);
 
       /** um golpe isolado: a irmã a 3 blocos do fogo, o boneco a `d` dela */
+      let chegou = 99;
       const um = async (q: Qual, g: string, d: number) => {
         const I = irma(L, q);
         I.papel = "principal";
@@ -104,8 +105,14 @@ async function run(parte: "golpes" | "ordens") {
         maior = soma = 0;
         desenhado.length = 0;
         L.investeEm = 0;
+        chegou = 99;
+        const segue = system.runInterval(() => {
+          const e = irma(L, q).e;
+          if (e.isValid) chegou = Math.min(chegou, Math.hypot(e.location.x - p.location.x, e.location.z - p.location.z));
+        }, 1);
         irmasTeste.usa(L, q, g, p);
         await wait(Math.max(GOLPES[g].dura, g === "luzes" || g === "chuva" ? 120 : g === "lamento" ? 70 : 0) + 12);
+        system.clearRun(segue);
         const feriu = registro.find((x) => x[0].startsWith("acerto:") || x[0].startsWith("gota:"));
         const aviso = registro.find((x) => x[0].startsWith("aviso:"));
         const meus = registro.filter((x) => x[0] === "estado:" + q);
@@ -124,7 +131,7 @@ async function run(parte: "golpes" | "ordens") {
         check(`${g}: desenha com efeito quadro a quadro`, desenhado.length > 0, [...new Set(desenhado)].join());
         if (INVESTIDAS.includes(g)) {
           const e = irma(L, q).e.location;
-          const perto = Math.hypot(e.x - p.location.x, e.z - p.location.z);
+          const perto = chegou; // o golpe empurra quem apanha: vale o mais perto que ela chegou
           check(`${g}: vai para cima (de ${d} blocos acaba perto)`, q === "maj" ? perto < d : perto <= 3, `${perto.toFixed(1)} blocos`);
           check(`${g}: acaba no chão, não afundada`, Math.abs(e.y - L.chao) < 0.6, (e.y - L.chao).toFixed(2));
         }

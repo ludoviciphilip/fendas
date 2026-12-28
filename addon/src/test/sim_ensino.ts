@@ -358,7 +358,7 @@ async function run() {
       check("Diário: Academia só com direção e distância", !!linha && !/X |Z /.test(linha) && /ao /.test(linha), linha);
       // ---- chave ligada ----
       await poe(p);
-      await confereEnsinoLigado(p, { onde: "academia", key: s.key, no: (a) => pontoNoMundo(c, a) }, 19, check);
+      await confereEnsinoLigado(p, { onde: "academia", key: s.key, no: (a) => pontoNoMundo(c, a) }, 16, check);
       for (const e of dim.getEntities({ tags: [TAG_ACADEMIA], location: c, maxDistance: 100 })) e.remove();
     });
     clearForceSites();
