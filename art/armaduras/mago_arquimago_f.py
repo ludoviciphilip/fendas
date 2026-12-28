@@ -53,12 +53,11 @@ def monta(A):
         if y < .9 or abs(s) > lim: return (hexc(OURO), True) if y < .9 and abs(s) <= lim + .6 else None
         if abs(s) > lim - .7: return (hexc(OURO), True)
         return prega(mistura(v_, a_, (y - 2) / 10), s, y, 3.0)
-    bloco(A, "peito", "cauda", (-6.2, 1.9, 7.3), (6.2, 6.2, 7.75), cauda)
     # o pano que liga a cauda à cintura: parado fica dentro da saia; montado, é o que impede a ponta de ficar solta no ar
     def liga(f, s, y):
         if abs(s) > 2.6 + (12.6 - y) * .42: return None
         return prega(mistura(v_, a_, (y - 2) / 10), s, y, 3.0)
     bloco(A, "peito", "cauda", (-5.6, .9, 2.5), (5.6, 12.7, 2.9), liga, [24, 0, 0], [0, 12.7, 2.7])
-    for i, (z0, z1, y1, l) in enumerate(((6.8, 7.9, 3.4, 6.6), (7.7, 8.5, 1.9, 6.0))):
+    for i, (z0, z1, y1, l) in enumerate(((6.0, 7.9, 3.4, 6.6), (7.7, 8.5, 1.9, 6.0))):
         bloco(A, "peito", "cauda", (-l, .45 + .05 * i, z0), (l, y1, z1), cauda)
     fecha(A)
