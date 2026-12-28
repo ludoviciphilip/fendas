@@ -667,9 +667,12 @@ Academia, Abadia, coven, casa alquímica ou círculo druida. Às vezes os dois r
 de conquistar ligada, pode vir mais, conforme o registro).
 
 ## Grimório, fases da lua e lugares de poder (0.15.47)
-Proposta de trabalho de 27/12, a confirmar com o Luis. Números a medir nos sims antes de publicar.
+**Aprovado pelo Luis em 27/12:** "adorei os lugares de poder!", "Os lugares de poder estão mto fodas!!!", "gostei das luas!!", "grimório como item próprio".
+- **Grimório: opção 3** (bronze e couro violeta, janela redonda com uma lua na capa, fitas soltas), `docs/concept/magia_mundo/grimorio_escolhido.webp`.
+- **Lugares:** `lugar_fogo_gelo.webp` e `lugar_raio_sombra.webp`. No de fogo, a brasa em forma de olho vira uma rachadura irregular.
+- Números a medir nos sims antes de publicar.
 
-**Grimório** (livro que abre no ar; desenho em aprovação)
+**Grimório** (livro que abre no ar)
 - Item de todos, como o Diário, sem ocupar a mão na luta. Quatro partes: magias que você já sabe, onde ficam as pistas das outras,
   combinações entre amigos e, quando a Alquimia chegar, receitas.
 - Uma combinação só aparece escrita depois de feita uma vez, ou depois de achar a página dela.
@@ -688,7 +691,7 @@ Proposta de trabalho de 27/12, a confirmar com o Luis. Números a medir nos sims
   com o reforço de lua cheia dela.
 - Aviso curto ao anoitecer, só para quem tem magia favorecida, e a fase escrita no Grimório.
 
-**Lugares de poder** (quatro na primeira leva: fogo, gelo, raio e sombra; desenhos em aprovação)
+**Lugares de poder** (quatro na primeira leva: fogo, gelo, raio e sombra)
 - Perto do centro a mana volta mais rápido, e a magia daquele elemento gasta menos. Vale para todos, também em duelo.
 - Um mago hostil guarda o lugar (Brasa e Geada já existem). Vencido, o lugar fica livre por um tempo e depois volta a ser disputado.
 - Raros, com pista no Diário. Nada muda em construção de jogador.
