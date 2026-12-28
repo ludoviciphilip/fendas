@@ -3,7 +3,7 @@
  *  scriptevent fendas:simexpgolpes (SÓ no mundo de teste) */
 import { Player, system, world } from "@minecraft/server";
 import { Luta, experimentoTeste } from "../boss/experimento";
-import { ALCANCE, DANO, EL, EST, GOLPES, IMPACTO, NOME_EL, REPERTORIO, Zona, registro } from "../boss/experimento_golpes";
+import { ALCANCE, DANO, EL, EST, GOLPES, IMPACTO, MAX_EFEITOS, NOME_EL, REPERTORIO, Zona, registro } from "../boss/experimento_golpes";
 import { PONTAS } from "../boss/experimento_pontas";
 import { TETO, teto } from "../boss/irmas_golpes";
 import { getRT } from "../combat/state";
@@ -75,6 +75,9 @@ async function run() {
         L.ocupadaAte = 0;
         L.trocaEm = system.currentTick + 100000;
         experimentoTeste.define(L, el);
+        L.arte.limpa();
+        L.avisos = [];
+        L.arte.postos.length = 0;
         L.e.teleport({ x: c.x, y: c.y, z: c.z + 2 });
         p.teleport({ x: c.x, y: c.y, z: c.z + 2 - d });
         await wait(16);
@@ -98,6 +101,8 @@ async function run() {
         check(`${g}: com ferro completo, até ${TETO_DE[g] ?? 13}`, a.dano <= (TETO_DE[g] ?? 13), `tabela ${DANO[g as keyof typeof DANO]}, tirou ${a.dano.toFixed(1)}`);
         check(`${g}: ficar parado não mata de vida cheia`, a.soma < vida().effectiveMax, `soma ${a.soma.toFixed(1)} de ${vida().effectiveMax}`);
         check(`${g}: sempre há saída a pé`, zonas > 0 && semSaida === 0, `${zonas} avisos, ${semSaida} sem saída`);
+        // os físicos (pisada, mangueiras) ficam sem efeito de magia
+        if (g !== "pisada" && g !== "mangueira") check(`${g}: desenha o feitiço (ex_)`, L.arte.postos.some((q) => q.startsWith("ex_")), [...new Set(L.arte.postos)].join(" "));
         check(`${g}: clipes sem repetir colado`, a.estados.every((v, i) => v !== a.estados[i - 1]), a.estados.join());
         esquiva = true;
         const b = await um(g, el, d);
@@ -126,8 +131,9 @@ async function run() {
       // queda da postura do golpe em andamento não deixa resto
       experimentoTeste.pausa = true;
       await ate(() => !L.golpe, 100);
+      check("efeitos dentro do teto, sem aviso de fora", L.arte.pico <= MAX_EFEITOS && !L.arte.negados.aviso, `${L.arte.pico} de ${MAX_EFEITOS}`);
       experimentoTeste.acaba(L);
-      check("desfeita, nada sobra", !experimentoTeste.lutas.has(s.key) && !L.e.isValid);
+      check("desfeita, nada sobra", !experimentoTeste.lutas.has(s.key) && !L.e.isValid && L.arte.vivos() === 0, `${L.arte.vivos()} desenhos`);
     } finally {
       system.clearRun(roda);
       world.afterEvents.entityHurt.unsubscribe(ouve);

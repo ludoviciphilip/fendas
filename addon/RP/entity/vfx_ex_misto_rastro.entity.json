@@ -1,0 +1,35 @@
+{
+ "format_version": "1.10.0",
+ "minecraft:client_entity": {
+  "description": {
+   "identifier": "fendas:vfx_ex_misto_rastro",
+   "materials": {
+    "default": "entity_emissive_alpha"
+   },
+   "textures": {
+    "q0": "textures/entity/vfx/ex_misto_rastro_0",
+    "q1": "textures/entity/vfx/ex_misto_rastro_1",
+    "q2": "textures/entity/vfx/ex_misto_rastro_2",
+    "q3": "textures/entity/vfx/ex_misto_rastro_3",
+    "q4": "textures/entity/vfx/ex_misto_rastro_4",
+    "q5": "textures/entity/vfx/ex_misto_rastro_5",
+    "q6": "textures/entity/vfx/ex_misto_rastro_6"
+   },
+   "geometry": {
+    "default": "geometry.fendas.vfx_ex_misto_rastro"
+   },
+   "animations": {
+    "vive": "animation.fendas.vfx_ex_misto_rastro"
+   },
+   "scripts": {
+    "scale": "query.property('fendas:tam')",
+    "animate": [
+     "vive"
+    ]
+   },
+   "render_controllers": [
+    "controller.render.fendas_vfx_ex_misto_rastro"
+   ]
+  }
+ }
+}

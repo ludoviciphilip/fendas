@@ -1,0 +1,36 @@
+{
+ "format_version": "1.10.0",
+ "minecraft:client_entity": {
+  "description": {
+   "identifier": "fendas:vfx_ex_raio_aviso",
+   "materials": {
+    "default": "entity_emissive_alpha"
+   },
+   "textures": {
+    "q0": "textures/entity/vfx/ex_raio_aviso_0",
+    "q1": "textures/entity/vfx/ex_raio_aviso_1",
+    "q2": "textures/entity/vfx/ex_raio_aviso_2",
+    "q3": "textures/entity/vfx/ex_raio_aviso_3",
+    "q4": "textures/entity/vfx/ex_raio_aviso_4",
+    "q5": "textures/entity/vfx/ex_raio_aviso_5",
+    "q6": "textures/entity/vfx/ex_raio_aviso_6",
+    "q7": "textures/entity/vfx/ex_raio_aviso_7"
+   },
+   "geometry": {
+    "default": "geometry.fendas.vfx_ex_raio_aviso"
+   },
+   "animations": {
+    "vive": "animation.fendas.vfx_ex_raio_aviso"
+   },
+   "scripts": {
+    "scale": "query.property('fendas:tam')",
+    "animate": [
+     "vive"
+    ]
+   },
+   "render_controllers": [
+    "controller.render.fendas_vfx_ex_raio_aviso"
+   ]
+  }
+ }
+}

@@ -1,0 +1,35 @@
+{
+ "format_version": "1.10.0",
+ "minecraft:client_entity": {
+  "description": {
+   "identifier": "fendas:vfx_ex_gelo_clarao",
+   "materials": {
+    "default": "entity_emissive_alpha"
+   },
+   "textures": {
+    "q0": "textures/entity/vfx/ex_gelo_clarao_0",
+    "q1": "textures/entity/vfx/ex_gelo_clarao_1",
+    "q2": "textures/entity/vfx/ex_gelo_clarao_2",
+    "q3": "textures/entity/vfx/ex_gelo_clarao_3",
+    "q4": "textures/entity/vfx/ex_gelo_clarao_4",
+    "q5": "textures/entity/vfx/ex_gelo_clarao_5",
+    "q6": "textures/entity/vfx/ex_gelo_clarao_6"
+   },
+   "geometry": {
+    "default": "geometry.fendas.vfx_ex_gelo_clarao"
+   },
+   "animations": {
+    "vive": "animation.fendas.vfx_ex_gelo_clarao"
+   },
+   "scripts": {
+    "scale": "query.property('fendas:tam')",
+    "animate": [
+     "vive"
+    ]
+   },
+   "render_controllers": [
+    "controller.render.fendas_vfx_ex_gelo_clarao"
+   ]
+  }
+ }
+}

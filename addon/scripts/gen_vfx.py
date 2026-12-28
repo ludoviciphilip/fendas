@@ -3089,6 +3089,24 @@ _bx_anel("cl_anel_onda", CLE, 1205, 11)
 _bx("cl_grilhao", bx_elos(CLE), (128, 16), 24, [aro("a", 9, 4, 4, 128, 16, 16, "raiz"), aro("b", 8, 4, 15, 128, 16, 16, "raiz")],
     {"raiz": {"scale": 1.0}, "a": giro(160), "b": giro(-200)}, laco=12)
 
+# Experimento: um jogo por elemento
+for _i, (_n, _p) in enumerate(EX_PAL.items()):
+    _bx_avisos(f"ex_{_n}", _p, "frasco")
+    _bx_luzes(f"ex_{_n}", _p, 1220 + _i * 4)
+    _bx(f"ex_{_n}_rastro", bx_faisca(_p, 1240 + _i), (32, 32), 10, _gd_cruz(20, 32))
+    _bx_fio(f"ex_{_n}_fio", bx_fio(_p, 1250 + _i), 9, 100)
+    EFEITOS[f"ex_{_n}_onda"] = {**EFEITOS["onda"], "quadros": onda(pal=_p, seed=1260 + _i), "dura": 12}
+_bx("ex_cone_jato", bx_trapezio(BRASA), (64, 128), 60, [_ir_chao("a", 16 * 2 * (.7 + 8 * .22), 128, 64, 128, .45)], laco=10, longo=True)
+EFEITOS["ex_jato"] = {**EFEITOS["jato"], "quadros": jato(pal=BRASA, seed=1270)}
+_bx("ex_chao_fogo", bx_chao(BRASA, 1271), (64, 64), 200,
+    [plano("a", 32, 64, y=.3, pai="raiz")], laco=8)
+_bx("ex_chao_gelo", bx_chao(GELO, 1272), (64, 64), 200, [plano("a", 32, 64, y=.35, pai="raiz")], laco=4)
+_bx("ex_labareda", ir_chama(9, 24, 48, BRASA, 1273), (24, 48), 16, _ir_cruz(14, 24, 24, 48, 3))
+EFEITOS["ex_espinho"] = {**EFEITOS["picos"], "quadros": pico(seed=1274, pal=GELO, pedra="dff7ff b4e4f2 7cc4dc 4896b8 2b6487"), "dura": 18}
+EFEITOS["ex_lasca"] = _cle_voa(rt_bola_quadros(GELO, "lasca", seed=1275), 14, 30, 32, 64, 20)
+_bx("ex_casca", faixa(seed=1276, pal=GELO), FAIXA, 250, [aro("a", 19, 7, 6, *FAIXA, pai="raiz"), aro("b", 21, 6, 30, *FAIXA, pai="raiz")],
+    {"raiz": {"scale": 1.0}, "a": giro(60), "b": giro(-90)}, laco=8)
+
 # ================ FIM: feitiços dos chefes (cl_, ex_, dv_) ================
 
 

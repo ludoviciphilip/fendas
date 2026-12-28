@@ -17333,6 +17333,488 @@
      ]
     }
    }
+  },
+  "animation.fendas.vfx_ex_fogo_aviso": {
+   "loop": true,
+   "animation_length": 10,
+   "bones": {
+    "raiz": {
+     "scale": 1.0
+    }
+   }
+  },
+  "animation.fendas.vfx_ex_fogo_linha": {
+   "loop": true,
+   "animation_length": 10,
+   "bones": {
+    "mira": {
+     "rotation": [
+      "query.property('fendas:inclina')",
+      0,
+      0
+     ]
+    },
+    "a": {
+     "scale": [
+      1.0,
+      1.0,
+      "query.property('fendas:longe')"
+     ]
+    }
+   }
+  },
+  "animation.fendas.vfx_ex_fogo_clarao": {
+   "loop": true,
+   "animation_length": 10,
+   "bones": {
+    "raiz": {
+     "scale": 1.0
+    }
+   }
+  },
+  "animation.fendas.vfx_ex_fogo_impacto": {
+   "loop": true,
+   "animation_length": 10,
+   "bones": {
+    "raiz": {
+     "scale": 1.0
+    }
+   }
+  },
+  "animation.fendas.vfx_ex_fogo_rastro": {
+   "loop": true,
+   "animation_length": 10,
+   "bones": {
+    "raiz": {
+     "scale": 1.0
+    }
+   }
+  },
+  "animation.fendas.vfx_ex_fogo_fio": {
+   "loop": true,
+   "animation_length": 10,
+   "bones": {
+    "mira": {
+     "rotation": [
+      "query.property('fendas:inclina')",
+      0,
+      0
+     ]
+    },
+    "a": {
+     "scale": [
+      1.0,
+      1.0,
+      "query.property('fendas:longe')"
+     ]
+    },
+    "b": {
+     "scale": [
+      1.0,
+      1.0,
+      "query.property('fendas:longe')"
+     ]
+    }
+   }
+  },
+  "animation.fendas.vfx_ex_fogo_onda": {
+   "loop": true,
+   "animation_length": 10,
+   "bones": {
+    "raiz": {
+     "rotation": [
+      0,
+      "query.life_time * 90",
+      0
+     ]
+    }
+   }
+  },
+  "animation.fendas.vfx_ex_gelo_aviso": {
+   "loop": true,
+   "animation_length": 10,
+   "bones": {
+    "raiz": {
+     "scale": 1.0
+    }
+   }
+  },
+  "animation.fendas.vfx_ex_gelo_linha": {
+   "loop": true,
+   "animation_length": 10,
+   "bones": {
+    "mira": {
+     "rotation": [
+      "query.property('fendas:inclina')",
+      0,
+      0
+     ]
+    },
+    "a": {
+     "scale": [
+      1.0,
+      1.0,
+      "query.property('fendas:longe')"
+     ]
+    }
+   }
+  },
+  "animation.fendas.vfx_ex_gelo_clarao": {
+   "loop": true,
+   "animation_length": 10,
+   "bones": {
+    "raiz": {
+     "scale": 1.0
+    }
+   }
+  },
+  "animation.fendas.vfx_ex_gelo_impacto": {
+   "loop": true,
+   "animation_length": 10,
+   "bones": {
+    "raiz": {
+     "scale": 1.0
+    }
+   }
+  },
+  "animation.fendas.vfx_ex_gelo_rastro": {
+   "loop": true,
+   "animation_length": 10,
+   "bones": {
+    "raiz": {
+     "scale": 1.0
+    }
+   }
+  },
+  "animation.fendas.vfx_ex_gelo_fio": {
+   "loop": true,
+   "animation_length": 10,
+   "bones": {
+    "mira": {
+     "rotation": [
+      "query.property('fendas:inclina')",
+      0,
+      0
+     ]
+    },
+    "a": {
+     "scale": [
+      1.0,
+      1.0,
+      "query.property('fendas:longe')"
+     ]
+    },
+    "b": {
+     "scale": [
+      1.0,
+      1.0,
+      "query.property('fendas:longe')"
+     ]
+    }
+   }
+  },
+  "animation.fendas.vfx_ex_gelo_onda": {
+   "loop": true,
+   "animation_length": 10,
+   "bones": {
+    "raiz": {
+     "rotation": [
+      0,
+      "query.life_time * 90",
+      0
+     ]
+    }
+   }
+  },
+  "animation.fendas.vfx_ex_raio_aviso": {
+   "loop": true,
+   "animation_length": 10,
+   "bones": {
+    "raiz": {
+     "scale": 1.0
+    }
+   }
+  },
+  "animation.fendas.vfx_ex_raio_linha": {
+   "loop": true,
+   "animation_length": 10,
+   "bones": {
+    "mira": {
+     "rotation": [
+      "query.property('fendas:inclina')",
+      0,
+      0
+     ]
+    },
+    "a": {
+     "scale": [
+      1.0,
+      1.0,
+      "query.property('fendas:longe')"
+     ]
+    }
+   }
+  },
+  "animation.fendas.vfx_ex_raio_clarao": {
+   "loop": true,
+   "animation_length": 10,
+   "bones": {
+    "raiz": {
+     "scale": 1.0
+    }
+   }
+  },
+  "animation.fendas.vfx_ex_raio_impacto": {
+   "loop": true,
+   "animation_length": 10,
+   "bones": {
+    "raiz": {
+     "scale": 1.0
+    }
+   }
+  },
+  "animation.fendas.vfx_ex_raio_rastro": {
+   "loop": true,
+   "animation_length": 10,
+   "bones": {
+    "raiz": {
+     "scale": 1.0
+    }
+   }
+  },
+  "animation.fendas.vfx_ex_raio_fio": {
+   "loop": true,
+   "animation_length": 10,
+   "bones": {
+    "mira": {
+     "rotation": [
+      "query.property('fendas:inclina')",
+      0,
+      0
+     ]
+    },
+    "a": {
+     "scale": [
+      1.0,
+      1.0,
+      "query.property('fendas:longe')"
+     ]
+    },
+    "b": {
+     "scale": [
+      1.0,
+      1.0,
+      "query.property('fendas:longe')"
+     ]
+    }
+   }
+  },
+  "animation.fendas.vfx_ex_raio_onda": {
+   "loop": true,
+   "animation_length": 10,
+   "bones": {
+    "raiz": {
+     "rotation": [
+      0,
+      "query.life_time * 90",
+      0
+     ]
+    }
+   }
+  },
+  "animation.fendas.vfx_ex_misto_aviso": {
+   "loop": true,
+   "animation_length": 10,
+   "bones": {
+    "raiz": {
+     "scale": 1.0
+    }
+   }
+  },
+  "animation.fendas.vfx_ex_misto_linha": {
+   "loop": true,
+   "animation_length": 10,
+   "bones": {
+    "mira": {
+     "rotation": [
+      "query.property('fendas:inclina')",
+      0,
+      0
+     ]
+    },
+    "a": {
+     "scale": [
+      1.0,
+      1.0,
+      "query.property('fendas:longe')"
+     ]
+    }
+   }
+  },
+  "animation.fendas.vfx_ex_misto_clarao": {
+   "loop": true,
+   "animation_length": 10,
+   "bones": {
+    "raiz": {
+     "scale": 1.0
+    }
+   }
+  },
+  "animation.fendas.vfx_ex_misto_impacto": {
+   "loop": true,
+   "animation_length": 10,
+   "bones": {
+    "raiz": {
+     "scale": 1.0
+    }
+   }
+  },
+  "animation.fendas.vfx_ex_misto_rastro": {
+   "loop": true,
+   "animation_length": 10,
+   "bones": {
+    "raiz": {
+     "scale": 1.0
+    }
+   }
+  },
+  "animation.fendas.vfx_ex_misto_fio": {
+   "loop": true,
+   "animation_length": 10,
+   "bones": {
+    "mira": {
+     "rotation": [
+      "query.property('fendas:inclina')",
+      0,
+      0
+     ]
+    },
+    "a": {
+     "scale": [
+      1.0,
+      1.0,
+      "query.property('fendas:longe')"
+     ]
+    },
+    "b": {
+     "scale": [
+      1.0,
+      1.0,
+      "query.property('fendas:longe')"
+     ]
+    }
+   }
+  },
+  "animation.fendas.vfx_ex_misto_onda": {
+   "loop": true,
+   "animation_length": 10,
+   "bones": {
+    "raiz": {
+     "rotation": [
+      0,
+      "query.life_time * 90",
+      0
+     ]
+    }
+   }
+  },
+  "animation.fendas.vfx_ex_cone_jato": {
+   "loop": true,
+   "animation_length": 10,
+   "bones": {
+    "raiz": {
+     "scale": 1.0
+    }
+   }
+  },
+  "animation.fendas.vfx_ex_jato": {
+   "loop": true,
+   "animation_length": 10,
+   "bones": {
+    "gira": {
+     "rotation": [
+      0,
+      "query.life_time * 220",
+      0
+     ]
+    }
+   }
+  },
+  "animation.fendas.vfx_ex_chao_fogo": {
+   "loop": true,
+   "animation_length": 10,
+   "bones": {
+    "raiz": {
+     "scale": 1.0
+    }
+   }
+  },
+  "animation.fendas.vfx_ex_chao_gelo": {
+   "loop": true,
+   "animation_length": 10,
+   "bones": {
+    "raiz": {
+     "scale": 1.0
+    }
+   }
+  },
+  "animation.fendas.vfx_ex_labareda": {
+   "loop": true,
+   "animation_length": 10,
+   "bones": {
+    "raiz": {
+     "scale": 1.0
+    }
+   }
+  },
+  "animation.fendas.vfx_ex_espinho": {
+   "loop": true,
+   "animation_length": 10,
+   "bones": {
+    "raiz": {
+     "position": [
+      0,
+      "math.lerp(-44.0, 0.0, math.min(1.0, query.life_time / 0.11))",
+      0
+     ]
+    }
+   }
+  },
+  "animation.fendas.vfx_ex_lasca": {
+   "loop": true,
+   "animation_length": 10,
+   "bones": {
+    "deita": {
+     "rotation": [
+      "query.property('fendas:inclina')",
+      0,
+      0
+     ]
+    }
+   }
+  },
+  "animation.fendas.vfx_ex_casca": {
+   "loop": true,
+   "animation_length": 10,
+   "bones": {
+    "raiz": {
+     "scale": 1.0
+    },
+    "a": {
+     "rotation": [
+      0,
+      "query.life_time * 60",
+      0
+     ]
+    },
+    "b": {
+     "rotation": [
+      0,
+      "query.life_time * -90",
+      0
+     ]
+    }
+   }
   }
  }
 }
