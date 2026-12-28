@@ -1110,6 +1110,7 @@ export function starterKit(p: Player) {
   system.runTimeout(() => {
     give(p, new ItemStack("fendas:emblema", 1));
     give(p, new ItemStack("fendas:diario", 1));
+    give(p, new ItemStack("fendas:grimorio", 1));
     give(p, new ItemStack("fendas:fragmento_fenda", 1));
     give(p, makeKey(1));
     msg(p, "§b§lBem-vindo às Fendas.§r §7Você recebeu o §fEmblema§7 (povo, classe e habilidades), o §fDiário§7 (ficha e missões), um §fFragmento de Fenda§7 (viagem ao Arquipélago) e uma §fChave de Expedição§7.");

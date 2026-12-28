@@ -186,7 +186,7 @@ export function golpeDeForma(p: Player, pesado: boolean): boolean {
   }
 }
 
-const USAVEIS = new Set(["fendas:emblema", "fendas:diario", "fendas:fragmento_fenda"]);
+const USAVEIS = new Set(["fendas:emblema", "fendas:diario", "fendas:grimorio", "fendas:fragmento_fenda"]);
 export function podeUsar(p: Player, item: ItemStack): boolean {
   return !ativas.get(p.id)?.def.semArmas || USAVEIS.has(item.typeId) || nutricao(item) > 0; // o jogo não informa a comida dele mesmo: core/sustento tem a tabela
 }

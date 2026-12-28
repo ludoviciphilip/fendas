@@ -27,6 +27,8 @@ import { aplicaCabelo } from "../realm/cabelos";
 import { aplicaCorpo } from "../realm/corpos";
 import { LAIRS } from "../realm/arquipelago";
 import { Janela } from "./janela";
+import { GRIMORIO, makePage } from "../magia/grimorio";
+import { PAGINAS } from "../magia/grimorio_paginas";
 import { previa, telas } from "./conquistas";
 import { PECAS, mostraBrilho, recolheBrilho } from "./brilho_compara";
 import { Modo, NOME_MODO, RAINHA, limpa, lua, rainhaTeste } from "../magia/rainha_lua";
@@ -511,6 +513,23 @@ export function menuLuz(p: Player): unknown {
     }]));
 }
 
+/** o Grimório e uma página de cada tipo (combinação, dica e história); o que já houver na mochila não se repete */
+export function kitGrimorio(p: Player, tipo?: "c" | "d" | "h") {
+  if (!tipo) return void (da(p, GRIMORIO), msg(p, "§aGrimório entregue. §7Use-o para abrir."));
+  const pg = PAGINAS.filter((q) => q.id.startsWith(tipo + "_"));
+  const falta = pg.find((q) => !getData(p).grimorio?.paginas?.includes(q.id)) ?? pg[0];
+  const sobra = p.getComponent("minecraft:inventory")!.container.addItem(makePage(falta.id));
+  if (sobra) p.dimension.spawnItem(sobra, p.location);
+  msg(p, `§aPágina entregue: §f${falta.titulo}`);
+}
+const menuGrimorio = (p: Player) =>
+  escolhe(p, "Grimório", "As páginas entram no seu Grimório quando usadas.", [
+    ["Receber o Grimório", () => kitGrimorio(p)],
+    ["Página de combinação", () => kitGrimorio(p, "c")],
+    ["Página de dica", () => kitGrimorio(p, "d")],
+    ["Página de história", () => kitGrimorio(p, "h")],
+  ]);
+
 // ======================= janela =======================
 type Opcao = [string, () => unknown];
 async function escolhe(p: Player, titulo: string, corpo: string, opcoes: Opcao[]) {
@@ -614,6 +633,7 @@ export function menuTeste(p: Player) {
     ? "§bSeu personagem de antes está guardado.§r Voltar o devolve, e o que mudou depois se perde (os itens ficam)."
     : "O que mudar o seu personagem guarda como ele está antes.";
   return escolhe(p, "Testes", guardado, [
+    ["Grimório e páginas", () => menuGrimorio(p)],
     ["Comparar brilho", () => menuBrilho(p)],
     ["Comparar luz do lugar", () => menuLuz(p)],
     ["Provação", () => provacoes(p)],

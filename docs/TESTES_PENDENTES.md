@@ -3,6 +3,19 @@
 Lista única do que só o Luis consegue confirmar jogando (visual, controle, som, ritmo). Sem spoilers.
 Servidor de teste: `192.168.100.100`, porta `19142` (o IP pode mudar; conferir antes). Marcar com [x] e anotar o que ele disse.
 
+## Grimório e páginas perdidas (0.15.47; `scriptevent fendas:simgrimorio` antes)
+`/fendas:teste` > Grimório e páginas. Quem já joga ganha o livro sozinho ao entrar. Use o item para abrir.
+- [ ] Em 1ª pessoa: o livro surge à esquerda, abre e a janela fica à direita? Tapa a mira ou o texto? Grande ou pequeno demais?
+- [ ] Olhando para baixo, para cima e de cara para uma parede: ele continua bem posto? E na câmera Ação?
+- [ ] As capas abrem e fecham direito, as fitas ondulam, e ele some ao fechar, morrer e trocar de dimensão?
+- [ ] De noite, com Vibrant Visuals: a lua da capa acende? Ofusca? A fase bate com a do céu?
+- [ ] Janela no controle (Switch): a seleção fica onde estava, dá para virar as folhas, o texto cabe?
+- [ ] O ícone do livro e o da página leem bem na barra?
+- [ ] Usar uma página de cada tipo: entra no Grimório e aparece em Páginas achadas. A de combinação escreve a combinação.
+- [ ] Com duas pessoas: fazer uma combinação escreve nos dois livros.
+- [ ] Baú de masmorra ou de lugar mágico: de vez em quando sai uma página, uma por pessoa.
+- [ ] O Grimório abre transformado em fera.
+
 - [x] **Artefato em 1ª pessoa (0.15.34):** confirmado em 27/12. "eu até gostei poluí menos a tela e ainda fica bonitinho": manter pequeno, no canto inferior esquerdo.
 ## Brilho no escuro (0.15.46; `scriptevent fendas:simbrilho` antes)
 **Vibrant Visuals ligado**, de noite, num lugar escuro e sem luz na mão. `/fendas:teste` > Comparar brilho: quatro peças

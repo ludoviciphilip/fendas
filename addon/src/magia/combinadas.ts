@@ -166,6 +166,8 @@ export const COMBINADAS: Combinada[] = [
     },
   },
 ];
+/** quem quer saber que este jogador acabou de fazer uma combinação (o Grimório a escreve) */
+export const aoCombinar: ((q: Player, nome: string) => void)[] = [];
 export const combina = (a: string, b: string) => COMBINADAS.find((x) => (x.de[0] === a && x.de[1] === b) || (x.de[0] === b && x.de[1] === a));
 
 const soltas = new Map<string, { p: Player; id: string; essencia: string; t: number }>();
@@ -198,6 +200,7 @@ aoSoltar.push((p, id) => {
       flash(q.dimension, up(q.location, 1), 15, 5);
       fx(q.dimension, "fendas:ring", up(q.location, 1), { color: [1, 0.9, 0.6, 1], radius: 1.6, count: 30 });
       msg(q, `§6§l${c.nome}!§r §7Você e ${q === p ? o.p.name : p.name} uniram suas magias.`);
+      for (const f of aoCombinar) f(q, c.nome);
     }
     return;
   }

@@ -144,6 +144,8 @@ import { ARTEFATOS, makeArtefato } from "./magia/artefatos_dados";
 import { familiarDeTeste, paginaDeFamiliares, startFamiliares } from "./magia/familiares";
 import { zera as zeraProvacao } from "./races/provacoes"; // as provações das vilas; depois dos povos
 import { testeGanchos } from "./ui/teste"; // registra o /fendas:teste
+import { abreGrimorio } from "./ui/grimorio";
+import { usaPagina } from "./magia/grimorio";
 import { definePvp, podeFerir, pvpGanchos } from "./combat/pvp";
 import { startVassouras } from "./magia/vassouras";
 import { daVassouras } from "./magia/vassouras_dados";
@@ -753,6 +755,12 @@ export function onItemUse(p: Player, typeId: string) {
     case "fendas:diario":
       if (p.isSneaking) alternaCamera(p);
       else void openDiario(p);
+      break;
+    case "fendas:grimorio":
+      void abreGrimorio(p);
+      break;
+    case "fendas:pagina_perdida":
+      usaPagina(p);
       break;
     case "fendas:pergaminho": {
       const inv = p.getComponent("minecraft:inventory")?.container;
