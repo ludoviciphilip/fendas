@@ -121,6 +121,11 @@ largo em degraus, do branco à cor da arma, que fica no ar e se desfaz (golpe co
 número de dano saltando do alvo, opcional; arma lançada que fica girando no alvo e volta, com o jogador livre para se mexer;
 foice como tipo próprio (hoje só existe a Ceifadora do Inverno, entre as alabardas).
 
+**Segundo vídeo do mesmo jogo (Voxelia é um jogo próprio, não um mod; youtube.com/watch?v=WbyhQS00frs; propostas para a 0.16, a
+confirmar com o Luis):** golpe forte que bate no chão ou na parede deixa um corte que some em poucos segundos (só efeito, nunca
+muda bloco); alvo que cede no impacto (entorta e volta), mais nos grandes e no golpe final; esquiva que deixa um vulto pixelado na
+cor do povo ou da classe; chefe que muda o rosto ao trocar de fase.
+
 **Trailer e devlog (pedido do Luis, 28/12):** cenas gravadas no jogo, com câmera de cinema e sem HUD. As gravações de 27 e 28/12
 são de teste (1ª pessoa, HUD, moldura da área de trabalho, sem som) e quase não servem.
 Decidido: trailer de 60 a 90 s e devlog de 3 a 5 min, em português com legenda em inglês, horizontal e vertical; o devlog
