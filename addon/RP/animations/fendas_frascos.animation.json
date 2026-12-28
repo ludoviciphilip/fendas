@@ -662,16 +662,23 @@
       "v.fendas_fr_saca * 34.0"
      ]
     },
+    "fr_pose": {
+     "rotation": [
+      "context.is_first_person == 1.0 ? (0.0) : (v.fendas_fr_w * 34.0)",
+      0,
+      0
+     ]
+    },
     "fr_pincel": {
      "position": [
-      "context.is_first_person == 1.0 ? (-v.fendas_fr_saca * 8.0 + v.fendas_fr_vai * 2.8) : (-v.fendas_fr_saca * 3.0 + v.fendas_fr_vai * 1.0)",
-      "context.is_first_person == 1.0 ? (v.fendas_fr_saca * 4.2 - v.fendas_fr_vai * 1.6) : (v.fendas_fr_saca * 4.0 - v.fendas_fr_vai * 2.4)",
-      "-v.fendas_fr_saca * 1.2"
+      "context.is_first_person == 1.0 ? (-v.fendas_fr_saca * 8.0 + v.fendas_fr_vai * 2.8) : (v.fendas_fr_saca * (3.35) + v.fendas_fr_vai * (-0.35))",
+      "context.is_first_person == 1.0 ? (v.fendas_fr_saca * 4.2 - v.fendas_fr_vai * 1.6) : (v.fendas_fr_saca * (-2.13) + v.fendas_fr_vai * (-2.26))",
+      "context.is_first_person == 1.0 ? (-v.fendas_fr_saca * 1.2) : (v.fendas_fr_saca * (-0.08) + v.fendas_fr_vai * (1.29))"
      ],
      "rotation": [
       0,
       0,
-      "v.fendas_fr_saca * 52.0 + v.fendas_fr_vai * 22.0"
+      "context.is_first_person == 1.0 ? (v.fendas_fr_saca * 52.0 + v.fendas_fr_vai * 22.0) : (v.fendas_fr_saca * 62.0 + v.fendas_fr_vai * 14.0)"
      ],
      "scale": "1.0 + v.fendas_fr_saca * 0.25"
     },
@@ -686,7 +693,7 @@
      "rotation": [
       0,
       0,
-      "v.fendas_fr_saca * 7.0 + v.fendas_fr_vai * 3.0"
+      "context.is_first_person == 1.0 ? (v.fendas_fr_saca * 7.0 + v.fendas_fr_vai * 3.0) : (0.0)"
      ]
     },
     "fr_liq": {
@@ -708,16 +715,23 @@
       "-(v.fendas_fr_saca * 34.0)"
      ]
     },
+    "fr_pose_l": {
+     "rotation": [
+      "context.is_first_person == 1.0 ? (0.0) : (v.fendas_fr_w * 34.0)",
+      0,
+      0
+     ]
+    },
     "fr_pincel_l": {
      "position": [
-      "-(context.is_first_person == 1.0 ? (-v.fendas_fr_saca * 8.0 + v.fendas_fr_vai * 2.8) : (-v.fendas_fr_saca * 3.0 + v.fendas_fr_vai * 1.0))",
-      "context.is_first_person == 1.0 ? (v.fendas_fr_saca * 4.2 - v.fendas_fr_vai * 1.6) : (v.fendas_fr_saca * 4.0 - v.fendas_fr_vai * 2.4)",
-      "-v.fendas_fr_saca * 1.2"
+      "-(context.is_first_person == 1.0 ? (-v.fendas_fr_saca * 8.0 + v.fendas_fr_vai * 2.8) : (v.fendas_fr_saca * (3.35) + v.fendas_fr_vai * (-0.35)))",
+      "context.is_first_person == 1.0 ? (v.fendas_fr_saca * 4.2 - v.fendas_fr_vai * 1.6) : (v.fendas_fr_saca * (-2.13) + v.fendas_fr_vai * (-2.26))",
+      "context.is_first_person == 1.0 ? (-v.fendas_fr_saca * 1.2) : (v.fendas_fr_saca * (-0.08) + v.fendas_fr_vai * (1.29))"
      ],
      "rotation": [
       0,
       0,
-      "-(v.fendas_fr_saca * 52.0 + v.fendas_fr_vai * 22.0)"
+      "-(context.is_first_person == 1.0 ? (v.fendas_fr_saca * 52.0 + v.fendas_fr_vai * 22.0) : (v.fendas_fr_saca * 62.0 + v.fendas_fr_vai * 14.0))"
      ],
      "scale": "1.0 + v.fendas_fr_saca * 0.25"
     },
@@ -732,7 +746,7 @@
      "rotation": [
       0,
       0,
-      "-(v.fendas_fr_saca * 7.0 + v.fendas_fr_vai * 3.0)"
+      "-(context.is_first_person == 1.0 ? (v.fendas_fr_saca * 7.0 + v.fendas_fr_vai * 3.0) : (0.0))"
      ]
     },
     "fr_liq_l": {
@@ -740,6 +754,37 @@
       1.0,
       "1.0 - v.fendas_fr_passa * v.fendas_fr_w * 0.3",
       1.0
+     ]
+    }
+   }
+  },
+  "animation.fendas_frasco.jogador_oleo": {
+   "loop": true,
+   "bones": {
+    "rightArm": {
+     "rotation": [
+      "(-52.0 + v.fendas_ol_vai * 0.0 - this) * v.fendas_ol_w",
+      "(-14.0 + v.fendas_ol_vai * 0.0 - this) * v.fendas_ol_w",
+      "(0.0 + v.fendas_ol_vai * 0.0 - this) * v.fendas_ol_w"
+     ]
+    },
+    "leftArm": {
+     "rotation": [
+      "(-62.0 + v.fendas_ol_vai * 13.0 - this) * v.fendas_ol_saca",
+      "(34.0 + v.fendas_ol_vai * 7.0 - this) * v.fendas_ol_saca",
+      "(0.0 + v.fendas_ol_vai * 0.0 - this) * v.fendas_ol_saca"
+     ]
+    }
+   }
+  },
+  "animation.fendas_frasco.jogador_usa": {
+   "loop": true,
+   "bones": {
+    "rightArm": {
+     "rotation": [
+      "(variable.use_item_startup_progress * -60.0 + variable.use_item_interval_progress * 11.25) * (1.0 - v.fendas_ol_e)",
+      "(variable.use_item_startup_progress * -22.5 + variable.use_item_interval_progress * 11.25) * (1.0 - v.fendas_ol_e)",
+      "(variable.use_item_startup_progress * -5.625 + variable.use_item_interval_progress * 11.25) * (1.0 - v.fendas_ol_e)"
      ]
     }
    }

@@ -3,8 +3,12 @@
 Lista única do que só o Luis consegue confirmar jogando (visual, controle, som, ritmo). Sem spoilers.
 Servidor de teste: `192.168.100.100`, porta `19142` (o IP pode mudar; conferir antes). Marcar com [x] e anotar o que ele disse.
 
+## 0.15.56: óleo em 3ª pessoa
+- [ ] Passar óleo em 3ª pessoa: a mão direita segura o pote e a esquerda passa o pincel, sem levar à boca (parado, andando e agachado)
+- [ ] Poção, comida e arco em 3ª pessoa continuam como antes
+
 ## 0.15.55: Grimório e janelas
-- [ ] Grimório: o livro abre as capas, balança, mexe as fitas e vira a folha ao clicar?
+- [x] Grimório: o livro abre as capas, balança, mexe as fitas e vira a folha ao clicar?
 - [ ] Abrir e fechar várias vezes a loja da Taboa e de outros NPCs: alguma janela ainda vem vazia?
 
 ## 0.15.55: feixe dos lugares de poder preso na torre (`scriptevent fendas:simlugarespoder` antes)

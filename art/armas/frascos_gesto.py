@@ -70,6 +70,33 @@ def _fp(a, b):
     return f"context.is_first_person == 1.0 ? ({a}) : ({b})"
 
 
+# óleo em 3ª pessoa: ângulos dos braços do jogador (graus, no arquivo). A direita segura o pote à frente; a esquerda leva o pincel.
+# esquerda = centro + vai * passada; o pincel é posto na mão esquerda por conta (pincel3), não a olho
+OLEO_DIR = (-52.0, -14.0, 0.0)
+OLEO_ESQ, OLEO_PASSA = (-62.0, 34.0, 0.0), (13.0, 7.0, 0.0)
+OLEO_GIRA = 62.0            # giro do pincel na mão (cerdas para o pote)
+OL = "v.fendas_ol_"
+OLEOS = ("oleo_fogo", "oleo_gelo", "oleo_sagrado")
+
+
+def pincel3(G):
+    """deslocamento do osso fr_pincel que o deixa na mão esquerda: (centro, por unidade de `vai`)"""
+    from render_geo import rot_matrix as rm
+    R = lambda r: rm(-r[0], r[1], -r[2])
+    m, info = F.modelo("oleo_fogo")
+    P = np.array(G["PUNHO"], float); base = P - [0, info["pega"], 0]
+    piv = base + np.array(m.ossos["fr_pincel"]["pivot"])
+    pos, rx, e = TERCEIRA["oleo"]
+    ombro_d, ombro_e = np.array([-5., 22, 0]), np.array([5., 22, 0])
+    A = R(OLEO_DIR); C = R((rx - 18 - OLEO_DIR[0], 0, 0)) * e
+    def no_corpo(q):        # mundo -> eixos do frasco
+        q = A.T @ (q - ombro_d) + ombro_d
+        return np.linalg.inv(C) @ (q - P - np.array(pos)) + P
+    mao = lambda v: R([c + v * p for c, p in zip(OLEO_ESQ, OLEO_PASSA)]) @ (np.array([6., 12.6, -1.6]) - ombro_e) + ombro_e
+    a, b = (no_corpo(mao(v)) - piv for v in (-1, 1))
+    return (a + b) / 2, (b - a) / 2
+
+
 def animacoes(G):
     w, a, gole, tampa, boca = V + "w", V + "a", V + "gole", V + "tampa", V + "boca"
     T = "query.life_time"
@@ -116,17 +143,45 @@ def animacoes(G):
     saca, vai, passa = V + "saca", V + "vai", V + "passa"
     out["oleo"] = _lados({
         "fr_rolha": {"position": [f"-{saca} * 2.6", f"{saca} * 1.4", f"{saca} * 1.0"], "rotation": [0, 0, f"{saca} * 34.0"]},
-        "fr_pincel": {"position": [_fp(f"-{saca} * 8.0 + {vai} * 2.8", f"-{saca} * 3.0 + {vai} * 1.0"),
-                                   _fp(f"{saca} * 4.2 - {vai} * 1.6", f"{saca} * 4.0 - {vai} * 2.4"), f"-{saca} * 1.2"],
-                      "rotation": [0, 0, f"{saca} * 52.0 + {vai} * 22.0"], "scale": f"1.0 + {saca} * 0.25"},
+        "fr_pose": {"rotation": [_fp("0.0", f"{w} * {-18 - OLEO_DIR[0]:.1f}"), 0, 0]},
+        "fr_pincel": {"position": [_fp(p1, f"{saca} * ({c:.2f}) + {vai} * ({k:.2f})") for p1, c, k in zip(
+                          (f"-{saca} * 8.0 + {vai} * 2.8", f"{saca} * 4.2 - {vai} * 1.6", f"-{saca} * 1.2"), *pincel3(G))],
+                      "rotation": [0, 0, _fp(f"{saca} * 52.0 + {vai} * 22.0", f"{saca} * {OLEO_GIRA} + {vai} * 14.0")], "scale": f"1.0 + {saca} * 0.25"},
         "fr_gota": {"scale": [f"1.0 + {saca} * 0.3", f"1.0 + {saca} * (0.6 + 0.9 * math.abs(math.sin({passa} * 540.0)))", 1.0]},
-        "fr_ges": {"rotation": [0, 0, f"{saca} * 7.0 + {vai} * 3.0"]},
+        "fr_ges": {"rotation": [0, 0, _fp(f"{saca} * 7.0 + {vai} * 3.0", "0.0")]},
         "fr_liq": {"scale": [1.0, f"1.0 - {passa} * {w} * 0.3", 1.0]},
     })
+    # no corpo do jogador (gen_oleo.py): o jogo só reconhece o pincel dele, e todo outro item em uso ia à boca
+    pesa = lambda alvo, passo, k: f"({alvo:.1f} + {OL}vai * {passo:.1f} - this) * {OL}{k}"
+    out["jogador_oleo"] = {"rightArm": {"rotation": [pesa(x, 0, "w") for x in OLEO_DIR]},
+                           "leftArm": {"rotation": [pesa(x, p, "saca") for x, p in zip(OLEO_ESQ, OLEO_PASSA)]}}
+    usa = lambda a, b: f"(variable.use_item_startup_progress * {a} + variable.use_item_interval_progress * {b}) * (1.0 - {OL}e)"
+    out["jogador_usa"] = {"rightArm": {"rotation": [usa(-60.0, 11.25), usa(-22.5, 11.25), usa(-5.625, 11.25)]}}
     nome = lambda k: f"animation.fendas_frasco.{k}"
     G["grava"](G["RP"] / "animations/fendas_frascos.animation.json", {"format_version": "1.8.0", "animations": {
         nome(k): {"loop": True, "bones": b} for k, b in out.items()}})
     return nome
+
+
+def jogador(RP):
+    """liga o gesto do óleo no jogador; os outros itens em uso seguem com o gesto do jogo"""
+    p = RP / "entity/player.entity.json"
+    ent = json.loads(p.read_text()); D = ent["minecraft:client_entity"]["description"]; S = D["scripts"]
+    D["animations"]["use_item_progress"] = "animation.fendas_frasco.jogador_usa"
+    D["animations"]["fendas_oleo"] = "animation.fendas_frasco.jogador_oleo"
+    quais = ", ".join(f"'fendas:{o}'" for o in OLEOS)
+    pre = [f"{OL}e = query.is_item_name_any('slot.weapon.mainhand', 0, {quais}) ? 1.0 : 0.0;",
+           f"{OL}usa = ({OL}e > 0.5 && query.main_hand_item_use_duration > 0.0) ? 1.0 : 0.0;"]
+    # mesmas contas do frasco (PRE), para mão e pincel andarem juntos
+    pre += [l.replace(V, OL) for l in PRE if l.split(" = ")[0].replace(V, "") in ("dt", "p", "w", "saca", "passa", "vai")]
+    h = f"{OL}h = math.clamp({OL}p / 0.2, 0.0, 1.0);"
+    pre.insert(next(i for i, l in enumerate(pre) if l.startswith(f"{OL}saca")), h)
+    S["pre_animation"] = [l for l in S["pre_animation"] if not l.startswith(OL)] + pre
+    S["initialize"] = [l for l in S["initialize"] if not l.startswith(OL)] + [f"{OL}{n} = 0.0;" for n in ("e", "dt", "usa", "p", "w", "h", "saca", "passa", "vai")]
+    S["animate"] = [a for a in S["animate"] if not (isinstance(a, dict) and "fendas_oleo" in a)]
+    S["animate"].append({"fendas_oleo": f"!variable.is_first_person && {OL}w > 0.0"})
+    p.write_text(json.dumps(ent, indent=1))
+    return pre
 
 
 def ossos(G, m, info, cubos):

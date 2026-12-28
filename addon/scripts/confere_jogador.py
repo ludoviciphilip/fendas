@@ -57,6 +57,9 @@ for n in ("lugar", "ombro", "grasna"):
     if f"fendas_luz_pas_{n}" not in D["animations"]: erros.append(f"falta a animação do Trinco no ombro: {n}")
 for n in ("", "_glow"):
     if f"controller.render.fendas_luz_pas{n}" not in usados: erros.append(f"jogador não desenha o Trinco no ombro{n}")
+# óleo: sem isto o jogo leva o pote à boca
+if D["animations"].get("use_item_progress") != "animation.fendas_frasco.jogador_usa" or not any("fendas_oleo" in a for a in D["scripts"]["animate"] if isinstance(a, dict)):
+    erros.append("jogador sem o gesto do óleo")
 # barreiras: camada no corpo e, em 1ª pessoa, nos attachables dos catalisadores
 for n in ("veu", "bolha", "arcana", "jura"):
     if f"fendas_luz_{n}" not in D["animations"]: erros.append(f"falta a camada da barreira: {n}")
