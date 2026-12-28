@@ -3,6 +3,14 @@
 Lista única do que só o Luis consegue confirmar jogando (visual, controle, som, ritmo). Sem spoilers.
 Servidor de teste: `192.168.100.100`, porta `19142` (o IP pode mudar; conferir antes). Marcar com [x] e anotar o que ele disse.
 
+## Achar as casas de bruxa e o coven (0.15.48; `scriptevent fendas:simterreno busca` antes)
+No mundo atual, sem criar outro: as regiões recusadas antes voltam a ser examinadas.
+- [ ] `/fendas:irpara casa_bruxa_torta` (e `casa_bruxa_toco`, `casa_bruxa_palafita`, `coven`): avisa que está procurando e responde em até 1 min e meio? Chegou? A casa ficou bem assentada no terreno?
+- [ ] Se não achar, a mensagem explica o motivo? Rodar de novo continua a busca.
+- [ ] `/fendas:irpara <tipo> forcar` ou `/fendas:teste` > Construir fora do bioma: ergue uma perto, sem pegar construção sua.
+- [ ] `/fendas:irpara lugar_gelo` e `academia_magia` também chegam?
+- [ ] Jogando sem comandos: andando por pântano, floresta escura ou taiga, aparece alguma casa? O jogo engasga enquanto procura?
+
 ## Grimório e páginas perdidas (0.15.47; `scriptevent fendas:simgrimorio` antes)
 `/fendas:teste` > Grimório e páginas. Quem já joga ganha o livro sozinho ao entrar. Use o item para abrir.
 - [ ] Em 1ª pessoa: o livro surge à esquerda, abre e a janela fica à direita? Tapa a mira ou o texto? Grande ou pequeno demais?
