@@ -16,7 +16,7 @@ import { lockTarget } from "../combat/lockon";
  */
 
 export const HUD_MARK = "fhud:";
-export const HUD_CAMPOS = 94; // onde começa o texto livre; gen_ui_hud.py confere este número
+export const HUD_CAMPOS = 95; // onde começa o texto livre; gen_ui_hud.py confere este número
 
 // glifos de scripts/gen_hud.py (RP/font/glyph_E1.png)
 const G = { ocFull: "\uE109", ocEmpty: "\uE10A", racial: "\uE10C", ready: "\uE10D", beast: "\uE10E" };
@@ -44,6 +44,24 @@ function rastroDe(id: string, frac: number, t: number): number {
   return r.v;
 }
 world.afterEvents.playerLeave.subscribe((ev) => rastro.delete(ev.playerId));
+
+/** folga, em graus, além da metade de um oitavo antes de trocar de letra: na divisa a fita não treme */
+const FOLGA_RUMO = 4;
+/** 0 = norte, no sentido do relógio de 45 em 45 graus (2 = leste); `antes` segura a última */
+export function rumoDaBussola(yaw: number, antes?: number): number {
+  const graus = (((yaw + 180) % 360) + 360) % 360; // yaw 0 olha para o sul; -90, para o leste
+  if (antes !== undefined && Math.abs(((graus - antes * 45 + 540) % 360) - 180) <= 22.5 + FOLGA_RUMO) return antes;
+  return Math.round(graus / 45) % 8;
+}
+const rumos = new Map<string, number>();
+world.afterEvents.playerLeave.subscribe((ev) => rumos.delete(ev.playerId));
+/** a letra do campo da bússola: a..h pelo rumo, z = escondida */
+function rumoDe(p: Player, ligada: boolean): string {
+  if (!ligada) return "z";
+  const i = rumoDaBussola(p.getRotation().y, rumos.get(p.id));
+  rumos.set(p.id, i);
+  return "abcdefgh"[i];
+}
 
 /** monta a string da HUD para um jogador */
 export function buildHudString(p: Player): string | undefined {
@@ -97,6 +115,7 @@ export function buildHudString(p: Player): string | undefined {
     campo(nv.padStart(nv.length + ((7 - nv.length) >> 1)), 7) +
     (teto ? nivel(1, 1) : nivel(d.xp, xpToNext(d.lvl))) +
     campo(xp, 20) +
+    rumoDe(p, d.bussola !== false) +
     (resto || " ")
   );
 }

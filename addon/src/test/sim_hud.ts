@@ -21,11 +21,11 @@ async function run() {
     check("campos no formato", /^fhud:([a-d][a-z]){4}[a-d]{3}[nx]Vida [\d/ ]{11}Mana [\d/ ]{11}Stamina [\d/ ]{8} *Nv ?\d+ */.test(s) && s.length > HUD_CAMPOS && s.slice(65, 72).includes("Nv"), JSON.stringify(s));
     addXp(p, 10, "teste");
     addXp(p, 5, "teste");
-    const x = (buildHudString(p) ?? "").slice(72, HUD_CAMPOS);
+    const x = (buildHudString(p) ?? "").slice(72, HUD_CAMPOS - 1);
     check("XP na HUD: barra, falta e ganho", x.length === 22 && /^[a-d][a-z]XP \d+\/\d+ \+15 *$/.test(x), JSON.stringify(x));
     const [lv, cx] = [d.lvl, d.xp];
     d.lvl = 99;
-    check("XP no limite de nível", (buildHudString(p) ?? "").slice(74, HUD_CAMPOS).trim() === "XP no limite");
+    check("XP no limite de nível", (buildHudString(p) ?? "").slice(74, HUD_CAMPOS - 1).trim() === "XP no limite");
     Object.assign(d, { lvl: lv, xp: cx });
     check("HUD ligada esconde corações e bonequinho", p.onScreenDisplay.isForcedHidden(HudElement.Health) && p.onScreenDisplay.isForcedHidden(HudElement.PaperDoll));
     check("HUD ligada esconde a barra de armadura", p.onScreenDisplay.isForcedHidden(HudElement.Armor));

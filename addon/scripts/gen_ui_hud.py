@@ -2,7 +2,7 @@
 """HUD do Fendas no estilo da tela de diálogo: texturas + RP/ui/hud_screen.json.
 
 src/ui/hud.ts manda um título com campos de largura fixa (só ASCII até o campo final). Os cortes aqui e lá precisam bater:
-    fhud: | vida 2 | rastro 2 | mana 2 | stamina 2 | tamanhos 3 (a-d) | fôlego 1 (n/x) | textos 16+16+16 | nível 7 | xp 2 | texto do xp 20 | resto livre
+    fhud: | vida 2 | rastro 2 | mana 2 | stamina 2 | tamanhos 3 (a-d) | fôlego 1 (n/x) | textos 16+16+16 | nível 7 | xp 2 | texto do xp 20 | bússola 1 (a-h, z) | resto livre
 Nenhum campo pode COMEÇAR com dígito: o cliente transforma o pedaço em número e ele some do texto e das contas (visto em jogo,
 barras vazias). Por isso o preenchimento é um código de duas letras (aa = 0 ... dw = 100) que escolhe a textura hud_f_<código>,
 e os números vêm depois do nome da barra.
@@ -16,7 +16,7 @@ RP = ADDON / "RP"
 TEX = RP / "textures/ui/fendas"
 T = "textures/ui/fendas/"
 MARCA = "fhud:"
-CAMPOS = [("hp", 2), ("lag", 2), ("mp", 2), ("st", 2), ("thp", 1), ("tmp", 1), ("tst", 1), ("exh", 1), ("xhp", 16), ("xmp", 16), ("xst", 16), ("lvl", 7), ("xp", 2), ("xxp", 20)]
+CAMPOS = [("hp", 2), ("lag", 2), ("mp", 2), ("st", 2), ("thp", 1), ("tmp", 1), ("tst", 1), ("exh", 1), ("xhp", 16), ("xmp", 16), ("xst", 16), ("lvl", 7), ("xp", 2), ("xxp", 20), ("bus", 1)]
 COR = {"hp": (0.80, 0.16, 0.20), "mp": (0.27, 0.49, 0.95), "st": (0.42, 0.70, 0.38), "exh": (0.94, 0.43, 0.18), "lag": (0.98, 0.86, 0.58), "xp": (0.96, 0.78, 0.34)}
 PASSOS = 100
 BW, LINHA, CHEFE_Y = 170, 24, 12  # barra de chefe: largura (cabe ao lado da HUD em 427 px), altura de cada uma, distância do alto da tela
@@ -115,7 +115,57 @@ def texturas_chefe():
     im.save(TEX / "hud_chefe_veu.png")
 
 
+# letras de 5x7 da bússola
+LETRAS = {"N": ("X...X", "XX..X", "XX..X", "X.X.X", "X..XX", "X..XX", "X...X"), "L": ("X....", "X....", "X....", "X....", "X....", "X....", "XXXXX"),
+          "S": (".XXXX", "X....", "X....", ".XXX.", "....X", "....X", "XXXX."), "O": (".XXX.", "X...X", "X...X", "X...X", "X...X", "X...X", ".XXX.")}
+BUS_W, BUS_H = 98, 10
+
+
+def texturas_bussola():
+    """Uma fita por rumo (a = norte ... h = noroeste), 45 graus a cada 16 px, e a vazia (z). A letra da frente vai no meio, em ouro claro;
+    olhando em diagonal, as duas vizinhas ficam em ouro. Cabe acima das barras e da barra de chefe nos 427 px do Switch."""
+    c = BUS_W // 2
+    for i, letra in enumerate("abcdefghz"):
+        im = Image.new("RGBA", (BUS_W, BUS_H), (0, 0, 0, 0))
+        if letra != "z":
+            for x in range(BUS_W):
+                a = min(1.0, x / 18, (BUS_W - 1 - x) / 18)
+                for y in range(BUS_H - 1):
+                    im.putpixel((x, y), (6, 10, 24, int(170 * a)))
+                im.putpixel((x, BUS_H - 1), (*OURO[:3], int(255 * a)))
+            # riscos a cada 45 graus sem letra
+            for graus in range(0, 360, 45):
+                d = (graus - i * 45 + 180) % 360 - 180
+                x = c + d // 45 * 16
+                if abs(d) > 112:
+                    continue
+                if graus % 90:
+                    for y in (3, 4, 5):
+                        im.putpixel((x, y), (190, 202, 236, 150))
+                    continue
+                nome = "NLSO"[graus // 90]
+                cor = LUZ if d == 0 else (222, 186, 108, 255) if abs(d) == 45 else (132, 142, 178, 200)
+                for y, linha in enumerate(LETRAS[nome]):
+                    for dx, q in enumerate(linha):
+                        if q == "X":
+                            im.putpixel((x - 2 + dx + 1, y + 2), (0, 0, 0, 200))
+                            im.putpixel((x - 2 + dx, y + 1), cor)
+            # o ponto da frente, no traço de ouro
+            for dx, dy in ((-1, 0), (0, 0), (1, 0), (0, -1)):
+                im.putpixel((c + dx, BUS_H - 1 + dy), LUZ)
+        im.save(TEX / f"hud_bus_{letra}.png")
+
+
+def bussola():
+    return {"type": "image", "texture": "#texture", "keep_ratio": False, "size": [BUS_W, BUS_H], "offset": [0, 0], "layer": 6, **canto("top_middle"),
+            "bindings": [TITULO, ve(f"('{T}hud_bus_' + {campo('bus')})", "#texture"), ve(f"(not {MARCADO})", "#visible")]}
+
+
 TITULO = {"binding_name": "#hud_title_text_string", "binding_type": "global"}
+
+
+# verdadeiro quando o título NÃO é o da HUD
+MARCADO = f"((#hud_title_text_string - '{MARCA}') = #hud_title_text_string)"
 
 
 def ve(expr, alvo):
@@ -218,11 +268,12 @@ def reserva():
     """Mantém carregados todos os níveis das barras. Sem isto, cada nível novo podia aparecer vazio até a textura carregar,
     e a stamina, que muda muito rápido, piscava. Ficam escondidos atrás do medalhão."""
     return {"type": "panel", "size": [1, 1], "offset": [20, 20], "layer": 1, **canto("top_left"), "controls": [
-        {f"nivel_{codigo(n)}": {"type": "image", "texture": f"{T}hud_f_{codigo(n)}", "keep_ratio": False, "size": [1, 1], "layer": 1}} for n in range(PASSOS + 1)]}
+        {f"nivel_{codigo(n)}": {"type": "image", "texture": f"{T}hud_f_{codigo(n)}", "keep_ratio": False, "size": [1, 1], "layer": 1}} for n in range(PASSOS + 1)] + [
+        {f"rumo_{k}": {"type": "image", "texture": f"{T}hud_bus_{k}", "keep_ratio": False, "size": [1, 1], "layer": 1}} for k in "abcdefgh"]}
 
 
 def tela():
-    marcado = f"((#hud_title_text_string - '{MARCA}') = #hud_title_text_string)"
+    marcado = MARCADO
     esconde = {"modifications": [
         {"array_name": "bindings", "operation": "insert_back", "value": TITULO},
         {"array_name": "bindings", "operation": "insert_back", "value": ve(marcado, "#visible")},
@@ -256,6 +307,7 @@ def tela():
                 }},
             ],
         },
+        "fendas_bussola": bussola(),
         "fendas_chefe": chefe(),
         "fendas_chefes": chefes(),
         "root_panel/boss_health_panel": {"visible": False},
@@ -267,13 +319,14 @@ def tela():
             {"array_name": "bindings", "operation": "insert_back", "value": TITULO},
             {"array_name": "bindings", "operation": "insert_back", "value": ve(f"((#paper_doll_visible and not #editor_chat_layout_active) and {marcado})", "#visible")},
         ]},
-        "root_panel": {"modifications": [{"array_name": "controls", "operation": "insert_back", "value": [{"fendas_hud_panel@hud.fendas_hud_panel": {}}, {"fendas_chefes@hud.fendas_chefes": {}}]}]},
+        "root_panel": {"modifications": [{"array_name": "controls", "operation": "insert_back", "value": [{"fendas_hud_panel@hud.fendas_hud_panel": {}}, {"fendas_chefes@hud.fendas_chefes": {}}, {"fendas_bussola@hud.fendas_bussola": {}}]}]},
     }
 
 
 if __name__ == "__main__":
     texturas()
     texturas_chefe()
+    texturas_bussola()
     s = json.dumps(tela(), indent=1, ensure_ascii=True)
     (RP / "ui/hud_screen.json").write_text(s + "\n")
     # o TypeScript precisa usar os mesmos cortes
