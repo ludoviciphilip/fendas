@@ -692,16 +692,24 @@ de conquistar ligada, pode vir mais, conforme o registro).
 - Aviso curto ao anoitecer, só para quem tem magia favorecida, e a fase escrita no Grimório.
 
 **Lugares de poder** (quatro na primeira leva: fogo, gelo, raio e sombra)
-- Perto do centro a mana volta mais rápido, e a magia daquele elemento gasta menos. Vale para todos, também em duelo.
-- Um mago hostil guarda o lugar (Brasa e Geada já existem). Vencido, o lugar fica livre por um tempo e depois volta a ser disputado.
+- Um guardião guarda o lugar. Vencido, o lugar fica **ativo**, solta um feixe de luz para o céu e quem lutou leva a **bênção**
+  do elemento no mundo todo, até o guardião voltar (0.15.50, pedido do Luis). Quem só olhou não ganha.
+- Junto do lugar ativo a bênção é mais forte. Várias bênçãos de elementos diferentes convivem; a mesma só renova.
 - Raros, com pista no Diário. Nada muda em construção de jogador.
 
 ### Números implementados (0.15.47; a confirmar em jogo)
 - **Lua:** noite de 13000 a 23000, mundo comum. 10% menos mana; +10% de duração ou alcance/largura. Com o lugar de poder,
   o desconto soma até 25%. Na lua cheia, o alargamento da Rainha da Lua (35%) vale sozinho nas magias de forma.
   Tabela em `addon/src/magia/favores.ts` (`TABELA` e `SEM_LUA`).
-- **Lugares:** até 20 blocos do centro, mana volta 50% mais depressa e a magia do elemento (o do sinal de conjuração) gasta
-  20% menos. Vencido, fica livre 48000 passos (dois dias do jogo).
+- **Lugares (0.15.50):** vencido, fica ativo 48000 passos (dois dias do jogo, 40 minutos). Bênção em qualquer lugar e
+  dimensão: magia do elemento (o do sinal de conjuração) 12% mais barata e mana voltando 15% mais depressa (não soma entre
+  bênçãos); para quem a tem, a até 20 blocos de um lugar ativo do elemento, 20% e 50%. Com a lua o desconto para em 25%.
+  Na de sombra, maldições e necromancia também contam. Dano não muda.
+- **Quem lutou:** feriu o guardião (direto ou por criatura sua) ou lançou magia a até 24 blocos dele nos 10 s depois de um
+  golpe nele. Itens do prêmio seguem para todos a até 32 blocos, como antes.
+- **Feixe (`world/lugares_poder_feixe.ts`, desenho `lp_` no fim do `gen_vfx.py`):** 96 blocos de altura, uma entidade por
+  lugar, sem bloco no mundo. O jogo só desenha entidade perto (depende da distância de simulação; não medido no aparelho),
+  então além de 60 blocos cada jogador recebe uma partícula própria na direção do lugar, até 1000 blocos.
 - **Guardiões:** fogo `mago_brasa`, gelo `mago_geada`, raio `espectro_vento` (vida x2,2, cerca de 130), sombra
   `desbotado_pranteadora` (vida x4,5, cerca de 140). Aparece com alguém a até 48; volta só sem ninguém a menos de 24 e sem
   luta; não passa de 14 blocos do posto.
