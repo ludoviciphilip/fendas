@@ -1,0 +1,32 @@
+{
+ "format_version": "1.21.60",
+ "minecraft:recipe_shaped": {
+  "description": {
+   "identifier": "fendas:mago_viajante_elmo"
+  },
+  "tags": [
+   "crafting_table"
+  ],
+  "pattern": [
+   " P ",
+   "PCP"
+  ],
+  "key": {
+   "P": {
+    "item": "minecraft:purple_wool"
+   },
+   "C": {
+    "item": "minecraft:leather"
+   }
+  },
+  "unlock": [
+   {
+    "item": "minecraft:purple_wool"
+   }
+  ],
+  "result": {
+   "item": "fendas:arm_mago_viajante_elmo",
+   "count": 1
+  }
+ }
+}

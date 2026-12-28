@@ -406,6 +406,18 @@
   },
   "fendas_arm_mago_astronomo_bota": {
    "textures": "textures/items/arm_mago_astronomo_bota"
+  },
+  "fendas_arm_mago_viajante_elmo": {
+   "textures": "textures/items/arm_mago_viajante_elmo"
+  },
+  "fendas_arm_mago_viajante_peito": {
+   "textures": "textures/items/arm_mago_viajante_peito"
+  },
+  "fendas_arm_mago_viajante_calca": {
+   "textures": "textures/items/arm_mago_viajante_calca"
+  },
+  "fendas_arm_mago_viajante_bota": {
+   "textures": "textures/items/arm_mago_viajante_bota"
   }
  }
 }
