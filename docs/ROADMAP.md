@@ -24,6 +24,15 @@ Retorno do teste da 0.15.47. Um ponto por versão; a ordem pode mudar com as res
    maldições e Realidade.
 7. **Mais artefatos criativos** e **traje clássico de mago**, com chapéu pontudo azul ou roxo.
 
+**Decidido pelo Luis em 28/12:**
+- Mana inicial em três faixas: classes mágicas (menos que hoje), Paladino com pouca, e as outras com menos ainda, mas
+  nunca zero. Mente continua aumentando a mana de todas. Substitui o "sem mana" do ponto 4.
+- O bônus do lugar de poder vale para todos que lutaram contra o guardião, não só para quem deu o último golpe.
+
+**Ordem proposta:** 0.15.48 defeitos e feitiços dos guardiões; 0.15.49 chefes que usam magia, Reitor primeiro; 0.15.50
+lugares de poder e bússola; 0.15.51 mana, stamina, recarga, maestria, varinha e cajado; 0.15.52 papéis das classes e
+magias elementais; 0.15.53 artefatos e traje de mago.
+
 **Ideias a encaixar:** bússola mínima na tela (norte, sul, leste, oeste); gancho de escalada para as classes corpo a
 corpo; atualização de combate à distância junto dos escudos.
 
