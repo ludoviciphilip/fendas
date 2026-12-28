@@ -1,10 +1,10 @@
 /** O Experimento solto: cada elemento varia os golpes dele, sem repetir o último nem o mesmo par em seguida; no gelo ele
  *  chega perto e a casca volta. scriptevent fendas:simexpluta (SÓ no mundo de teste) */
-import { system } from "@minecraft/server";
+import { system, world } from "@minecraft/server";
 import { experimentoTeste } from "../boss/experimento";
 import { EL, NOME_EL, REPERTORIO, registro } from "../boss/experimento_golpes";
 import { TETO, teto } from "../boss/irmas_golpes";
-import { health } from "../core/util";
+import { health, log } from "../core/util";
 import { ate, cura, palco, vesteFerro, wait } from "./experimento_util";
 
 async function run() {
@@ -16,6 +16,14 @@ async function run() {
     const L = experimentoTeste.comeca(s);
     check("a luta começa", typeof L !== "string", String(L));
     if (typeof L === "string") return;
+    // se o boneco morrer, o log diz o que bateu nos dois últimos segundos
+    const levou: [number, string][] = [];
+    world.afterEvents.entityHurt.subscribe((ev) => void (ev.hurtEntity.id === p.id && levou.push([system.currentTick, `${ev.damageSource.cause} ${ev.damage.toFixed(1)}`])));
+    world.afterEvents.entityDie.subscribe((ev) => {
+      if (ev.deadEntity.id !== p.id) return;
+      const t = system.currentTick;
+      log("[simexpluta] MORTE por", ev.damageSource.cause, "| levou:", levou.filter((x) => t - x[0] <= 40).map((x) => `${x[1]} há ${t - x[0]}`).join("; "), "| golpes:", registro.filter((x) => t - x[1] <= 60).map((x) => x[0]).join(","), "| onde:", JSON.stringify(ev.deadEntity.location), "centro:", JSON.stringify(c));
+    });
     experimentoTeste.pausa = true;
     await ate(() => !L.entrando && system.currentTick > L.intocavelAte, 300);
     experimentoTeste.pausa = false;
