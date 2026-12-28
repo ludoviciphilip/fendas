@@ -285,6 +285,9 @@ def tela():
     ]}
     return {
         "namespace": "hud",
+        # cinema: com fundo de texto ligado nas opções, título e legenda vazios deixavam quadrados escuros na gravação.
+        # Uma condição simples por painel: o cliente ignora as compostas
+        "hud_title_text": {"bindings": [TITULO, ve(SEM_CINE, "#visible")]},
         "hud_title_text/title_frame": esconde,
         "hud_title_text/subtitle_frame": esconde,
         "fendas_hud_panel": {

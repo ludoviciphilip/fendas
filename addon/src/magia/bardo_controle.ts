@@ -7,7 +7,7 @@ import { Entity, Player, Vector3, system, world } from "@minecraft/server";
 import { addPostureExt } from "../combat/combat";
 import { efeitoHostil, podeFerir } from "../combat/pvp";
 import { react } from "../combat/reactions";
-import { COL, alive, dealDamage, distXZ, enemiesNear, fx, isEnemy, living, log, morador, norm, now, sub, up } from "../core/util";
+import { COL, alive, dealDamage, distXZ, enemiesNear, fx, isEnemy, living, log, morador, norm, now, sub, up, semEmpurrao } from "../core/util";
 import { alcanca } from "./formas";
 import { forte } from "./estados";
 import { freios } from "./freios";
@@ -137,7 +137,7 @@ function repassa(x: Elo) {
     const d = x.pendente.get(m.id);
     if (!d || !alive(m) || !living(m) || !x.dono.isValid || dormindo(m) || !podeFerir(x.dono, m)) continue;
     eco.set(m.id, now());
-    dealDamage(m, d, x.dono, "magic", "tempestade", true);
+    if (dealDamage(m, d, x.dono, "magic", "tempestade", true)) semEmpurrao(m);
     corda(m.dimension, up(x.dono.location, 1.2), up(m.location, 1));
   }
   x.pendente.clear();

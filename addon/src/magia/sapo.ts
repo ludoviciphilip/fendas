@@ -11,7 +11,7 @@ import { hurtHooks } from "../combat/combat";
 import { lockTarget } from "../combat/lockon";
 import { efeitoHostil, podeFerir } from "../combat/pvp";
 import { getData } from "../core/data";
-import { RGBA, add, alive, dealDamage, enemiesNear, fx, isEnemy, living, log, msg, mul, norm, sound, sub, up, vidaNoGolpe } from "../core/util";
+import { RGBA, add, alive, dealDamage, enemiesNear, fx, isEnemy, living, log, msg, mul, norm, sound, sub, up, vidaNoGolpe, semEmpurrao } from "../core/util";
 import { faixaDe } from "../realm/faixas";
 import { defineConjuracao } from "./conjuracao";
 import { forte } from "./estados";
@@ -253,7 +253,7 @@ function passoLodo() {
     if (t >= x.prox && !presos.has(id)) {
       x.prox = t + 20;
       tentar("lodo", () => {
-        dealDamage(x.e, x.dano, x.p, "magic", "arcano", true);
+        if (dealDamage(x.e, x.dano, x.p, "magic", "arcano", true)) semEmpurrao(x.e);
         fx(x.e.dimension, "fendas:mote", up(x.e.location, 1), { color: LODO, count: 6, speed: 0.6, size: 0.12 });
       });
     }

@@ -9,7 +9,7 @@ import { addPostureExt, hurtHooks } from "../combat/combat";
 import { forcaDeEfeito, sorteDe, sorteExtra } from "../combat/pressagio";
 import { efeitoHostil } from "../combat/pvp";
 import { cura } from "../core/cura";
-import { COL, add, alive, dealDamage, enemiesNear, fx, health, isEnemy, living, log, mul, norm, now, playersNear, sound, sub, up } from "../core/util";
+import { COL, add, alive, dealDamage, enemiesNear, fx, health, isEnemy, living, log, mul, norm, now, playersNear, sound, sub, up, semEmpurrao } from "../core/util";
 import { vfx } from "../core/vfx";
 import type { Vfx } from "../core/vfx";
 import type { Historia } from "./artefatos_dados";
@@ -86,7 +86,7 @@ function doerPinos() {
         pinos.delete(id);
         continue;
       }
-      dealDamage(x.alvo, NUM.porPino * x.n * forcaDeEfeito(x.dono), x.dono, "magic", "trevas", true);
+      if (dealDamage(x.alvo, NUM.porPino * x.n * forcaDeEfeito(x.dono), x.dono, "magic", "trevas", true)) semEmpurrao(x.alvo);
       fx(x.alvo.dimension, "fendas:mote", up(x.alvo.location, 1.4), { color: COL.maldicao, count: x.n, speed: 0.4, size: 0.1 });
     } catch (e) {
       log("alfinete falhou", String(e));

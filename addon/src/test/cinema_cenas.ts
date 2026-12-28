@@ -38,6 +38,8 @@ const jogador = (s: SimulatedPlayer) => s as unknown as Player;
 const DIA = 1000,
   AMANHECER = 23200,
   ENTARDECER = 12300,
+  /** escuro no céu, mas ainda se vê quem luta: à meia-noite os chefes sumiam */
+  CREPUSCULO = 13000,
   NOITE = 18000;
 /** acerta a hora; lua cheia é o dia múltiplo de 8 */
 function hora(t: number, luaCheia = false) {
@@ -198,8 +200,28 @@ async function vista(c: Ctx, tipos: string[], vila = false) {
   c.atores = 1;
 }
 /** a câmera de vista não nasce dentro de morro nem de telhado */
-const livreCam = (c: Ctx, quadros: [number, number, number, number, number, number][]): Camera =>
-  curva(quadros.map(([px, py, pz, ax, ay, az]) => [foraDeBloco(c.dim, c.em(px, py, pz)), c.em(ax, ay, az)]));
+const livreCam = (c: Ctx, quadros: [number, number, number, number, number, number][]): Camera => {
+  // o caminho inteiro, não só as pontas: no ensaio a câmera atravessou copas de árvore. Sobe tudo junto até passar livre
+  const cheio = (x: number, y: number, z: number) => {
+    const b = c.dim.getBlock({ x: Math.floor(x), y: Math.floor(y), z: Math.floor(z) });
+    return !!b && !b.isAir;
+  };
+  let cam: Camera = curva([[c.em(0), c.em(0)], [c.em(0), c.em(0)]]);
+  for (let sobe = 0; sobe <= 24; sobe += 2) {
+    cam = curva(quadros.map(([px, py, pz, ax, ay, az]) => [foraDeBloco(c.dim, c.em(px, py + sobe, pz)), c.em(ax, ay, az)]));
+    let livre = true;
+    for (let u = 0; u <= 1 && livre; u += 0.04) {
+      const { pos, alvo } = cam(u);
+      const d = Math.hypot(alvo.x - pos.x, alvo.y - pos.y, alvo.z - pos.z) || 1;
+      for (const k of [0, 2, 4, 7]) {
+        const [x, y, z] = [pos.x + ((alvo.x - pos.x) / d) * k, pos.y + ((alvo.y - pos.y) / d) * k, pos.z + ((alvo.z - pos.z) / d) * k];
+        if ([[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => cheio(x + a, y, z + b))) livre = false;
+      }
+    }
+    if (livre) break;
+  }
+  return cam;
+};
 const VILAS = ["vila_herdeiro", "vila_feerico", "vila_shadar", "vila_mudapele", "vila_ventano", "vila_forjado"];
 const PODERES = ["lugar_fogo", "lugar_gelo", "lugar_raio", "lugar_sombra"];
 
@@ -253,7 +275,7 @@ function duelo(c: Ctx) {
 /** câmera baixa, atrás dos guerreiros, olhando o chefe de baixo para cima */
 const cameraChefe = (c: Ctx): Camera => {
   const chefe = () => (c.v.chefe as Entity | undefined)?.isValid ? (c.v.chefe as Entity).location : c.em(0, 0, 4);
-  const trilho = curva([[c.em(-4, 1.1, -8), c.em(0, 2.2, 3)], [c.em(-1.5, 0.8, -7), c.em(0, 2.4, 3)], [c.em(2.5, 1, -6.5), c.em(0, 2.4, 3)]]);
+  const trilho = curva([[c.em(-5, 1.4, -11), c.em(0, 2.2, 3)], [c.em(-1.5, 1, -10.5), c.em(0, 2.4, 3)], [c.em(3.5, 1.2, -10), c.em(0, 2.4, 3)]]);
   let olha: Vector3 | undefined;
   return (u) => {
     const q = trilho(u);
@@ -277,6 +299,7 @@ function chefeSolto(id: string, seg: number, tipo: string, tema: Tema, t: number
       await c.espera(c.rapido ? 20 : 50);
     },
     camera: cameraChefe,
+    fov: 55,
     async acao(c) {
       duelo(c);
     },
@@ -308,7 +331,7 @@ export const CENAS = (): Cena[] => [
       await vista(c, ["castelo_ruinas"]);
     },
     // começa rente ao chão, atrás da muralha (−z), e sobe até aparecerem pátio e torres
-    camera: (c) => livreCam(c, [[-6, 4, -54, 0, 9, -30], [-9, 16, -56, 2, 11, -10], [-18, 36, -58, 4, 12, 10]]),
+    camera: (c) => livreCam(c, [[-10, 12, -56, 0, 11, -20], [-4, 18, -54, 2, 12, -8], [10, 28, -50, 4, 12, 6]]),
   },
   {
     id: "vista_academia",
@@ -342,7 +365,8 @@ export const CENAS = (): Cena[] => [
     atores: 1,
     async monta(c) {
       hora(ENTARDECER + 700);
-      await vista(c, PODERES);
+      // o de fogo primeiro: é o que melhor se lê de longe (o Luis gostou da foto dele)
+      await vista(c, [PODERES.find((t) => acha(c, (x) => x === t, false)) ?? PODERES[0]]);
       const f = origemDoFeixe(c.v.tipo, c.O);
       c.v.feixe = v(f.x - c.O.x, f.y - c.O.y, f.z - c.O.z);
       // com o guardião de pé não há feixe: a cena acende um, e o passo normal dos lugares o apaga depois
@@ -375,6 +399,7 @@ export const CENAS = (): Cena[] => [
   },
   {
     id: "armaduras",
+    fov: 50,
     seg: 12,
     atores: 12,
     prazo: 2000,
@@ -466,7 +491,7 @@ export const CENAS = (): Cena[] => [
     seg: 6,
     atores: 4,
     async monta(c) {
-      hora(NOITE - 5000);
+      hora(12500);
       await palco(c, "coven");
       const s = await heroi(c, 0, -3, { povo: "shadar", cabelo: "rabo_alto", cor: "preto", conjunto: "samurai_lua", olha: c.em(0, 1.2, 6) });
       const p = jogador(s);
@@ -517,6 +542,7 @@ export const CENAS = (): Cena[] => [
     atores: 6,
     monta: (c) => magia(c, "ruina", { id: "meteoro", t: ENTARDECER }),
     camera: cameraMago,
+    fov: 52,
     acao: (c) => conjura(c, 80),
   },
   {
@@ -526,6 +552,7 @@ export const CENAS = (): Cena[] => [
     atores: 6,
     monta: (c) => magia(c, "pedra", { id: "lanca_raios", t: NOITE }),
     camera: cameraMago,
+    fov: 52,
     acao: (c) => conjura(c, 40),
   },
   {
@@ -534,6 +561,7 @@ export const CENAS = (): Cena[] => [
     atores: 6,
     monta: (c) => magia(c, "neve", { id: "lanca_gelo" }),
     camera: cameraMago,
+    fov: 52,
     acao: (c) => conjura(c, 32),
   },
   {
@@ -542,10 +570,12 @@ export const CENAS = (): Cena[] => [
     atores: 6,
     monta: (c) => magia(c, "selva", { id: "mare" }),
     camera: cameraMago,
+    fov: 52,
     acao: (c) => conjura(c, 60),
   },
   {
     id: "magia_lua",
+    fov: 65,
     seg: 7,
     atores: 6,
     monta: (c) => magia(c, "coven", { id: "lua_viuva", conjunto: "viuva_lua", t: NOITE, lua: true }),
@@ -642,6 +672,7 @@ export const CENAS = (): Cena[] => [
   },
   {
     id: "caldeirao",
+    fov: 55,
     seg: 7,
     atores: 1,
     async monta(c) {
@@ -670,6 +701,7 @@ export const CENAS = (): Cena[] => [
   {
     // não há chefe com este nome no jogo: é o conjunto Rainha da Lua, na Lua de Sangue, com o golem
     id: "chefe_rainha",
+    fov: 58,
     seg: 8,
     atores: 1,
     async monta(c) {
@@ -693,13 +725,13 @@ export const CENAS = (): Cena[] => [
     },
   },
   chefeSolto("chefe_devorador", 7, "devorador_selva", "selva", DIA + 3000),
-  chefeSolto("chefe_cleriga", 7, "cleriga_corrompida", "pedra", NOITE),
+  chefeSolto("chefe_cleriga", 7, "cleriga_corrompida", "pedra", CREPUSCULO),
   {
     id: "chefe_experimento",
     seg: 7,
     atores: 3,
     async monta(c) {
-      hora(NOITE);
+      hora(CREPUSCULO);
       await palco(c, "pedra", 22);
       await guerreiros(c);
       const s = { key: "cine_experimento", center: { ...c.O } };
@@ -718,11 +750,13 @@ export const CENAS = (): Cena[] => [
       if (L.e.isValid) L.e.teleport(c.em(0, 0, 4));
     },
     camera: cameraChefe,
+    fov: 55,
     acao: async (c) => duelo(c),
   },
   {
     // só as três: vida sempre cheia, então não há ritual nem nada depois dele
     id: "chefe_irmas",
+    fov: 52,
     seg: 8,
     atores: 5,
     async monta(c) {
@@ -758,7 +792,7 @@ export const CENAS = (): Cena[] => [
     seg: 9,
     atores: 3,
     async monta(c) {
-      hora(NOITE);
+      hora(CREPUSCULO);
       await palco(c, "biblioteca", 22);
       await guerreiros(c);
       const s = { key: "cine_reitor", center: { ...c.O } };
@@ -780,6 +814,7 @@ export const CENAS = (): Cena[] => [
       await c.espera(c.rapido ? 20 : 70);
     },
     camera: cameraChefe,
+    fov: 55,
     async acao(c) {
       duelo(c);
       const L = c.v.luta;
@@ -814,7 +849,9 @@ export const CENAS = (): Cena[] => [
       for (const [i, conjunto] of roupas.entries())
         await heroi(c, i === 2 ? 0.6 : 0, -3 + (i - 2) * 1.7, { sexo: i % 2 ? "f" : "m", conjunto, povo: ["herdeiro", "feerico", "shadar", "ventano", "mudapele"][i], olha: c.em(30, 1.6, -3 + (i - 2) * 1.7) });
     },
-    camera: (c) => fixa([[-6, 1.2, -3, 4, 1.4, -3], [-7, 2.6, -3, 5, 1.8, -3], [-6, 7, -3, 20, 3.5, -3], [-3, 11, -3, 40, 6, -3]], c),
+    fov: 55,
+    // os cinco ficam no quadro até o fim
+    camera: (c) => fixa([[-6, 1.2, -3, 4, 1.4, -3], [-7, 1.8, -3, 5, 1.8, -3], [-8, 3, -3, 12, 2.6, -3], [-9.5, 4.4, -3, 20, 3, -3]], c),
   },
 ];
 

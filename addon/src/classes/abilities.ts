@@ -23,7 +23,9 @@ import {
   playersNear,
   sound,
   sub,
-  up, naMira } from "../core/util";
+  up, naMira,
+  semEmpurrao,
+} from "../core/util";
 import { custoPossivel, getRT, maxMp, maxSt, spendMp, spendSt, total, naVassoura } from "../combat/state";
 import { addPostureExt, aoEsquivar, getMarks, hurtHooks } from "../combat/combat";
 import { playAct as anim } from "../combat/anim";
@@ -415,7 +417,7 @@ function definha(p: Player, e: Entity, dura: number, golpe: number, pulos = 0) {
       if (definhando.get(id) === vez) definhando.delete(id);
       return;
     }
-    dealDamage(e, golpe, p, "magic", "trevas", true);
+    if (dealDamage(e, golpe, p, "magic", "trevas", true)) semEmpurrao(e);
   }, 20);
   definhando.set(id, vez);
 }
@@ -768,7 +770,7 @@ def({
       }
       for (let k = 1; k <= 3; k++)
         system.runTimeout(() => {
-          if (p.isValid) for (const e of enemiesNear(dim, c, 3, p)) dealDamage(e, dmg * 0.07, p, "magic", "fogo");
+          if (p.isValid) for (const e of enemiesNear(dim, c, 3, p)) if (dealDamage(e, dmg * 0.07, p, "magic", "fogo")) semEmpurrao(e);
         }, k * 15);
       fx(dim, "fendas:embers", up(c, 0.5), { count: 20, radius: 2 });
       for (let k = 0; k < 4; k++) system.runTimeout(() => flash(dim, up(c, 1.5), k % 2 ? 8 : 15, 3), k * 3);

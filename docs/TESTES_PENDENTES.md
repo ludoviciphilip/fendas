@@ -3,12 +3,16 @@
 Lista única do que só o Luis consegue confirmar jogando (visual, controle, som, ritmo). Sem spoilers.
 Servidor de teste: `192.168.100.100`, porta `19142` (o IP pode mudar; conferir antes). Marcar com [x] e anotar o que ele disse.
 
+## 0.15.58: dano contínuo não empurra
+- [ ] Maldição num inimigo: ele perde vida e fica lento, mas não é jogado para trás. O Bruxo ainda se defende bem?
+- [ ] Alfinetes do Boneco das Mágoas, lodo do sapo, Frasco de Ácido, elo do Bardo e brasas do Meteoro: também sem empurrão
+
 ## 0.15.57: velocidade das vassouras
 - [ ] Voar com as quatro na mesma distância: a diferença se sente? Remendada lenta demais?
 - [ ] Gavião em linha reta: o mundo carrega a tempo no PC e no Switch 2?
 
 ## 0.15.56: óleo em 3ª pessoa
-- [ ] Passar óleo em 3ª pessoa: a mão direita segura o pote e a esquerda passa o pincel, sem levar à boca (parado, andando e agachado)
+- [x] Passar óleo em 3ª pessoa: a mão direita segura o pote e a esquerda passa o pincel, sem levar à boca (parado, andando e agachado)
 - [ ] Poção, comida e arco em 3ª pessoa continuam como antes
 
 ## 0.15.55: Grimório e janelas

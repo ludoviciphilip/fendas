@@ -49,6 +49,8 @@ export interface Cena {
   atores: number;
   monta: (c: Ctx) => Promise<void>;
   camera: (c: Ctx) => Camera;
+  /** campo de visão em graus (o do jogador é aberto demais e deixa tudo pequeno); padrão 45, vistas 60 */
+  fov?: number;
   acao?: (c: Ctx) => Promise<void>;
   limpa?: (c: Ctx) => void;
 }
@@ -269,6 +271,20 @@ export class Ctx {
     });
   }
 
+  /** o cliente congela por segundos ao carregar tantos corpos, e a tela rosa comia o começo da cena (ensaio de 28/12): espera
+   *  ainda no rosa e com a câmera já no lugar; depois devolve à marca quem andou enquanto isso */
+  async aquece(vista: boolean) {
+    if (this.rapido) return;
+    const marcas = [...this.bonecos.map((s) => s as unknown as Entity), ...this.entidades].filter((e) => e.isValid).map((e) => ({ e, l: { ...e.location } }));
+    await this.espera(vista ? 220 : 120 + 30 * this.bonecos.length);
+    for (const { e, l } of marcas) {
+      if (!e.isValid || e.getComponent("minecraft:riding") || e.getComponent("minecraft:rideable")?.getRiders().length) continue;
+      const q = e.location;
+      if (Math.hypot(q.x - l.x, q.y - l.y, q.z - l.z) > 0.5) e.teleport(l, { keepVelocity: false });
+    }
+    await this.espera(6);
+  }
+
   /** para os laços, desfaz o que a cena registrou e tira bonecos, criaturas, projéteis, blocos e a tickingarea */
   async limpa(cena: Cena): Promise<string[]> {
     this.morta = true;
@@ -444,7 +460,6 @@ function prepara(p: Player) {
 function escondeTela(p: Player) {
   naTela(() => p.onScreenDisplay.hideAllExcept());
   showTitle(p, TITULO_CINE, { subtitle: " ", fadeInDuration: 0, stayDuration: 100, fadeOutDuration: 0 });
-  naTela(() => p.onScreenDisplay.setActionBar(" "));
 }
 
 /** devolve tudo. Sem o jogador (saiu, ou o servidor reiniciou), devolve o mundo e deixa a parte dele para a volta */
@@ -472,6 +487,7 @@ export function restaura(): boolean {
   camOcupada.delete(p.id);
   tenta("câmera", () => {
     try {
+      p.camera.setFov();
       p.camera.clear();
     } catch (e) {
       if (!BONECO.test(p.name)) throw e;
@@ -521,8 +537,11 @@ async function roda1(cena: Cena, run: Corrida, indice: number) {
       const q = cam(u);
       naTela(() => p.camera.setCamera("minecraft:free", { location: q.pos, facingLocation: q.alvo, ...(suave ? { easeOptions: { easeTime: 0.2, easeType: EasingType.Linear } } : {}) }));
     };
+    naTela(() => p.camera.setFov({ fov: cena.fov ?? (cena.vista ? 60 : 45) }));
     poe(0, false);
     escondeTela(p);
+    await c.aquece(!!cena.vista);
+    poe(0, false);
     await c.espera(Math.max(1, 20 - (system.currentTick - inicio)));
     await desligaMagenta();
     c.confere();

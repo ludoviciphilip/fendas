@@ -15,7 +15,7 @@ import { PVP, efeitoHostil } from "../combat/pvp";
 import { naVassoura } from "../combat/state";
 import { auraDoOleo } from "../combat/weaponfx";
 import { apaga, vfx, Vfx } from "../core/vfx";
-import { alive, enemiesNear, dealDamage, distXZ, health, isEnemy, isTarget, living, log, msg, now, sound, up, vidaExtra } from "../core/util";
+import { alive, enemiesNear, dealDamage, distXZ, health, isEnemy, isTarget, living, log, msg, now, sound, up, vidaExtra, semEmpurrao } from "../core/util";
 import { missaoDe } from "../quests/etapas";
 import { Tipo, afinidadeDe, efeitoEm } from "../realm/afinidades";
 import { conjuntoDe } from "../realm/armaduras";
@@ -676,7 +676,7 @@ function passoZonas(cada: number) {
         for (const e of alvos) {
           const duro = forte(e);
           corroidos.set(e.id, { ate: now() + 40, mult: duro ? NUM.acido.couracaForte : NUM.acido.couraca });
-          dealDamage(e, NUM.acido.dano[k] * fatorPressagio(z.p) * (duro ? 0.5 : 1), z.p, "magic", "arcano", true);
+          if (dealDamage(e, NUM.acido.dano[k] * fatorPressagio(z.p) * (duro ? 0.5 : 1), z.p, "magic", "arcano", true)) semEmpurrao(e);
           if (e.typeId !== "minecraft:player") addPostureExt(e, NUM.acido.postura[k] * (duro ? 0.5 : 1));
           efeitoVisual(z.dim, "pr_corroi", up(e.location, 0.8));
         }

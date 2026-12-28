@@ -71,6 +71,8 @@ async function run() {
     world.afterEvents.entityHurt.unsubscribe(ouve);
     system.clearRun(segue);
     if (rota.length) log("[siminicio] ALVO SAIU DO LUGAR", rota.join(" | "));
+    const andou = a.e.isValid ? Math.hypot(a.e.location.x - onde.x, a.e.location.z - onde.z) : 99;
+    check("maldição: não empurra", andou < 1.2, `${andou.toFixed(2)} blocos em ${golpes.length} pulsos`);
     // só dano mágico é da Maldição: queda ou intruso aparece na lista, mas não é ela que não acabou
     check("maldição: acaba", ultimaMagia > 0 && ultimaMagia <= medido && getMarks(a.e).cursedUntil <= system.currentTick, `${perdeu(a)} golpes no alvo: ${golpes.join(" | ")}`);
 
