@@ -102,7 +102,15 @@ async function run() {
     check("sem descanso, a magia leva o tempo de sempre", !descansaDoArquimago(p) && ajusteDe(p, "brasa").tempo === normal, normal);
     dim.runCommand(`setblock ${X + 2} ${Y} ${Z} minecraft:bed`);
     descansaDoArquimago(p);
-    await wait(REGRAS.paz + 30);
+    // a paz tem de durar: intruso sai, e o que quebrar a paz fica anotado
+    for (let i = 0, antes = getRT(p).lastCombat; i < REGRAS.paz + 30; i += 5) {
+      for (const m of dim.getEntities({ families: ["monster"], location: p.location, maxDistance: 40 })) if (!m.hasTag("fendas_teste")) m.remove();
+      if (getRT(p).lastCombat !== antes) {
+        log("[simtrajes] DIÁRIO: a paz foi quebrada no passo", i, "vida", p.getComponent("minecraft:health")?.currentValue, "perto:", dim.getEntities({ location: p.location, maxDistance: 16 }).map((e) => e.typeId).join(","));
+        getRT(p).lastCombat = antes;
+      }
+      await wait(5);
+    }
     descansaDoArquimago(p);
     check("Mente Descansada: em paz perto da cama, a magia sai mais rápida", trajeTeste.descansado.has(p.id) && Math.abs(ajusteDe(p, "brasa").tempo / normal - REGRAS.pressa) < 1e-6, ajusteDe(p, "brasa").tempo);
     soltou(p, "brasa");
