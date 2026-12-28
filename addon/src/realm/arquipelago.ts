@@ -1,5 +1,6 @@
 import { BlockVolume, Dimension, EquipmentSlot, ItemStack, Player, Vector3, system, world } from "@minecraft/server";
 import { getData, markDirty, worldGet, worldSet } from "../core/data";
+import { withArea } from "../core/area";
 import { alive, COL, DIM_ARQ, DIM_EXP, distXZ, fx, living, log, msg, now, particle, playersNear, rand, rng, sound, hashStr, showTitle } from "../core/util";
 import { xpPenalty } from "../combat/state";
 import { setFallHandler } from "../combat/combat";
@@ -78,6 +79,8 @@ export function arqDim(): Dimension {
 }
 export const isGenerated = () => worldGet<number>("arq_gen", 0) >= GEN_VERSION;
 
+export { withArea };
+
 export function awaitJob(gen: Generator<void, void, void>): Promise<void> {
   return new Promise((resolve) => {
     function* wrap() {
@@ -92,41 +95,6 @@ export function awaitJob(gen: Generator<void, void, void>): Promise<void> {
   });
 }
 
-export async function withArea(dim: Dimension, id: string, from: Vector3, to: Vector3, fn: () => Promise<void>) {
-  const tam = world.tickingAreaManager;
-  const opts = { dimension: dim, from, to };
-  try {
-    if (tam.hasTickingArea(id)) tam.removeTickingArea(id);
-    if (!tam.hasCapacity(opts)) log("ticking area sem capacidade:", id, `${tam.chunkCount}/${tam.maxChunkCount}`);
-    const t0 = system.currentTick;
-    let timedOut = false;
-    await Promise.race([
-      tam.createTickingArea(id, opts),
-      new Promise<void>((r) => system.runTimeout(() => ((timedOut = true), r()), 60)),
-    ]);
-    if (timedOut) {
-      log("ticking area demorou >3 s, tentando de novo:", id);
-      tam.removeTickingArea(id);
-      await system.waitTicks(10);
-      let again = false;
-      await Promise.race([
-        tam.createTickingArea(id, opts).then(() => (again = true)),
-        new Promise<void>((r) => system.runTimeout(() => r(), 400)),
-      ]);
-      if (!again) log("ticking area não carregou:", id);
-    }
-    else if (system.currentTick - t0 > 40) log("ticking area lenta:", id, system.currentTick - t0, "ticks");
-  } catch (e) {
-    log("ticking area falhou", id, String(e));
-  }
-  try {
-    await fn();
-  } finally {
-    try {
-      tam.removeTickingArea(id);
-    } catch {}
-  }
-}
 
 /** formato da ilha: retorna topo e fundo da coluna, ou undefined fora da ilha */
 function column(is: Island, dx: number, dz: number) {
