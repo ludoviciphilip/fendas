@@ -3,6 +3,15 @@
 Lista única do que só o Luis consegue confirmar jogando (visual, controle, som, ritmo). Sem spoilers.
 Servidor de teste: `192.168.100.100`, porta `19142` (o IP pode mudar; conferir antes). Marcar com [x] e anotar o que ele disse.
 
+## 0.15.49, parte A (`scriptevent fendas:simpaginas` e `fendas:simcorpo` antes)
+- [ ] Mira travada num guardião: o número ao lado de ◎ é a vida cheia (132, não 32) e desce junto com os golpes? Igual ao Ler Inimigo?
+- [ ] Grimório: "Virar a folha" e "Folha anterior" mostram uma folha curva atravessando o livro (0,9 s)? Com o livro parado não sobra folha à vista?
+- [ ] Lição sem requisito (ex.: Taboa): "Falta" aparece na primeira tela, abaixo do nome; a história vem em "Continuar". Nas outras conversas nada fica cortado, no PC e no Switch?
+- [ ] Zulmira, Candeia, Taboa, Silvério e Aroeira têm retrato na conversa (a Voz das Pedras fica com a estrela).
+- [ ] Barreira Arcana, Juramento, ossos, pedrinhas, hino, auréola, égide, Força, Amparo, asas e Pressa: correndo em 3ª pessoa ficam no corpo? Também no amigo. Dois ao mesmo tempo (barreira e bênção) aparecem?
+- [ ] 1ª pessoa com catalisador: placas da barreira nos cantos de baixo, mira livre. Os outros efeitos agora não aparecem em 1ª pessoa: faz falta?
+- [ ] Somem no fim, ao trocar de barreira, morrer, sair e voltar e mudar de dimensão (a troca de dimensão agora também encerra a Arcana e o Juramento).
+
 ## Achar as casas de bruxa e o coven (0.15.48; `scriptevent fendas:simterreno busca` antes)
 No mundo atual, sem criar outro: as regiões recusadas antes voltam a ser examinadas.
 - [ ] `/fendas:irpara casa_bruxa_torta` (e `casa_bruxa_toco`, `casa_bruxa_palafita`, `coven`): avisa que está procurando e responde em até 1 min e meio? Chegou? A casa ficou bem assentada no terreno?
