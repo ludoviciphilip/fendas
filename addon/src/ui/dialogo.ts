@@ -24,41 +24,55 @@ const AVANCO: Record<string, number> = {};
 for (const [px, letras] of [[2, "i!,.:;|'í"], [3, "l`ìÌ"], [4, " I[]tÍîï"], [5, "\"()*<>fk{}"], [7, "@~"]] as const)
   for (const c of letras) AVANCO[c] = px;
 
-/** largura de um trecho sem quebra de linha: códigos § não ocupam nada; negrito soma 1 px por letra */
-export function larguraDe(t: string): number {
+/** mede a partir de `i` até passar de `limite`: devolve onde parou, a largura e se o negrito segue ligado */
+function mede(t: string, i: number, limite: number, negrito: boolean): [number, number, boolean] {
   let px = 0;
-  let negrito = false;
-  for (let i = 0; i < t.length; i++) {
+  while (i < t.length) {
     if (t[i] === "§") {
-      const c = t[++i];
+      const c = t[i + 1];
       if (c === "l") negrito = true;
       else if (c !== "k" && c !== "m" && c !== "n" && c !== "o") negrito = false; // cor nova ou §r
+      i += 2;
       continue;
     }
-    px += (AVANCO[t[i]] ?? 6) + (negrito && t[i] !== " " ? 1 : 0);
+    const l = (AVANCO[t[i]] ?? 6) + (negrito && t[i] !== " " ? 1 : 0);
+    if (px + l > limite) break;
+    px += l;
+    i++;
   }
-  return px;
+  return [Math.min(i, t.length), px, negrito];
 }
+/** largura de um trecho sem quebra de linha: códigos § não ocupam nada; negrito soma 1 px por letra */
+export const larguraDe = (t: string): number => mede(t, 0, Infinity, false)[1];
 
-/** as linhas que o cliente desenha: respeita \n e linhas vazias, quebra entre palavras e parte a que não cabe sozinha */
+/** as linhas que o cliente desenha: respeita \n e linhas vazias, quebra entre palavras e parte a que não cabe sozinha.
+ *  Cada letra é medida uma vez só: o jogo derruba o script que demora */
 export function linhasDe(t: string, largura = CAIXA.largura): string[] {
   const out: string[] = [];
+  let negrito = false;
   for (const paragrafo of t.split("\n")) {
     let linha: string | undefined;
+    let usado = 0;
     for (let palavra of paragrafo.split(" ")) {
-      const junta: string = linha === undefined ? palavra : `${linha} ${palavra}`;
-      if (larguraDe(junta) <= largura) {
-        linha = junta;
+      let [, px, depois] = mede(palavra, 0, Infinity, negrito);
+      if (linha !== undefined && usado + 4 + px <= largura) {
+        linha += " " + palavra;
+        usado += 4 + px;
+        negrito = depois;
         continue;
       }
       if (linha !== undefined) out.push(linha);
-      while (larguraDe(palavra) > largura) {
-        let n = palavra.length - 1;
-        while (n > 1 && larguraDe(palavra.slice(0, n)) > largura) n--;
-        out.push(palavra.slice(0, n));
-        palavra = palavra.slice(n);
+      while (px > largura) {
+        const [n, , nb] = mede(palavra, 0, largura, negrito);
+        const corte = Math.max(1, n);
+        out.push(palavra.slice(0, corte));
+        palavra = palavra.slice(corte);
+        negrito = nb;
+        [, px, depois] = mede(palavra, 0, Infinity, negrito);
       }
       linha = palavra;
+      usado = px;
+      negrito = depois;
     }
     out.push(linha ?? "");
   }
@@ -90,13 +104,20 @@ export function paginas(t: string, max = CAIXA.linhas, largura = CAIXA.largura):
   let cor = "";
   while (conta(cor + resto) > max) {
     // o maior começo, terminado entre duas palavras, que ainda cabe
-    let fim = 0;
-    for (const m of resto.matchAll(/[ \n]+/g)) {
-      if (conta(cor + resto.slice(0, m.index)) > max) break;
-      fim = m.index!;
-    }
+    // (busca ao meio: um começo maior nunca ocupa menos linhas)
+    const maior = (n: number, corte: (k: number) => number) => {
+      let de = 0, ate = n;
+      while (de < ate) {
+        const k = (de + ate + 1) >> 1;
+        if (conta(cor + resto.slice(0, corte(k))) <= max) de = k;
+        else ate = k - 1;
+      }
+      return de;
+    };
+    const vaos = [...resto.matchAll(/[ \n]+/g)].map((m) => m.index!);
+    const v = maior(vaos.length, (k) => vaos[k - 1]);
     // palavra maior que a página inteira: corta no meio
-    if (!fim) for (fim = 1; fim < resto.length && conta(cor + resto.slice(0, fim + 1)) <= max; fim++);
+    const fim = v ? vaos[v - 1] : Math.max(1, maior(resto.length, (k) => k));
     const cabe = resto.slice(0, fim);
     const par = cabe.lastIndexOf("\n\n");
     let frase = 0;
