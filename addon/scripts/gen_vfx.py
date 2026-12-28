@@ -3689,15 +3689,261 @@ for _n, (_h, _f) in _AT_TIROS.items():
 # ================ FIM: artefatos de história (at_) ================
 
 
+# ================ preparos da Alquimia (pr_): frascos no ar, áreas no chão, goles, óleo e os olhos de coruja ================
+PR_NEVOA = h("f2f0fa d6d2e6 b4aecb 938daf 757093 5a5678")
+PR_ACIDO = h("faffd8 dcf76a a8e034 6fb51f 3f7a18 22470f")
+PR_LODO = h("e6f7a0 a7cf52 6f9a35 4a7028 2f4a1c 1c2c12")
+PR_OURO = h("ffffff fff3c4 ffd76a e0a02c 9a6418 5c3a0e")
+PR_BRUXA = h("fff0ff e3b0ff b266e0 7c38ac 4e1f75 2a0f45")
+
+
+def _pr_alfa(quadros, a):
+    """meia transparência de verdade (entity_alphablend)"""
+    for q in quadros:
+        q.putalpha(q.getchannel("A").point(lambda v: a if v else 0))
+    return quadros
+
+
+def _pr_tela(N, W, H, desenha, pal):
+    return _at_tela(N + 1, W, H, desenha, pal)[:-1]  # sem o quadro vazio: estes dão a volta
+
+
+def _pr_nuvem(seed):
+    rng = np.random.default_rng(seed)
+    bolhas = [(rng.uniform(12, 52), rng.uniform(22, 44), rng.uniform(7, 13), rng.uniform(0, 6.3)) for _ in range(9)]
+
+    def f(d, t):
+        for x, y, r, fase in bolhas:
+            dx, dy = math.cos(t * 6.283 + fase) * 3, math.sin(t * 6.283 + fase) * 2
+            for k, v in ((1.0, 110), (.68, 170), (.36, 230)):
+                rr = r * k
+                d.ellipse([x + dx - rr, y + dy - rr - r * (1 - k) * .4, x + dx + rr, y + dy + rr - r * (1 - k) * .4], fill=v)
+    return f
+
+
+def _pr_poca(seed, bolhas, rachas=False):
+    """poça de 128 px (8 blocos): beira irregular, miolo com manchas e bolhas que estouram (ou rachaduras de gelo)"""
+    rng = np.random.default_rng(seed)
+    borda = [rng.uniform(.84, 1.0) for _ in range(28)]
+    pts = [(rng.uniform(0, 6.283), rng.uniform(5, 52), rng.random(), rng.uniform(2, 5)) for _ in range(bolhas)]
+
+    def f(d, t):
+        fora = [(64 + math.cos(i / 28 * 6.283) * 63 * b, 64 + math.sin(i / 28 * 6.283) * 63 * b) for i, b in enumerate(borda)]
+        d.polygon(fora, outline=150, width=3)
+        for k in range(28):
+            x, y = fora[k]
+            d.line([x, y, 64 + (x - 64) * .82, 64 + (y - 64) * .82], fill=110, width=2)
+        for a, r, fase, tam in pts:
+            x, y = 64 + math.cos(a) * r, 64 + math.sin(a) * r
+            u = (t + fase) % 1
+            if rachas:
+                px, py = x, y
+                for k in range(3):
+                    nx, ny = px + math.cos(a + (k % 2 - .5) * 1.3) * 7, py + math.sin(a + (k % 2 - .5) * 1.3) * 7
+                    d.line([px, py, nx, ny], fill=200 if u < .8 else 255, width=1)
+                    px, py = nx, ny
+                if u > .8:
+                    d.line([x - 2, y, x + 2, y], fill=255); d.line([x, y - 2, x, y + 2], fill=255)
+            elif u < .75:
+                rr = tam * (.3 + u)
+                d.ellipse([x - rr, y - rr, x + rr, y + rr], outline=220, width=1)
+                d.point((x - rr * .4, y - rr * .4), fill=255)
+            else:
+                for k in range(5):
+                    q = k * 1.256
+                    d.point((x + math.cos(q) * tam * 1.6, y + math.sin(q) * tam * 1.6), fill=255)
+        # manchas do fundo, ralas, para o chão aparecer
+        for k in range(150):
+            x, y = 64 + math.cos(k * 2.4) * (k ** .5) * 4.3, 64 + math.sin(k * 2.4) * (k ** .5) * 4.3
+            if (k + int(t * 6)) % 3 == 0:
+                d.rectangle([x, y, x + 2, y + 1], fill=85 if k % 2 else 120)
+    return f
+
+
+def _pr_fumo(d, t):
+    for k in range(4):
+        u = (t + k / 4) % 1
+        x, y, r = 5 + k * 7 + math.sin(u * 6 + k) * 2, 30 - u * 26, 1 + 2.5 * math.sin(u * math.pi)
+        d.ellipse([x - r, y - r, x + r, y + r], fill=int(230 - u * 120))
+
+
+def _pr_cristais(d, t):
+    for x, alt, larg in ((7, 20, 4), (15, 30, 5), (24, 16, 4)):
+        topo = 32 - alt
+        d.polygon([(x - larg, 31), (x - larg * .5, topo + 6), (x, topo), (x + larg * .6, topo + 7), (x + larg, 31)], fill=150)
+        d.line([x, topo, x - 1, 31], fill=235, width=1)
+        if int(t * 8) % 4 == x % 4:
+            d.line([x - 2, topo + 3, x + 2, topo + 3], fill=255); d.line([x, topo + 1, x, topo + 5], fill=255)
+
+
+def _pr_estilhaco(d, t):
+    for k in range(11):
+        a = k * .571 + .2
+        r = 4 + 26 * t * (1 + (k % 3) * .2)
+        x, y = 32 + math.cos(a) * r, 32 + math.sin(a) * r + 18 * t * t
+        s = 3.5 * (1 - t) + .5
+        d.polygon([(x, y - s), (x + s * .7, y + s * .5), (x - s, y + s * .2)], fill=int(255 - 90 * t))
+    if t < .3:
+        d.ellipse([22, 22, 42, 42], outline=255, width=2)
+
+
+def _pr_bolhas(d, t):
+    for k in range(6):
+        x, y = 4 + (k * 7) % 24, 26 - t * 18 - (k % 3) * 3
+        r = 2.6 * math.sin(math.pi * min(1, t + .15 * (k % 2)))
+        if r > .5:
+            d.ellipse([x - r, y - r, x + r, y + r], outline=230)
+            d.point((x, y - r - 2), fill=255)
+
+
+def _pr_gole(subindo, seed):
+    """cinta de 128x64 em volta do corpo: brilhos sobem e somem"""
+    rng = np.random.default_rng(seed)
+    pts = [(rng.uniform(0, 128), rng.uniform(0, .5), rng.uniform(.6, 1.0)) for _ in range(26)]
+
+    def f(d, t):
+        for x, atraso, forca in pts:
+            u = (t - atraso * .6) / .7
+            if not 0 <= u <= 1:
+                continue
+            y = 60 - 54 * u * forca if subindo else 4 + 54 * u * forca
+            s = 1 + 3 * math.sin(math.pi * u)
+            d.line([x, y - s, x, y + s], fill=int(255 * forca)); d.line([x - s * .6, y, x + s * .6, y], fill=int(230 * forca))
+            d.point((x, y + s + 2), fill=130)
+    return f
+
+
+def _pr_toque_fogo(d, t):
+    for k, x in enumerate((10, 16, 23)):
+        alt = (16 - abs(k - 1) * 5) * math.sin(math.pi * min(1, t + .18))
+        if alt > 1:
+            d.polygon([(x - 4, 26), (x - 2, 26 - alt * .6), (x + 1 - k, 26 - alt), (x + 2, 26 - alt * .5), (x + 4, 26)], fill=150)
+            d.polygon([(x - 2, 26), (x, 26 - alt * .5), (x + 2, 26)], fill=245)
+
+
+def _pr_toque_gelo(d, t):
+    r = 3 + 12 * min(1, t * 1.6)
+    for k in range(6):
+        a = k * 1.047
+        x, y = 16 + math.cos(a) * r, 16 + math.sin(a) * r
+        d.line([16 + math.cos(a) * r * .35, 16 + math.sin(a) * r * .35, x, y], fill=int(255 - 80 * t), width=2 if t < .6 else 1)
+        d.line([x, y, x - math.cos(a + .7) * 4, y - math.sin(a + .7) * 4], fill=200)
+
+
+def _pr_toque_sagrado(d, t):
+    s = math.sin(math.pi * min(1, t + .12))
+    d.polygon([(16, 16 - 15 * s), (18, 14), (16 + 11 * s, 16), (18, 18), (16, 16 + 15 * s), (14, 18), (16 - 11 * s, 16), (14, 14)], fill=170)
+    d.line([16, 16 - 11 * s, 16, 16 + 11 * s], fill=255, width=2)
+    d.line([16 - 8 * s, 16, 16 + 8 * s, 16], fill=255, width=2)
+
+
+def _pr_adubo(d, t):
+    for k in range(9):
+        x, y = 5 + (k * 11) % 23, 28 - 20 * ((t + k * .11) % 1)
+        d.rectangle([x, y, x + 2, y + 2], fill=120 if k % 2 else 230)
+
+
+def _pr_cruz(larg, alt, W, H, y=0):
+    return [pe("a", larg, alt, W, H, 0, (0, y, 0)), pe("b", larg, alt, W, H, 90, (0, y, 0))]
+
+
+def _pr_frasco(nome):
+    """o ícone do próprio frasco, girando no ar em quatro poses"""
+    import importlib.util
+    e = importlib.util.spec_from_file_location("gen_preparos", Path(__file__).with_name("gen_preparos.py"))
+    mod = importlib.util.module_from_spec(e); e.loader.exec_module(mod)
+    im = mod.icone(f"frasco_{nome}")
+    return [im.rotate(-90 * k) for k in range(4)]
+
+
+_pr_cresce = {"raiz": {"scale": "math.min(1.0, 0.3 + query.life_time * 2.0)"}}
+for _n in ("nevoa", "acido", "gelo"):
+    _bx(f"pr_voa_{_n}", _pr_frasco(_n), (16, 16), 70, _pr_cruz(10, 10, 16, 16, -4), laco=10)
+_puffs = [pe(f"p{i}", 62, 46, 64, 48, i * 67, (round(math.cos(i * 1.047) * 38), -4 + (i % 3) * 3, round(math.sin(i * 1.047) * 38))) for i in range(6)]
+_bx("pr_nevoa", _pr_alfa(_pr_tela(8, 64, 48, _pr_nuvem(541), PR_NEVOA), 150), (64, 48), 260, _puffs + [pe("c", 70, 52, 64, 48, 20, (0, 0, 0)), pe("c2", 70, 52, 64, 48, 110, (0, 0, 0))],
+    {"raiz": {"scale": "math.min(1.0, 0.25 + query.life_time * 2.5)", "rotation": [0, "query.life_time * 8.0", 0]}}, laco=5)
+EFEITOS["pr_nevoa"].update(material="entity_alphablend", mer=[0, 40, 255])
+_bx("pr_acido", _pr_tela(8, 128, 128, _pr_poca(542, 34), PR_ACIDO), (128, 128), 200, [plano("a", 128, 128, y=.6, pai="raiz")], _pr_cresce, laco=8)
+_bx("pr_gelo", _pr_tela(8, 128, 128, _pr_poca(543, 16, True), GELO), (128, 128), 180, [plano("a", 128, 128, y=.6, pai="raiz")], _pr_cresce, laco=6)
+_bx("pr_lodo", _pr_tela(8, 128, 128, _pr_poca(544, 20), PR_LODO), (128, 128), 110, [plano("a", 128, 128, y=.55, pai="raiz")], _pr_cresce, laco=6)
+EFEITOS["pr_lodo"]["mer"] = [0, 20, 90]
+EFEITOS["pr_acido"]["mer"] = [0, 120, 90]
+_bx("pr_corroi", _at_tela(7, 32, 32, _pr_bolhas, PR_ACIDO), (32, 32), 12, _pr_cruz(20, 20, 32, 32, -8))
+_bx("pr_quebra", _at_tela(8, 64, 64, _pr_estilhaco, h("ffffff e6f6ff b9d8ee 8db4d4 6a90b4 4c6a8c")), (64, 64), 10, _pr_cruz(40, 40, 64, 64, -8))
+for _n, _pal, _sobe, _seed in (("gole_elixir", PR_OURO, True, 545), ("gole_bruxa", PR_BRUXA, True, 546), ("unta_fogo", BRASA, False, 547), ("unta_gelo", GELO, False, 548), ("unta_sagrado", PR_OURO, False, 549)):
+    _bx(f"pr_{_n}", _at_tela(11, 128, 64, _pr_gole(_sobe, _seed), _pal), (128, 64), 18, [aro("a", 11, 32, 0, 128, 64, pai="raiz")])
+for _n, _f, _pal in (("fogo", _pr_toque_fogo, BRASA), ("gelo", _pr_toque_gelo, GELO), ("sagrado", _pr_toque_sagrado, PR_OURO)):
+    _bx(f"pr_toque_{_n}", _at_tela(6, 32, 32, _f, _pal), (32, 32), 8, _pr_cruz(20, 20, 32, 32, -10))
+_bx("pr_adubo", _at_tela(8, 32, 32, _pr_adubo, h("e6f7a0 a7cf52 8a9a4a 8a5a30 62341f 3a2418")), (32, 32), 14, _pr_cruz(16, 16, 32, 32))
+
+
+def _pr_olho(d, t):
+    """olho de coruja: abre, pisca e a pupila respira (6 poses de 16 px)"""
+    ab = (1, 1, 1, .5, .15, .8)[min(5, int(t * 5.99))]
+    d.ellipse([1, 8 - 6 * ab, 14, 8 + 6 * ab], fill=120, outline=215)
+    if ab > .3:
+        r = 2 + (int(t * 6) % 2)
+        d.ellipse([8 - r, 8 - r * ab, 7 + r, 7 + r * ab], fill=255)
+        d.rectangle([7, 8 - 2 * ab, 8, 8 + 2 * ab], fill=30)
+    for x in (2, 13):
+        d.line([x, 3, x + (1 if x < 8 else -1), 1], fill=215)
+
+
+def _pr_bau(d, t):
+    s = 1 if int(t * 6) % 2 else 0
+    d.polygon([(8, 1 - s), (14 + s, 8), (8, 14 + s), (1 - s, 8)], outline=235)
+    d.rectangle([4, 6, 11, 11], fill=140, outline=215)
+    d.line([4, 8, 11, 8], fill=215); d.rectangle([7, 8, 8, 9], fill=255)
+
+
+PR_OLHOS = {"pr_olho": (_pr_olho, PR_OURO, .42), "pr_olho_bau": (_pr_bau, VENTO, .34)}
+
+
+def pr_particulas():
+    """só quem bebeu as recebe (Player.spawnParticle)"""
+    for n, (f, pal, tam) in PR_OLHOS.items():
+        q = _at_tela(7, 16, 16, f, pal)[:-1]
+        faixa = Image.new("RGBA", (16 * len(q), 16))
+        for k, im in enumerate(q):
+            faixa.paste(im, (16 * k, 0))
+        (RP / "textures/particle").mkdir(parents=True, exist_ok=True)
+        faixa.save(RP / f"textures/particle/fendas_{n}.png")
+        grava(RP / f"particles/{n}.particle.json", {"format_version": "1.10.0", "particle_effect": {
+            "description": {"identifier": f"fendas:{n}", "basic_render_parameters": {"material": "particles_alpha", "texture": f"textures/particle/fendas_{n}"}},
+            "components": {"minecraft:emitter_rate_instant": {"num_particles": 1}, "minecraft:emitter_lifetime_once": {"active_time": 0.05},
+                           "minecraft:emitter_shape_point": {}, "minecraft:particle_lifetime_expression": {"max_lifetime": 0.3},
+                           "minecraft:particle_appearance_billboard": {"size": [tam, tam], "facing_camera_mode": "lookat_xyz",
+                               "uv": {"texture_width": 16 * len(q), "texture_height": 16, "flipbook": {"base_UV": [0, 0], "size_UV": [16, 16], "step_UV": [16, 0], "max_frame": len(q), "frames_per_second": 20, "loop": True}}}}}})
+
+
+def pr_folha(p):
+    """um quadro de cada efeito por linha, com o fundo escuro, para conferir"""
+    nomes = [n for n in EFEITOS if n.startswith("pr_")]
+    cel, colunas = 96, 8
+    S = Image.new("RGB", (cel * colunas + 110, cel * (len(nomes) + len(PR_OLHOS))), (44, 50, 62))
+    d = ImageDraw.Draw(S)
+    linhas = [(n, EFEITOS[n]["quadros"]) for n in nomes] + [(n, _at_tela(7, 16, 16, f, pal)[:-1]) for n, (f, pal, _t) in PR_OLHOS.items()]
+    for y, (n, qs) in enumerate(linhas):
+        d.text((4, y * cel + 40), n, fill=(255, 255, 255))
+        vivos = [q for q in qs if q.getbbox()]
+        for x, q in enumerate(vivos[:colunas]):
+            e = (cel - 4) / max(q.size)
+            im = q.resize((round(q.width * e), round(q.height * e)), Image.NEAREST)
+            S.paste(im, (110 + x * cel + 2, y * cel + 2), im)
+    S.save(p)
+# ================ FIM: preparos da Alquimia (pr_) ================
+
+
 def main():
     lp_gera()
+    pr_particulas()
     TEX.mkdir(parents=True, exist_ok=True)
     rcs, anims, dura = {}, {}, {}
     for n, E in EFEITOS.items():
         N = len(E.get("quadros", ()))
         for k, q in enumerate(E.get("quadros", ())):
             q.save(TEX / f"{n}_{k}.png")
-            grava(TEX / f"{n}_{k}.texture_set.json", {"format_version": "1.16.100", "minecraft:texture_set": {"color": f"{n}_{k}", "metalness_emissive_roughness": [0, 255, 255]}})
+            grava(TEX / f"{n}_{k}.texture_set.json", {"format_version": "1.16.100", "minecraft:texture_set": {"color": f"{n}_{k}", "metalness_emissive_roughness": E.get("mer", [0, 255, 255])}})
         seg = E["dura"] / 20
         dura[n] = E["dura"]
         if "m3d" in E:

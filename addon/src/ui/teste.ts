@@ -28,6 +28,7 @@ import { aplicaCorpo } from "../realm/corpos";
 import { LAIRS } from "../realm/arquipelago";
 import { Janela } from "./janela";
 import { INGREDIENTES } from "../magia/alquimia_dados";
+import { kitPreparos } from "../magia/preparos_efeitos";
 import { GRIMORIO, makePage } from "../magia/grimorio";
 import { PAGINAS } from "../magia/grimorio_paginas";
 import { previa, telas } from "./conquistas";
@@ -699,6 +700,7 @@ export function menuTeste(p: Player) {
       ["Os dois rivais", () => chamaMago(p, "duelo")],
     ])],
     ["Kit do Bardo", () => kitBardo(p)],
+    ["Preparos da Alquimia", () => escolhe(p, "Preparos", "Um de cada preparo na mochila.", [1, 2, 3].map((n): Opcao => [`Força ${"I".repeat(n)}`, () => kitPreparos(p, n)]))],
     ["Ir à Academia mais próxima", () => levaAAcademia(p)],
     ["Liberar a prova da Academia", () => liberaProva(p)],
     ["Ir à Abadia mais próxima", () => levaAAbadia(p)],

@@ -1,0 +1,34 @@
+{
+ "format_version": "1.10.0",
+ "minecraft:client_entity": {
+  "description": {
+   "identifier": "fendas:vfx_pr_toque_sagrado",
+   "materials": {
+    "default": "entity_emissive_alpha"
+   },
+   "textures": {
+    "q0": "textures/entity/vfx/pr_toque_sagrado_0",
+    "q1": "textures/entity/vfx/pr_toque_sagrado_1",
+    "q2": "textures/entity/vfx/pr_toque_sagrado_2",
+    "q3": "textures/entity/vfx/pr_toque_sagrado_3",
+    "q4": "textures/entity/vfx/pr_toque_sagrado_4",
+    "q5": "textures/entity/vfx/pr_toque_sagrado_5"
+   },
+   "geometry": {
+    "default": "geometry.fendas.vfx_pr_toque_sagrado"
+   },
+   "animations": {
+    "vive": "animation.fendas.vfx_pr_toque_sagrado"
+   },
+   "scripts": {
+    "scale": "query.property('fendas:tam')",
+    "animate": [
+     "vive"
+    ]
+   },
+   "render_controllers": [
+    "controller.render.fendas_vfx_pr_toque_sagrado"
+   ]
+  }
+ }
+}

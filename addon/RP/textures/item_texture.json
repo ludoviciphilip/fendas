@@ -451,6 +451,45 @@
   },
   "fendas_arm_mago_arquimago_bota": {
    "textures": "textures/items/arm_mago_arquimago_bota"
+  },
+  "fendas_elixir_prata": {
+   "textures": "textures/items/elixir_prata"
+  },
+  "fendas_elixir_coruja": {
+   "textures": "textures/items/elixir_coruja"
+  },
+  "fendas_oleo_fogo": {
+   "textures": "textures/items/oleo_fogo"
+  },
+  "fendas_oleo_gelo": {
+   "textures": "textures/items/oleo_gelo"
+  },
+  "fendas_oleo_sagrado": {
+   "textures": "textures/items/oleo_sagrado"
+  },
+  "fendas_frasco_nevoa": {
+   "textures": "textures/items/frasco_nevoa"
+  },
+  "fendas_frasco_acido": {
+   "textures": "textures/items/frasco_acido"
+  },
+  "fendas_frasco_gelo": {
+   "textures": "textures/items/frasco_gelo"
+  },
+  "fendas_bruxa_trocapele": {
+   "textures": "textures/items/bruxa_trocapele"
+  },
+  "fendas_bruxa_sapo": {
+   "textures": "textures/items/bruxa_sapo"
+  },
+  "fendas_bruxa_mentira": {
+   "textures": "textures/items/bruxa_mentira"
+  },
+  "fendas_bruxa_lua": {
+   "textures": "textures/items/bruxa_lua"
+  },
+  "fendas_borra": {
+   "textures": "textures/items/borra"
   }
  }
 }
