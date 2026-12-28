@@ -275,7 +275,7 @@ function acerta(L: Luta, fonte: Entity, p: Player, d: number, dir: Vector3, forc
   // o jogo descarta o dano que chega menos de meio segundo depois do anterior: o golpe espera a vez dele
   const t = now();
   const vez = Math.max(t, (L.bruto.get(p.id) ?? -99) + 10);
-  if (vez - t > 9 || safou(p)) return;
+  if (vez - t > 9 || safou(p)) return 0;
   L.bruto.set(p.id, vez);
   const bate = () => {
     if (!living(p)) return;
@@ -290,6 +290,8 @@ function acerta(L: Luta, fonte: Entity, p: Player, d: number, dir: Vector3, forc
   };
   if (vez === t) bate();
   else system.runTimeout(bate, vez - t);
+  /** quantos ticks o golpe ainda vai esperar para ferir */
+  return vez - t;
 }
 /** projétil de sombra: voa em linha, para na parede; a malha é levada pelo script */
 function voo(L: Luta, fonte: Entity, de: Vector3, dir: Vector3, o: { vel: number; dano: number; oque: string; malha: "cle_lanca" | "cle_corrente"; tam?: number; depois?: (p: Player) => void; fim?: () => void; vale?: () => boolean }) {
@@ -706,8 +708,11 @@ function chuva(e: Entity, L: Luta) {
           sound(e.dimension, "item.trident.hit_ground", q, 0.7, 0.7);
           ef(e, "cl_impacto", up(q, 0.6), CEU, { tam: 0.9 });
           fx(e.dimension, "fendas:burst", up(q, 0.3), { color: VIOLETA, count: 10, speed: 3.5, size: 0.1 });
+          let espera = 0;
           for (const v of playersNear(e.dimension, q, 2.5))
-            if (living(v) && distXZ(v.location, q) < 1.15 && Math.abs(v.location.y - q.y) < 2) acerta(L, e, v, DANO.chuva, rumo(q, v.location), 0.2, 0.15, "chuva");
+            if (living(v) && distXZ(v.location, q) < 1.15 && Math.abs(v.location.y - q.y) < 2) espera = Math.max(espera, acerta(L, e, v, DANO.chuva, rumo(q, v.location), 0.2, 0.15, "chuva"));
+          // golpe que esperou a vez: o aviso fica no chão até ele cair
+          if (espera) L.arte.aro(e.dimension, "cl", q, 1.15, espera + 1);
         }, 14);
       }
     });
