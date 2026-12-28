@@ -42,6 +42,7 @@ import { LAB_ID, temArte } from "../world/laboratorio";
 import { TAG_GUARDA_COVEN, covens } from "../world/coven";
 import { ensureNearest, nearbySites } from "../world/placement";
 import { type ModoLuz, lugarPerto, modoDe, mudaModo } from "../world/lugares_luz";
+import { IDS_DE_LUGAR, TIPOS_DE_LUGAR } from "../world/lugares_poder";
 
 const PERSONAGEM = "fendas:teste_antes";
 const PROVA = "fendas:teste_prova";
@@ -635,6 +636,10 @@ export function menuTeste(p: Player) {
     ["Liberar a prova da Academia", () => liberaProva(p)],
     ["Ir à Abadia mais próxima", () => levaAAbadia(p)],
     ["Ir à casa de bruxa mais próxima", () => levaACasaDeBruxa(p)],
+    ["Lugares de poder", () => escolhe(p, "Lugares de poder", "Leva ao mais próximo; se ainda não existir, ele é construído.", IDS_DE_LUGAR.map((id): Opcao => [TIPOS_DE_LUGAR[id].nome, () => {
+      guardaLugar(p);
+      return testeGanchos.irPara?.(p, id);
+    }]))],
     ["Ir ao coven mais próximo", () => levaAoCoven(p)],
     ["As Três Irmãs (coven pronto)", () => preparaIrmas(p)],
     ["O Experimento (em chão plano, aqui)", () => chamaExperimento(p)],

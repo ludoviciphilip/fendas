@@ -3,6 +3,18 @@
 Lista única do que só o Luis consegue confirmar jogando (visual, controle, som, ritmo). Sem spoilers.
 Servidor de teste: `192.168.100.100`, porta `19142` (o IP pode mudar; conferir antes). Marcar com [x] e anotar o que ele disse.
 
+## Lugares de poder: a obra (0.15.47; `scriptevent fendas:simlugaresobra` e `simlugaresregra` antes)
+Com o **Vibrant Visuals ligado**. `/fendas:teste` > Lugares de poder (ou `/fendas:irpara lugar_fogo`, `lugar_gelo`,
+`lugar_raio`, `lugar_sombra`). Veja cada um de longe, de perto e de cima, de dia e de noite.
+- [ ] Cada um se reconhece de longe? A encosta e o chão se misturam ao terreno, sem borda quadrada?
+- [ ] Pedra Partida: a rachadura com brasa lê como rachadura (não como olho)? A brasa respira devagar?
+- [ ] Queda que Sobe: o gelo ficou claro o bastante? O chão da poça não escorrega e nada derreteu depois de um tempo?
+- [ ] Árvore do Raio: a luz violeta sobe por dentro do tronco? As pedras soltas parecem flutuar (e balançam)?
+- [ ] Lagoa sem Luar: o facho desvia e cai na borda? A névoa parece parada? Dá para ver um inimigo no meio, de noite?
+- [ ] Lutar no chão da frente (na lagoa, no meio): algo atrapalha o passo ou a esquiva?
+- [ ] De muito perto, algum halo vira mancha na tela? Alguma luz ofusca?
+
+
 - [x] **Artefato em 1ª pessoa (0.15.34):** confirmado em 27/12. "eu até gostei poluí menos a tela e ainda fica bonitinho": manter pequeno, no canto inferior esquerdo.
 ## Brilho no escuro (0.15.46; `scriptevent fendas:simbrilho` antes)
 **Vibrant Visuals ligado**, de noite, num lugar escuro e sem luz na mão. `/fendas:teste` > Comparar brilho: quatro peças

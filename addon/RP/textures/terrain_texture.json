@@ -120,6 +120,54 @@
   },
   "fendas_fogo_coven": {
    "textures": "textures/blocks/fendas_fogo_coven"
+  },
+  "fendas_brasa_fenda_0": {
+   "textures": "textures/blocks/fendas_brasa_fenda_0"
+  },
+  "fendas_brasa_fenda_1": {
+   "textures": "textures/blocks/fendas_brasa_fenda_1"
+  },
+  "fendas_brasa_fenda_2": {
+   "textures": "textures/blocks/fendas_brasa_fenda_2"
+  },
+  "fendas_brasa_fenda_3": {
+   "textures": "textures/blocks/fendas_brasa_fenda_3"
+  },
+  "fendas_veio_raio_0": {
+   "textures": "textures/blocks/fendas_veio_raio_0"
+  },
+  "fendas_veio_raio_1": {
+   "textures": "textures/blocks/fendas_veio_raio_1"
+  },
+  "fendas_veio_raio_2": {
+   "textures": "textures/blocks/fendas_veio_raio_2"
+  },
+  "fendas_veio_raio_3": {
+   "textures": "textures/blocks/fendas_veio_raio_3"
+  },
+  "fendas_gelo_manso_0": {
+   "textures": "textures/blocks/fendas_gelo_manso_0"
+  },
+  "fendas_gelo_manso_1": {
+   "textures": "textures/blocks/fendas_gelo_manso_1"
+  },
+  "fendas_gelo_manso_2": {
+   "textures": "textures/blocks/fendas_gelo_manso_2"
+  },
+  "fendas_gelo_manso_3": {
+   "textures": "textures/blocks/fendas_gelo_manso_3"
+  },
+  "fendas_gelo_alto_0": {
+   "textures": "textures/blocks/fendas_gelo_alto_0"
+  },
+  "fendas_gelo_alto_1": {
+   "textures": "textures/blocks/fendas_gelo_alto_1"
+  },
+  "fendas_gelo_alto_2": {
+   "textures": "textures/blocks/fendas_gelo_alto_2"
+  },
+  "fendas_gelo_alto_3": {
+   "textures": "textures/blocks/fendas_gelo_alto_3"
   }
  }
 }

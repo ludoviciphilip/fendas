@@ -244,6 +244,42 @@
   "fendas:luz_teal_baixa": {
    "light_color": "#1FD6D0",
    "light_type": "static_light"
+  },
+  "fendas:luz_foco_brasa": {
+   "light_color": "#FF6418",
+   "light_type": "point_light"
+  },
+  "fendas:luz_foco_geada": {
+   "light_color": "#6FC4FF",
+   "light_type": "point_light"
+  },
+  "fendas:luz_foco_raio": {
+   "light_color": "#9A4DFF",
+   "light_type": "point_light"
+  },
+  "fendas:luz_foco_lua": {
+   "light_color": "#C4D2FF",
+   "light_type": "point_light"
+  },
+  "fendas:luz_foco_breu": {
+   "light_color": "#9C86E0",
+   "light_type": "static_light"
+  },
+  "fendas:brasa_fenda": {
+   "light_color": "#FF6418",
+   "light_type": "static_light"
+  },
+  "fendas:veio_raio": {
+   "light_color": "#9A4DFF",
+   "light_type": "static_light"
+  },
+  "fendas:gelo_alto": {
+   "light_color": "#9FD8FF",
+   "light_type": "static_light"
+  },
+  "fendas:luz_foco_geada_fraca": {
+   "light_color": "#6FC4FF",
+   "light_type": "static_light"
   }
  }
 }
