@@ -5,12 +5,11 @@
  */
 import { Entity, Player, Vector3, system, world } from "@minecraft/server";
 import { ABILITIES, Ability, afterSpell, eyeRay } from "../classes/abilities";
-import { vidaExtra } from "../combat/combat";
 import { aimDir, lockTarget } from "../combat/lockon";
 import { camAtual, camOcupada, reapplyCameraMode } from "../core/camera";
 import { getData, markDirty } from "../core/data";
 import { vfx } from "../core/vfx";
-import { DIM_ARQ, RGBA, add, distXZ, enemiesNear, fx, fxFor, isEnemy, isOverworld, living, log, msg, mul, norm, now, sound, sub, up } from "../core/util";
+import { DIM_ARQ, RGBA, add, distXZ, enemiesNear, fx, fxFor, isEnemy, isOverworld, living, log, msg, mul, norm, now, sound, sub, up, vidaEfetiva } from "../core/util";
 import { CHAINS, ChainState, chainSpawnTag, rumo } from "../quests/chains";
 import { nomades } from "../quests/nomades";
 import { TIPO_NOME, Tipo, afinidadeDe, chaveDe } from "../realm/afinidades";
@@ -300,13 +299,12 @@ const AVISO: Record<Preparo, string> = {
 const lista = (l: Tipo[]) => l.map((t) => TIPO_NOME[t]).join("§7, ");
 
 export function leitura(e: Entity): string[] {
-  const h = e.getComponent("minecraft:health");
-  const x = vidaExtra(e);
+  const v = vidaEfetiva(e);
   const a = afinidadeDe(e);
   const prep = ganchos.preparo?.(e);
   return [
     `§d── §f${e.nameTag || e.typeId.replace(/^\w+:/, "")}§r §d──`,
-    h ? `§7Vida: §f${Math.ceil(h.currentValue * x)} §7de §f${Math.round(h.effectiveMax * x)}` : "§7Não há vida para medir.",
+    v ? `§7Vida: §f${v.atual} §7de §f${v.max}` : "§7Não há vida para medir.",
     a.fraco.length ? `§7Fraqueza: ${lista(a.fraco)}` : "§7Nenhuma fraqueza clara.",
     a.forte.length ? `§7Resiste a: ${lista(a.forte)}` : "§7Não resiste a nada em especial.",
     prep ? `§ePrepara ${AVISO[prep]}.` : "§7Por ora não prepara nada.",
