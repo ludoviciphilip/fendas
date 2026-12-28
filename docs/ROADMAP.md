@@ -99,6 +99,12 @@ afins). Fogo, gelo, raio, vida, maldição e outras com cor própria não mudam,
 paletas prontas trocadas no gerador, com a textura escolhida por propriedade do efeito. Primeiro uma amostra de uma magia em
 seis cores, junto da 0.15.52, para ele julgar o visual e nós o peso do pacote.
 
+**Zéfira (Luis, 28/12):** fica fora da revisão de feitiços da 0.15.50, porque vai ser toda refeita no Arquipélago Vivo.
+
+**Wiki no fim da 0.15 (Luis, 28/12):** depois da 0.15.54, atualizar a wiki inteira e criar páginas das últimas versões, como a
+que existe para o Mundo Vivo: 0.12 Narrativa, 0.13 Combate e chefes, 0.14 Personagem e 0.15 Magia. Antes, consertar
+`site/wiki_jogo.py`. Sem segredos, pistas, falas nem as habilidades SURPRESA; revisar cada página até o fim antes de publicar.
+
 **Ordem nova (Luis, 28/12): a base do mod fica pronta antes dos reinos.** Combate à distância e Tecnologia vêm ANTES do
 Arquipélago. Proposta de números: a 0.15 termina com a Alquimia, na 0.15.54; 0.16 Combat update 3 (escudos, armas à distância, gancho, ajuste
 geral de chefes e origens); 0.17 Tecnologia, com o Autarca; 0.18 Arquipélago Vivo; 0.19 Segundo Reino; 0.20 Mundo que reage.
