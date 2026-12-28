@@ -29,10 +29,13 @@ export function legivel(dim: Dimension, from: Vector3, to: Vector3): boolean {
   return true;
 }
 
+/** ticks do primeiro pedido antes de refazer */
+const PRIMEIRA = 60;
+
 export interface OpcoesDeArea {
   /** sem o pedaço legível, não roda `fn` e lança AreaNaoCarregou */
   exige?: boolean;
-  /** ticks de espera em cada uma das duas tentativas (área grande espera mais) */
+  /** ticks de espera da segunda tentativa (área grande espera mais) */
   limite?: number;
 }
 
@@ -47,6 +50,7 @@ export async function withArea(dim: Dimension, id: string, from: Vector3, to: Ve
     } catch {}
   };
   testeArea.pedidas?.add(id);
+  const inicio = system.currentTick;
   try {
     let pronta = false;
     for (let tentativa = 0; tentativa < 2 && !pronta; tentativa++) {
@@ -71,10 +75,12 @@ export async function withArea(dim: Dimension, id: string, from: Vector3, to: Ve
           pronta = true;
           break;
         }
-        if (passou >= limite) break;
+        // o primeiro pedido às vezes emperra e só anda quando é refeito: desiste dele cedo
+        if (passou >= (tentativa ? limite : Math.min(PRIMEIRA, limite))) break;
         await system.waitTicks(5);
       }
     }
+    if (pronta && system.currentTick - inicio > 120) log("ticking area lenta:", id, system.currentTick - inicio, "ticks");
     if (!pronta) {
       log("ticking area não carregou:", id);
       if (opts.exige) throw new AreaNaoCarregou(id);
