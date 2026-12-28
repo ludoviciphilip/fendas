@@ -3,6 +3,18 @@
 Lista única do que só o Luis consegue confirmar jogando (visual, controle, som, ritmo). Sem spoilers.
 Servidor de teste: `192.168.100.100`, porta `19142` (o IP pode mudar; conferir antes). Marcar com [x] e anotar o que ele disse.
 
+## Três Irmãs: feitiços com efeito e investidas (0.15.49; `scriptevent fendas:simirmas`, `simirmasgolpes` e `simirmasordens` antes)
+
+Em sobrevivência, `/fendas:teste` > Ir ao coven mais próximo, limpar os cultistas e agachar junto ao fogo verde.
+- [ ] Cada feitiço aparece com efeito (Carminda: bolhas, caldeirão, ossos; Dalvina: água e lanterna; Belmira: fogo verde,
+      galhos e selos), sem esconder quem ataca. Ver de dia e de noite, com Vibrant Visuals.
+- [ ] O aro ou a faixa no chão bate com onde o golpe pega.
+- [ ] Ficar longe de quem lidera: Carminda salta, a do brejo afunda (as costas de fora) e emerge, Dalvina atravessa como
+      névoa, Belmira avança pela faixa. Dá para sair de cada uma? O mergulho não trava nem machuca ela?
+- [ ] O anel de lamento cresce no mesmo passo do dano; a chuva e as luzes acompanham o lugar certo.
+- [ ] Os passos dela andando mais depressa não parecem escorregar.
+- [ ] No Switch: sem queda de quadros com a chuva, o fogo em cruz e as poças.
+
 ## Achar as casas de bruxa e o coven (0.15.48; `scriptevent fendas:simterreno busca` antes)
 No mundo atual, sem criar outro: as regiões recusadas antes voltam a ser examinadas.
 - [ ] `/fendas:irpara casa_bruxa_torta` (e `casa_bruxa_toco`, `casa_bruxa_palafita`, `coven`): avisa que está procurando e responde em até 1 min e meio? Chegou? A casa ficou bem assentada no terreno?
