@@ -9,7 +9,7 @@ import { Entity, ItemStack, Player, Vector3, system, world } from "@minecraft/se
 import { CONQUISTA } from "../build/fontes";
 import { depoisDasBarreiras, getMarks } from "../combat/combat";
 import { apaga } from "../core/vfx";
-import { addXp } from "../combat/state";
+import { xpDeChefe } from "../combat/xp";
 import { saveData, worldGet, worldSet } from "../core/data";
 import { add, distXZ, fx, golpeAgora, hashStr, health, living, log, msg, mul, now, rand, rng, showTitle, sound, up } from "../core/util";
 import { premioDoChefe } from "../magia/supremas";
@@ -242,6 +242,7 @@ function acaba(L: Luta, venceu: boolean) {
 }
 
 function premia(L: Luta) {
+  xpDeChefe(world.getAllPlayers().filter((p) => L.participantes.has(p.id)), "irma_hag", 260, "As Três Irmãs");
   for (const id of L.participantes) {
     const p = world.getAllPlayers().find((x) => x.id === id);
     if (!p?.isValid) continue;
@@ -252,7 +253,6 @@ function premia(L: Luta) {
       const sobra = inv?.addItem(it);
       if (!inv || sobra) p.dimension.spawnItem(sobra ?? it, p.location);
     }
-    addXp(p, 260, "As Três Irmãs");
     msg(p, "§2Uma §aBrasa das Três§2 ficou na sua mão. §7O fogo verde a reconheceria.");
     const deu = CONQUISTA.ligada && premioDoChefe(p, "tres_irmas");
     if (!deu) showTitle(p, "§2O coven se calou", { subtitle: "§7As três pedras ficam.", fadeInDuration: 10, stayDuration: 50, fadeOutDuration: 15 });

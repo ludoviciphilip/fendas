@@ -36,7 +36,7 @@ import { hurtHooks } from "../combat/combat";
 import { vesteFaixa } from "../realm/faixas";
 import { launch } from "../combat/projectiles";
 import { spawnMob, rewardItems } from "../realm/mobs";
-import { addXp } from "../combat/state";
+import { xpDeChefe } from "../combat/xp";
 import { makeKey, makeLegendary, Legendary } from "../core/items";
 import { zefiraIntroCam } from "../core/camera";
 
@@ -469,19 +469,19 @@ function onDeath(dead: Entity) {
   worldSet("zefira_derrotada", true);
   worldSet("zefira_cd", Date.now() + 10 * 60 * 1000);
   const legs: Legendary[] = ["lamina", "arco", "cajado", "asa"];
+  xpDeChefe(players, "zefira", 1500, "Zéfira");
   for (const p of players) {
-    addXp(p, 1500, "Zéfira");
     rewardItems(p, [new ItemStack("fendas:pena_celeste", 40), new ItemStack("fendas:coracao_tempestade", 1), new ItemStack("fendas:pedra_memoria", 1), randomAsh(p), makeLegendary(legs[Math.floor(Math.random() * legs.length)]), makeKey(3)]);
     const ganhou = CONQUISTA.ligada ? premioDoChefe(p, "zefira") : undefined;
     // o título da vitória cobre o da conquista na hora; o nome volta quando ele sai
     if (ganhou) system.runTimeout(() => p.isValid && showTitle(p, SKILLS[ganhou].art ? "§6Cinza de Guerra" : "§bHabilidade conquistada", { subtitle: `§f${ABILITIES.get(ganhou)?.name ?? ganhou}`, fadeInDuration: 8, stayDuration: 50, fadeOutDuration: 12 }), 115);
     try {
-      showTitle(p, "§6Tempestade Domada", { subtitle: first ? "§eA Era II começou: nível máximo 35" : "§7Zéfira voltará", fadeInDuration: 10, stayDuration: 80, fadeOutDuration: 20 });
+      showTitle(p, "§6Tempestade Domada", { subtitle: first ? "§eA Era II começou" : "§7Zéfira voltará", fadeInDuration: 10, stayDuration: 80, fadeOutDuration: 20 });
     } catch {}
   }
   for (const h of bossHooks) h(players);
   broadcast(`§6★ Zéfira, a Rainha da Tempestade, foi derrotada por ${players.map((p) => p.name).join(", ") || "alguém"}!`);
-  if (first) broadcast("§e§lA ERA II COMEÇOU. §r§7O nível máximo agora é 35. O sino do Trono fica mudo por 10 minutos.");
+  if (first) broadcast("§e§lA ERA II COMEÇOU. §r§7O quinto poder do seu povo agora pode ser conquistado. O sino do Trono fica mudo por 10 minutos.");
   try {
     for (let i = 0; i < 20; i++) particle(arqDim(), "minecraft:totem_particle", { x: loc.x + Math.random() * 4 - 2, y: loc.y + Math.random() * 3, z: loc.z + Math.random() * 4 - 2 });
     fx(arqDim(), "fendas:column", loc, { color: COL.sagrado, radius: 2, count: 80, speed: 5 });

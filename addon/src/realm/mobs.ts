@@ -1,7 +1,8 @@
 import { Dimension, Entity, ItemStack, Player, Vector3, system, world } from "@minecraft/server";
 import { getData, worldGet, worldSet } from "../core/data";
 import { COL, alive, broadcast, fx, dealDamage, distXZ, log, msg, now, particle, playersNear, rand, sound } from "../core/util";
-import { addXp } from "../combat/state";
+import { chanceRara } from "../combat/pressagio";
+import { xpDaMorte } from "../combat/xp";
 import { hurtHooks } from "../combat/combat";
 import { DISSIDENTES } from "../world/dissidentes_dados";
 import { FAIXAS, faixaDoTipo, vesteFaixa } from "./faixas";
@@ -307,26 +308,27 @@ export function startMobs() {
       return;
     }
     const custom = MOBS[kind];
-    if (!killer) {
-      if (isNemesis) markNemesisLoose(isNemesis);
-      return;
-    }
-    // XP
+    // XP: só para quem lutou (combat/xp.ts); vale mesmo se o golpe final não foi de ninguém
     let xp = 0;
     if (custom) xp = Math.round(custom.xp * FAIXAS[faixaDoTipo(kind)].xp);
     else if (isMonster) xp = XP_DEFAULT_MONSTER;
     if (isNemesis) xp = 150;
     if (dead.typeId === "fendas:zefira") xp = 0; // o boss distribui XP próprio
-    if (xp > 0) {
-      addXp(killer, xp);
-      for (const o of playersNear(dim, loc, 32)) if (o.id !== killer.id) addXp(o, xp * 0.7);
+    try {
+      xpDaMorte(dead, killer, kind || dead.typeId, xp);
+    } catch (e) {
+      log("xp", String(e));
+    }
+    if (!killer) {
+      if (isNemesis) markNemesisLoose(isNemesis);
+      return;
     }
     // loot compartilhado: cada jogador por perto (32 blocos) rola o próprio drop, direto no inventário
     const looters = sharedLooters(killer, dim, loc);
     for (const pl of looters) {
       const got: ItemStack[] = [];
       for (const [item, ch, lo, hi] of custom?.drops ?? [])
-        if (Math.random() < ch) got.push(new ItemStack(item, lo + Math.floor(Math.random() * (hi - lo + 1))));
+        if (Math.random() < chanceRara(pl, ch)) got.push(new ItemStack(item, lo + Math.floor(Math.random() * (hi - lo + 1))));
       if (got.length) lootFx(pl, got);
     }
     if (isNemesis) {

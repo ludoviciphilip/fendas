@@ -4,6 +4,8 @@ import { COL, DIM_EXP, alive, fx, broadcast, living, log, msg, now, particle, pl
 import { KeyInfo, MODIFIERS, makeKey } from "../core/items";
 import { awaitJob, setExpFallHandler, toSantuario, withArea } from "../realm/arquipelago";
 import { rewardItems, spawnMob } from "../realm/mobs";
+import { chanceRara } from "../combat/pressagio";
+import { lutou } from "../combat/xp";
 import { addXp, getRT, maxMp, maxSt, xpPenalty } from "../combat/state";
 import { getData } from "../core/data";
 
@@ -263,7 +265,7 @@ function* buildRoom(e: Expedition, r: Room, R: ReturnType<typeof rng>): Generato
   yield;
 }
 
-function lootFor(lvl: number, R: ReturnType<typeof rng>): ItemStack[] {
+function lootFor(p: Player, lvl: number, R: ReturnType<typeof rng>): ItemStack[] {
   const out: ItemStack[] = [new ItemStack("fendas:pena_celeste", 3 + lvl * 2 + R.int(0, 3))];
   const pool: [string, number, number][] = [
     ["minecraft:iron_ingot", 3, 8],
@@ -279,7 +281,7 @@ function lootFor(lvl: number, R: ReturnType<typeof rng>): ItemStack[] {
     const [id, lo, hi] = R.pick(pool);
     out.push(new ItemStack(id, R.int(lo, hi)));
   }
-  if (lvl >= 4 && R.chance(0.08 * lvl)) out.push(new ItemStack("minecraft:netherite_scrap", 1));
+  if (lvl >= 4 && R.chance(chanceRara(p, 0.08 * lvl))) out.push(new ItemStack("minecraft:netherite_scrap", 1));
   return out;
 }
 
@@ -325,7 +327,7 @@ export function openSharedChest(p: Player, pos: Vector3, ch: SharedChest) {
     return;
   }
   ch.claimed.add(p.id);
-  const items = lootFor(ch.lvl, rng((ch.seed ^ hashId(p.id)) >>> 0));
+  const items = lootFor(p, ch.lvl, rng((ch.seed ^ hashId(p.id)) >>> 0));
   rewardItems(p, items);
   const at = { x: pos.x + 0.5, y: pos.y + 1, z: pos.z + 0.5 };
   fx(p.dimension, "fendas:burst", at, { color: COL.sagrado, count: 24, speed: 3 });
@@ -537,7 +539,8 @@ function completeExpedition(e: Expedition, r: Room) {
   const bonus = 1 + e.mods.reduce((s, m) => s + (m === "tempo" ? (timed ? MODIFIERS[m].bonus : 0) : MODIFIERS[m].bonus), 0);
   const players = dim.getPlayers({ location: c, maxDistance: 120 }).filter((p) => expOf(p) === e);
   for (const p of players) {
-    addXp(p, (100 + 60 * e.lvl) * bonus, "Expedição");
+    // só quem lutou há pouco: ficar parado na entrada não rende
+    if (lutou(p, 3600)) addXp(p, (100 + 60 * e.lvl) * bonus, "Expedição");
     rewardItems(p, [new ItemStack("fendas:pena_celeste", Math.round((4 + 2 * e.lvl) * bonus)), makeKey(Math.min(10, e.lvl + 1))]);
     try {
       showTitle(p, "§aExpedição concluída", {

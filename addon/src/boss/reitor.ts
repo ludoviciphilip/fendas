@@ -7,7 +7,8 @@
 import { Entity, ItemStack, Player, Vector3, system, world } from "@minecraft/server";
 import { CONQUISTA } from "../build/fontes";
 import { depoisDasBarreiras, getMarks } from "../combat/combat";
-import { addXp, getRT } from "../combat/state";
+import { getRT } from "../combat/state";
+import { xpDeChefe } from "../combat/xp";
 import { saveData } from "../core/data";
 import { add, dealDamage, distXZ, golpeAgora, hashStr, health, living, log, msg, mul, now, rand, rng, showTitle, sound, up, vidaNoGolpe } from "../core/util";
 import { apaga as tiraDesenho } from "../core/vfx";
@@ -314,6 +315,7 @@ function acaba(L: Luta, venceu: boolean) {
 }
 
 function premia(L: Luta) {
+  xpDeChefe(world.getAllPlayers().filter((p) => L.participantes.has(p.id)), "reitor", 420, "O Reitor");
   for (const id of L.participantes) {
     const p = world.getAllPlayers().find((x) => x.id === id);
     if (!p?.isValid) continue;
@@ -324,7 +326,6 @@ function premia(L: Luta) {
       const sobra = inv?.addItem(it);
       if (!inv || sobra) p.dimension.spawnItem(sobra ?? it, p.location);
     }
-    addXp(p, 420, "O Reitor");
     msg(p, "§6A §eCera que Não Esfria§6 ficou na sua mão.");
     if (CONQUISTA.ligada) premioDoChefe(p, "reitor");
     saveData(p);
