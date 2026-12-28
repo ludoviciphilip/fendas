@@ -83,6 +83,11 @@ forte e explode), Usurpar (copia o último feitiço que o acertou), Soberania (l
 aquece o núcleo; quente bate mais forte, passando do limite fica lento e exposto. Os poderes também se conquistam numa
 fortaleza com chefe próprio. Os poderes-base podem crescer.
 
+**Desenhos do Autarca escolhidos (Luis, 28/12; folhas em `docs/concept/autarca`, da esquerda para a direita):** trajes e
+manoplas 1 (Trono) e 2 (Observatório), os dois. O 3 (Fornalha) vira o chefe da fortaleza: um rival que levou o núcleo longe
+demais. A Efígie acompanha o traje usado e precisa ser quase idêntica a ele, com juntas à mostra e olhos vazios (no desenho
+saiu com elmo de cavaleiro). Sugestão ainda sem resposta: juntar ao Trono o capuz da versão feminina.
+
 **Ordem nova (Luis, 28/12): a base do mod fica pronta antes dos reinos.** Combate à distância e Tecnologia vêm ANTES do
 Arquipélago. Proposta de números: a 0.15 termina com a Alquimia, na 0.15.54; 0.16 Combat update 3 (escudos, armas à distância, gancho, ajuste
 geral de chefes e origens); 0.17 Tecnologia, com o Autarca; 0.18 Arquipélago Vivo; 0.19 Segundo Reino; 0.20 Mundo que reage.
