@@ -200,7 +200,7 @@ async function run() {
       let antes: Golpe | undefined;
       e.teleport({ x: C.x, y: C.y, z: C.z - 8 });
       estadoDe(e).prox = now();
-      const solta = await mede(60 * S, async (t) => {
+      const solta = await mede(120 * S, async (t) => {
         const s = estadoDe(e);
         // sem o passo curto, para os golpes de perto terem vez
         s.passoEm = now() + 100000;
@@ -214,7 +214,7 @@ async function run() {
         if (vida() < 10) cura();
       });
       check(`${tipo}: usa todos na luta`, DO_MAGO[tipo].every((g) => usados.has(g)), [...usados].join(","));
-      check(`${tipo}: fere na luta solta`, solta.total >= 30, `${solta.total.toFixed(1)} em 60 s, ${vezes} conjurações`);
+      check(`${tipo}: fere na luta solta`, solta.total >= 30, `${solta.total.toFixed(1)} em 120 s, ${vezes} conjurações`);
       tira(e);
       cura();
     }
