@@ -1,4 +1,5 @@
 /** Maestria de feitiços e habilidades das armaduras de mago. scriptevent fendas:simmaestria (SÓ no mundo de teste) */
+import { CAJADO } from "../magia/varinhas_dados";
 import { EquipmentSlot, ItemStack, system } from "@minecraft/server";
 import { semRequisito } from "../build/memory";
 import { castSelected } from "../classes/abilities";
@@ -12,7 +13,7 @@ import { ajusteDe } from "../magia/ajustes";
 import { amaldicoa, sofre } from "../magia/bencaos";
 import { cancela, conjuracaoDe, conjuracaoTeste, encerraSustentada, estaConjurando, noRitmo } from "../magia/conjuracao";
 import { paraEfeitos } from "../magia/formas";
-import { MAX_NIVEL, PONTOS, caminhosDe, defineNivel, efeitoDe, ehMagia, escolheVia, maestriaTeste, nivelDe, pontosDe } from "../magia/maestria";
+import { NIVEIS, MAX_NIVEL, PONTOS, caminhosDe, defineNivel, efeitoDe, ehMagia, escolheVia, maestriaTeste, nivelDe, pontosDe } from "../magia/maestria";
 import { kitArmaduras, conjuntoDe } from "../realm/armaduras";
 import { CONJUNTOS } from "../realm/armaduras_dados";
 import { CICLO_MAX, CONJUNCAO, RAIZ_TEMPO, armMagiaTeste } from "../realm/armaduras_magia";
@@ -84,7 +85,7 @@ async function run() {
       check("caminho só no quinto", (defineNivel(p, "orbe", 4), !escolheVia(p, "orbe", "a")) && escolheVia(p, "labareda", "b"));
       await limpa();
       const lb = await lanca("labareda");
-      const espera = noRitmo(conjuracaoDe("labareda").tempo, 0.65);
+      const espera = noRitmo(conjuracaoDe("labareda").tempo, NIVEIS.tempo[4] * 0.65 * CAJADO.tempo);
       check("fluidez: conjura mais depressa", Math.abs(lb.ticks - espera) <= 2 && lb.ticks < l1.ticks - 3, `${l1.ticks} -> ${lb.ticks}, esperado ${espera}`);
       escolheVia(p, "labareda", "a");
       check("potência: mais forte", ajusteDe(p, "labareda").poder > 1.4, ajusteDe(p, "labareda").poder.toFixed(2));
@@ -155,7 +156,9 @@ async function run() {
       }
       if (await veste("rainha_lua")) {
         r.mp = maxMp(d);
-        check("rainha: o bônus de mana cheia deu lugar aos dois modos (fendas:simrainha)", ajusteDe(p, "orbe").poder === 1, `${ajusteDe(p, "orbe").poder}`);
+        const comMana = (mp: number) => ((getRT(p).mp = mp), ajusteDe(p, "orbe").poder);
+        const [cheia, vazia] = [comMana(maxMp(getData(p))), comMana(1)];
+        check("rainha: o bônus de mana cheia deu lugar aos dois modos (fendas:simrainha)", cheia === vazia, `${cheia} ${vazia}`);
       }
       if (await veste("astronomo")) {
         armMagiaTeste.contadas.delete(p.id);
@@ -228,10 +231,11 @@ async function run() {
       if (await veste("pele_estacoes")) {
         armMagiaTeste.ciclo.delete(p.id);
         await lanca("labareda");
-        const um = ajusteDe(p, "lanca_gelo").poder, igual = ajusteDe(p, "labareda").poder;
-        check("roda do ano: só tipo diferente fortalece", um > 1.05 && igual === 1, `${um} ${igual}`);
+        const base = NIVEIS.poder[0] * CAJADO.poder; // maestria 1 no cajado, sem a roda
+        const um = ajusteDe(p, "lanca_gelo").poder / base, igual = ajusteDe(p, "labareda").poder / base;
+        check("roda do ano: só tipo diferente fortalece", um > 1.05 && Math.abs(igual - 1) < 0.001, `${um} ${igual}`);
         for (let i = 0; i < CICLO_MAX + 2; i++) await lanca(i % 2 ? "labareda" : "lanca_gelo"), await wait(2);
-        check("roda do ano: tem teto", Math.abs(ajusteDe(p, "lanca_gelo").poder - (1 + 0.06 * CICLO_MAX)) < 0.001, `${ajusteDe(p, "lanca_gelo").poder}`);
+        check("roda do ano: tem teto", Math.abs(ajusteDe(p, "lanca_gelo").poder / base - (1 + 0.06 * CICLO_MAX)) < 0.001, `${ajusteDe(p, "lanca_gelo").poder}`);
       }
     } finally {
       semRequisito.delete(p.id);

@@ -77,6 +77,7 @@ import "./test/sim_refaz";
 import "./test/sim_magia";
 import "./test/sim_conjuracao";
 import "./test/sim_maestria";
+import "./test/sim_comeco";
 import "./test/sim_combinadas";
 import "./test/sim_duelo";
 import "./test/sim_artefatos";

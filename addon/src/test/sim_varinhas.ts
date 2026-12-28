@@ -17,13 +17,13 @@ import { aplica, tem } from "../magia/estados";
 import { TEMPOS } from "../magia/forcas";
 import { magiasDeTeste } from "../magia/kit_teste";
 import { defineNivel, escolheVia } from "../magia/maestria";
-import { VARINHA, VARINHAS, premioDaVarinha } from "../magia/varinhas_dados";
+import { CAJADO, VARINHA, VARINHAS, premioDaVarinha } from "../magia/varinhas_dados";
 import { SHOP_FICHA, linhaDaLoja } from "../ui/menu";
 import { LAR_ESPECIAIS } from "../world/dungeons";
 import { palco, wait } from "./sim_poderes_shadar";
 
 const [APRENDIZ, LUA, BRUXA, ESTRELAS] = VARINHAS.map((v) => v.id);
-const CAJADO = "fendas:cajado_aprendiz";
+const CAJADO_ITEM = "fendas:cajado_aprendiz";
 const SELO = "fendas:selo_sagrado";
 
 async function run() {
@@ -83,12 +83,12 @@ async function run() {
 
       // ---- pressa ----
       semMaestria();
-      await pronto(CAJADO, "lanca_gelo");
+      await pronto(CAJADO_ITEM, "lanca_gelo");
       const lento = await conjurar();
       await pronto(APRENDIZ, "lanca_gelo");
       semMaestria();
       const rapido = await conjurar();
-      check("conjura 30% mais depressa que o cajado", Math.abs(lento - TEMPOS.media) <= 1 && Math.abs(rapido - noRitmo(TEMPOS.media, VARINHA.tempo)) <= 1, `cajado ${lento}, varinha ${rapido}`);
+      check("conjura bem mais depressa que o cajado", Math.abs(lento - noRitmo(TEMPOS.media, CAJADO.tempo)) <= 1 && Math.abs(rapido - noRitmo(TEMPOS.media, VARINHA.tempo)) <= 1, `cajado ${lento}, varinha ${rapido}`);
       defineNivel(p, "orbe", 5);
       escolheVia(p, "orbe", "b");
       await pronto(APRENDIZ, "orbe");
@@ -106,18 +106,19 @@ async function run() {
         await wait(30);
         return h - T.vida(e);
       };
-      const doCajado = await dano(CAJADO);
+      const doCajado = await dano(CAJADO_ITEM);
       const daVarinha = await dano(APRENDIZ);
       const razao = daVarinha / doCajado;
-      check("fere 15% menos que o cajado", doCajado > 0 && razao > 0.78 && razao < 0.93, `cajado ${doCajado.toFixed(1)}, varinha ${daVarinha.toFixed(1)}`);
-      segura(APRENDIZ, CAJADO);
+      check("fere bem menos que o cajado", doCajado > 0 && Math.abs(razao - VARINHA.poder / CAJADO.poder) < 0.08, `cajado ${doCajado.toFixed(1)}, varinha ${daVarinha.toFixed(1)}`);
+      segura(APRENDIZ, CAJADO_ITEM);
       check("na mão principal ela lança, mesmo com cajado na outra", catalystFor(p, "feitico")?.cat.id === APRENDIZ);
 
       // ---- bônus ----
       semMaestria();
       const MAGIAS = ["orbe", "labareda", "lanca_gelo", "lanca_raios", "maldicao", "garra_sombra"];
       const poder = (mao: string, id: string, outra?: string) => (segura(mao, outra), ajusteDe(p, id).poder);
-      const base = new Map(MAGIAS.map((id) => [id, poder(CAJADO, id)]));
+      // a do Aprendiz não tem bônus de domínio: é a régua das outras
+      const base = new Map(MAGIAS.map((id) => [id, poder(APRENDIZ, id)]));
       const esperado: Record<string, string[]> = { [APRENDIZ]: [], [LUA]: ["lanca_gelo"], [BRUXA]: ["maldicao", "garra_sombra"], [ESTRELAS]: ["orbe", "lanca_raios"] };
       for (const v of VARINHAS) {
         const errados = MAGIAS.filter((id) => Math.abs(poder(v.id, id) / base.get(id)! - (esperado[v.id].includes(id) ? v.bonus!.poder : 1)) > 0.001);
@@ -128,7 +129,7 @@ async function run() {
       check("outra varinha não ajuda o milagre de luz", Math.abs(poder(SELO, "lanca_solar", BRUXA) / solar - 1) < 0.001);
       world.setTimeOfDay(18000);
       await wait(2);
-      check("Lua à noite: 12%", Math.abs(poder(LUA, "lanca_gelo") / poder(CAJADO, "lanca_gelo") - 1.12) < 0.001);
+      check("Lua à noite: 12%", Math.abs(poder(LUA, "lanca_gelo") / poder(APRENDIZ, "lanca_gelo") - 1.12) < 0.001);
       world.setTimeOfDay(6000);
 
       // ---- males mais longos (Olho do Brejo) ----

@@ -1,4 +1,5 @@
 /** Magia da 0.15: Tempo, Vida e Ilusão. scriptevent fendas:simtempovida (SÓ no mundo de teste) */
+import { CAJADO } from "../magia/varinhas_dados";
 import { Entity, EquipmentSlot, ItemStack, Player, system, world } from "@minecraft/server";
 import { abreNevoa, nevoaTeste, vigiaArena } from "../boss/nevoa";
 import { SKILLS, semRequisito } from "../build/memory";
@@ -7,7 +8,7 @@ import { launch, zonasLentas } from "../combat/projectiles";
 import { getRT, maxMp } from "../combat/state";
 import { getData } from "../core/data";
 import { dealDamage, distXZ, health, living, log } from "../core/util";
-import { conjuracaoDe } from "../magia/conjuracao";
+import { noRitmo, conjuracaoDe } from "../magia/conjuracao";
 import { estadosTeste } from "../magia/estados";
 import { paraEfeitos } from "../magia/formas";
 import { freios } from "../magia/freios";
@@ -53,7 +54,7 @@ async function run() {
         for (const x of postos) if (x.e.isValid) x.e.teleport(x.l);
       }, 1);
       castSelected(p);
-      await wait(conjuracaoDe(id).tempo - 1);
+      await wait(noRitmo(conjuracaoDe(id).tempo, CAJADO.tempo) - 1);
       system.clearRun(segura);
       await wait(1 + extra);
       return antes - r.mp;

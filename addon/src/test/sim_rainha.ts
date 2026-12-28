@@ -133,7 +133,9 @@ async function run() {
       check("Radiante: de longe não muda", perto(razao(sofreLonge, normalLonge), 1), txt(normalLonge, sofreLonge));
       check("Radiante: área 20% maior", escalaArea(p) === 1.2, String(escalaArea(p)));
       getRT(p).mp = maxMp(getData(p));
-      check("o bônus antigo de mana cheia saiu", ajusteDe(p, "orbe").poder === 1, String(ajusteDe(p, "orbe").poder));
+      const comMana = (mp: number) => ((getRT(p).mp = mp), ajusteDe(p, "orbe").poder);
+      const [cheia, vazia] = [comMana(maxMp(getData(p))), comMana(1)];
+      check("o bônus antigo de mana cheia saiu", cheia === vazia, `${cheia} ${vazia}`);
 
       // ---- números do Sangue ----
       await modo("sangue");

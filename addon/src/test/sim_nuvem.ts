@@ -1,4 +1,5 @@
 /** Nuvem de Estimação (magia/nuvem.ts). scriptevent fendas:simnuvem (SÓ no mundo de teste) */
+import { CAJADO } from "../magia/varinhas_dados";
 import { BlockVolume, Entity, EquipmentSlot, ItemStack, system, world } from "@minecraft/server";
 import { SKILLS } from "../build/memory";
 import { castSelected } from "../classes/abilities";
@@ -6,7 +7,7 @@ import { lockTarget, toggleLock } from "../combat/lockon";
 import { getRT, maxMp, maxSt } from "../combat/state";
 import { getData } from "../core/data";
 import { health, log, now } from "../core/util";
-import { cancela, conjuracaoDe } from "../magia/conjuracao";
+import { noRitmo, cancela, conjuracaoDe } from "../magia/conjuracao";
 import { aplica, limpaEstados, tem } from "../magia/estados";
 import { paraEfeitos } from "../magia/formas";
 import { defineNivel, escolheVia } from "../magia/maestria";
@@ -60,7 +61,7 @@ async function run() {
       Object.assign(r, { mp: maxMp(d), st: maxSt(d), exhaustedUntil: 0, dodgeUntil: 0, livreEm: 0 });
       const antes = r.mp, velha = minha();
       castSelected(p);
-      await ate(() => !!minha() && minha() !== velha, conjuracaoDe(NUVEM_ID).tempo + 12);
+      await ate(() => !!minha() && minha() !== velha, noRitmo(conjuracaoDe(NUVEM_ID).tempo, CAJADO.tempo) + 12);
       return { mana: antes - r.mp, cd: (r.cd.get(NUVEM_ID) ?? 0) - now(), t: now() };
     };
     const acabou = (max = NUVEM.dura + 60) => ate(() => !minha() && !nuvens().length, max);
@@ -93,7 +94,7 @@ async function run() {
       }, 20);
       golpes.clear();
       const c = await lanca();
-      check("cobra mana e recarga", c.mana > 20 && c.mana <= 31 && c.cd > 200 && c.cd <= 240, `mana ${c.mana.toFixed(1)}, recarga ${c.cd}`);
+      check("cobra mana e recarga", c.mana > 20 && c.mana <= 31 && c.cd > 330 && c.cd <= 386, `mana ${c.mana.toFixed(1)}, recarga ${c.cd}`);
       check("nasce uma nuvem só", nuvens().length === 1 && !!minha(), `${nuvens().length}`);
       const estados: { t: number; e: number; cansada: boolean }[] = [];
       const olho = system.runInterval(() => {
