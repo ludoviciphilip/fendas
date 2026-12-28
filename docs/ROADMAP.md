@@ -121,8 +121,8 @@ largo em degraus, do branco à cor da arma, que fica no ar e se desfaz (golpe co
 número de dano saltando do alvo, opcional; arma lançada que fica girando no alvo e volta, com o jogador livre para se mexer;
 foice como tipo próprio (hoje só existe a Ceifadora do Inverno, entre as alabardas).
 
-**Segundo vídeo do mesmo jogo (Voxelia é um jogo próprio, não um mod; youtube.com/watch?v=WbyhQS00frs; propostas para a 0.16, a
-confirmar com o Luis):** golpe forte que bate no chão ou na parede deixa um corte que some em poucos segundos (só efeito, nunca
+**Segundo vídeo do mesmo jogo (Voxelia é um jogo próprio, não um mod; youtube.com/watch?v=WbyhQS00frs; as quatro
+aprovadas pelo Luis em 28/12 para a 0.16; começar pelo clarão branco, o corte no cenário e o vulto):** golpe forte que bate no chão ou na parede deixa um corte que some em poucos segundos (só efeito, nunca
 muda bloco); alvo que cede no impacto (entorta e volta), mais nos grandes e no golpe final; esquiva que deixa um vulto pixelado na
 cor do povo ou da classe; chefe que muda o rosto ao trocar de fase.
 
