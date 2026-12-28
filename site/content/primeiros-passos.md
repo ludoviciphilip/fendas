@@ -19,7 +19,7 @@ Ao entrar no mundo você recebe três itens. Nada se perde ao morrer: o inventá
 
 1. Use o Emblema e escolha um dos seis [povos](racas.html).
 2. Monte a aparência.
-3. Escolha uma [origem](origens.html): atributos, uma passiva e o equipamento inicial.
+3. Escolha uma das dez [origens](origens.html): atributos, uma passiva, o que você já sabe e o equipamento inicial.
 4. Daí em diante, qualquer habilidade pode ser aprendida por qualquer personagem. A origem só define o começo.
 
 <div class="structure-gallery">
@@ -33,8 +33,9 @@ Ao entrar no mundo você recebe três itens. Nada se perde ao morrer: o inventá
 
 ## Nível
 
-Você ganha experiência lutando e fazendo missões, e distribui pontos de atributo no Diário. O nível vai até 20, e até
-35 depois que o grupo vence Zéfira.
+Você ganha experiência lutando e fazendo missões, e distribui pontos entre os oito [atributos](builds.html#atributos) no
+Diário. O nível não tem limite, e só ganha experiência de luta quem participou dela: veja
+[Nível e experiência](builds.html#nivel-e-experiencia). Quem usa magia começa com mais mana e, fora o Paladino, com menos stamina.
 
 ## O Fragmento de Fenda e o Santuário
 

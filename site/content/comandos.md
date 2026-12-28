@@ -23,6 +23,13 @@
 | `/fendas:recarregar` | Zera recargas e enche stamina e mana. |
 | `/fendas:classe` | Troca de origem de graça. |
 | `/fendas:raca` | Troca de povo de graça. |
+| `/fendas:novo` | Apaga o **seu** personagem e volta à escolha de povo. Os itens ficam. |
+| `/fendas:respec` | Devolve os pontos de atributo gastos. |
+| `/fendas:poderes [tudo, nada ou povo]` | Mostra, libera ou zera os poderes do povo. |
+| `/fendas:magias [domínio]` | Aprende um domínio inteiro para testar; `volta` desfaz. |
+| `/fendas:maestria [magia] [nível]` | Define o nível de maestria. |
+| `/fendas:livre` | Liga ou desliga o uso de habilidades sem os atributos. |
+| `/fendas:teste` | Janela com os testes prontos (kits e atalhos). Conta segredos. |
 | `/fendas:locais [tipo]` | Lista construções geradas e candidatas. |
 | `/fendas:irpara <tipo>` | Leva à construção mais próxima do tipo. |
 | `/fendas:reconstruir` | Refaz a vila em que você está. **Apaga** o que houver dentro dela. |

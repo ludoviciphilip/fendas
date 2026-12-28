@@ -28,7 +28,7 @@ Cada golpe, esquiva e magia custa **stamina** ou **mana**. Quem gasta sem pensar
 ## Fôlego, mana e postura
 
 - **Zerar a stamina** faz você parar um instante para recuperar o fôlego: sem atacar nem esquivar, e levando 30% mais dano.
-- **Mana** alimenta feitiços e milagres. Veja [Magia](magia.html).
+- **Mana** alimenta feitiços, milagres e canções. Veja [Magia](magia.html).
 - **Postura:** golpes acumulam na barra do inimigo. Quando ela quebra, ele fica vulnerável.
 
 ## Inimigos, couraça e tipos de dano
@@ -41,7 +41,7 @@ Cada golpe, esquiva e magia custa **stamina** ou **mana**. Quem gasta sem pensar
 
 ## Como cada item luta
 
-- **Cajado e varinha** lançam feitiços, **selo** lança milagres, **arma** usa a técnica gravada nela, **Emblema** usa o
+- **Cajado e varinha** lançam feitiços, **selo** lança milagres, **instrumento** toca canções, **arma** usa a técnica gravada nela, **Emblema** usa o
   poder do seu povo.
 - **Usar** = lança o que está selecionado naquele item. **Agachar + usar** = troca. Cada item lembra a sua seleção.
 - **Espada, machado e maça:** use mirando o chão ou o inimigo. **Arco, lança e tridente:** agachar + usar.

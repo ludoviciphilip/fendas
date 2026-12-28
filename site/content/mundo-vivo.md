@@ -25,6 +25,7 @@ contam fica no Diário, em **Gente da estrada**.
 
 - Cada povo tem um grupo hostil, com região e horário: veja [Dissidentes](dissidentes.html).
 - Mini-chefes são raros.
+- Magos andam soltos pelo mundo, uns pacíficos e outros não: veja [Lugares de magia](lugares.html#magos-do-mundo).
 - Todas as criaturas estão em [Inimigos](inimigos.html).
 
 <div class="inline-row">
@@ -34,11 +35,16 @@ contam fica no Diário, em **Gente da estrada**.
 <div class="ic"><img src="assets/renders/boss_cleriga_corrompida.webp" alt="Clériga Corrompida"><span>Clériga Corrompida</span></div>
 </div>
 
+## Lugares de magia
+
+Casas de bruxa, o Coven, a Academia, a Abadia, o círculo druida, a casa alquímica, o laboratório e os lugares de poder
+estão em [Lugares de magia](lugares.html).
+
 ## Masmorras e fortalezas
 
 - Quatro masmorras, uma por tipo de terreno, com salas sorteadas e um chefe no fim.
 - Castelo em Ruínas, Forte de Bandidos, Torre do Mago e Acampamento de Bandidos ficam na superfície.
-- Vencer um chefe dá [material de armadura](armaduras.html) e pode dar arma especial, artefato ou varinha.
+- Vencer um chefe pode dar [material de armadura](armaduras.html), arma especial, artefato ou varinha.
 - Detalhes em [Estruturas](estruturas.html).
 
 ## Comandos de operador
