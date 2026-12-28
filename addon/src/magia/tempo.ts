@@ -11,8 +11,10 @@ import { defineConjuracao } from "./conjuracao";
 import { forte } from "./estados";
 import { area } from "./formas";
 import { freios } from "./freios";
-import { junto, rumoDe, segue, tira } from "./vfx_segue";
+import { junto, rumoDe, tira } from "./vfx_segue";
 import { dura } from "./favores";
+import { acende } from "../core/camadas";
+import { VFX_DURA } from "../core/vfx_dados";
 
 const def = (a: Ability) => ABILITIES.set(a.id, a);
 const AMBAR: RGBA = [1, 0.82, 0.45, 0.9];
@@ -190,7 +192,7 @@ def({
     const dim = p.dimension;
     for (const q of playersNear(dim, p.location, PRESSA_ALCANCE).filter((q) => living(q))) {
       apressa(q, dura(p, "apressar", PRESSA_DURA));
-      junto(q, "mg_pressa");
+      acende(q, "pressa", VFX_DURA.mg_pressa);
       system.runTimeout(() => {
         if (q.isValid) flash(q.dimension, up(q.location, 1), 11, 4);
       }, 6);

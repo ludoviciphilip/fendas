@@ -2,7 +2,8 @@
 import { Entity, Player, Vector3, system, world } from "@minecraft/server";
 import { ABILITIES, Ability, afterSpell, eyeRay } from "../classes/abilities";
 import { depoisDasBarreiras, hurtHooks } from "../combat/combat";
-import { BENCAO, camada, lampejo } from "../core/camadas";
+import { BENCAO, acende, camada, lampejo } from "../core/camadas";
+import { VFX_DURA } from "../core/vfx_dados";
 import { cura } from "../core/cura";
 import { flash } from "../core/light";
 import { estadoHud } from "../ui/estado_hud";
@@ -14,7 +15,7 @@ import { forte } from "./estados";
 import { projetil } from "./formas";
 import { freios } from "./freios";
 import { herdeiro } from "./herdeiro";
-import { estica, junto, porte, rumoDe, segue, tira, viajante } from "./vfx_segue";
+import { estica, junto, porte, rumoDe, tira, viajante } from "./vfx_segue";
 import { dura } from "./favores";
 /** a duração com a lua, quando há quem lançou */
 const luaDura = (dono: Player | undefined, id: string, ticks: number) => (dono?.isValid ? dura(dono, id, ticks) : ticks);
@@ -98,9 +99,9 @@ function concede(p: Player, b: Bencao): boolean {
   for (const q of grupo) {
     if (!abencoa(q, b, dura(p, `bencao_${b}`, BENCAOS[b].dura))) continue;
     n++;
-    if (b === "forca") junto(q, "mg_forca");
-    else if (b === "amparo") junto(q, "mg_amparo");
-    else junto(q, "mg_asas", 0.2, { tam: 0.8, olhando: true });
+    if (b === "forca") acende(q, "forca", VFX_DURA.mg_forca);
+    else if (b === "amparo") acende(q, "amparo", VFX_DURA.mg_amparo);
+    else acende(q, "asas", VFX_DURA.mg_asas);
     lampejo(q, BENCAOS[b].bit, 16);
     system.runTimeout(() => {
       if (!q.isValid) return;
@@ -159,14 +160,9 @@ function salva(p: Player) {
   lampejo(p, BENCAOS.vigilia.bit, 30);
   marca(p);
   p.onScreenDisplay.setActionBar("§6A Vigília segurou a sua queda.");
-  junto(p, "mg_asas", 0, { olhando: true });
-  // a auréola fica atrás da cabeça: quem foi salvo não a tem na frente dos olhos
-  const atras = () => {
-    const v = p.getViewDirection();
-    const l = Math.hypot(v.x, v.z) || 1;
-    return { pos: { x: p.location.x - (v.x / l) * 0.3, y: p.location.y + 1.95, z: p.location.z - (v.z / l) * 0.3 }, dir: { x: v.x, y: 0, z: v.z } };
-  };
-  segue(vfx(dim, "mg_halo", atras().pos, atras().dir), () => (p.isValid ? atras() : undefined));
+  // presas ao corpo; com a auréola (atrás da cabeça) as asas saem em tamanho cheio
+  acende(p, "asas", VFX_DURA.mg_asas);
+  acende(p, "halo", VFX_DURA.mg_asas);
   vfx(dim, "mg_penas", p.location, p.getViewDirection());
   flash(dim, up(p.location, 1), 15, 10);
   sound(dim, "random.totem", p.location, 0.6, 1.3);

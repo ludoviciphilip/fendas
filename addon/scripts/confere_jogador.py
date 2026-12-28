@@ -49,8 +49,11 @@ for f in sorted((RP / "attachables").glob("*.json")):
     for q in set(re.findall(r"q\.property\('([^']+)'\)", json.dumps(d["scripts"]))):
         if not P.get(q, {}).get("client_sync"): erros.append(f"{f.name}: propriedade {q} não chega ao cliente")
 if hud < 9: erros.append(f"conjuração em 1ª pessoa só em {hud} catalisadores")
-# véu e bolha: camada no corpo e, em 1ª pessoa, nos attachables dos catalisadores
-for n in ("veu", "bolha"):
+# efeitos longos no corpo (efeitos_camada.py)
+for n in ("ossos", "hino", "pedrinhas", "forca", "amparo", "asas", "halo", "egide", "pressa"):
+    if f"fendas_luz_ef_{n}" not in D["animations"] or f"controller.render.fendas_luz_ef_{n}" not in usados: erros.append(f"falta a camada do efeito: {n}")
+# barreiras: camada no corpo e, em 1ª pessoa, nos attachables dos catalisadores
+for n in ("veu", "bolha", "arcana", "jura"):
     if f"fendas_luz_{n}" not in D["animations"]: erros.append(f"falta a camada da barreira: {n}")
 br = 0
 for f in sorted((RP / "attachables").glob("*.json")):
@@ -61,7 +64,7 @@ for f in sorted((RP / "attachables").glob("*.json")):
     for n, t in d["textures"].items():
         if n.startswith("br_") and not (RP / (t + ".png")).exists(): erros.append(f"{f.name}: textura {t}")
     if d["animations"].get("br_anda") not in anims: erros.append(f"{f.name}: animação da barreira")
-    for r in ("veu", "bolha"):
+    for r in ("veu", "bolha", "arcana", "jura"):
         if f"controller.render.fendas_br_{r}" not in rcs_todos: erros.append(f"falta controller.render.fendas_br_{r}")
 if br != hud: erros.append(f"barreira em 1ª pessoa em {br} de {hud} catalisadores")
 # um canal ou tempo que o jogo não conhece faz ele recusar o arquivo inteiro, sem avisar (as formas ficaram paradas na 0.14.0)

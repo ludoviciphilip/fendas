@@ -119,6 +119,7 @@ import "./test/sim_premios";
 import "./test/sim_moldes";
 import "./test/sim_licoes";
 import "./test/sim_paginas";
+import "./test/sim_corpo";
 import "./test/sim_magos";
 import "./test/sim_magosluta";
 import "./test/sim_brilho";

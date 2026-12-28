@@ -50,6 +50,8 @@ import { esticaRuim } from "../magia/ajustes";
 import { CATALYSTS, catalystFor, fits, mainhand, weaponKind, weaponMult } from "../build/scaling";
 import { efeitoHostil } from "../combat/pvp";
 import { dura, larga, nomeDaMagia } from "../magia/favores";
+import { acende } from "../core/camadas";
+import { VFX_DURA } from "../core/vfx_dados";
 
 export interface Ability {
   id: string;
@@ -831,11 +833,10 @@ def({
   cast: (p) => {
     anim(p, "cast_raise");
     const dim = p.dimension;
-    let escudos = 0;
     for (const a of playersNear(dim, p.location, 8)) {
       a.addEffect("absorption", dura(p, "escudo_fe", 300), { amplifier: 1, showParticles: false });
       a.addEffect("resistance", dura(p, "escudo_fe", 120), { amplifier: 0, showParticles: false });
-      if (escudos++ < 3) segue(solto(dim, "mg_egide", a.location), () => (a.isValid ? a.location : undefined), 30);
+      acende(a, "egide", VFX_DURA.mg_egide);
     }
     flash(dim, up(p.location, 1.5), 13, 5);
     sound(dim, "beacon.power", p.location, 1, 1.4);
