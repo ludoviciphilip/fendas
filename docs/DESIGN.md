@@ -30,7 +30,7 @@ O que entra agora — e só isso:
 | Sistema | Fatia vertical |
 |---|---|
 | Combate | Stamina, mana, golpe leve/pesado, esquiva com i-frames, exaustão |
-| Atributos & níveis | 7 atributos, níveis 1–20 (teto da Era I) |
+| Atributos & níveis | 8 atributos até 99, nível sem limite **[v0.15.51]** |
 | Classes | As 9 classes escolhíveis, **1 habilidade assinatura cada** (as demais no roadmap) |
 | Reino | **Arquipélago Celeste** — ilha-santuário, ilhas de recurso, ilha do boss |
 | Boss | **Zéfira, a Rainha da Tempestade** — 3 fases |
@@ -132,6 +132,7 @@ jogador morreu, ele deveria saber *por quê* e *o que fazer diferente*.
 | **Destreza** | DES | +2% corpo a corpo, +4% projéteis, −2% custo de esquiva |
 | **Intelecto** | INT | Potência de magia arcana/elemental (Mago, Feiticeiro) |
 | **Fé** | FE | Potência de milagres/natureza/maldições (Paladino, Druida, Bruxo) |
+| **Presságio** **[v0.15.51]** | PRE | Maldições, venenos e outros efeitos ao longo do tempo (força e duração), familiares e invocações, sorte |
 
 **Vida inicial por origem [v0.15.33]** (nível 1, sem bônus de povo; o povo com Vigor soma por cima):
 
@@ -151,9 +152,24 @@ jogador morreu, ele deveria saber *por quê* e *o que fazer diferente*.
 - Cada nível dá **2 pontos de atributo** ⚖. Cada classe começa com uma distribuição própria (§4).
 - **Curva de XP:** `xp_para_proximo(n) = 60 + 40·n + 6·n²` ⚖ (nível 1→2: 106; 10→11: 1.060; 19→20: 2.986).
   Total até 20 ≈ 22 mil XP. Um mob comum dá 6–15, elite 60, Nomeado 150, boss 1.500 por jogador.
-- **XP compartilhado:** quem estiver a até 32 blocos recebe 70% do XP de um abate de aliado.
+- **XP só para quem lutou [v0.15.51]** (`combat/xp.ts`): feriu o inimigo (ou criatura sua feriu), ou lançou magia a até 24
+  blocos de uma luta em andamento, nos últimos 20 s (60 s em chefe). Golpe final: 100%; os outros participantes: 70%.
+- **Nível do inimigo:** tabela para chefes e fortes (Reitor, Irmãs, Devorador 18; Clériga 15; Experimento 16); os demais saem
+  da vida, do dano e da região. Até 5 níveis acima do inimigo não há perda; 10 acima, metade; 20 acima, um décimo; mínimo 3%.
+- **Alcance:** quem está 5 níveis ou mais abaixo do maior participante ganha mais, até o dobro.
+- **Freios:** nascido de gerador vale 15%; depois de 30 mortes no mesmo ponto (24 blocos; uma é esquecida a cada 15 s) rende cada
+  vez menos, até 10%, com um aviso só; o mesmo chefe vale 100, 70, 40, 25% (recupera em 20 min). Expedições não têm freio de
+  ponto. Tudo em memória, com limite, apagado ao sair.
 - **XP de descanso:** a cada hora offline, acumula 50 XP de bônus (máx 1.500) que dobra o XP ganho até acabar.
-- **Teto da Era I: nível 20.** Derrotar Zéfira abre a Era II (teto 35) — fora da fatia.
+- **Sem limite de nível [v0.15.51]**; cada atributo vai até 99. A curva de XP continua a mesma (até 150 ≈ 6,7 milhões).
+  Vencer a Zéfira não muda o nível: libera a Era II e o quinto poder do povo.
+- **Curva do atributo nas armas e catalisadores:** igual à antiga até 40; de 40 a 99 rende 1% por ponto (antes 0,4%),
+  antes do coeficiente da letra. Soco do monge e garra do Mudapele crescem mais devagar acima de 40 e do nível 35.
+- **Presságio [v0.15.51]** (`combat/pressagio.ts`): dano de efeito e de invocação +0,8% por ponto até 40 e +0,4% depois;
+  duração de estados ruins +0,5% por ponto (máx 40%); item raro +0,25% relativo por ponto (máx 25%), de cada jogador, sem
+  somar no grupo; artefatos de sorte entram por `sorteExtra`. Nas maldições, necromancia e Fogos-Fátuos, o Intelecto e a
+  Fé do catalisador valem no mínimo o Presságio. Familiar aceita Presságio no lugar de Fé ou Intelecto.
+  Ficha antiga ganha 1 ponto base sem mexer no resto e não passa a dever Presságio nas magias que já sabia.
 
 ---
 
@@ -216,7 +232,7 @@ Cada classe tem: **papel**, **atributos iniciais** (soma 20 pontos extras sobre 
 
 ### 4.8 Bruxo — *pactos e maldições*
 - **Papel:** dano ao longo do tempo, dreno de vida, debuffs. **Recurso:** mana **e vida**.
-- **Atributos:** FE 7, MEN 5, VIG 5, INT 3.
+- **Atributos [v0.15.51]:** PRE 5, FE 4, MEN 5, VIG 5, INT 1.
 - **Passiva — Pacto:** quando a mana acaba, magias consomem vida (2 de vida = 10 de mana). Inimigos amaldiçoados que morrem devolvem 5 de mana.
 - **Nv1 — Maldição Definhante** (25 mana, 6 s): marca o alvo por 8 s: Wither, recebe +15% de dano do grupo, e ao morrer explode em sombras.
 - Nv5 Dreno de Alma · Nv10 Servo Sombrio · Nv15 Pacto Final.
@@ -532,7 +548,7 @@ comportamento**. A gente converte em:
 
 - Combate: stamina/mana, golpe leve/pesado, esquiva com i-frames (agachar+pular ou duplo-agachar), exaustão, crítico
   pelas costas, postura/atordoamento, HUD na actionbar.
-- 7 atributos, níveis 1–20 (35 após a Zéfira), XP compartilhado, XP de descanso.
+- 7 atributos, níveis 1–20 (35 após a Zéfira), XP compartilhado, XP de descanso (na v0.1; ver §3 para o de hoje).
 - 9 classes com passiva + habilidade de nível 1 (as de nível 5/10/15 aparecem no Diário como "em breve").
 - Arquipélago gerado por código (Santuário, 3 ilhas de recurso, Trono, 6 ilhotas), ladrilhos de viagem, spawner
   por ilha, queda no vazio/derrubada = resgate com −20% do XP do nível (nunca perde itens).
