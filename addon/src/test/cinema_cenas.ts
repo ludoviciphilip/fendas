@@ -781,53 +781,6 @@ export const CENAS = (): Cena[] => [
     },
   },
   {
-    id: "chefe_zefira",
-    seg: 9,
-    atores: 3,
-    prazo: 2400,
-    async monta(c) {
-      hora(DIA + 5000);
-      // a arena dela, no Arquipélago; no teste rápido sem as ilhas prontas, um palco com ela parada no ar
-      const arena = isGenerated() || !c.rapido;
-      if (arena && !bossState()?.e.isValid) {
-        await Promise.race([ensureGenerated(), c.espera(1800)]);
-        c.confere();
-        if (!isGenerated()) throw new Error("as ilhas não ficaram prontas");
-        c.dim = arqDim();
-        c.O = { x: TRONO.c.x + 0.5, y: TRONO.c.y + 1, z: TRONO.c.z + 0.5 };
-        await c.tickingarea(c.O, 40);
-        c.corpo(c.em(0, 24, 0));
-        await c.carrega([c.em(0, 0, 0), c.em(-20, 0, -20), c.em(20, 0, 20)], 400);
-        await c.espera(c.rapido ? 20 : 120);
-        await guerreiros(c, -6);
-        if (!summonZefira()) throw new Error("Zéfira não veio (sino ainda mudo?)");
-        c.aoFim(despawnBoss);
-        c.adota(bossState()!.e);
-        c.v.chefe = bossState()!.e;
-      } else {
-        await palco(c, "pedra", 20);
-        await guerreiros(c);
-        const e = c.dim.spawnEntity("fendas:zefira" as never, c.em(0, 5, 5));
-        c.adota(e);
-        c.v.chefe = e;
-        c.cada(1, () => e.isValid && e.teleport(c.em(0, 5, 5), { rotation: { x: 0, y: 180 } }));
-      }
-      await c.espera(c.rapido ? 20 : 60);
-    },
-    camera: cameraChefe,
-    async acao(c) {
-      const chefe = c.v.chefe as Entity;
-      // no ar o tempo todo, pairando
-      const t0 = system.currentTick;
-      c.cada(2, () => {
-        if (!chefe.isValid) return;
-        const t = (system.currentTick - t0) / 20;
-        chefe.teleport(c.em(Math.sin(t * 0.7) * 3, 4.5 + Math.sin(t * 1.9) * 0.6, 4), { facingLocation: c.em(0, 1, -4), keepVelocity: false });
-      });
-      c.cada(5, () => chefe.isValid && health(chefe)?.resetToMaxValue());
-    },
-  },
-  {
     id: "grupo_final",
     seg: 10,
     atores: 5,

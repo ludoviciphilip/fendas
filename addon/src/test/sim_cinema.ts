@@ -10,7 +10,7 @@ import { TEST_ZONE_X, TEST_ZONE_Z } from "./testzone";
 
 /** ids e ordem de trailer/CONTRATO.md */
 const CONTRATO =
-  "vista_vila vista_castelo vista_academia vista_coven vista_poder povos armaduras vestidos combate_espada combate_pesado tecnica_katana tecnica_foice magia_fogo magia_raio magia_gelo magia_agua magia_lua artefatos vassouras trinco caldeirao chefe_rei chefe_rainha chefe_devorador chefe_cleriga chefe_experimento chefe_irmas chefe_reitor chefe_zefira grupo_final";
+  "vista_vila vista_castelo vista_academia vista_coven vista_poder povos armaduras vestidos combate_espada combate_pesado tecnica_katana tecnica_foice magia_fogo magia_raio magia_gelo magia_agua magia_lua artefatos vassouras trinco caldeirao chefe_rei chefe_rainha chefe_devorador chefe_cleriga chefe_experimento chefe_irmas chefe_reitor grupo_final";
 
 const wait = (t: number) => new Promise<void>((r) => system.runTimeout(() => r(), t));
 
