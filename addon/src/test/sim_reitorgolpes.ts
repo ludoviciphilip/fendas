@@ -15,14 +15,14 @@ function saida(L: Luta, p: Player) {
   // o tempo que vale é o das áreas em que se está; fora de todas, o da próxima a cair
   const sobre = vivas.filter((z) => z.dentro(o));
   const anda = 0.2 * Math.max(0, Math.min(...(sobre.length ? sobre : vivas).map((z) => z.ate - system.currentTick)));
-  for (let r = 0; r <= anda; r += 0.3)
+  for (let r = 0; r <= anda; r += 0.1)
     for (let k = 0; k < 32; k++) {
       const em = (r: number) => ({ x: o.x + Math.cos((k / 32) * Math.PI * 2) * r, y: o.y, z: o.z + Math.sin((k / 32) * Math.PI * 2) * r });
       const q = em(r);
       if (Math.abs(q.x - L.centro.x) > MEIO.x - 0.5 || Math.abs(q.z - L.centro.z) > MEIO.z - 0.5) continue;
       // o ponteiro pede o raio do vão, não sair de um lugar antes da hora
-      // na beirada exata o arredondamento da posição ainda conta como dentro: pede um palmo de folga
-      if (vivas.every((z) => !z.dentro(q) && (!r || !z.dentro(em(r - 0.15))))) return q;
+      // na beirada exata o arredondamento da posição ainda conta como dentro: pede 5 cm de folga
+      if (vivas.every((z) => !z.dentro(q) && (!r || !z.dentro(em(r - 0.05))))) return q;
     }
   return undefined;
 }
