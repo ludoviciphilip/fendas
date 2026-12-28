@@ -48,6 +48,8 @@ interface Miragem {
   ate: number;
   /** tick em que o primeiro inimigo chegou nela */
   cercada?: number;
+  /** Filtro da Mentira (magia/preparos_efeitos.ts): fica parada, chama mais gente e não se desfaz ao ser cercada */
+  parada?: boolean;
 }
 const miragens = new Map<string, Miragem>();
 /** inimigo → miragem que ele persegue */
@@ -92,8 +94,8 @@ function anda(m: Miragem) {
 
 function atrai(id: string, m: Miragem) {
   let n = [...iludidos.values()].filter((x) => x.copia === id).length;
-  for (const e of enemiesNear(m.dim, m.e.location, 9)) {
-    if (n >= 3) break;
+  for (const e of enemiesNear(m.dim, m.e.location, m.parada ? 12 : 9)) {
+    if (n >= (m.parada ? 8 : 3)) break;
     if (!isEnemy(e) || !living(e) || forte(e) || iludidos.has(e.id) || now() < (acordados.get(e.id) ?? 0)) continue;
     iludidos.set(e.id, { e, copia: id });
     n++;
@@ -146,6 +148,21 @@ def({
 });
 function limpaDe(dono: string) {
   for (const [id, m] of miragens) if (m.dono === dono) desfaz(id);
+}
+export const tiraMiragens = limpaDe;
+/** uma cópia parada onde a pessoa está (Filtro da Mentira) */
+export function miragemDoFiltro(p: Player, dura: number): Entity | undefined {
+  try {
+    limpaDe(p.id);
+    const e = p.dimension.spawnEntity(COPIA as never, p.location);
+    e.nameTag = p.name;
+    miragens.set(e.id, { e, dono: p.id, dim: p.dimension, rumo: 0, ate: now() + dura, parada: true });
+    junto(e, "mg_miragem");
+    return e;
+  } catch (x) {
+    log("cópia do filtro não saiu", String(x));
+    return undefined;
+  }
 }
 
 // ======================= VÉU =======================
@@ -260,12 +277,12 @@ def({
 // ======================= passo e limpeza =======================
 function passoMiragens() {
   for (const [id, m] of miragens) {
-    if (now() >= m.ate || !m.e.isValid || (m.cercada !== undefined && now() - m.cercada >= 10)) {
+    if (now() >= m.ate || !m.e.isValid || (!m.parada && m.cercada !== undefined && now() - m.cercada >= 10)) {
       desfaz(id);
       continue;
     }
     try {
-      anda(m);
+      if (!m.parada) anda(m);
       if (now() % 6 < 2) atrai(id, m);
     } catch (e) {
       log("miragem falhou", String(e));

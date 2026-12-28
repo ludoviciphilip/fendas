@@ -1,0 +1,36 @@
+{
+ "format_version": "1.10.0",
+ "minecraft:client_entity": {
+  "description": {
+   "identifier": "fendas:vfx_pr_acido",
+   "materials": {
+    "default": "entity_emissive_alpha"
+   },
+   "textures": {
+    "q0": "textures/entity/vfx/pr_acido_0",
+    "q1": "textures/entity/vfx/pr_acido_1",
+    "q2": "textures/entity/vfx/pr_acido_2",
+    "q3": "textures/entity/vfx/pr_acido_3",
+    "q4": "textures/entity/vfx/pr_acido_4",
+    "q5": "textures/entity/vfx/pr_acido_5",
+    "q6": "textures/entity/vfx/pr_acido_6",
+    "q7": "textures/entity/vfx/pr_acido_7"
+   },
+   "geometry": {
+    "default": "geometry.fendas.vfx_pr_acido"
+   },
+   "animations": {
+    "vive": "animation.fendas.vfx_pr_acido"
+   },
+   "scripts": {
+    "scale": "query.property('fendas:tam')",
+    "animate": [
+     "vive"
+    ]
+   },
+   "render_controllers": [
+    "controller.render.fendas_vfx_pr_acido"
+   ]
+  }
+ }
+}

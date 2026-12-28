@@ -7,6 +7,7 @@ import { Janela } from "./janela";
 import { confirmaCompra } from "./ficha";
 import { Linha, escolhe } from "./escolha";
 import { Estrela, diario } from "./diario";
+import { abaAlquimia } from "./diario_alquimia";
 import { abaConquistas, comChave, telas } from "./conquistas";
 import { vendidas } from "../build/fontes";
 import { diarioMissao } from "../quests/etapas";
@@ -337,7 +338,7 @@ function paginaEu(p: Player) {
         ? { nome: "Missões e conquistas", luz: (diarioMissao(p) ? "nova" : "acesa") as Estrela["luz"], figura: "dcc2", texto, secao: () => abaConquistas(p, diarioMissao(p), () => questList(p, false)) }
         : item("Missões do Quadro", () => questList(p, false)),
       item("Povos e reputação", () => povosMenu(p)),
-      item("Ofícios", () => oficiosMenu(p, () => openDiario(p)), d.mestre ? "acesa" : "nova"),
+      { nome: "Ofícios e Alquimia", luz: (d.mestre ? "acesa" : "nova") as Estrela["luz"], figura: "dcc2", texto, secao: () => abaAlquimia(p, () => oficiosMenu(p, () => openDiario(p))) },
       item("Opções", () => optionsMenu(p)),
       item("Como jogar", () => helpMenu(p)),
     ],
@@ -360,8 +361,14 @@ export async function openDiario(p: Player): Promise<void> {
     .button("Como jogar", ICON.ajuda)
     .button("Gente da estrada", "textures/items/book_writable");
   if (comChave(p)) f.button("Conquistas", "textures/items/book_writable");
+  f.button("Alquimia", "textures/items/cauldron");
   const res = await f.show(p);
   if (res.canceled || res.selection === undefined) return;
+  if (res.selection === (comChave(p) ? 10 : 9)) {
+    const a = abaAlquimia(p, async () => {});
+    await new Janela().title(a.nome).body(a.estrelas.filter((e) => !e.abre).map((e) => `§e${e.nome}§r\n${e.texto}`).join("\n\n")).button("§7Voltar").show(p);
+    return openDiario(p);
+  }
   switch (res.selection) {
     case 0:
       return attrMenu(p);

@@ -5,6 +5,7 @@
  * simlicoes4 e simlicoes5 (guardas), simlicoes7 (nuvem e estrelas), simlicoes8 (grimório, sementes e sombra), simlicoes6 (as conversas, com a chave desligada e ligada) — SÓ no mundo de teste.
  * A magia solta é avisada ao motor como o jogo avisaria; a Maré é lançada de verdade.
  */
+import { topicoReceita } from "../quests/alquimia_favores";
 import { topicoTrinco } from "../quests/passaro_missao";
 import { Entity, EquipmentSlot, ItemStack, Player, Vector3, system, world } from "@minecraft/server";
 import { CONQUISTA, porDestino } from "../build/fontes";
@@ -589,7 +590,7 @@ async function conversas() {
         check(`${c.id}: desligada, a conversa é a de antes`, !vistos[0].respostas.includes(VOZES[c.id].botao), tudo());
         CONQUISTA.ligada = true;
         await falaComBruxa(p, casa(i), roteiro(VOZES[c.id].botao));
-        check(`${c.id}: ligada, loja, pedido e lição juntos, em lista curta`, vistos[0].respostas.filter((r) => r !== topicoTrinco(p)).length === 4 && vistos.length === 2 && vistos[1].respostas.length <= 7, tudo());
+        check(`${c.id}: ligada, loja, pedido e lição juntos, em lista curta`, vistos[0].respostas.filter((r) => r !== topicoTrinco(p) && r !== topicoReceita(p, c.id)).length === 4 && vistos.length === 2 && vistos[1].respostas.length <= 7, tudo());
         check(`${c.id}: o pedido antigo continua`, vistos[0].respostas.includes("Precisa de alguma coisa?") && !!PEDIDOS[c.id]);
       }
       CONQUISTA.ligada = true;
@@ -613,7 +614,8 @@ async function conversas() {
         h.setCurrentValue(VIDA_MINIMA + 1);
         p.teleport(meio(ponto(quadro(t), { d: 2, w: 0 })), { keepVelocity: false });
         p.isSneaking = true;
-        await wait(12);
+        // a vida volta sozinha: sem segurar, ela passava do preço no meio da espera e a vela aceitava, com razão
+        for (let i = 0; i < 12; i++) (h.setCurrentValue(VIDA_MINIMA + 1), await wait(1));
         p.isSneaking = false;
         check("vela: fraco demais, ela recusa", h.currentValue >= VIDA_MINIMA + 1 && !t.m.sombra, `${h.currentValue}`);
         h.setCurrentValue(20);

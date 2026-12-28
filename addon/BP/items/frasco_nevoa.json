@@ -1,0 +1,22 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:item": {
+    "description": {
+      "identifier": "fendas:frasco_nevoa",
+      "menu_category": {
+        "category": "items"
+      }
+    },
+    "components": {
+      "minecraft:icon": "fendas_frasco_nevoa",
+      "minecraft:display_name": {
+        "value": "Frasco de Névoa"
+      },
+      "minecraft:max_stack_size": 1,
+      "minecraft:cooldown": {
+        "category": "fendas_frasco",
+        "duration": 1.5
+      }
+    }
+  }
+}

@@ -155,6 +155,10 @@ import { startFavores, textoDaLua } from "./magia/favores";
 grimorioGanchos.lua = textoDaLua;
 import { startLugaresPoder } from "./world/lugares_poder";
 import { startGuardioes } from "./world/guardioes";
+import { startCaldeirao } from "./magia/caldeirao";
+import "./magia/caldeirao_tela";
+import { vantagemDeBruxa } from "./magia/caldeirao_vantagem";
+import { bruxaGancho, startPreparos } from "./magia/preparos_efeitos"; // por último: no alto, puxava combat.ts antes da hora
 
 // ---------------- registro (startup) ----------------
 system.beforeEvents.startup.subscribe((ev) => {
@@ -1033,6 +1037,9 @@ function start() {
   startTrajes();
   startSustento();
   startPocoes();
+  startCaldeirao();
+  bruxaGancho.tem = vantagemDeBruxa;
+  startPreparos();
   startEncantador();
   startNecromancia((p, n) => {
     const r = getRT(p);

@@ -17,6 +17,7 @@ import { rumoDe } from "./rumo";
 import { IdCasa, Sitio, TAG_CASA, casasProntas, pontoNoMundo, poeFalando } from "../world/casas_bruxa";
 import { CHAINS, chainState, registerChain, startChain, tryCollectTurnIn } from "./chains";
 import { conversaTrinco, startPassaroMissao, topicoTrinco } from "./passaro_missao";
+import { conversaReceita, topicoReceita } from "./alquimia_favores";
 
 export const PENA = "fendas:pena_celeste";
 /** quantas compras por vida a Vó Candeia faz por dia, com cada jogador */
@@ -300,8 +301,16 @@ export async function falaComBruxa(p: Player, s: Sitio, mostra?: Mostra): Promis
       const assunto = st?.done ? undefined : !st ? "Precisa de alguma coisa?" : entrega ? `Entregar (${step.need})` : "Sobre o pedido";
       const licao = CONQUISTA.ligada ? [VOZES[s.casa.id].botao] : [];
       const corvo = s.casa.id === "torta" ? topicoTrinco(p) : undefined;
-      const r = await m(fala, ["Ver o que você tem", ...(assunto ? [assunto] : []), ...licao, ...(corvo ? [corvo] : []), "§7Até mais"]);
+      const receita = topicoReceita(p, s.casa.id);
+      const opcoes = ["Ver o que você tem", ...(assunto ? [assunto] : []), ...licao, ...(corvo ? [corvo] : []), ...(receita ? [receita] : []), "§7Até mais"];
+      const r = await m(fala, opcoes);
       if (r < 0 || !p.isValid) return;
+      if (receita && opcoes[r] === receita) {
+        const volta = await conversaReceita(p, s.casa.id, m, pontoNoMundo(s.center, PLANTAS[s.casa.id].entrada));
+        if (volta === undefined) return;
+        fala = volta;
+        continue;
+      }
       if (corvo && r === 1 + (assunto ? 1 : 0) + licao.length) {
         const volta = await conversaTrinco(p, m, pontoNoMundo(s.center, PLANTAS[s.casa.id].entrada));
         if (volta === undefined) return;

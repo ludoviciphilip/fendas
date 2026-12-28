@@ -7,7 +7,7 @@ from PIL import Image, ImageDraw
 
 ROOT = Path(__file__).resolve().parent.parent
 BP, RP = ROOT / "BP", ROOT / "RP"
-VERSION = [0, 15, 53]
+VERSION = [0, 15, 54]
 MIN_ENGINE = [1, 26, 70]
 
 uf = ROOT / "scripts" / "uuids.json"
@@ -163,6 +163,21 @@ for _id, _nome, _tipo in (("pocao_cura_1", "Poção de Cura Menor", "cura"), ("p
         "minecraft:use_modifiers": {"use_duration": 1.2, "movement_modifier": 0.5},
         "minecraft:cooldown": {"category": f"fendas_pocao_{_tipo}", "duration": 0.05},
     })
+
+# 0.15.54: preparos da Alquimia (efeitos em src/magia/preparos_efeitos.ts; ícones em gen_preparos.py).
+# Um por vaga: a força (FORCA_ITEM) fica na propriedade dinâmica do item, e o jogo só a aceita no que não empilha.
+def _BEBE(seg, gesto="drink"):
+    return {"minecraft:food": {"nutrition": 0, "saturation_modifier": 0.0, "can_always_eat": True},
+            "minecraft:use_animation": gesto, "minecraft:use_modifiers": {"use_duration": seg, "movement_modifier": 0.5}}
+_ARREMESSA = {"minecraft:cooldown": {"category": "fendas_frasco", "duration": 1.5}}
+for _id, _nome, _extra in (
+    ("elixir_prata", "Sangue de Prata", _BEBE(1.2)), ("elixir_coruja", "Olho de Coruja", _BEBE(1.2)),
+    ("oleo_fogo", "Óleo de Brasa", _BEBE(1.6, "brush")), ("oleo_gelo", "Óleo de Geada", _BEBE(1.6, "brush")), ("oleo_sagrado", "Óleo Sagrado", _BEBE(1.6, "brush")),
+    ("frasco_nevoa", "Frasco de Névoa", _ARREMESSA), ("frasco_acido", "Frasco de Ácido", _ARREMESSA), ("frasco_gelo", "Frasco de Gelo", _ARREMESSA),
+    ("bruxa_trocapele", "Troca-Pele", _BEBE(1.6)), ("bruxa_sapo", "Beijo do Sapo", _BEBE(1.6)), ("bruxa_mentira", "Filtro da Mentira", _BEBE(1.6)), ("bruxa_lua", "Lágrima da Lua", _BEBE(1.6)),
+    ("borra", "Borra do Caldeirão", _BEBE(1.6)),
+):
+    ITEMS[_id] = (_nome, 1, _extra)
 
 for iid, (name, stack, extra) in ITEMS.items():
     comps = {"minecraft:icon": f"fendas_{iid}", "minecraft:display_name": {"value": name}, "minecraft:max_stack_size": stack}

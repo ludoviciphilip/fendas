@@ -200,6 +200,57 @@ Sete conjuntos. Onde ele deu um número só, vale para o corte feminino e o masc
   Sapo, Filtro da Mentira, Lágrima da Lua). Poção forte cobra um preço; mistura errada também dá resultado; bruxas do mundo ensinam receitas
   em troca de favores. O suporte continua com as poções do Minecraft.
 
+### Alquimia no jogo (0.15.54)
+- **Caldeirão:** o do Minecraft, com água e fogo embaixo (fogueira acesa, fogo ou magma). Os das casas de bruxa, da casa alquímica e do
+  coven servem como estão. Abre com a mão vazia ou segurando um ingrediente; agachado, ou com balde, garrafa, tinta ou couro, é o jogo de
+  sempre. A água não se gasta.
+- **Nada se perde:** nada fica guardado no bloco; os ingredientes saem da mochila no mesmo instante em que o preparo entra. Uma pessoa
+  por caldeirão; fechar, sair ou quebrar o bloco solta a vez.
+- **Regra:** três ingredientes diferentes, duas marcas cada; quente/frio, luz/sombra e vida/veneno se anulam; o conjunto das marcas que
+  aparecem duas vezes ou mais decide. As propriedades só aparecem depois do primeiro uso. Sem receita sai Borra, às vezes com um
+  acontecimento inofensivo; quase acerto dá dica.
+- **Maestria:** 5 níveis (0, 40, 100, 190 e 300 pontos). Descobrir dá 20; repetir dá 3, só nas 8 primeiras repetições de cada receita.
+  Força do item 1, 1, 2, 2, 3; render um a mais até 20%; poupar um ingrediente até 20%. O conjunto Bruxa do Pântano soma 5% às duas
+  chances nos preparos de bruxa (`vantagemDeBruxa(p)`, em `magia/caldeirao_vantagem.ts`).
+- **Receitas:** descobertas misturando, ensinadas por Zulmira, Vó Candeia, Taboa, Silvério e Aroeira (um favor cada, sem requisito) ou
+  anotadas em baús. Os ingredientes e as receitas não entram neste documento: estão em `magia/alquimia_dados.ts`.
+- **Diário:** "Ofícios e Alquimia". **Código:** `magia/caldeirao*.ts`, `quests/alquimia_favores.ts`, `ui/diario_alquimia.ts`.
+  **Teste:** `fendas:simalquimia`; `/fendas:teste`, "Alquimia (caldeirão)".
+- **Para quem faz os efeitos:** os preparos que recebem força precisam não empilhar, senão `FORCA_ITEM` não grava.
+
+### Preparos: como funcionam (0.15.54; números a confirmar em jogo)
+Regras em `addon/src/magia/preparos_efeitos.ts` (tabela `NUM`), lista em `preparos_dados.ts`, visuais `pr_` no `gen_vfx.py`,
+ícones em `gen_preparos.py`, prova em `fendas:simpreparos`. Força 1, 2 ou 3 vem da propriedade do item (`FORCA_ITEM`); por
+isso cada preparo ocupa **uma vaga** (o jogo só aceita propriedade em item que não empilha).
+
+| preparo | o que faz | força 1 / 2 / 3 | preço | comparação |
+|---|---|---|---|---|
+| Sangue de Prata | a próxima magia que levaria um golpe não se desfaz (gasta ao salvar; segura até 6 s de magia contínua) | espera 60 / 90 / 120 s | — | o Véu absorve dano; a prata só guarda a conjuração |
+| Olho de Coruja | marca inimigos até 24 blocos (atrás de parede ou invisíveis, na superfície) e baús a 10, só para quem bebeu | 12 / 16 / 20 s | — | Visão Noturna dura minutos, mas não atravessa nada |
+| Óleo de Brasa | +fogo por golpe e acende | +1,5 / 2 / 2,5; 20/26/32 golpes ou 2 / 2,5 / 3 min | — | abaixo da poção de Força (+3 em todo golpe) |
+| Óleo de Geada | +gelo e deixa gelado | +1 / 1,5 / 2; idem | — | menos dano que o fogo, compensa com lentidão |
+| Óleo Sagrado | só em mortos-vivos e quem é fraco ao sagrado | +4 / 5 / 6; idem | — | por volta de Julgamento II |
+| Frasco de Névoa | área de 4: comuns perdem o alvo e quem está dentro | 7 / 9 / 11 s | — | o Véu do Esquecido dura 45 s, mas só fora de luta |
+| Frasco de Ácido | área de 3,5: dano por segundo, postura e +12% de dano recebido (fortes: metade e +6%) | 6 / 7 / 8 s, 1,5 / 2 / 2,5 por s | — | Dano Instantâneo II dá 12 de uma vez; o ácido dá ~9 em 6 s e prepara o grupo |
+| Frasco de Gelo | área de 4: gelado e lento (molhado congela), sem pôr bloco | 5 / 6,5 / 8 s | — | Lentidão arremessável dura mais; aqui é área |
+| Troca-Pele | o tipo do inimigo mais perto não o vê nem o fere até você bater | 40 / 45 / 50 s | 20% mais dano recebido por 60 s | Invisibilidade engana mais gente e não cobra |
+| Beijo do Sapo | pulo III, sem dano de queda, lodo ao cair | 30 / 40 / 50 s | depois, Lentidão II por 12 s | Salto II dura 1,5 min, mas a queda ainda fere |
+| Filtro da Mentira | cópia parada chama até 8 comuns em 12 blocos | 7 / 8 / 9 s | um quarto da vida atual | Miragens: 30 de mana, três cópias andando, até 3 cada |
+| Lágrima da Lua | só à noite: mana −20%, força da magia +15%, mana volta +25% | 90 / 105 / 120 s | 45 s de cansaço: força −15%, mana volta pela metade, Lentidão I | a fase da lua dá só −10% de mana |
+| Borra | um de seis efeitos bobos; na plantação, avança um passo em 35% das vezes | — | — | adubo bem mais fraco que farinha de osso |
+
+- Um elixir e uma poção de bruxa por vez: o novo troca o anterior, mas **o preço já começado continua**. Morrer apaga
+  tudo (efeito e preço); sair ou reiniciar não apaga. Óleo: um por arma, gravado no item e no mundo; não muda desgaste nem
+  encantamento, e não acrescenta dano quando o encantamento do mesmo elemento está no máximo (no meio, acrescenta em parte).
+- Chefes e elites não caem em névoa, disfarce nem cópia, e a tela avisa quando há chefe por perto. Entre jogadores valem
+  as regras de PvP (óleo passa pela metade).
+- Presságio mexe um quarto do que mexe nas maldições: dano do ácido e duração de névoa, ácido, disfarce e cópia.
+- Conjunto da Bruxa do Pântano: poções de bruxa 20% mais longas, preço igual. O gancho é `bruxaGancho.tem`.
+- Limite: criaturas do Minecraft continuam andando atrás de quem usou névoa ou disfarce (o jogo não deixa trocar o alvo);
+  no disfarce, o golpe delas é anulado.
+- De fora do Olho de Coruja, de propósito: figurantes e cenas de missão, marcas e bilhetes de história, moradores; com uma
+  missão em curso, também os baús.
+
 ## Véu de Aprendiz (pedido do Luis, 27/12; versão 0.15.34)
 A primeira barreira das origens mágicas. Mago, Feiticeiro, Bruxo, Druida e Bardo já começam com ela aprendida e memorizada;
 o Paladino não. Quem já tinha um personagem dessas origens também recebe (se não houver vaga, fica só aprendida). As outras

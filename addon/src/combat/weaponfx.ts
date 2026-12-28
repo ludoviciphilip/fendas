@@ -19,6 +19,9 @@ import { tipoDaMao } from "./combat";
 import { AURA, camada, valorDaAura } from "../core/camadas";
 import { setWeaponLight } from "../core/light";
 
+/** óleo passado na arma (magia/preparos_efeitos.ts): o brilho na cor dele, pela mesma camada dos encantamentos */
+export const auraDoOleo: { f?: (p: Player, item: ItemStack | undefined) => Estilo | undefined } = {};
+
 export const PFX: Record<string, string> = { sword: "s", dagger: "d", halberd: "h", axe: "a", mace: "m", katana: "k", greatsword: "gs", shortsword: "ss", hatchet: "hx", gauntlet: "gl", spear: "sp", trident: "tr", fists: "f", bow: "ar", gun: "g" };
 
 // ---------------- estilos de encantamento ----------------
@@ -171,7 +174,7 @@ export function startWeaponFx() {
       // aura do encantamento ou da Arma Mudada: camada no jogador, presa ao osso da mão (todo tick, para sumir na hora)
       const ass = ASSINATURA[main?.typeId ?? ""];
       const mudada = tipoDaMao.f?.(p);
-      const estilo = mudada ? DA_MUDADA[mudada] : !fam || fam === "fists" || ass ? undefined : encantosDe(main)[0]?.estilo;
+      const estilo = mudada ? DA_MUDADA[mudada] : !fam || fam === "fists" ? undefined : auraDoOleo.f?.(p, main) ?? (ass ? undefined : encantosDe(main)[0]?.estilo);
       camada(p, AURA, visual.ligado ? valorDaAura(estilo, main?.typeId) : 0);
       // a arma especial mantém o efeito próprio, em partículas
       if (!ass || mudada || t % 6 !== 0) continue;

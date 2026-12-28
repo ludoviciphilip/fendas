@@ -27,6 +27,8 @@ import { aplicaCabelo } from "../realm/cabelos";
 import { aplicaCorpo } from "../realm/corpos";
 import { LAIRS } from "../realm/arquipelago";
 import { Janela } from "./janela";
+import { INGREDIENTES } from "../magia/alquimia_dados";
+import { kitPreparos } from "../magia/preparos_efeitos";
 import { GRIMORIO, makePage } from "../magia/grimorio";
 import { PAGINAS } from "../magia/grimorio_paginas";
 import { previa, telas } from "./conquistas";
@@ -145,6 +147,13 @@ export function enche(p: Player) {
 function da(p: Player, id: string, n = 1) {
   const sobra = p.getComponent("minecraft:inventory")!.container.addItem(new ItemStack(id, n));
   if (sobra) p.dimension.spawnItem(sobra, p.location);
+}
+
+/** ingredientes da alquimia (oito de cada) e, na primeira vez, o que montar um caldeirão pede */
+export function kitAlquimia(p: Player, raros: boolean) {
+  for (const g of INGREDIENTES) if (!!g.raro === raros) da(p, g.id, 8);
+  if (!raros) for (const id of ["minecraft:cauldron", "minecraft:water_bucket", "minecraft:campfire"]) da(p, id);
+  msg(p, "§aIngredientes na mochila. §7Caldeirão com água sobre a fogueira, e toque nele de mão vazia.");
 }
 
 export function comecaProvacao(p: Player, id: string): boolean {
@@ -673,6 +682,10 @@ export function menuTeste(p: Player) {
     ["Familiares", () => escolhe(p, "Familiares", "Chama o escolhido para o seu lado.", IDS.map((k): Opcao => [FAMILIARES[k].nome, () => chamaFamiliar(p, k)]))],
     ["Chefes", () => escolhe(p, "Chefes", "Leva até a arena, com vida, mana e recargas cheias.", CHEFES.map((c): Opcao => [c.nome, () => levaAoChefe(p, c)]))],
     ["Preparar para lutar", () => preparaLuta(p)],
+    ["Alquimia (caldeirão)", () => escolhe(p, "Alquimia", "Só entrega coisas; nada do seu personagem muda.", [
+      ["Ingredientes comuns", () => kitAlquimia(p, false)],
+      ["Ingredientes raros", () => kitAlquimia(p, true)],
+    ])],
     ["Rainha da Lua", () => escolhe(p, "Rainha da Lua", "Veste o conjunto no modo escolhido. As peças que você usava vão para a mochila.", (["radiante", "sangue"] as const).map((m): Opcao => [NOME_MODO[m], () => vesteRainha(p, m)]))],
     ["Lua vermelha e lua cheia", () => menuLuaVermelha(p)],
     ["Fases da lua (magias)", () => menuFases(p)],
@@ -687,6 +700,7 @@ export function menuTeste(p: Player) {
       ["Os dois rivais", () => chamaMago(p, "duelo")],
     ])],
     ["Kit do Bardo", () => kitBardo(p)],
+    ["Preparos da Alquimia", () => escolhe(p, "Preparos", "Um de cada preparo na mochila.", [1, 2, 3].map((n): Opcao => [`Força ${"I".repeat(n)}`, () => kitPreparos(p, n)]))],
     ["Ir à Academia mais próxima", () => levaAAcademia(p)],
     ["Liberar a prova da Academia", () => liberaProva(p)],
     ["Ir à Abadia mais próxima", () => levaAAbadia(p)],
