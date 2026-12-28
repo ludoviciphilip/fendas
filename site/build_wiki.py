@@ -21,6 +21,7 @@ except Exception:
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import wiki_arte as arte
 import versao_011
+import versao_012, versao_013, versao_014, versao_015, versoes_comum, historia
 import wiki_jogo as jogo
 
 # --------------------------------------------------------------------------------------
@@ -220,7 +221,7 @@ def kv_letters(block: str) -> dict:
     return dict(re.findall(r'(\w+)\s*:\s*"([^"]+)"', block))
 
 
-ATTR_NAMES = {"vig": "Vigor", "fol": "Fôlego", "men": "Mente", "for": "Força", "des": "Destreza", "int": "Inteligência", "fe": "Fé"}
+ATTR_NAMES = jogo.ATTR  # os nomes do próprio jogo (core/data.ts)
 SCHOOL_NAMES = {"tecnica": "Técnica", "feitico": "Feitiço", "milagre": "Milagre", "encantamento": "Encantamento", "racial": "Racial"}
 
 
@@ -763,7 +764,10 @@ def build_npc_portraits(races: list[dict]) -> dict:
 
 
 BOSS_IDS = ["rei_sitiado", "capitao_bandido", "cleriga_corrompida", "guardiao_gelo",
-            "devorador_selva", "matriarca_ninho", "vagoneta_devoradora", "rainha_mel_cristal"]
+            "devorador_selva", "irma_hag", "irma_triste", "irma_majestosa", "experimento", "reitor",
+            "matriarca_ninho", "vagoneta_devoradora", "rainha_mel_cristal"]
+# formas de uma luta que não ganham cartão próprio (seria contar o que acontece nela)
+SEM_CARTAO = {"irma_hag_brejo"}
 
 # (arquivo de origem em docs/concept, regex do cabeçalho "### N. Nome")
 BOSS_SOURCE = {
@@ -821,7 +825,9 @@ NAV = [
     ("builds", "Builds", "🪄"),
     ("magia", "Magia", "🔮"),
     ("magias", "Todas as magias", "✨"),
-    ("catalisadores", "Catalisadores e vassouras", "🧹"),
+    ("catalisadores", "Catalisadores e artefatos", "🧹"),
+    ("alquimia", "Alquimia", "⚗"),
+    ("lugares", "Lugares de magia", "🕯"),
     ("tecnicas", "Técnicas e Cinzas", "🔥"),
     ("armas", "Armas", "🗡"),
     ("armaduras", "Armaduras", "🛡"),
@@ -837,7 +843,12 @@ NAV = [
     ("missoes", "Missões", "📯"),
     ("estruturas", "Estruturas", "🏛"),
     ("galeria", "Galeria", "🖼"),
+    ("historia", "História das versões", "📖"),
     ("versao-0-11", "Especial: a versão 0.11", "🌟"),
+    ("versao-0-12", "Especial: a versão 0.12", "🌟"),
+    ("versao-0-13", "Especial: a versão 0.13", "🌟"),
+    ("versao-0-14", "Especial: a versão 0.14", "🌟"),
+    ("versao-0-15", "Especial: a versão 0.15", "🌟"),
     ("comandos", "Comandos", "⌨"),
 ]
 
@@ -848,6 +859,21 @@ LUTAS = {
     "cleriga_corrompida": ["Lanças de sombra, espinhos, varrida de cajado; ela some e reaparece.", "Depois começa um ritual: enquanto houver selo de pé, quase não se fere e se cura.", "No fim, chuva de lanças e correntes."],
     "guardiao_gelo": ["Lento e enorme: esmagada, varrida, sopro em cone e bloco de gelo em quem foge.", "Depois o chão congela em anéis, sempre com um anel seguro ao alcance. O deslize dele, contra a parede, o atordoa.", "No fim a couraça racha e os golpes vêm em cadeia."],
     "devorador_selva": ["Puxa, morde, chicoteia e dá botes: cuidado com a distância.", "Depois passa a engolir: sozinho, golpeie por dentro; em grupo, os outros ajudam.", "No fim, raízes em linha e botes seguidos."],
+    "irma_hag": ["As três lutam juntas, no Coven: uma ataca, outra apoia e a terceira observa de cima da pedra, onde se fere bem menos.",
+                 "Carminda avança com braçadas largas e golpes segurados no alto, e deixa poças do brejo.",
+                 "Os feitiços e as investidas marcam no chão a área que vão ferir; os golpes de braço avisam só com o corpo."],
+    "irma_triste": ["Dalvina golpeia com a lanterna de perto e manda, de longe, anéis de lamento, luzes lentas e uma chuva que enfraquece.",
+                    "Ela também protege as irmãs com um véu; acertá-la desfaz a proteção."],
+    "irma_majestosa": ["Belmira desenha fogo em cruz e depois na diagonal, faz galhos brotarem sob os pés e julga quem fica parado.",
+                       "Quando uma irmã cai, as que ficam herdam um golpe dela."],
+    "experimento": ["Muda de elemento durante a luta: o que machucava há pouco pode passar a não machucar.",
+                    "Para trocar, ele manca até a poça e bebe. É a hora de atrapalhar.",
+                    "Quem só tem arma pode levá-lo até os cristais do laboratório.",
+                    "Mais para o fim, os elementos se misturam e quase não há pausa."],
+    "reitor": ["Começa sentado no salão do fundo, e a luta começa na vela diante do trono.",
+               "Troca de escola de magia a cada fase, e a fraqueza muda junto. Apagar as velas o enfraquece.",
+               "De tempos em tempos aponta para uma pessoa e faz uma pergunta: responda com o corpo.",
+               "Persegue quem foge, adivinha para onde você vai e castiga quem se cura bem na frente dele."],
 }
 
 # Seção -> banner (procura site/assets/banners/<chave>.jpg; cai para arte de conceito abaixo).
@@ -855,6 +881,7 @@ BANNER_SECTION = {
     "index": "inicio", "primeiros-passos": "primeiros-passos", "combate": "combate",
     "builds": "builds", "oficios": "oficios", "magia": "builds", "arquipelago": "arquipelago",
     "mundo-vivo": "mundo-vivo", "inimigos": "bestiario", "versao-0-11": "versao-0-11",
+    **{f"versao-0-{n}": f"versao-0-{n}" for n in (12, 13, 14, 15)},
 }
 BANNER_FALLBACK_CONCEPT = {
     "inicio": "shadar_village_1", "primeiros-passos": "herdeiro_village_1", "combate": "enemy_bandit_captain_1",
@@ -865,7 +892,7 @@ BANNER_FALLBACK_SLUG = {
     "dissidentes": "estr_cripta_afundada_1", "galeria": "ventano_village_1", "racas": "herdeiro_village_1", "armas": "enemy_cult_cleric_1", "habilidades": "enemy_ice_guardian_1",
     "origens": "ventano_lineup_1", "receitas": "forjado_village_1", "estruturas": "estr_castelo_ruinas_1",
     "missoes": "enemy_sieged_king_1", "novidades": "forjado_village_1", "magias": "enemy_cult_cleric_1",
-    "catalisadores": "feerico_village_1", "tecnicas": "enemy_sieged_king_1", "armaduras": "enemy_bandit_captain_1", "itens": "herdeiro_village_1",
+    "catalisadores": "feerico_village_1", "alquimia": "forjado_village_1", "lugares": "estr_torre_mago_1", "tecnicas": "enemy_sieged_king_1", "armaduras": "enemy_bandit_captain_1", "itens": "herdeiro_village_1",
 }
 
 
@@ -1127,7 +1154,7 @@ def page_shell(slug: str, title: str, body_html: str, version: str, search_entri
   <div class="overlay"></div>
   <div class="hero-inner">
     <h1>🗡 Wiki Fendas</h1>
-    <p class="subtitle">Um RPG cooperativo soulslike para Minecraft Bedrock — povos, origens, combate de stamina e o Arquipélago Celeste.</p>
+    <p class="subtitle">Um RPG cooperativo para Minecraft Bedrock: povos, origens, magia, combate de stamina e o Arquipélago Celeste.</p>
   </div>
 </div>"""
     else:
@@ -1150,7 +1177,7 @@ def page_shell(slug: str, title: str, body_html: str, version: str, search_entri
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{html.escape(title)} — Wiki Fendas</title>
-<style>{CSS}{arte.CSS}{jogo.CSS}{versao_011.CSS if slug == versao_011.SLUG else ""}</style>
+<style>{CSS}{arte.CSS}{jogo.CSS}{versoes_comum.CSS if slug.startswith("versao-") else ""}</style>
 <script>document.documentElement.className="js"</script>
 </head>
 <body>
@@ -1192,6 +1219,57 @@ def scaling_html(sc: dict) -> str:
     return " ".join(letter_badge(k, v) for k, v in sc.items())
 
 
+def pagina_origens(ctx) -> str:
+    """Papel, passiva, barras no começo, magias e kit de cada origem, tudo do código."""
+    j, origins = ctx["jogo"], ctx["origins"]
+    mem = read(ADDON / "src" / "build" / "memory.ts") or ""
+    km = re.search(r"KIT_QUANTOS[^=]*= \{(.*?)\}", mem, re.S)
+    quantos = {k: int(n) for k, n in re.findall(r'"([\w:]+)": (\d+)', km.group(1) if km else "")}
+    eb = re.search(r"ORIGIN_EXTRA[^=]*= \{(.*?)\n\};", mem, re.S)
+    veu = re.search(r'id: "(\w+)"', read(ADDON / "src" / "magia" / "veu_dados.ts") or "")
+    extras = {}
+    for k, v in re.findall(r"^  (\w+): \[(.*?)\],", eb.group(1) if eb else "", re.M):
+        extras[k] = re.findall(r'"(\w+)"', v) + ([veu.group(1)] if veu and "VEU.id" in v else [])
+    defs = read(ADDON / "src" / "classes" / "defs.ts") or ""
+    vidas = {i: int(v) for i, v in re.findall(r'id: "(\w+)",.*?\bvida: (\d+),', defs, re.S)}
+    st = read(ADDON / "src" / "combat" / "state.ts") or ""
+    mb = re.search(r"MANA_BASE = \{ magica: (\d+), paladino: (\d+), outra: (\d+), porMente: (\d+) \}", st)
+    sb = re.search(r"STAMINA_BASE = \{ conjurador: (\d+), outra: (\d+) \}", st)
+    if not (mb and sb):
+        warn("contas de mana e stamina não encontradas em combat/state.ts")
+    cards = []
+    for o in origins:
+        a = o["attrs"]
+        attrs = ", ".join(f"{ATTR_NAMES.get(k, k)} {1 + v}" for k, v in a.items())
+        barras = []
+        if o["id"] in vidas:
+            barras.append(("Vida", vidas[o["id"]] + 2 * a.get("vig", 0)))
+        if mb and sb:
+            base = int(mb.group(2 if o["id"] == "paladino" else 1 if o["magic"] else 3))
+            barras.append(("Mana", base + int(mb.group(4)) * a.get("men", 0)))
+            barras.append(("Stamina", int(sb.group(1 if o["magic"] and o["id"] != "paladino" else 2)) + 8 * a.get("fol", 0)))
+        sabe = [i for i in [o["starting_skill"], *extras.get(o["id"], [])] if i]
+        for i in sabe:
+            if i not in j.hab:
+                warn(f"habilidade do começo sem texto: {i} ({o['id']})")
+        lista = "".join(f"<li><strong>{html.escape(j.hab[i]['name'])}</strong>: {html.escape(j.hab[i]['desc'])}</li>" for i in sabe if i in j.hab)
+        kit = ", ".join(j.chip(k) + (f" ×{quantos[k]}" if quantos.get(k, 1) > 1 else "") for k in o["kit"]) or "—"
+        cards.append(f"""<div class="card"><h3 id="{o['id']}">{html.escape(o['name'])} <span class="badge">{html.escape(o['role'])}</span></h3>
+<p><em>{html.escape(o['fantasy'])}</em></p>
+{jogo.fatos(barras)}
+<p>Atributos no começo: {attrs}; os outros, 1.</p>
+<p><strong>Passiva.</strong> {html.escape(o['passive'])}</p>
+<p>Começa sabendo:</p><ul>{lista}</ul>
+<p>Kit inicial: {kit}</p></div>""")
+    indice = "".join(f'<a href="#{o["id"]}">{html.escape(o["name"])}</a>' for o in origins)
+    return f"""<h1>Origens</h1>
+<p>A origem é o começo: atributos, vida, uma passiva, o que você já sabe e o equipamento. Depois, qualquer origem aprende
+qualquer habilidade. A passiva dá afinidade com um jeito de jogar, não exclusividade.</p>
+<p>Vida, mana e stamina abaixo são os do nível 1, antes do bônus do <a href="racas.html">povo</a>. A vida conta meios corações.</p>
+<nav class="chips" aria-label="Origens">{indice}</nav>
+<div class="grid">{''.join(cards)}</div>"""
+
+
 def build_pages(ctx):
     pages = {}
     version = ctx["version"]
@@ -1208,7 +1286,8 @@ def build_pages(ctx):
     j = ctx["jogo"]
     pages["receitas"] = ("Receitas", jogo.pagina_receitas(j))
     pages["magias"] = ("Todas as magias", jogo.pagina_grimorio(j))
-    pages["catalisadores"] = ("Catalisadores e vassouras", jogo.pagina_catalisadores(j))
+    pages["catalisadores"] = ("Catalisadores, artefatos e vassouras", jogo.pagina_catalisadores(j))
+    pages["alquimia"] = ("Alquimia", jogo.pagina_alquimia(j))
     pages["tecnicas"] = ("Técnicas e Cinzas", jogo.pagina_tecnicas(j))
     pages["armas"] = ("Armas", jogo.pagina_armas(j))
     pages["armaduras"] = ("Armaduras", jogo.pagina_armaduras(j))
@@ -1220,25 +1299,7 @@ def build_pages(ctx):
         pages[slug] = (title, body)
 
     # ---- Origens ----
-    origins = ctx["origins"]
-    km = re.search(r"KIT_QUANTOS[^=]*= \{(.*?)\}", read(ADDON / "src" / "build" / "memory.ts") or "", re.S)
-    quantos = {k: int(n) for k, n in re.findall(r'"([\w:]+)": (\d+)', km.group(1) if km else "")}
-    o_cards = []
-    for o in origins:
-        attrs = ", ".join(f"{ATTR_NAMES.get(k,k)} +{v}" for k, v in o["attrs"].items())
-        ab_list = "".join(f"<li><strong>{html.escape(j.hab[a['id']]['name'])}</strong>: {html.escape(j.hab[a['id']]['desc'])}</li>" for a in o["abilities"] if a["id"] in j.hab)
-        kit = ", ".join(j.chip(k) + (f" ×{quantos[k]}" if quantos.get(k, 1) > 1 else "") for k in o["kit"]) or "—"
-        o_cards.append(f"""<div class="card"><h3>{html.escape(o['name'])} <span class="badge">{o['role']}</span></h3>
-<p><em>{html.escape(o['fantasy'])}</em></p>
-<p>Atributos iniciais: {attrs}</p>
-<p>Passiva: {html.escape(o['passive'])}</p>
-<p>Kit inicial: {kit}</p>
-<p>Habilidades da origem:</p><ul>{ab_list}</ul></div>""")
-    body = f"""<h1>Origens</h1>
-<p>A origem define atributos iniciais, uma passiva e o equipamento de partida. Depois, qualquer origem aprende qualquer
-habilidade.</p>
-<div class="grid">{''.join(o_cards)}</div>"""
-    pages["origens"] = ("Origens", body)
+    pages["origens"] = ("Origens", pagina_origens(ctx))
 
     # ---- Raças ----
     races = ctx["races"]
@@ -1296,7 +1357,7 @@ pedem nível, reputação e uma provação na vila. O que cada provação pede v
     boss_renders = ctx["boss_renders"]
     boss_lore = ctx["boss_lore"]
     boss_set = set(BOSS_IDS)
-    common_mobs = [m for m in mobs if m["id"] not in boss_set]
+    common_mobs = [m for m in mobs if m["id"] not in boss_set and m["id"] not in SEM_CARTAO]
     boss_mobs = [m for m in mobs if m["id"] in boss_set]
     c = ctx["concept_images"]
     by_id = {m["id"]: m for m in mobs}
@@ -1315,7 +1376,8 @@ pedem nível, reputação e uma provação na vila. O que cada provação pede v
 
     def stats(m):
         post = m["postmax"] if m.get("postmax") is not None else "—"
-        return f'<dl class="stats"><div><dt>Postura</dt><dd>{post}</dd></div><div><dt>XP</dt><dd>{m["xp"]}</dd></div></dl>'
+        xp = f'<div><dt>XP</dt><dd>{m["xp"]}</dd></div>' if m["xp"] else ""
+        return f'<dl class="stats"><div><dt>Postura</dt><dd>{post}</dd></div>{xp}</dl>'
 
     def mob_card(m):
         key = conceito(m["id"])
@@ -1342,8 +1404,11 @@ têm página própria: <a href="dissidentes.html">Dissidentes</a>.</p>
 <ul>
 <li>A arena fecha com uma <strong>porta de névoa</strong>: quem começou a luta só sai vencendo ou caindo; quem está fora pode entrar.</li>
 <li>Em grupo, o chefe tem mais vida e postura e troca de alvo.</li>
+<li>Sem ninguém de pé, a luta recomeça do início. Trocar de fase não poupa quem fica parado.</li>
 <li>Voar não é refúgio: os chefes alcançam quem está no ar, sempre avisando antes.</li>
-<li>Vencer dá material de <a href="armaduras.html">armadura</a> e pode dar <a href="armas.html#especiais">arma especial</a>, artefato ou varinha.</li>
+<li>Vencer pode dar material de <a href="armaduras.html">armadura</a>, <a href="armas.html#especiais">arma especial</a>, <a href="catalisadores.html#artefatos">artefato</a> ou varinha.</li>
+<li>Nível recomendado, com armadura de ferro completa: Clériga Corrompida 15, o Experimento 16, Devorador da Selva, as Três Irmãs e o Reitor 18.</li>
+<li>Os guardiões dos <a href="lugares.html#lugares-de-poder">lugares de poder</a> e os <a href="lugares.html#magos-do-mundo">magos do mundo</a> estão em Lugares de magia.</li>
 </ul>
 {''.join(boss_cards)}
 <h2 id="comuns">Criaturas do Fendas</h2>
@@ -1366,8 +1431,18 @@ têm página própria: <a href="dissidentes.html">Dissidentes</a>.</p>
 <li><strong>Vilas:</strong> o Doador de Missões de cada povo oferece histórias próprias, que dão Penas Celestes e reputação. Você pode recusar.</li>
 <li><strong>Estrada:</strong> viajantes às vezes pedem ajuda.</li>
 <li><strong>Provações:</strong> liberam os poderes do seu <a href="racas.html">povo</a>.</li>
+<li><strong>Favores:</strong> quem mora nos <a href="lugares.html">lugares de magia</a> pede coisas pequenas, às vezes em troca de uma receita.</li>
 </ul>
-<p>As missões em andamento ficam no Diário. O que elas contam, você descobre jogando.</p>"""
+<h2 id="licoes">Lições: habilidade se conquista</h2>
+<p>O Mercador do Santuário vende só o começo de cada caminho. O resto está pelo mundo: em lições com quem sabe fazer, em baús e
+em vitórias sobre chefes.</p>
+<ul>
+<li>Uma lição é uma tarefa, não uma compra: não custa Penas. A magia, quando é preciso, é emprestada enquanto dura.</li>
+<li>Pede os mesmos atributos da habilidade. Quem é de um povo (guardas e mestres das vilas) pede também reputação: guarda ensina a quem
+é Conhecido, e os golpes mais exigentes e os mestres, só a Amigos.</li>
+<li>Muitas podem ser feitas em grupo, e quem está junto no fim ganha. Morrer, sair ou se afastar encerra só a tentativa.</li>
+</ul>
+<p>As missões em andamento ficam no Diário. O que elas contam, e como se resolvem, você descobre jogando.</p>"""
     pages["missoes"] = ("Missões", body)
 
     # ---- Galeria ----
@@ -1375,6 +1450,9 @@ têm página própria: <a href="dissidentes.html">Dissidentes</a>.</p>
 
     # ---- Especial da 0.11 ----
     pages[versao_011.SLUG] = versao_011.pagina(c, ctx["built"], ctx["vilas"], ctx["races"], OUT, arte)
+    for m in (versao_012, versao_013, versao_014, versao_015):
+        pages[m.SLUG] = m.pagina(c, OUT, arte)
+    pages[historia.SLUG] = historia.pagina(OUT, arte, pages)
 
     return pages
 
@@ -1394,7 +1472,7 @@ def ler_fontes() -> tuple[bool, dict, dict]:
     lugares = {k: n for k, n, _ in re.findall(rf"^  (\w+): \{{ nome: {str_}, pista: {str_} \}},$", t, re.M)}
     fontes = {}
     for ident, corpo in re.findall(r"^  (\w+): \{ (destino: .*) \},$", t, re.M):
-        campos = dict(re.findall(rf"\b(destino|tarefa|pista): {str_}", corpo))
+        campos = dict(re.findall(rf"\b(destino|molde|tarefa|pista): {str_}", corpo))
         campos = {k: v.replace('\\"', '"') for k, v in campos.items()}
         preco = re.search(r"\bpreco: (\d+)", corpo)
         fontes[ident] = dict(campos, preco=int(preco.group(1)) if preco else None,
@@ -1403,24 +1481,40 @@ def ler_fontes() -> tuple[bool, dict, dict]:
 
 
 def como_conquistar(f: dict, lugares: dict, cinza: bool) -> str:
-    if f["destino"] == "mercador":
+    """Só o lugar, em termos gerais: a tarefa e a pista do registro ficam para o jogo."""
+    if f["destino"] == "mercador" and f.get("preco") is not None:
         return f'<p class="leva">Vendida pelo Mercador do Santuário: {f["preco"] + (10 if cinza else 0)} Penas.</p>'
+    lugar = lugares.get(f["destino"])
+    if not lugar:
+        warn(f"lugar de conquista sem nome: {f['destino']}")
+        lugar = "Explorando o mundo"
+    if lugar.startswith("Chefe: "):
+        como = f"Vitória contra {lugar.removeprefix('Chefe: ')}"
+    else:
+        como = f"{'Baú ou prêmio' if f.get('molde') == 'nenhum' else 'Lição'} em: {lugar}"
     sorte = " Também pode sair ao acaso em baús." if f["sorteio"] else ""
-    return spoiler("Como conseguir", f'<p><strong>{html.escape(lugares[f["destino"]])}.</strong> {html.escape(f["tarefa"])}{sorte}</p>')
+    return f'<p class="leva">Onde se conquista. {html.escape(como)}.{sorte}</p>'
 
 
 def _trocar(pages: dict, slug: str, padrao: str, novo: str, oque: str):
     titulo, corpo = pages[slug]
     corpo, n = re.subn(padrao, lambda _: novo, corpo, count=1, flags=re.S)
     if n != 1:
-        raise SystemExit(f"wiki: não achei para trocar em {slug}: {oque}")
+        warn(f"não achei para trocar em {slug}: {oque}")
     pages[slug] = (titulo, corpo)
 
 
+def completar_fontes(j, fontes: dict):
+    """Habilidade sem registro fica escondida como surpresa (o seguro), e a montagem avisa."""
+    for ident in sorted(set(j.skills) - set(fontes)):
+        warn(f"habilidade sem registro em fontes.ts, fica escondida: {ident}")
+        fontes[ident] = {"destino": "", "tarefa": "", "pista": "", "preco": None, "sorteio": False, "surpresa": True}
+    for ident in sorted(set(fontes) - set(j.skills)):
+        warn(f"registro em fontes.ts sem habilidade: {ident}")
+
+
 def aplicar_conquistas(pages: dict, j, fontes: dict, lugares: dict):
-    faltam = sorted(set(j.skills) ^ set(fontes))
-    if faltam:
-        raise SystemExit(f"wiki: registro e habilidades não batem: {faltam}")
+    completar_fontes(j, fontes)
     for slug in ("magias", "tecnicas"):
         titulo, corpo = pages[slug]
 
@@ -1437,21 +1531,32 @@ def aplicar_conquistas(pages: dict, j, fontes: dict, lugares: dict):
             else:
                 miolo, n = re.subn(r"\s*No Mercador: \d+ Penas\.</p>", lambda _: "</p>" + como, miolo)
             if n != 1:
-                raise SystemExit(f"wiki: cartão sem lugar para o como conseguir: {ident}")
+                warn(f"cartão sem lugar para o como conseguir: {ident}")
             return f'<article class="card magia" data-magia="{ident}">{miolo}</article>'
 
         pages[slug] = (titulo, re.sub(r'<article class="card magia" data-magia="(\w+)">(.*?)</article>', cartao, corpo, flags=re.S))
 
+    acertar_nomes(pages)
     _trocar(pages, "magias", r'<h2 id="onde">.*?(?=<(?:div|p|nav) class="chips|<h2 id="dom-)',
             '<h2 id="onde">Onde aprender</h2>\n<p>O Mercador do Santuário só vende o começo de cada caminho. O resto se conquista '
-            'explorando e jogando: no jogo, o Diário dá pistas. Cada cartão guarda o caminho escondido, para quem quiser olhar.</p>\n', "tabela de onde aprender")
-    _trocar(pages, "receitas", r"Mercador, mestres das vilas, masmorras, expedições e a Academia de Magia",
-            "Baús e expedições. O Mercador só vende o começo de cada caminho", "linha do pergaminho")
-    _trocar(pages, "receitas", r"Mercador, mestres das vilas, masmorras e chefes", "Conquistas pelo mundo, baús e o Mercador (só as primeiras)", "linha da Cinza")
-    _trocar(pages, "magia", r"<li><strong>Aulas:</strong>.*?</li>",
-            "<li><strong>Aulas:</strong> quem ensina pede uma prova, sem cobrar Penas, e os atributos da magia.</li>", "aulas da Academia")
-    _trocar(pages, "magia", r"<li><strong>Ala em ruínas:</strong>.*?</li>", "<li><strong>Ala em ruínas:</strong> tem guardas e baús.</li>", "ala em ruínas")
+            'explorando e jogando: no jogo, o Diário dá as direções. Cada cartão diz o lugar em termos gerais; o que se faz lá, '
+            'você descobre. Os cartões escondidos são as surpresas.</p>\n', "onde aprender")
     conferir_surpresas(pages, j, fontes, lugares)
+
+
+# nomes de itens, povos, chefes e combinações que contêm a palavra de uma habilidade sem serem ela
+NOMES_PARECIDOS = ("Coração da Tempestade", "Violino da Tempestade", "Tambores da Tempestade", "Ópera da Tempestade", "Tempestade Viva",
+                   "Olho da Tempestade", "Senhor da Tempestade", "Torre de Tempestade", "Picos de Tempestade", "Gralha-Tempestade",
+                   "Gralha da Tempestade", "Marcha da Tempestade", "Lâmina Tempestuosa", "Céu de tempestade")
+
+
+def acertar_nomes(pages: dict):
+    """Os tipos de dano vão em minúscula ("dano de Tempestade" não é nome próprio), e o atributo se chama Intelecto
+    mesmo nos textos do jogo que ainda dizem Inteligência."""
+    for slug, (titulo, corpo) in pages.items():
+        corpo = re.sub(r"(dano de |tipo de dano: )(Tempestade|Sagrado|Gelo|Fogo|Trevas|Arcano)\b",
+                       lambda m: m.group(1) + m.group(2).lower(), corpo)
+        pages[slug] = (titulo, corpo.replace("a Inteligência", "o Intelecto").replace("Inteligência", "Intelecto"))
 
 
 def conferir_surpresas(pages: dict, j, fontes: dict, lugares: dict):
@@ -1460,18 +1565,27 @@ def conferir_surpresas(pages: dict, j, fontes: dict, lugares: dict):
     limpo = lambda s: html.unescape(re.sub(r"<[^>]+>", " ", s))
     surpresas = {i: f for i, f in fontes.items() if f["surpresa"]}
     abertas = [f for f in fontes.values() if not f["surpresa"]]
-    repetidas = {v for f in abertas for v in (f["tarefa"], f.get("pista"))}
+    repetidas = {v for f in abertas for v in (f.get("tarefa"), f.get("pista"))}
     nome = lambda i: re.compile(rf"(?<![\wÀ-ú]){re.escape(j.hab[i]['name'])}(?![\wÀ-ú])")
     vazou = []
     for slug, (_, corpo) in pages.items():
         texto = limpo(corpo)
         blocos = [limpo(b) for b in re.findall(r"<(?:p|li|tr)\b[^>]*>.*?</(?:p|li|tr)>", corpo, re.S)]
         for i, f in surpresas.items():
+            if i not in j.hab:
+                continue
             if slug in ("magias", "tecnicas") and (nome(i).search(texto) or f'"{i}"' in corpo):
                 vazou.append(f"{slug}: {i} (nome)")
-            vazou += [f"{slug}: {i} (texto do registro)" for v in (f["tarefa"], f.get("pista")) if v and v not in repetidas and v in texto]
-            lugar = lugares[f["destino"]].removeprefix("Chefe: ")
-            vazou += [f"{slug}: {i} (nome e lugar: {b.strip()[:90]})" for b in blocos if nome(i).search(b) and lugar in b]
+            vazou += [f"{slug}: {i} (texto do registro)" for v in (f.get("tarefa"), f.get("pista")) if v and v not in repetidas and v in texto]
+            lugar = lugares.get(f.get("destino"), "").removeprefix("Chefe: ")
+            vazou += [f"{slug}: {i} (nome e lugar: {b.strip()[:90]})" for b in blocos if lugar and nome(i).search(b) and lugar in b]
+    # o nome de uma surpresa não aparece em página nenhuma; antes da procura saem só os nomes de OUTRAS coisas que o contêm
+    for slug, (titulo, corpo) in pages.items():
+        texto = f"{titulo} {limpo(corpo)}"
+        for outro in NOMES_PARECIDOS:
+            texto = texto.replace(outro, " ")
+        if slug != "versao-0-11":
+            vazou += [f"{slug}: {i} (nome em página)" for i in surpresas if i in j.hab and nome(i).search(texto)]
     if vazou:
         raise SystemExit("wiki: surpresa vazando, montagem parada:\n - " + "\n - ".join(sorted(set(vazou))))
 
@@ -1480,7 +1594,7 @@ def build_search_index(pages: dict):
     entries = []
     for slug, (title, body) in pages.items():
         text = re.sub(r"<[^>]+>", " ", body)
-        text = re.sub(r"\s+", " ", text).strip()
+        text = re.sub(r"§[0-9a-v]", "", re.sub(r"\s+", " ", text).strip())
         entries.append({"u": f"{slug}.html", "t": title, "b": text})
     return entries
 

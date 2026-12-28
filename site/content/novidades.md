@@ -2,6 +2,23 @@
 
 O que mudou desde a [0.11](versao-0-11.html), da mais nova para a mais antiga.
 
+## 0.15: o que chegou por último
+
+Até a versão 0.15.54:
+
+- **[Alquimia](alquimia.html):** o caldeirão, com elixires, óleos, frascos e poções de bruxa.
+- **[Lugares de magia](lugares.html):** casas de bruxa, Coven, Abadia, círculo druida, casa alquímica, laboratório e
+  lugares de poder, além da bússola no alto da tela.
+- **Chefes novos:** [o Reitor, as Três Irmãs e o Experimento](inimigos.html#chefes).
+- **Bardos**, com [instrumentos](catalisadores.html#instrumentos) e canções.
+- **[Artefatos de história](catalisadores.html#artefatos-de-historia)**, o familiar **Trinco** e os
+  [trajes de mago](armaduras.html#trajes).
+- **Habilidades se conquistam:** o Mercador vende só o começo, e o resto vem de [lições](missoes.html#licoes),
+  baús e chefes.
+- **Oito atributos**, com o Presságio, nível sem limite e experiência para quem lutou.
+- **Grimório**, fases da lua, magias dos elementos refeitas e um começo com menos mana e recargas mais longas, que a
+  maestria encurta.
+
 ## 0.15: magia
 
 - **Conjuração com peso:** magias levam tempo para sair e um golpe as desfaz. Há barreiras, parry de mago, jatos
@@ -10,8 +27,7 @@ O que mudou desde a [0.11](versao-0-11.html), da mais nova para a mais antiga.
   **Encantador** do Santuário. Veja [Magia](magia.html).
 - **Sete armaduras de mago**, **artefatos flutuantes**, **varinhas** e **vassouras voadoras**.
 - **Lua da Viúva**, a magia do conjunto Viúva da Lua.
-- **[Academia de Magia](magia.html#academia-de-magia):** aulas, livros, prova final e uma ala em ruínas. As magias agora se dividem entre
-  Mercador, Mestres, Academia e conquista.
+- **[Academia de Magia](lugares.html#academia-de-magia):** lições, livros, prova final e uma ala em ruínas.
 - **Varinhas** fazem um gesto ao conjurar, em primeira e terceira pessoa.
 - **Chefes só no lar deles:** não aparecem mais soltos na estrada.
 - **Câmera pela arma**, opcional, e **mira** que também trava em golems e aldeões.
@@ -45,6 +61,3 @@ O que mudou desde a [0.11](versao-0-11.html), da mais nova para a mais antiga.
 
 - Tema: esquecimento. O Diário ganhou um jeito novo de guardar o que o grupo descobre jogando.
 
-## A caminho
-
-Ainda **não** estão no jogo: a Rainha de cristal em dois modos, Bardos, a abadia alagada e o coven.

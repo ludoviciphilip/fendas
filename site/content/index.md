@@ -8,8 +8,10 @@ flutuantes.
 
 - **[Primeiros Passos](primeiros-passos.html):** Emblema, Diário, povo, origem e o Fragmento de Fenda.
 - **[Combate](combate.html):** golpes, esquiva, trava de mira, câmeras e PvP.
-- **[Magia](magia.html):** conjuração, barreiras, combinadas, familiares e maestria.
+- **[Magia](magia.html):** conjuração, barreiras, canções, familiares e maestria.
 - **[Todas as magias](magias.html):** custo, requisito e efeito de cada uma.
+- **[Lugares de magia](lugares.html):** casas de bruxa, Coven, Academia, círculo druida e lugares de poder.
+- **[Alquimia](alquimia.html):** o caldeirão e os preparos.
 - **[Receitas](receitas.html):** o que se faz na bancada e como conseguir o resto.
 - **[Armas](armas.html)**, **[Técnicas](tecnicas.html)** e **[Armaduras](armaduras.html).**
 - **[Novidades](novidades.html):** o que mudou nas últimas versões.

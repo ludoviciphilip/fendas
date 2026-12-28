@@ -26,6 +26,15 @@
   "string": [
    "items/string.png"
   ],
+  "oak_planks": [
+   "blocks/planks_oak.png"
+  ],
+  "purple_wool": [
+   "blocks/wool_colored_purple.png"
+  ],
+  "blue_wool": [
+   "blocks/wool_colored_blue.png"
+  ],
   "leather": [
    "items/leather.png"
   ],

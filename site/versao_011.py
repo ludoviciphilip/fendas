@@ -204,6 +204,7 @@ aparecia como "-10 de dano".</li>
 <ol class="v11-linha">{linha}</ol>
 
 <h2 id="depois">O que vem depois</h2>
-<p>O que veio depois desta versão está em <a href="novidades.html">Novidades</a>. A arte do que ainda está por vir aparece na
+<p>A versão seguinte foi a <a href="versao-0-12.html">0.12, Narrativa</a>; todas estão em <a href="historia.html">História das versões</a>.
+O que há de mais novo está em <a href="novidades.html">Novidades</a>. A arte do que ainda está por vir aparece na
 <a href="galeria.html">Galeria</a>.</p>
 <blockquote>Se encontrar alguém na estrada, pergunte que notícias traz. Nem tudo o que se ouve por aí é conversa fiada.</blockquote>"""
