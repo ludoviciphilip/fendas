@@ -4,7 +4,7 @@ import { spawnSimulatedPlayer } from "@minecraft/server-gametest";
 import { living, log } from "../core/util";
 import { awaitJob, withArea } from "../realm/arquipelago";
 import { marcoPos } from "../world/castles";
-import { THEMES, bossSiteNearXZ } from "../world/dungeons";
+import { THEMES, bossSiteNearXZ , plantas } from "../world/dungeons";
 import { forceGenerateStructure } from "../world/placement";
 import { MARCOS, VILA_LAYOUTS } from "../world/vila_layouts";
 import { TEST_ZONE_X, TEST_ZONE_Z } from "./testzone";
@@ -121,6 +121,16 @@ async function run() {
       const it = dim.getEntities({ type: "minecraft:item", location: c, maxDistance: F })
         .filter((e) => !/bone|arrow|rotten_flesh|string|gunpowder|spider_eye|bow$/.test((e.getComponent("minecraft:item") as { itemStack?: { typeId: string } } | undefined)?.itemStack?.typeId ?? "")); // saque de monstro não é defeito da estrutura
       check(`${arte}: sem itens caídos`, !it.length, it.slice(0, 8).map((e) => `${(e.getComponent("minecraft:item") as { itemStack?: { typeId: string } } | undefined)?.itemStack?.typeId}@${[e.location.x - c.x, e.location.y - c.y, e.location.z - c.z].map(Math.round).join("/")}`).join(", "));
+      // de onde veio: os blocos em volta (até 4) e a sala mais próxima dizem se é obra nossa ou do mundo
+      for (const e of it.slice(0, 4)) {
+        const l = fl(e.location), conta = new Map<string, number>();
+        for (let x = -4; x <= 4; x++) for (let y = -2; y <= 6; y++) for (let z = -4; z <= 4; z++) {
+          const t = dim.getBlock({ x: l.x + x, y: l.y + y, z: l.z + z })?.typeId.replace("minecraft:", "") ?? "?";
+          conta.set(t, (conta.get(t) ?? 0) + 1);
+        }
+        const salas = (plantas.get(site.siteId)?.salas ?? []).map((q) => `${q.x - Math.floor(c.x)}/${q.y - c.y}/${q.z - Math.floor(c.z)}`);
+        log("ITEM [simmasmorras]", arte, JSON.stringify(l), [...conta].sort((m, n) => n[1] - m[1]).slice(0, 14).map(([t, n]) => `${t} ${n}`).join(", "), "| salas", salas.join(" "));
+      }
       for (const e of it) e.remove(); // o teste repete o lugar: item antigo congela com a área e acusaria de novo
     });
   }
