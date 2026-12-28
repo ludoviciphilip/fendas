@@ -77,8 +77,10 @@ async function confere(dim: Dimension, tipo: string, center: Vector3) {
       fila.push([x + i, y + j, z + k]);
     }
   }
-  const soltos = [...solidos].filter((k) => !visto.has(k) && !flutua.has(k));
-  check(`${tipo}: nada solto`, !soltos.length, `${soltos.length} ${soltos.slice(0, 6).join("; ")}`);
+  // nenhuma obra tem folhas: as que aparecem são da copa de uma árvore do mundo, de fora da caixa ou murchando
+  const nome = (k: string) => tipoEm(dim, no(...(k.split(",").map(Number) as [number, number, number])));
+  const soltos = [...solidos].filter((k) => !visto.has(k) && !flutua.has(k) && !/leaves|vine/.test(nome(k)));
+  check(`${tipo}: nada solto`, !soltos.length, `${soltos.length} ${soltos.slice(0, 6).map((k) => `${k} ${nome(k)}`).join("; ")}`);
   const sumiram = obra.soltos.filter(([x, y, z]) => VAZIO.test(tipoEm(dim, no(x, y, z))));
   check(`${tipo}: ${obra.soltos.length} pedras flutuando no lugar`, !sumiram.length);
 

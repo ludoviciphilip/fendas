@@ -86,8 +86,8 @@ async function run() {
       const s = poeSitio("lugar_fogo");
       await T.poe(T.eu, 0, 0);
       check("o lugar vencido vale perto do centro", !!lugarDe(p));
-      await T.poe(T.eu, 0, -15);
-      check("a 15 já não vale", !lugarDe(p));
+      await T.poe(T.eu, 0, -(LUGARES_PODER.lugar_fogo.raio + 1));
+      check("um bloco além do alcance já não vale", !lugarDe(p));
       await T.poe(T.eu, 0, 0);
       check("fogo gasta 20% menos; raio não", Math.abs(desconto(p, "labareda") - 0.2) < 0.001 && desconto(p, "lanca_raios") === 0 && Math.abs(ajusteDe(p, "meteoro").mana / 1 - 0.8) < 0.001, String(desconto(p, "labareda")));
       check("vale para todos (o amigo, e portanto em duelo)", (await T.poe(T.amigo, 3, 0), Math.abs(desconto(T.amigo.p, "labareda") - 0.2) < 0.001));
