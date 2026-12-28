@@ -105,6 +105,14 @@ async function run() {
     check("Remendada sobe gastando menos", gasto("bruxa", { ...ar, subindo: true }) < gasto("viva", { ...ar, subindo: true }));
     check("Seis Luas gasta 30% menos à noite", Math.abs(gasto("lua", { ...ar, noite: true }) - gasto("lua", ar) * 0.7) < 1e-9);
     check("Gavião gasta um pouco mais", gasto("vento", ar) > gasto("viva", ar));
+    // ---- velocidade: Remendada < Outono < Seis Luas < Gavião, lida na vassoura já voando ----
+    const vel: number[] = [];
+    for (const v of [bruxa, viva, lua, vento]) {
+      const e = (await sobe(v))?.e;
+      await wait(4);
+      vel.push(e?.isValid ? e.getComponent("minecraft:movement")?.currentValue ?? -1 : -1);
+    }
+    check("cada vassoura com a sua velocidade", [0.04, 0.05, 0.055, 0.07].every((x, i) => Math.abs(vel[i] - x) < 0.0005), vel.map((x) => x.toFixed(4)).join(" < "));
     V = await sobe();
     if (V) {
       leva(8);

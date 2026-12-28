@@ -19,10 +19,10 @@ export interface Vassoura {
 }
 const v = (tipo: TipoVassoura, nome: string, preco: number, nivel: number, traco: string): Vassoura => ({ tipo, item: `fendas:item_vassoura_${tipo}`, entidade: `fendas:vassoura_${tipo}`, nome, preco, nivel, traco });
 export const VASSOURAS: Vassoura[] = [
-  v("bruxa", "Vassoura Remendada", 15, 1, "Gasta bem menos mana que as outras, até para subir. Dá para fazer na bancada."),
-  v("lua", "Vassoura das Seis Luas", 50, 8, "De noite gasta bem menos mana."),
+  v("bruxa", "Vassoura Remendada", 15, 1, "É a mais lenta, mas gasta bem menos mana que as outras, até para subir. Dá para fazer na bancada."),
+  v("lua", "Vassoura das Seis Luas", 50, 8, "É a segunda mais rápida, e de noite gasta bem menos mana."),
   v("vento", "Vassoura do Gavião", 50, 8, "É a mais rápida, e gasta um pouco mais."),
-  v("viva", "Vassoura de Outono", 50, 8, "Aguenta um golpe forte sem derrubar, uma vez por voo."),
+  v("viva", "Vassoura de Outono", 50, 8, "Mais rápida que a Remendada, e aguenta um golpe forte sem derrubar, uma vez por voo."),
 ];
 export const vassouraDoItem = (id: string | undefined) => VASSOURAS.find((x) => x.item === id);
 

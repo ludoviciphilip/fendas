@@ -3,16 +3,20 @@
 Lista única do que só o Luis consegue confirmar jogando (visual, controle, som, ritmo). Sem spoilers.
 Servidor de teste: `192.168.100.100`, porta `19142` (o IP pode mudar; conferir antes). Marcar com [x] e anotar o que ele disse.
 
+## 0.15.57: velocidade das vassouras
+- [ ] Voar com as quatro na mesma distância: a diferença se sente? Remendada lenta demais?
+- [ ] Gavião em linha reta: o mundo carrega a tempo no PC e no Switch 2?
+
 ## 0.15.56: óleo em 3ª pessoa
 - [ ] Passar óleo em 3ª pessoa: a mão direita segura o pote e a esquerda passa o pincel, sem levar à boca (parado, andando e agachado)
 - [ ] Poção, comida e arco em 3ª pessoa continuam como antes
 
 ## 0.15.55: Grimório e janelas
 - [x] Grimório: o livro abre as capas, balança, mexe as fitas e vira a folha ao clicar?
-- [ ] Abrir e fechar várias vezes a loja da Taboa e de outros NPCs: alguma janela ainda vem vazia?
+- [ ] Abrir e fechar várias vezes a loja da Taboa e de outros NPCs: alguma janela ainda vem vazia? (28/12: nenhuma travou até agora; seguir de olho)
 
 ## 0.15.55: feixe dos lugares de poder preso na torre (`scriptevent fendas:simlugarespoder` antes)
-- [ ] Andar, correr e girar olhando o feixe de longe: um só, parado na torre?
+- [x] Andar, correr e girar olhando o feixe de longe: um só, parado na torre? (28/12: "A torre ficou certinha!")
 - [ ] Até que distância aparece com a sua distância de visão? E no Switch 2?
 - [ ] As quatro cores se leem de dia e à noite? O feixe ficou mais fino que o antigo: incomoda?
 - [ ] Guardião de volta: o feixe some.

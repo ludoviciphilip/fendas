@@ -159,18 +159,18 @@
    },
    "fendas:rapida": {
     "minecraft:flying_speed": {
-     "value": 0.08
+     "value": 0.092
     },
     "minecraft:movement": {
-     "value": 0.08
+     "value": 0.092
     }
    },
    "fendas:normal": {
     "minecraft:flying_speed": {
-     "value": 0.048
+     "value": 0.055
     },
     "minecraft:movement": {
-     "value": 0.048
+     "value": 0.055
     }
    }
   },

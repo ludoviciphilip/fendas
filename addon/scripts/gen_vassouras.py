@@ -25,10 +25,10 @@ import icones  # noqa: E402
 # voo/rapida = minecraft:flying_speed (o ghast feliz montado usa .016); sobe = velocidade ao segurar pular;
 # lado/re = fração da velocidade andando de lado / de ré
 NUMEROS = {
-    "bruxa": dict(voo=.050, rapida=.085, sobe=.55, lado=.8, re=.5),   # sobe melhor
-    "lua":   dict(voo=.048, rapida=.080, sobe=.40, lado=.6, re=.4),   # a mais estável
-    "vento": dict(voo=.052, rapida=.062, sobe=.45, lado=.8, re=.5),   # o script voa nela sempre em `rapida`: um pouco mais que as outras
-    "viva":  dict(voo=.040, rapida=.068, sobe=.32, lado=.6, re=.4),   # a mais lenta e macia
+    "bruxa": dict(voo=.040, rapida=.068, sobe=.55, lado=.8, re=.5),   # a básica: a mais lenta, mas sobe melhor (Luis, 0.15.57)
+    "lua":   dict(voo=.055, rapida=.092, sobe=.40, lado=.6, re=.4),   # a mais estável
+    "vento": dict(voo=.060, rapida=.070, sobe=.45, lado=.8, re=.5),   # o script voa nela sempre em `rapida`
+    "viva":  dict(voo=.050, rapida=.085, sobe=.32, lado=.6, re=.4),   # a que sobe mais macio
 }
 NOMES = {"bruxa": "Vassoura Remendada", "lua": "Vassoura das Seis Luas", "vento": "Vassoura do Gavião", "viva": "Vassoura de Outono"}
 ASSENTO = [0, .25, 0]
