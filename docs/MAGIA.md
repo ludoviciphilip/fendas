@@ -200,6 +200,24 @@ Sete conjuntos. Onde ele deu um número só, vale para o corte feminino e o masc
   Sapo, Filtro da Mentira, Lágrima da Lua). Poção forte cobra um preço; mistura errada também dá resultado; bruxas do mundo ensinam receitas
   em troca de favores. O suporte continua com as poções do Minecraft.
 
+### Alquimia no jogo (0.15.54)
+- **Caldeirão:** o do Minecraft, com água e fogo embaixo (fogueira acesa, fogo ou magma). Os das casas de bruxa, da casa alquímica e do
+  coven servem como estão. Abre com a mão vazia ou segurando um ingrediente; agachado, ou com balde, garrafa, tinta ou couro, é o jogo de
+  sempre. A água não se gasta.
+- **Nada se perde:** nada fica guardado no bloco; os ingredientes saem da mochila no mesmo instante em que o preparo entra. Uma pessoa
+  por caldeirão; fechar, sair ou quebrar o bloco solta a vez.
+- **Regra:** três ingredientes diferentes, duas marcas cada; quente/frio, luz/sombra e vida/veneno se anulam; o conjunto das marcas que
+  aparecem duas vezes ou mais decide. As propriedades só aparecem depois do primeiro uso. Sem receita sai Borra, às vezes com um
+  acontecimento inofensivo; quase acerto dá dica.
+- **Maestria:** 5 níveis (0, 40, 100, 190 e 300 pontos). Descobrir dá 20; repetir dá 3, só nas 8 primeiras repetições de cada receita.
+  Força do item 1, 1, 2, 2, 3; render um a mais até 20%; poupar um ingrediente até 20%. O conjunto Bruxa do Pântano soma 5% às duas
+  chances nos preparos de bruxa (`vantagemDeBruxa(p)`, em `magia/caldeirao_vantagem.ts`).
+- **Receitas:** descobertas misturando, ensinadas por Zulmira, Vó Candeia, Taboa, Silvério e Aroeira (um favor cada, sem requisito) ou
+  anotadas em baús. Os ingredientes e as receitas não entram neste documento: estão em `magia/alquimia_dados.ts`.
+- **Diário:** "Ofícios e Alquimia". **Código:** `magia/caldeirao*.ts`, `quests/alquimia_favores.ts`, `ui/diario_alquimia.ts`.
+  **Teste:** `fendas:simalquimia`; `/fendas:teste`, "Alquimia (caldeirão)".
+- **Para quem faz os efeitos:** os preparos que recebem força precisam não empilhar, senão `FORCA_ITEM` não grava.
+
 ## Véu de Aprendiz (pedido do Luis, 27/12; versão 0.15.34)
 A primeira barreira das origens mágicas. Mago, Feiticeiro, Bruxo, Druida e Bardo já começam com ela aprendida e memorizada;
 o Paladino não. Quem já tinha um personagem dessas origens também recebe (se não houver vaga, fica só aprendida). As outras

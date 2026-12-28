@@ -3,6 +3,16 @@
 Lista única do que só o Luis consegue confirmar jogando (visual, controle, som, ritmo). Sem spoilers.
 Servidor de teste: `192.168.100.100`, porta `19142` (o IP pode mudar; conferir antes). Marcar com [x] e anotar o que ele disse.
 
+## 0.15.54, Alquimia no caldeirão (`scriptevent fendas:simalquimia` e `simdiario` antes, já com os itens dos preparos no pacote)
+- [ ] Caldeirão com água sobre fogueira, fogo e magma: mão vazia abre a janela no PC, no controle e no Switch 2?
+- [ ] Balde, garrafa, tinta e armadura de couro continuam como no jogo; agachado nada abre.
+- [ ] Caldeirões das casas de bruxa, da casa alquímica e do coven abrem.
+- [ ] Cor do caldo, bolhas, vapor e sons: dá para ver o caldo do outro? O sapo, quando vem, pula e some?
+- [ ] Controle: a janela reabre na linha onde estava; refazer com quantidade é rápido.
+- [ ] Diário > Ofícios e Alquimia (analógico direito rola o texto).
+- [ ] Zulmira, Vó Candeia, Taboa, Silvério e Aroeira: o favor se entende e é curto?
+- [ ] Ingredientes para testar: `/fendas:teste`, "Alquimia (caldeirão)".
+
 ## 0.15.53, parte A: artefatos de história (`scriptevent fendas:simhistorias`, `simartefatos`, `simpapeis` e `simvarinhas` antes)
 - [ ] 1ª pessoa: os sete ficam no canto de baixo, sem tocar a mira? A forma de ataque atrapalha a visão?
 - [ ] Longe, perto e Agachar + golpe: a ideia de cada objeto se entende? Cartas: a cor diz o que aconteceu?
