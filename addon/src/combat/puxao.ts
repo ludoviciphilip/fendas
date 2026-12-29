@@ -106,7 +106,8 @@ export function arrasta(p: Player, alvo: Entity, act: string, espera: number, fa
   system.runTimeout(() => {
     if (!alive(alvo) || !p.isValid) return;
     try {
-      if (g !== "fin") return puxa(p, alvo, (PUXA[g] ?? PUXA.c1) * k * fator);
+      // o puxão dobrou na 0.16.3 só para inimigo comum: mini-chefe continua quase parado
+      if (g !== "fin") return puxa(p, alvo, (PUXA[g] ?? PUXA.c1) * (k < 1 ? k * 0.45 : k) * fator);
       const { fwd, right } = basisFromYaw(p.getRotation().y);
       const x = -right.x * 0.95 + fwd.x * 0.3, z = -right.z * 0.95 + fwd.z * 0.3;
       alvo.applyKnockback({ x: x * JOGA * k, z: z * JOGA * k }, 0.3 * Math.min(1, k + 0.3));
