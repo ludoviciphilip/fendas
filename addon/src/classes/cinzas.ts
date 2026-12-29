@@ -452,13 +452,15 @@ def({
 def({
   id: "chuva_flechas",
   name: "Chuva de Flechas",
-  desc: "Dispara para o céu e faz chover flechas de luz numa área de 3 blocos por 1,5 s. Dano 3 × arco por flecha.",
+  desc: "Dispara para o céu e faz chover flechas de luz numa área de 3 blocos por 1,5 s. Duas delas sempre caem no inimigo mirado.",
   st: 40,
   cd: 360,
   cast: (p) => {
     const dim = p.dimension;
     const c = targetPoint(p, 28);
     const d = dano("chuva_flechas");
+    // o inimigo mirado ou, mirando o chão, o mais perto do centro. Só por sorteio, a chuva inteira errava 2 em cada 100 vezes
+    const mirado = eyeRay(p, 28) ?? enemiesNear(dim, c, 3, p).sort((a, b) => distXZ(a.location, c) - distXZ(b.location, c))[0];
     playAct(p, "arte_chuva");
     ocupa(p, 16);
     telegraph(dim, c, 3, COL.vento, 14);
@@ -481,11 +483,13 @@ def({
     for (let k = 0; k < 30; k += 2)
       depois(p, 12 + k, () => {
         for (let j = 0; j < 2; j++) {
+          const certa = j === 0 && CERTAS.includes(k) && !!mirado && living(mirado) && distXZ(mirado.location, c) <= 3.5;
+          const m = certa ? mirado.location : c;
           const a = Math.random() * TAU;
-          const r = Math.sqrt(Math.random()) * 3;
+          const r = Math.sqrt(Math.random()) * (certa ? 0.4 : 3);
           launch({
             dim,
-            pos: { x: c.x + Math.cos(a) * r - 1, y: c.y + 11, z: c.z + Math.sin(a) * r - 1 },
+            pos: { x: m.x + Math.cos(a) * r - 1, y: c.y + 11, z: m.z + Math.sin(a) * r - 1 },
             vel: { x: 0.1, y: -1.1, z: 0.1 },
             owner: p,
             ttl: 20,
@@ -493,7 +497,7 @@ def({
             particle: "",
             hits: "inimigos",
             onHit: (pos, alvo) => {
-              if (alvo) dealDamage(alvo, d, p, "magic", "distancia");
+              if (alvo) dealDamage(alvo, alvo.id === mirado?.id ? d * NO_MIRADO : d, p, "magic", "distancia");
               fx(dim, "fendas:burst", pos, { color: VENTO, count: 5, speed: 3, size: 0.07 });
               if (j === 0) sound(dim, "random.bowhit", pos, 0.5, 1.3);
             },
@@ -504,6 +508,10 @@ def({
     return true;
   },
 });
+/** Chuva de Flechas: momentos das duas flechas certas (longe um do outro, para o jogo contar as duas) */
+const CERTAS = [8, 22];
+/** o mirado passa de 1,94 para 2,26 acertos em média: cada um vale menos, e o dano médio fica o de antes */
+const NO_MIRADO = 0.86;
 function dir0(p: Player): Vector3 {
   const a = aimDir(p);
   return norm({ x: a.x, y: 0, z: a.z });

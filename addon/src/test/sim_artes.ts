@@ -164,18 +164,26 @@ async function run() {
           await wait(1);
           max = Math.max(max, dim.getEntities({ families: ["fendas_vfx"] }).length);
         }
-        let dano = antes - (e.isValid ? (health(e)?.currentValue ?? 0) : 0);
-        // as flechas da chuva caem em pontos sorteados: às vezes nenhuma pega um alvo sozinho. Repete, e anota onde a mira estava
-        for (let v = 0; id === "chuva_flechas" && dano <= 0 && v < 2; v++) {
-          const c = targetPoint(q, 28);
-          log("[simartes] chuva sem acerto: a mira estava a", Math.hypot(c.x - e.location.x, c.z - e.location.z).toFixed(2), "do alvo");
-          s.lookAtEntity(e);
-          await wait(6);
-          r.cd.clear();
-          Object.assign(r, { exhaustedUntil: 0, livreEm: 0, st: maxSt(dd) });
-          castSelected(q);
-          await wait(62);
-          dano = antes - (health(e)?.currentValue ?? 0);
+        const dano = antes - (e.isValid ? (health(e)?.currentValue ?? 0) : 0);
+        // Chuva de Flechas (0.16.3): duas flechas sempre acham o inimigo mirado, em toda vez que se usa
+        if (id === "chuva_flechas") {
+          const vezes: number[] = [];
+          for (let v = 0; v < 6; v++) {
+            health(e)!.resetToMaxValue();
+            s.lookAtEntity(e);
+            await wait(12);
+            r.cd.clear();
+            Object.assign(r, { exhaustedUntil: 0, livreEm: 0, st: maxSt(dd) });
+            let n = 0;
+            const o = world.afterEvents.entityHurt.subscribe((ev) => void (ev.hurtEntity.id === e.id && n++));
+            const c = targetPoint(q, 28);
+            castSelected(q);
+            await wait(62);
+            world.afterEvents.entityHurt.unsubscribe(o);
+            vezes.push(n);
+            if (n < 2) log("[simartes] chuva fraca: mira a", Math.hypot(c.x - e.location.x, c.z - e.location.z).toFixed(2), "do alvo");
+          }
+          check("chuva: pelo menos duas flechas no mirado, sempre", vezes.every((n) => n >= 2 && n <= 4), vezes.join(" "));
         }
         const d1 = e.isValid ? Math.hypot(e.location.x - q.location.x, e.location.z - q.location.z) : 0;
         caras.push(`${id} ${dano.toFixed(1)}`);
