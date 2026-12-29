@@ -88,6 +88,8 @@ async function run() {
         return { dano, malhas, txt: `dano ${dano.toFixed(2)}, ${malhas.join("+") || "sem malha"}` };
       };
       const enc = (m: string[]) => m.filter((x) => x.startsWith("enc_"));
+      /** o corte no cenário (0.16.0) tem limite próprio e fica no chão ou na parede: não conta como efeito no ar */
+      const semMarca = (m: string[]) => m.filter((x) => !x.startsWith("marca_"));
       const COMUM = "minecraft:ravager"; // muita vida, nem morto-vivo nem artrópode
       const casos: [string, string, string, number, string, RegExp][] = [
         // encantamento, estilo, arma, nível, alvo, impacto
@@ -129,12 +131,12 @@ async function run() {
       const leve = await golpe("minecraft:husk", "minecraft:iron_sword", dois);
       check("dois no leve: o primeiro no corte, o segundo no impacto", leve.malhas.some((x) => /_fogo$/.test(x)) && leve.malhas.includes("enc_hitm_sagrado") && !leve.malhas.includes("enc_hitm_fogo") && leve.malhas.length <= 2, leve.txt);
       const forte = await golpe("minecraft:husk", "minecraft:iron_sword", dois, true);
-      check("dois no carregado: os dois impactos, até 4 malhas", forte.malhas.includes("enc_hitm_fogo") && forte.malhas.includes("enc_hitm_sagrado") && forte.malhas.length <= 4, forte.txt);
+      check("dois no carregado: os dois impactos, até 4 malhas", forte.malhas.includes("enc_hitm_fogo") && forte.malhas.includes("enc_hitm_sagrado") && semMarca(forte.malhas).length <= 4, forte.txt);
       // ---- armas especiais ----
       const esp = await golpe(COMUM, "fendas:celeste_sword", [["fire_aspect", 2]]);
       check("especial mantém o próprio corte e só soma o impacto", esp.malhas.includes("fio_ceu") && enc(esp.malhas).join() === "enc_hitm_fogo", esp.txt);
       const espF = await golpe(COMUM, "fendas:celeste_sword", dois, true);
-      check("especial no carregado: um só impacto encantado", enc(espF.malhas).length === 1 && espF.malhas.includes("corte_ceu"), espF.txt);
+      check("especial no carregado: um só impacto encantado", enc(espF.malhas).length === 1 && espF.malhas.some((x) => x.startsWith("largo_")) && !espF.malhas.includes("corte_ceu"), espF.txt);
       // ---- Pilhagem: o lampejo quando morre ----
       const morte = await golpe(COMUM, "minecraft:iron_sword", [["looting", 3]], false, 1);
       check("Pilhagem: lampejo na morte", morte.malhas.includes("enc_morte") && morte.malhas.length <= 2, morte.txt);
