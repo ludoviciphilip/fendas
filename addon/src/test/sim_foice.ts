@@ -88,6 +88,7 @@ async function run() {
       const cria = (x: number, z: number, kind = "sentinela") => {
         const e = spawnMob(dim, kind, { x: casa.x + x, y: Y, z: casa.z + z }, { tag: "fendas_teste", ...(kind === "sentinela" ? { hpmul: 25 } : {}) })!; // aguenta o combo inteiro de quem tem 20 em tudo
         muls.set(e.id, Number(e.getDynamicProperty("fendas:hpmul") ?? 1));
+        for (const k of ["head", "chest", "legs", "feet"]) e.runCommand(`replaceitem entity @s slot.armor.${k} 0 air`); // husk às vezes nasce de armadura, e o dano muda
         parado(e);
         return e;
       };
