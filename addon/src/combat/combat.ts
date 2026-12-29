@@ -273,7 +273,11 @@ export const custoDaEsquiva: ((p: Player) => number)[] = [];
 export const custoDeCorrida: ((p: Player) => number)[] = [];
 export const deCorrida = (p: Player, custo: number) => custoDeCorrida.reduce((a, f) => a * f(p), custo);
 export const aoEsquivar: ((p: Player) => void)[] = [];
+/** combat/vulto.ts marca true quando a esquiva deixou vulto: aí a fumaça e as motas saem de cena */
+export const visualEsquiva = { vulto: false };
 export const aoEsquivarBem: ((p: Player) => void)[] = [];
+/** ao investir, no chão ou no ar (combat/vulto.ts) */
+export const aoInvestir: ((p: Player) => void)[] = [];
 
 // --------------- helpers ---------------
 function attackerPlayer(ev: EntityHurtBeforeEvent): Player | undefined {
@@ -647,13 +651,16 @@ export function tryDodge(p: Player) {
   r.dodgeStartTick = t;
   r.dodgeUntil = t + (d.cls === "assassino" ? Math.round(IFRAMES * 1.5) : IFRAMES);
   playAct(p, "dodge");
+  visualEsquiva.vulto = false;
   for (const f of aoEsquivar) f(p);
   dodgeFeel(p);
-  speedTrail(p, COL.branco, 5, false);
-  fx(p.dimension, "fendas:smoke", { ...p.location, y: p.location.y + 0.4 }, { color: [0.85, 0.88, 0.95, 0.6], count: 6, radius: 0.3, size: 0.35, speed: 0.4 });
-  fx(p.dimension, "fendas:mote", { ...p.location, y: p.location.y + 1 }, { color: COL.vento, count: 6, speed: 0.8, size: 0.08 });
-  // rastro de "pós-imagem" ao longo da trajetória
-  fx(p.dimension, "fendas:mote", { x: p.location.x - dx * 0.5, y: p.location.y + 0.9, z: p.location.z - dz * 0.5 }, { color: COL.vento, count: 4, speed: 0.3, size: 0.07 });
+  speedTrail(p, COL.branco, visualEsquiva.vulto ? 3 : 5, false);
+  if (!visualEsquiva.vulto) {
+    fx(p.dimension, "fendas:smoke", { ...p.location, y: p.location.y + 0.4 }, { color: [0.85, 0.88, 0.95, 0.6], count: 6, radius: 0.3, size: 0.35, speed: 0.4 });
+    fx(p.dimension, "fendas:mote", { ...p.location, y: p.location.y + 1 }, { color: COL.vento, count: 6, speed: 0.8, size: 0.08 });
+    // rastro de "pós-imagem" ao longo da trajetória
+    fx(p.dimension, "fendas:mote", { x: p.location.x - dx * 0.5, y: p.location.y + 0.9, z: p.location.z - dz * 0.5 }, { color: COL.vento, count: 4, speed: 0.3, size: 0.07 });
+  }
   sound(p.dimension, "mob.phantom.swoop", p.location, 0.5, 1.6);
 }
 
@@ -674,6 +681,7 @@ export function tryDash(p: Player) {
     p.applyImpulse({ x: fwd.x * DASH_SPEED, y: 0.08, z: fwd.z * DASH_SPEED });
   } catch {}
   playAct(p, "dash");
+  for (const f of aoInvestir) f(p);
   dashFeel(p);
   speedTrail(p, COL.vento, 7, true);
   sound(p.dimension, "mob.phantom.swoop", p.location, 0.4, 1.3);
@@ -690,6 +698,7 @@ export function tryAirDash(p: Player) {
     p.applyImpulse({ x: fwd.x * AIRDASH_SPEED, y: 0.12, z: fwd.z * AIRDASH_SPEED });
   } catch {}
   playAct(p, "dash");
+  for (const f of aoInvestir) f(p);
   dashFeel(p);
   speedTrail(p, COL.gelo, 7, true);
 }

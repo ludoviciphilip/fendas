@@ -1,0 +1,91 @@
+{
+ "format_version": "1.10.0",
+ "minecraft:client_entity": {
+  "description": {
+   "identifier": "fendas:vulto",
+   "materials": {
+    "default": "entity_emissive_alpha"
+   },
+   "textures": {
+    "nenhum_0": "textures/entity/vulto/nenhum_0",
+    "nenhum_1": "textures/entity/vulto/nenhum_1",
+    "nenhum_2": "textures/entity/vulto/nenhum_2",
+    "nenhum_3": "textures/entity/vulto/nenhum_3",
+    "nenhum_4": "textures/entity/vulto/nenhum_4",
+    "nenhum_5": "textures/entity/vulto/nenhum_5",
+    "nenhum_6": "textures/entity/vulto/nenhum_6",
+    "nenhum_7": "textures/entity/vulto/nenhum_7",
+    "herdeiro_0": "textures/entity/vulto/herdeiro_0",
+    "herdeiro_1": "textures/entity/vulto/herdeiro_1",
+    "herdeiro_2": "textures/entity/vulto/herdeiro_2",
+    "herdeiro_3": "textures/entity/vulto/herdeiro_3",
+    "herdeiro_4": "textures/entity/vulto/herdeiro_4",
+    "herdeiro_5": "textures/entity/vulto/herdeiro_5",
+    "herdeiro_6": "textures/entity/vulto/herdeiro_6",
+    "herdeiro_7": "textures/entity/vulto/herdeiro_7",
+    "shadar_0": "textures/entity/vulto/shadar_0",
+    "shadar_1": "textures/entity/vulto/shadar_1",
+    "shadar_2": "textures/entity/vulto/shadar_2",
+    "shadar_3": "textures/entity/vulto/shadar_3",
+    "shadar_4": "textures/entity/vulto/shadar_4",
+    "shadar_5": "textures/entity/vulto/shadar_5",
+    "shadar_6": "textures/entity/vulto/shadar_6",
+    "shadar_7": "textures/entity/vulto/shadar_7",
+    "mudapele_0": "textures/entity/vulto/mudapele_0",
+    "mudapele_1": "textures/entity/vulto/mudapele_1",
+    "mudapele_2": "textures/entity/vulto/mudapele_2",
+    "mudapele_3": "textures/entity/vulto/mudapele_3",
+    "mudapele_4": "textures/entity/vulto/mudapele_4",
+    "mudapele_5": "textures/entity/vulto/mudapele_5",
+    "mudapele_6": "textures/entity/vulto/mudapele_6",
+    "mudapele_7": "textures/entity/vulto/mudapele_7",
+    "feerico_0": "textures/entity/vulto/feerico_0",
+    "feerico_1": "textures/entity/vulto/feerico_1",
+    "feerico_2": "textures/entity/vulto/feerico_2",
+    "feerico_3": "textures/entity/vulto/feerico_3",
+    "feerico_4": "textures/entity/vulto/feerico_4",
+    "feerico_5": "textures/entity/vulto/feerico_5",
+    "feerico_6": "textures/entity/vulto/feerico_6",
+    "feerico_7": "textures/entity/vulto/feerico_7",
+    "ventano_0": "textures/entity/vulto/ventano_0",
+    "ventano_1": "textures/entity/vulto/ventano_1",
+    "ventano_2": "textures/entity/vulto/ventano_2",
+    "ventano_3": "textures/entity/vulto/ventano_3",
+    "ventano_4": "textures/entity/vulto/ventano_4",
+    "ventano_5": "textures/entity/vulto/ventano_5",
+    "ventano_6": "textures/entity/vulto/ventano_6",
+    "ventano_7": "textures/entity/vulto/ventano_7",
+    "forjado_0": "textures/entity/vulto/forjado_0",
+    "forjado_1": "textures/entity/vulto/forjado_1",
+    "forjado_2": "textures/entity/vulto/forjado_2",
+    "forjado_3": "textures/entity/vulto/forjado_3",
+    "forjado_4": "textures/entity/vulto/forjado_4",
+    "forjado_5": "textures/entity/vulto/forjado_5",
+    "forjado_6": "textures/entity/vulto/forjado_6",
+    "forjado_7": "textures/entity/vulto/forjado_7",
+    "vazio": "textures/entity/vulto/vazio"
+   },
+   "geometry": {
+    "nenhum": "geometry.fendas.vulto_nenhum",
+    "herdeiro": "geometry.fendas.vulto_herdeiro",
+    "shadar": "geometry.fendas.vulto_shadar",
+    "mudapele": "geometry.fendas.vulto_mudapele",
+    "feerico": "geometry.fendas.vulto_feerico",
+    "ventano": "geometry.fendas.vulto_ventano",
+    "forjado": "geometry.fendas.vulto_forjado"
+   },
+   "animations": {
+    "vive": "animation.fendas.vulto"
+   },
+   "scripts": {
+    "scale": "0.9375 * query.property('fendas:tam')",
+    "animate": [
+     "vive"
+    ]
+   },
+   "render_controllers": [
+    "controller.render.fendas_vulto"
+   ]
+  }
+ }
+}
