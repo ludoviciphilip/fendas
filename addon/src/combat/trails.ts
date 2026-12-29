@@ -7,6 +7,7 @@ import { EquipmentSlot, ItemStack, Player, Vector3, system } from "@minecraft/se
 import { COL, RGBA, add, basisFromYaw, fx, mul, norm, sub } from "../core/util";
 import { ASSINATURA } from "./assinatura";
 import { BLADE, CUT } from "./blade_paths";
+import { agendaMarca } from "./marcas";
 import { drawIn, naMedida, relToWorld, weaponStyle } from "./weaponfx";
 import { flash } from "../core/light";
 import { parado } from "./peso";
@@ -61,6 +62,7 @@ const light = (c: RGBA): RGBA => [c[0] + (1 - c[0]) * 0.55, c[1] + (1 - c[1]) * 
 
 /** v0.6: fita que segue a lâmina de verdade (blade_paths.ts) + partículas do encantamento */
 export function swingTrail(p: Player, act: string, color: RGBA, big: boolean) {
+  agendaMarca(p, act); // golpe forte risca o chão ou a parede (marcas.ts)
   if (act.startsWith("gl_")) return; // o soco não tem lâmina: quem desenha é cortaOAr
   const path = BLADE[act];
   if (!path || act.startsWith("f_")) return legacyTrail(p, act, color, big);
