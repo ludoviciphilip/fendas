@@ -109,8 +109,8 @@ def efeitos(V):
     for k in range(13):
         frente = min(.97, .97 * (k + 1) / 4)                    # chega na borda junto com o dano
         some = max(0, (k - 4) / 9)
-        c = np.where((r <= frente) & (r > frente - .045), 1.0 - some * .45, 0)
-        c = np.maximum(c, np.where((r <= frente - .045) & (r > frente - .12), .62 - some * .3, 0))
+        c = np.where((r <= frente) & (r > frente - .028), 1.0 - some * .45, 0)               # a frente, fina: não cobre os pés
+        c = np.maximum(c, np.where((r <= frente - .028) & (r > frente - .075) & (ruido > .45), .6 - some * .3, 0))
         for f, v in ((.74, .62), (.5, .42)):                    # os ecos do toque
             c = np.maximum(c, np.where(np.abs(r - frente * f) < .016, v - some * .25, 0))
         raios = (np.abs(np.sin(a * 14)) < .13) & (r < frente - .12) & (r > frente - .12 - .18 * (1 - some))
@@ -118,7 +118,7 @@ def efeitos(V):
         c = np.where(ruido < some * .85, 0, c)
         q.append(quadro(c, SINO))
     q.append(Image.new("RGBA", (T, T)))
-    E["fl_onda"] = dict(quadros=q, tam=(T, T), dura=14, bones=[RAIZ, V.plano("a", 96, T, y=.8, pai="raiz"), V.plano("b", 96, T, y=3.2, pai="raiz")],
+    E["fl_onda"] = dict(quadros=q, tam=(T, T), dura=14, bones=[RAIZ, V.plano("a", 96, T, y=.8, pai="raiz")],
                         anim={"raiz": {"scale": [1.0, 1.0, 1.0]}})
 
     # ---------------- o sino de luz ----------------

@@ -444142,249 +444142,249 @@
        "v.is_first_person ? 39.65 : (-45.5)"
       ],
       "1.525": [
-       "v.is_first_person ? -49.37 : (-87.48)",
-       "v.is_first_person ? 14.7 : (14.67)",
-       "v.is_first_person ? 40.65 : (-46.33)"
+       "v.is_first_person ? -49.4 : (-87.48)",
+       "v.is_first_person ? 14.66 : (14.67)",
+       "v.is_first_person ? 40.81 : (-46.33)"
       ],
       "1.55": [
-       "v.is_first_person ? -51.7 : (-87.18)",
-       "v.is_first_person ? 13.86 : (12.59)",
-       "v.is_first_person ? 45.75 : (-49.44)"
+       "v.is_first_person ? -51.93 : (-87.18)",
+       "v.is_first_person ? 13.69 : (12.59)",
+       "v.is_first_person ? 46.71 : (-49.44)"
       ],
       "1.575": [
-       "v.is_first_person ? -54.13 : (-85.43)",
-       "v.is_first_person ? 13.19 : (9.37)",
-       "v.is_first_person ? 50.94 : (-51.18)"
+       "v.is_first_person ? -54.61 : (-85.43)",
+       "v.is_first_person ? 12.93 : (9.37)",
+       "v.is_first_person ? 52.76 : (-51.18)"
       ],
       "1.6": [
-       "v.is_first_person ? -56.65 : (-82.98)",
-       "v.is_first_person ? 12.72 : (5.61)",
-       "v.is_first_person ? 56.21 : (-51.96)"
+       "v.is_first_person ? -57.4 : (-82.98)",
+       "v.is_first_person ? 12.43 : (5.61)",
+       "v.is_first_person ? 58.89 : (-51.96)"
       ],
       "1.625": [
-       "v.is_first_person ? -59.22 : (-80.62)",
-       "v.is_first_person ? 12.45 : (1.89)",
-       "v.is_first_person ? 61.51 : (-52.22)"
+       "v.is_first_person ? -60.24 : (-80.62)",
+       "v.is_first_person ? 12.17 : (1.89)",
+       "v.is_first_person ? 65.07 : (-52.22)"
       ],
       "1.65": [
-       "v.is_first_person ? -61.8 : (-79.1)",
-       "v.is_first_person ? 12.38 : (-1.18)",
-       "v.is_first_person ? 66.81 : (-52.37)"
+       "v.is_first_person ? -63.08 : (-79.1)",
+       "v.is_first_person ? 12.18 : (-1.18)",
+       "v.is_first_person ? 71.22 : (-52.37)"
       ],
       "1.66": [
-       "v.is_first_person ? -62.83 : (-78.9)",
-       "v.is_first_person ? 12.41 : (-2.1)",
-       "v.is_first_person ? 68.92 : (-52.5)"
+       "v.is_first_person ? -64.21 : (-78.9)",
+       "v.is_first_person ? 12.25 : (-2.1)",
+       "v.is_first_person ? 73.66 : (-52.5)"
       ],
       "1.675": [
-       "v.is_first_person ? -63.0 : (-78.94)",
-       "v.is_first_person ? 12.39 : (-2.79)",
-       "v.is_first_person ? 68.88 : (-52.58)"
+       "v.is_first_person ? -64.38 : (-78.94)",
+       "v.is_first_person ? 12.24 : (-2.79)",
+       "v.is_first_person ? 73.63 : (-52.58)"
       ],
       "1.7": [
-       "v.is_first_person ? -63.29 : (-79.37)",
-       "v.is_first_person ? 12.36 : (-3.84)",
-       "v.is_first_person ? 68.83 : (-52.49)"
+       "v.is_first_person ? -64.67 : (-79.37)",
+       "v.is_first_person ? 12.21 : (-3.84)",
+       "v.is_first_person ? 73.58 : (-52.49)"
       ],
       "1.725": [
-       "v.is_first_person ? -63.57 : (-80.15)",
-       "v.is_first_person ? 12.33 : (-4.77)",
-       "v.is_first_person ? 68.78 : (-52.17)"
+       "v.is_first_person ? -64.95 : (-80.15)",
+       "v.is_first_person ? 12.18 : (-4.77)",
+       "v.is_first_person ? 73.52 : (-52.17)"
       ],
       "1.75": [
-       "v.is_first_person ? -63.86 : (-81.16)",
-       "v.is_first_person ? 12.3 : (-5.58)",
-       "v.is_first_person ? 68.72 : (-51.71)"
+       "v.is_first_person ? -65.24 : (-81.16)",
+       "v.is_first_person ? 12.15 : (-5.58)",
+       "v.is_first_person ? 73.47 : (-51.71)"
       ],
       "1.775": [
-       "v.is_first_person ? -64.15 : (-82.29)",
-       "v.is_first_person ? 12.27 : (-6.27)",
-       "v.is_first_person ? 68.67 : (-51.17)"
+       "v.is_first_person ? -65.53 : (-82.29)",
+       "v.is_first_person ? 12.13 : (-6.27)",
+       "v.is_first_person ? 73.42 : (-51.17)"
       ],
       "1.8": [
-       "v.is_first_person ? -64.44 : (-83.43)",
-       "v.is_first_person ? 12.24 : (-6.82)",
-       "v.is_first_person ? 68.62 : (-50.64)"
+       "v.is_first_person ? -65.81 : (-83.43)",
+       "v.is_first_person ? 12.1 : (-6.82)",
+       "v.is_first_person ? 73.37 : (-50.64)"
       ],
       "1.825": [
-       "v.is_first_person ? -64.72 : (-84.47)",
-       "v.is_first_person ? 12.21 : (-7.25)",
-       "v.is_first_person ? 68.57 : (-50.18)"
+       "v.is_first_person ? -66.1 : (-84.47)",
+       "v.is_first_person ? 12.07 : (-7.25)",
+       "v.is_first_person ? 73.31 : (-50.18)"
       ],
       "1.85": [
-       "v.is_first_person ? -65.01 : (-85.28)",
-       "v.is_first_person ? 12.17 : (-7.54)",
-       "v.is_first_person ? 68.51 : (-49.87)"
+       "v.is_first_person ? -66.39 : (-85.28)",
+       "v.is_first_person ? 12.04 : (-7.54)",
+       "v.is_first_person ? 73.26 : (-49.87)"
       ],
       "1.875": [
-       "v.is_first_person ? -65.3 : (-85.76)",
-       "v.is_first_person ? 12.14 : (-7.69)",
-       "v.is_first_person ? 68.46 : (-49.78)"
+       "v.is_first_person ? -66.68 : (-85.76)",
+       "v.is_first_person ? 12.01 : (-7.69)",
+       "v.is_first_person ? 73.21 : (-49.78)"
       ],
       "1.9": [
-       "v.is_first_person ? -65.59 : (-85.8)",
-       "v.is_first_person ? 12.11 : (-7.7)",
-       "v.is_first_person ? 68.41 : (-50.0)"
+       "v.is_first_person ? -66.96 : (-85.8)",
+       "v.is_first_person ? 11.99 : (-7.7)",
+       "v.is_first_person ? 73.16 : (-50.0)"
       ],
       "1.925": [
-       "v.is_first_person ? -65.47 : (-83.26)",
-       "v.is_first_person ? 12.12 : (-6.32)",
-       "v.is_first_person ? 68.51 : (-52.85)"
+       "v.is_first_person ? -66.85 : (-83.26)",
+       "v.is_first_person ? 12.0 : (-6.32)",
+       "v.is_first_person ? 73.26 : (-52.85)"
       ],
       "1.95": [
-       "v.is_first_person ? -65.36 : (-78.78)",
-       "v.is_first_person ? 12.14 : (-3.61)",
-       "v.is_first_person ? 68.62 : (-57.12)"
+       "v.is_first_person ? -66.73 : (-78.78)",
+       "v.is_first_person ? 12.01 : (-3.61)",
+       "v.is_first_person ? 73.37 : (-57.12)"
       ],
       "1.975": [
-       "v.is_first_person ? -65.24 : (-75.03)",
-       "v.is_first_person ? 12.15 : (-1.2)",
-       "v.is_first_person ? 68.72 : (-59.88)"
+       "v.is_first_person ? -66.62 : (-75.03)",
+       "v.is_first_person ? 12.02 : (-1.2)",
+       "v.is_first_person ? 73.47 : (-59.88)"
       ],
       "1.98": [
-       "v.is_first_person ? -65.22 : (-74.6)",
-       "v.is_first_person ? 12.15 : (-0.9)",
-       "v.is_first_person ? 68.74 : (-60.0)"
+       "v.is_first_person ? -66.6 : (-74.6)",
+       "v.is_first_person ? 12.02 : (-0.9)",
+       "v.is_first_person ? 73.49 : (-60.0)"
       ],
       "2.0": [
-       "v.is_first_person ? -65.13 : (-74.32)",
-       "v.is_first_person ? 12.16 : (-0.48)",
-       "v.is_first_person ? 68.83 : (-60.07)"
+       "v.is_first_person ? -66.5 : (-74.32)",
+       "v.is_first_person ? 12.03 : (-0.48)",
+       "v.is_first_person ? 73.57 : (-60.07)"
       ],
       "2.025": [
-       "v.is_first_person ? -65.01 : (-74.5)",
-       "v.is_first_person ? 12.17 : (0.13)",
-       "v.is_first_person ? 68.93 : (-60.22)"
+       "v.is_first_person ? -66.39 : (-74.5)",
+       "v.is_first_person ? 12.04 : (0.13)",
+       "v.is_first_person ? 73.68 : (-60.22)"
       ],
       "2.05": [
-       "v.is_first_person ? -64.9 : (-75.07)",
-       "v.is_first_person ? 12.18 : (0.76)",
-       "v.is_first_person ? 69.03 : (-60.28)"
+       "v.is_first_person ? -66.27 : (-75.07)",
+       "v.is_first_person ? 12.05 : (0.76)",
+       "v.is_first_person ? 73.78 : (-60.28)"
       ],
       "2.075": [
-       "v.is_first_person ? -64.78 : (-75.81)",
-       "v.is_first_person ? 12.2 : (1.33)",
-       "v.is_first_person ? 69.14 : (-60.11)"
+       "v.is_first_person ? -66.16 : (-75.81)",
+       "v.is_first_person ? 12.06 : (1.33)",
+       "v.is_first_person ? 73.89 : (-60.11)"
       ],
       "2.1": [
-       "v.is_first_person ? -64.67 : (-76.5)",
-       "v.is_first_person ? 12.21 : (1.77)",
-       "v.is_first_person ? 69.24 : (-59.56)"
+       "v.is_first_person ? -66.04 : (-76.5)",
+       "v.is_first_person ? 12.07 : (1.77)",
+       "v.is_first_person ? 73.99 : (-59.56)"
       ],
       "2.125": [
-       "v.is_first_person ? -64.55 : (-76.94)",
-       "v.is_first_person ? 12.22 : (2.0)",
-       "v.is_first_person ? 69.35 : (-58.48)"
+       "v.is_first_person ? -65.93 : (-76.94)",
+       "v.is_first_person ? 12.08 : (2.0)",
+       "v.is_first_person ? 74.1 : (-58.48)"
       ],
       "2.15": [
-       "v.is_first_person ? -64.44 : (-76.89)",
-       "v.is_first_person ? 12.23 : (1.95)",
-       "v.is_first_person ? 69.45 : (-56.73)"
+       "v.is_first_person ? -65.82 : (-76.89)",
+       "v.is_first_person ? 12.09 : (1.95)",
+       "v.is_first_person ? 74.2 : (-56.73)"
       ],
       "2.175": [
-       "v.is_first_person ? -64.32 : (-76.15)",
-       "v.is_first_person ? 12.24 : (1.54)",
-       "v.is_first_person ? 69.56 : (-54.15)"
+       "v.is_first_person ? -65.7 : (-76.15)",
+       "v.is_first_person ? 12.1 : (1.54)",
+       "v.is_first_person ? 74.3 : (-54.15)"
       ],
       "2.2": [
-       "v.is_first_person ? -64.21 : (-74.5)",
-       "v.is_first_person ? 12.25 : (0.7)",
-       "v.is_first_person ? 69.66 : (-50.6)"
+       "v.is_first_person ? -65.59 : (-74.5)",
+       "v.is_first_person ? 12.11 : (0.7)",
+       "v.is_first_person ? 74.41 : (-50.6)"
       ],
       "2.225": [
-       "v.is_first_person ? -62.17 : (-72.59)",
-       "v.is_first_person ? 10.5 : (-0.33)",
-       "v.is_first_person ? 67.34 : (-47.48)"
+       "v.is_first_person ? -63.58 : (-72.59)",
+       "v.is_first_person ? 10.27 : (-0.33)",
+       "v.is_first_person ? 71.94 : (-47.48)"
       ],
       "2.25": [
-       "v.is_first_person ? -59.98 : (-70.67)",
-       "v.is_first_person ? 8.8 : (-1.37)",
-       "v.is_first_person ? 64.86 : (-44.35)"
+       "v.is_first_person ? -61.41 : (-70.67)",
+       "v.is_first_person ? 8.49 : (-1.37)",
+       "v.is_first_person ? 69.31 : (-44.35)"
       ],
       "2.275": [
-       "v.is_first_person ? -57.63 : (-68.76)",
-       "v.is_first_person ? 7.16 : (-2.4)",
-       "v.is_first_person ? 62.23 : (-41.23)"
+       "v.is_first_person ? -59.06 : (-68.76)",
+       "v.is_first_person ? 6.77 : (-2.4)",
+       "v.is_first_person ? 66.5 : (-41.23)"
       ],
       "2.3": [
-       "v.is_first_person ? -55.1 : (-66.84)",
-       "v.is_first_person ? 5.6 : (-3.44)",
-       "v.is_first_person ? 59.42 : (-38.1)"
+       "v.is_first_person ? -56.52 : (-66.84)",
+       "v.is_first_person ? 5.13 : (-3.44)",
+       "v.is_first_person ? 63.51 : (-38.1)"
       ],
       "2.325": [
-       "v.is_first_person ? -52.41 : (-64.92)",
-       "v.is_first_person ? 4.13 : (-4.47)",
-       "v.is_first_person ? 56.45 : (-34.98)"
+       "v.is_first_person ? -53.79 : (-64.92)",
+       "v.is_first_person ? 3.59 : (-4.47)",
+       "v.is_first_person ? 60.32 : (-34.98)"
       ],
       "2.35": [
-       "v.is_first_person ? -49.53 : (-63.01)",
-       "v.is_first_person ? 2.77 : (-5.51)",
-       "v.is_first_person ? 53.29 : (-31.85)"
+       "v.is_first_person ? -50.86 : (-63.01)",
+       "v.is_first_person ? 2.16 : (-5.51)",
+       "v.is_first_person ? 56.94 : (-31.85)"
       ],
       "2.375": [
-       "v.is_first_person ? -46.48 : (-61.1)",
-       "v.is_first_person ? 1.53 : (-6.54)",
-       "v.is_first_person ? 49.97 : (-28.73)"
+       "v.is_first_person ? -47.74 : (-61.1)",
+       "v.is_first_person ? 0.86 : (-6.54)",
+       "v.is_first_person ? 53.37 : (-28.73)"
       ],
       "2.4": [
-       "v.is_first_person ? -43.27 : (-59.18)",
-       "v.is_first_person ? 0.41 : (-7.58)",
-       "v.is_first_person ? 46.47 : (-25.6)"
+       "v.is_first_person ? -44.42 : (-59.18)",
+       "v.is_first_person ? -0.29 : (-7.58)",
+       "v.is_first_person ? 49.61 : (-25.6)"
       ],
       "2.425": [
-       "v.is_first_person ? -39.89 : (-57.27)",
-       "v.is_first_person ? -0.56 : (-8.61)",
-       "v.is_first_person ? 42.82 : (-22.48)"
+       "v.is_first_person ? -40.93 : (-57.27)",
+       "v.is_first_person ? -1.29 : (-8.61)",
+       "v.is_first_person ? 45.67 : (-22.48)"
       ],
       "2.45": [
-       "v.is_first_person ? -36.37 : (-55.35)",
-       "v.is_first_person ? -1.37 : (-9.65)",
-       "v.is_first_person ? 39.03 : (-19.35)"
+       "v.is_first_person ? -37.28 : (-55.35)",
+       "v.is_first_person ? -2.12 : (-9.65)",
+       "v.is_first_person ? 41.58 : (-19.35)"
       ],
       "2.475": [
-       "v.is_first_person ? -32.73 : (-53.44)",
-       "v.is_first_person ? -2.02 : (-10.68)",
-       "v.is_first_person ? 35.11 : (-16.23)"
+       "v.is_first_person ? -33.5 : (-53.44)",
+       "v.is_first_person ? -2.77 : (-10.68)",
+       "v.is_first_person ? 37.36 : (-16.23)"
       ],
       "2.5": [
-       "v.is_first_person ? -29.0 : (-51.52)",
-       "v.is_first_person ? -2.5 : (-11.72)",
-       "v.is_first_person ? 31.11 : (-13.1)"
+       "v.is_first_person ? -29.63 : (-51.52)",
+       "v.is_first_person ? -3.22 : (-11.72)",
+       "v.is_first_person ? 33.05 : (-13.1)"
       ],
       "2.525": [
-       "v.is_first_person ? -25.21 : (-49.61)",
-       "v.is_first_person ? -2.79 : (-12.75)",
-       "v.is_first_person ? 27.06 : (-9.98)"
+       "v.is_first_person ? -25.7 : (-49.61)",
+       "v.is_first_person ? -3.47 : (-12.75)",
+       "v.is_first_person ? 28.69 : (-9.98)"
       ],
       "2.55": [
-       "v.is_first_person ? -21.4 : (-47.69)",
-       "v.is_first_person ? -2.9 : (-13.79)",
-       "v.is_first_person ? 22.98 : (-6.85)"
+       "v.is_first_person ? -21.76 : (-47.69)",
+       "v.is_first_person ? -3.53 : (-13.79)",
+       "v.is_first_person ? 24.31 : (-6.85)"
       ],
       "2.575": [
-       "v.is_first_person ? -17.61 : (-45.78)",
-       "v.is_first_person ? -2.84 : (-14.82)",
-       "v.is_first_person ? 18.92 : (-3.73)"
+       "v.is_first_person ? -17.84 : (-45.78)",
+       "v.is_first_person ? -3.38 : (-14.82)",
+       "v.is_first_person ? 19.97 : (-3.73)"
       ],
       "2.6": [
-       "v.is_first_person ? -13.86 : (-43.86)",
-       "v.is_first_person ? -2.59 : (-15.86)",
-       "v.is_first_person ? 14.91 : (-0.6)"
+       "v.is_first_person ? -14.0 : (-43.86)",
+       "v.is_first_person ? -3.05 : (-15.86)",
+       "v.is_first_person ? 15.7 : (-0.6)"
       ],
       "2.625": [
-       "v.is_first_person ? -10.2 : (-41.95)",
-       "v.is_first_person ? -2.17 : (-16.89)",
-       "v.is_first_person ? 10.99 : (2.52)"
+       "v.is_first_person ? -10.27 : (-41.95)",
+       "v.is_first_person ? -2.53 : (-16.89)",
+       "v.is_first_person ? 11.54 : (2.52)"
       ],
       "2.65": [
-       "v.is_first_person ? -6.66 : (-40.03)",
-       "v.is_first_person ? -1.59 : (-17.93)",
-       "v.is_first_person ? 7.18 : (5.65)"
+       "v.is_first_person ? -6.68 : (-40.03)",
+       "v.is_first_person ? -1.84 : (-17.93)",
+       "v.is_first_person ? 7.52 : (5.65)"
       ],
       "2.675": [
        "v.is_first_person ? -3.25 : (-38.12)",
-       "v.is_first_person ? -0.86 : (-18.96)",
-       "v.is_first_person ? 3.51 : (8.77)"
+       "v.is_first_person ? -0.99 : (-18.96)",
+       "v.is_first_person ? 3.67 : (8.77)"
       ],
       "2.7": [
        "v.is_first_person ? 0.0 : (-36.2)",
@@ -444709,24 +444709,24 @@
        "v.is_first_person ? -5.56 : (0.0)"
       ],
       "1.425": [
-       "v.is_first_person ? -18.02 : (0.0)",
-       "v.is_first_person ? -11.85 : (0.0)",
-       "v.is_first_person ? -5.83 : (0.0)"
+       "v.is_first_person ? -18.12 : (0.0)",
+       "v.is_first_person ? -11.86 : (0.0)",
+       "v.is_first_person ? -5.84 : (0.0)"
       ],
       "1.45": [
-       "v.is_first_person ? -15.31 : (0.0)",
-       "v.is_first_person ? -13.67 : (0.0)",
-       "v.is_first_person ? -6.25 : (0.0)"
+       "v.is_first_person ? -15.61 : (0.0)",
+       "v.is_first_person ? -13.73 : (0.0)",
+       "v.is_first_person ? -6.3 : (0.0)"
       ],
       "1.475": [
-       "v.is_first_person ? -11.59 : (0.0)",
-       "v.is_first_person ? -15.3 : (0.0)",
-       "v.is_first_person ? -6.7 : (0.0)"
+       "v.is_first_person ? -12.03 : (0.0)",
+       "v.is_first_person ? -15.38 : (0.0)",
+       "v.is_first_person ? -6.76 : (0.0)"
       ],
       "1.5": [
-       "v.is_first_person ? -8.08 : (0.0)",
-       "v.is_first_person ? -16.28 : (0.0)",
-       "v.is_first_person ? -7.0 : (0.0)"
+       "v.is_first_person ? -8.42 : (0.0)",
+       "v.is_first_person ? -16.34 : (0.0)",
+       "v.is_first_person ? -7.05 : (0.0)"
       ],
       "1.52": [
        "v.is_first_person ? -6.24 : (0.0)",
@@ -444734,249 +444734,249 @@
        "v.is_first_person ? -7.04 : (0.0)"
       ],
       "1.525": [
-       "v.is_first_person ? -5.8 : (0.0)",
-       "v.is_first_person ? -16.24 : (0.0)",
-       "v.is_first_person ? -6.83 : (0.0)"
+       "v.is_first_person ? -5.72 : (0.0)",
+       "v.is_first_person ? -16.23 : (0.0)",
+       "v.is_first_person ? -6.79 : (0.0)"
       ],
       "1.55": [
-       "v.is_first_person ? -3.65 : (0.0)",
-       "v.is_first_person ? -15.41 : (0.0)",
-       "v.is_first_person ? -5.57 : (0.0)"
+       "v.is_first_person ? -2.87 : (0.0)",
+       "v.is_first_person ? -15.27 : (0.0)",
+       "v.is_first_person ? -5.3 : (0.0)"
       ],
       "1.575": [
-       "v.is_first_person ? -1.71 : (0.0)",
-       "v.is_first_person ? -13.79 : (0.0)",
-       "v.is_first_person ? -4.07 : (0.0)"
+       "v.is_first_person ? 0.1 : (0.0)",
+       "v.is_first_person ? -13.41 : (0.0)",
+       "v.is_first_person ? -3.5 : (0.0)"
       ],
       "1.6": [
-       "v.is_first_person ? -0.15 : (0.0)",
-       "v.is_first_person ? -11.78 : (0.0)",
-       "v.is_first_person ? -2.48 : (0.0)"
+       "v.is_first_person ? 2.8 : (0.0)",
+       "v.is_first_person ? -11.09 : (0.0)",
+       "v.is_first_person ? -1.59 : (0.0)"
       ],
       "1.625": [
-       "v.is_first_person ? 0.82 : (0.0)",
-       "v.is_first_person ? -9.78 : (0.0)",
-       "v.is_first_person ? -0.95 : (0.0)"
+       "v.is_first_person ? 4.81 : (0.0)",
+       "v.is_first_person ? -8.76 : (0.0)",
+       "v.is_first_person ? 0.24 : (0.0)"
       ],
       "1.65": [
-       "v.is_first_person ? 1.05 : (0.0)",
-       "v.is_first_person ? -8.21 : (0.0)",
-       "v.is_first_person ? 0.37 : (0.0)"
+       "v.is_first_person ? 5.73 : (0.0)",
+       "v.is_first_person ? -6.86 : (0.0)",
+       "v.is_first_person ? 1.8 : (0.0)"
       ],
       "1.66": [
-       "v.is_first_person ? 0.88 : (0.0)",
-       "v.is_first_person ? -7.79 : (0.0)",
-       "v.is_first_person ? 0.81 : (0.0)"
+       "v.is_first_person ? 5.7 : (0.0)",
+       "v.is_first_person ? -6.33 : (0.0)",
+       "v.is_first_person ? 2.3 : (0.0)"
       ],
       "1.675": [
-       "v.is_first_person ? 1.43 : (0.0)",
-       "v.is_first_person ? -7.42 : (0.0)",
-       "v.is_first_person ? 0.93 : (0.0)"
+       "v.is_first_person ? 6.51 : (0.0)",
+       "v.is_first_person ? -5.92 : (0.0)",
+       "v.is_first_person ? 2.46 : (0.0)"
       ],
       "1.7": [
-       "v.is_first_person ? 2.01 : (0.0)",
-       "v.is_first_person ? -6.96 : (0.0)",
-       "v.is_first_person ? 1.05 : (0.0)"
+       "v.is_first_person ? 7.42 : (0.0)",
+       "v.is_first_person ? -5.42 : (0.0)",
+       "v.is_first_person ? 2.62 : (0.0)"
       ],
       "1.725": [
-       "v.is_first_person ? 2.24 : (0.0)",
-       "v.is_first_person ? -6.69 : (0.0)",
-       "v.is_first_person ? 1.1 : (0.0)"
+       "v.is_first_person ? 7.86 : (0.0)",
+       "v.is_first_person ? -5.13 : (0.0)",
+       "v.is_first_person ? 2.68 : (0.0)"
       ],
       "1.75": [
-       "v.is_first_person ? 2.2 : (0.0)",
-       "v.is_first_person ? -6.56 : (0.0)",
-       "v.is_first_person ? 1.08 : (0.0)"
+       "v.is_first_person ? 7.94 : (0.0)",
+       "v.is_first_person ? -5.0 : (0.0)",
+       "v.is_first_person ? 2.67 : (0.0)"
       ],
       "1.775": [
-       "v.is_first_person ? 1.97 : (0.0)",
-       "v.is_first_person ? -6.54 : (0.0)",
-       "v.is_first_person ? 1.03 : (0.0)"
+       "v.is_first_person ? 7.76 : (0.0)",
+       "v.is_first_person ? -5.0 : (0.0)",
+       "v.is_first_person ? 2.6 : (0.0)"
       ],
       "1.8": [
-       "v.is_first_person ? 1.62 : (0.0)",
-       "v.is_first_person ? -6.61 : (0.0)",
-       "v.is_first_person ? 0.95 : (0.0)"
+       "v.is_first_person ? 7.4 : (0.0)",
+       "v.is_first_person ? -5.09 : (0.0)",
+       "v.is_first_person ? 2.51 : (0.0)"
       ],
       "1.825": [
-       "v.is_first_person ? 1.22 : (0.0)",
-       "v.is_first_person ? -6.72 : (0.0)",
-       "v.is_first_person ? 0.87 : (0.0)"
+       "v.is_first_person ? 6.96 : (0.0)",
+       "v.is_first_person ? -5.23 : (0.0)",
+       "v.is_first_person ? 2.4 : (0.0)"
       ],
       "1.85": [
-       "v.is_first_person ? 0.85 : (0.0)",
-       "v.is_first_person ? -6.86 : (0.0)",
-       "v.is_first_person ? 0.8 : (0.0)"
+       "v.is_first_person ? 6.54 : (0.0)",
+       "v.is_first_person ? -5.38 : (0.0)",
+       "v.is_first_person ? 2.32 : (0.0)"
       ],
       "1.875": [
-       "v.is_first_person ? 0.59 : (0.0)",
-       "v.is_first_person ? -6.97 : (0.0)",
-       "v.is_first_person ? 0.77 : (0.0)"
+       "v.is_first_person ? 6.24 : (0.0)",
+       "v.is_first_person ? -5.52 : (0.0)",
+       "v.is_first_person ? 2.27 : (0.0)"
       ],
       "1.9": [
-       "v.is_first_person ? 0.51 : (0.0)",
-       "v.is_first_person ? -7.04 : (0.0)",
-       "v.is_first_person ? 0.8 : (0.0)"
+       "v.is_first_person ? 6.16 : (0.0)",
+       "v.is_first_person ? -5.58 : (0.0)",
+       "v.is_first_person ? 2.29 : (0.0)"
       ],
       "1.925": [
-       "v.is_first_person ? 0.41 : (0.0)",
-       "v.is_first_person ? -7.01 : (0.0)",
-       "v.is_first_person ? 0.69 : (0.0)"
+       "v.is_first_person ? 6.09 : (0.0)",
+       "v.is_first_person ? -5.54 : (0.0)",
+       "v.is_first_person ? 2.19 : (0.0)"
       ],
       "1.95": [
-       "v.is_first_person ? 0.34 : (0.0)",
-       "v.is_first_person ? -7.02 : (0.0)",
-       "v.is_first_person ? 0.56 : (0.0)"
+       "v.is_first_person ? 6.05 : (0.0)",
+       "v.is_first_person ? -5.52 : (0.0)",
+       "v.is_first_person ? 2.07 : (0.0)"
       ],
       "1.975": [
-       "v.is_first_person ? 0.28 : (0.0)",
-       "v.is_first_person ? -7.05 : (0.0)",
-       "v.is_first_person ? 0.42 : (0.0)"
+       "v.is_first_person ? 6.03 : (0.0)",
+       "v.is_first_person ? -5.52 : (0.0)",
+       "v.is_first_person ? 1.93 : (0.0)"
       ],
       "1.98": [
-       "v.is_first_person ? 0.27 : (0.0)",
-       "v.is_first_person ? -7.06 : (0.0)",
-       "v.is_first_person ? 0.39 : (0.0)"
+       "v.is_first_person ? 6.03 : (0.0)",
+       "v.is_first_person ? -5.52 : (0.0)",
+       "v.is_first_person ? 1.9 : (0.0)"
       ],
       "2.0": [
-       "v.is_first_person ? 0.24 : (0.0)",
-       "v.is_first_person ? -7.11 : (0.0)",
-       "v.is_first_person ? 0.27 : (0.0)"
+       "v.is_first_person ? 6.02 : (0.0)",
+       "v.is_first_person ? -5.54 : (0.0)",
+       "v.is_first_person ? 1.79 : (0.0)"
       ],
       "2.025": [
-       "v.is_first_person ? 0.21 : (0.0)",
-       "v.is_first_person ? -7.18 : (0.0)",
-       "v.is_first_person ? 0.13 : (0.0)"
+       "v.is_first_person ? 6.01 : (0.0)",
+       "v.is_first_person ? -5.58 : (0.0)",
+       "v.is_first_person ? 1.66 : (0.0)"
       ],
       "2.05": [
-       "v.is_first_person ? 0.18 : (0.0)",
-       "v.is_first_person ? -7.26 : (0.0)",
-       "v.is_first_person ? 0.01 : (0.0)"
+       "v.is_first_person ? 6.0 : (0.0)",
+       "v.is_first_person ? -5.62 : (0.0)",
+       "v.is_first_person ? 1.55 : (0.0)"
       ],
       "2.075": [
-       "v.is_first_person ? 0.16 : (0.0)",
-       "v.is_first_person ? -7.34 : (0.0)",
-       "v.is_first_person ? -0.08 : (0.0)"
+       "v.is_first_person ? 5.96 : (0.0)",
+       "v.is_first_person ? -5.67 : (0.0)",
+       "v.is_first_person ? 1.47 : (0.0)"
       ],
       "2.1": [
-       "v.is_first_person ? 0.13 : (0.0)",
-       "v.is_first_person ? -7.41 : (0.0)",
-       "v.is_first_person ? -0.13 : (0.0)"
+       "v.is_first_person ? 5.9 : (0.0)",
+       "v.is_first_person ? -5.72 : (0.0)",
+       "v.is_first_person ? 1.42 : (0.0)"
       ],
       "2.125": [
-       "v.is_first_person ? 0.1 : (0.0)",
-       "v.is_first_person ? -7.48 : (0.0)",
-       "v.is_first_person ? -0.13 : (0.0)"
+       "v.is_first_person ? 5.79 : (0.0)",
+       "v.is_first_person ? -5.77 : (0.0)",
+       "v.is_first_person ? 1.42 : (0.0)"
       ],
       "2.15": [
-       "v.is_first_person ? 0.06 : (0.0)",
-       "v.is_first_person ? -7.52 : (0.0)",
-       "v.is_first_person ? -0.06 : (0.0)"
+       "v.is_first_person ? 5.65 : (0.0)",
+       "v.is_first_person ? -5.8 : (0.0)",
+       "v.is_first_person ? 1.47 : (0.0)"
       ],
       "2.175": [
-       "v.is_first_person ? 0.0 : (0.0)",
-       "v.is_first_person ? -7.54 : (0.0)",
-       "v.is_first_person ? 0.08 : (0.0)"
+       "v.is_first_person ? 5.44 : (0.0)",
+       "v.is_first_person ? -5.83 : (0.0)",
+       "v.is_first_person ? 1.6 : (0.0)"
       ],
       "2.2": [
-       "v.is_first_person ? -0.07 : (0.0)",
-       "v.is_first_person ? -7.52 : (0.0)",
-       "v.is_first_person ? 0.3 : (0.0)"
+       "v.is_first_person ? 5.17 : (0.0)",
+       "v.is_first_person ? -5.84 : (0.0)",
+       "v.is_first_person ? 1.8 : (0.0)"
       ],
       "2.225": [
-       "v.is_first_person ? 0.16 : (0.0)",
-       "v.is_first_person ? -7.38 : (0.0)",
-       "v.is_first_person ? 0.11 : (0.0)"
+       "v.is_first_person ? 5.21 : (0.0)",
+       "v.is_first_person ? -5.79 : (0.0)",
+       "v.is_first_person ? 1.57 : (0.0)"
       ],
       "2.25": [
-       "v.is_first_person ? 0.36 : (0.0)",
-       "v.is_first_person ? -7.2 : (0.0)",
-       "v.is_first_person ? -0.02 : (0.0)"
+       "v.is_first_person ? 5.19 : (0.0)",
+       "v.is_first_person ? -5.72 : (0.0)",
+       "v.is_first_person ? 1.4 : (0.0)"
       ],
       "2.275": [
-       "v.is_first_person ? 0.53 : (0.0)",
-       "v.is_first_person ? -6.99 : (0.0)",
-       "v.is_first_person ? -0.09 : (0.0)"
+       "v.is_first_person ? 5.1 : (0.0)",
+       "v.is_first_person ? -5.62 : (0.0)",
+       "v.is_first_person ? 1.28 : (0.0)"
       ],
       "2.3": [
-       "v.is_first_person ? 0.68 : (0.0)",
-       "v.is_first_person ? -6.74 : (0.0)",
-       "v.is_first_person ? -0.1 : (0.0)"
+       "v.is_first_person ? 4.94 : (0.0)",
+       "v.is_first_person ? -5.49 : (0.0)",
+       "v.is_first_person ? 1.2 : (0.0)"
       ],
       "2.325": [
-       "v.is_first_person ? 0.81 : (0.0)",
-       "v.is_first_person ? -6.46 : (0.0)",
-       "v.is_first_person ? -0.07 : (0.0)"
+       "v.is_first_person ? 4.74 : (0.0)",
+       "v.is_first_person ? -5.33 : (0.0)",
+       "v.is_first_person ? 1.16 : (0.0)"
       ],
       "2.35": [
-       "v.is_first_person ? 0.91 : (0.0)",
-       "v.is_first_person ? -6.15 : (0.0)",
-       "v.is_first_person ? -0.0 : (0.0)"
+       "v.is_first_person ? 4.49 : (0.0)",
+       "v.is_first_person ? -5.14 : (0.0)",
+       "v.is_first_person ? 1.14 : (0.0)"
       ],
       "2.375": [
-       "v.is_first_person ? 0.99 : (0.0)",
-       "v.is_first_person ? -5.81 : (0.0)",
-       "v.is_first_person ? 0.09 : (0.0)"
+       "v.is_first_person ? 4.2 : (0.0)",
+       "v.is_first_person ? -4.93 : (0.0)",
+       "v.is_first_person ? 1.15 : (0.0)"
       ],
       "2.4": [
-       "v.is_first_person ? 1.04 : (0.0)",
-       "v.is_first_person ? -5.45 : (0.0)",
-       "v.is_first_person ? 0.2 : (0.0)"
+       "v.is_first_person ? 3.87 : (0.0)",
+       "v.is_first_person ? -4.68 : (0.0)",
+       "v.is_first_person ? 1.17 : (0.0)"
       ],
       "2.425": [
-       "v.is_first_person ? 1.07 : (0.0)",
-       "v.is_first_person ? -5.06 : (0.0)",
-       "v.is_first_person ? 0.32 : (0.0)"
+       "v.is_first_person ? 3.52 : (0.0)",
+       "v.is_first_person ? -4.41 : (0.0)",
+       "v.is_first_person ? 1.2 : (0.0)"
       ],
       "2.45": [
-       "v.is_first_person ? 1.07 : (0.0)",
-       "v.is_first_person ? -4.65 : (0.0)",
-       "v.is_first_person ? 0.45 : (0.0)"
+       "v.is_first_person ? 3.15 : (0.0)",
+       "v.is_first_person ? -4.11 : (0.0)",
+       "v.is_first_person ? 1.23 : (0.0)"
       ],
       "2.475": [
-       "v.is_first_person ? 1.05 : (0.0)",
-       "v.is_first_person ? -4.22 : (0.0)",
-       "v.is_first_person ? 0.57 : (0.0)"
+       "v.is_first_person ? 2.77 : (0.0)",
+       "v.is_first_person ? -3.78 : (0.0)",
+       "v.is_first_person ? 1.26 : (0.0)"
       ],
       "2.5": [
-       "v.is_first_person ? 1.01 : (0.0)",
-       "v.is_first_person ? -3.78 : (0.0)",
-       "v.is_first_person ? 0.68 : (0.0)"
+       "v.is_first_person ? 2.38 : (0.0)",
+       "v.is_first_person ? -3.44 : (0.0)",
+       "v.is_first_person ? 1.27 : (0.0)"
       ],
       "2.525": [
-       "v.is_first_person ? 0.94 : (0.0)",
-       "v.is_first_person ? -3.32 : (0.0)",
-       "v.is_first_person ? 0.76 : (0.0)"
+       "v.is_first_person ? 1.99 : (0.0)",
+       "v.is_first_person ? -3.07 : (0.0)",
+       "v.is_first_person ? 1.26 : (0.0)"
       ],
       "2.55": [
-       "v.is_first_person ? 0.86 : (0.0)",
-       "v.is_first_person ? -2.85 : (0.0)",
-       "v.is_first_person ? 0.82 : (0.0)"
+       "v.is_first_person ? 1.61 : (0.0)",
+       "v.is_first_person ? -2.67 : (0.0)",
+       "v.is_first_person ? 1.22 : (0.0)"
       ],
       "2.575": [
-       "v.is_first_person ? 0.75 : (0.0)",
-       "v.is_first_person ? -2.38 : (0.0)",
-       "v.is_first_person ? 0.83 : (0.0)"
+       "v.is_first_person ? 1.25 : (0.0)",
+       "v.is_first_person ? -2.26 : (0.0)",
+       "v.is_first_person ? 1.15 : (0.0)"
       ],
       "2.6": [
-       "v.is_first_person ? 0.63 : (0.0)",
-       "v.is_first_person ? -1.9 : (0.0)",
-       "v.is_first_person ? 0.8 : (0.0)"
+       "v.is_first_person ? 0.91 : (0.0)",
+       "v.is_first_person ? -1.84 : (0.0)",
+       "v.is_first_person ? 1.03 : (0.0)"
       ],
       "2.625": [
-       "v.is_first_person ? 0.49 : (0.0)",
-       "v.is_first_person ? -1.42 : (0.0)",
-       "v.is_first_person ? 0.71 : (0.0)"
+       "v.is_first_person ? 0.61 : (0.0)",
+       "v.is_first_person ? -1.4 : (0.0)",
+       "v.is_first_person ? 0.87 : (0.0)"
       ],
       "2.65": [
-       "v.is_first_person ? 0.34 : (0.0)",
+       "v.is_first_person ? 0.35 : (0.0)",
        "v.is_first_person ? -0.94 : (0.0)",
-       "v.is_first_person ? 0.55 : (0.0)"
+       "v.is_first_person ? 0.65 : (0.0)"
       ],
       "2.675": [
-       "v.is_first_person ? 0.17 : (0.0)",
-       "v.is_first_person ? -0.46 : (0.0)",
-       "v.is_first_person ? 0.32 : (0.0)"
+       "v.is_first_person ? 0.15 : (0.0)",
+       "v.is_first_person ? -0.47 : (0.0)",
+       "v.is_first_person ? 0.36 : (0.0)"
       ],
       "2.7": [
        "v.is_first_person ? 0.0 : (0.0)",
@@ -446255,354 +446255,354 @@
        "v.is_first_person ? 0.0 : (11.9)"
       ],
       "0.025": [
-       "v.is_first_person ? -4.28 : (-37.44)",
-       "v.is_first_person ? -1.14 : (-19.09)",
-       "v.is_first_person ? 4.26 : (11.8)"
+       "v.is_first_person ? -4.28 : (-37.95)",
+       "v.is_first_person ? -1.14 : (-19.05)",
+       "v.is_first_person ? 4.26 : (11.21)"
       ],
       "0.05": [
-       "v.is_first_person ? -8.82 : (-39.04)",
-       "v.is_first_person ? -2.05 : (-17.92)",
-       "v.is_first_person ? 8.77 : (11.71)"
+       "v.is_first_person ? -8.82 : (-40.22)",
+       "v.is_first_person ? -2.05 : (-17.82)",
+       "v.is_first_person ? 8.77 : (10.31)"
       ],
       "0.075": [
-       "v.is_first_person ? -13.57 : (-40.95)",
-       "v.is_first_person ? -2.72 : (-16.52)",
-       "v.is_first_person ? 13.5 : (11.62)"
+       "v.is_first_person ? -13.57 : (-42.93)",
+       "v.is_first_person ? -2.72 : (-16.35)",
+       "v.is_first_person ? 13.5 : (9.23)"
       ],
       "0.1": [
-       "v.is_first_person ? -18.49 : (-43.1)",
-       "v.is_first_person ? -3.12 : (-14.95)",
-       "v.is_first_person ? 18.39 : (11.53)"
+       "v.is_first_person ? -18.49 : (-45.98)",
+       "v.is_first_person ? -3.12 : (-14.68)",
+       "v.is_first_person ? 18.39 : (8.02)"
       ],
       "0.125": [
-       "v.is_first_person ? -23.5 : (-45.44)",
-       "v.is_first_person ? -3.23 : (-13.23)",
-       "v.is_first_person ? 23.37 : (11.43)"
+       "v.is_first_person ? -23.5 : (-49.31)",
+       "v.is_first_person ? -3.23 : (-12.87)",
+       "v.is_first_person ? 23.37 : (6.7)"
       ],
       "0.15": [
-       "v.is_first_person ? -28.54 : (-47.92)",
-       "v.is_first_person ? -3.05 : (-11.41)",
-       "v.is_first_person ? 28.38 : (11.31)"
+       "v.is_first_person ? -28.54 : (-52.83)",
+       "v.is_first_person ? -3.05 : (-10.96)",
+       "v.is_first_person ? 28.38 : (5.31)"
       ],
       "0.175": [
-       "v.is_first_person ? -33.52 : (-50.47)",
-       "v.is_first_person ? -2.58 : (-9.55)",
-       "v.is_first_person ? 33.34 : (11.17)"
+       "v.is_first_person ? -33.52 : (-56.45)",
+       "v.is_first_person ? -2.58 : (-9.0)",
+       "v.is_first_person ? 33.34 : (3.88)"
       ],
       "0.2": [
-       "v.is_first_person ? -38.38 : (-53.04)",
-       "v.is_first_person ? -1.83 : (-7.66)",
-       "v.is_first_person ? 38.17 : (11.0)"
+       "v.is_first_person ? -38.38 : (-60.08)",
+       "v.is_first_person ? -1.83 : (-7.02)",
+       "v.is_first_person ? 38.17 : (2.43)"
       ],
       "0.225": [
-       "v.is_first_person ? -43.05 : (-55.58)",
-       "v.is_first_person ? -0.8 : (-5.81)",
-       "v.is_first_person ? 42.81 : (10.79)"
+       "v.is_first_person ? -43.05 : (-63.66)",
+       "v.is_first_person ? -0.8 : (-5.08)",
+       "v.is_first_person ? 42.81 : (1.02)"
       ],
       "0.25": [
-       "v.is_first_person ? -47.48 : (-58.02)",
-       "v.is_first_person ? 0.47 : (-4.03)",
-       "v.is_first_person ? 47.22 : (10.55)"
+       "v.is_first_person ? -47.48 : (-67.08)",
+       "v.is_first_person ? 0.47 : (-3.23)",
+       "v.is_first_person ? 47.22 : (-0.34)"
       ],
       "0.275": [
-       "v.is_first_person ? -51.66 : (-60.31)",
-       "v.is_first_person ? 1.97 : (-2.36)",
-       "v.is_first_person ? 51.37 : (10.25)"
+       "v.is_first_person ? -51.66 : (-70.28)",
+       "v.is_first_person ? 1.97 : (-1.5)",
+       "v.is_first_person ? 51.37 : (-1.61)"
       ],
       "0.3": [
-       "v.is_first_person ? -55.55 : (-62.39)",
-       "v.is_first_person ? 3.67 : (-0.85)",
-       "v.is_first_person ? 55.23 : (9.9)"
+       "v.is_first_person ? -55.55 : (-73.16)",
+       "v.is_first_person ? 3.67 : (0.06)",
+       "v.is_first_person ? 55.23 : (-2.76)"
       ],
       "0.325": [
-       "v.is_first_person ? -59.15 : (-64.21)",
-       "v.is_first_person ? 5.53 : (0.47)",
-       "v.is_first_person ? 58.81 : (9.49)"
+       "v.is_first_person ? -59.15 : (-75.65)",
+       "v.is_first_person ? 5.53 : (1.39)",
+       "v.is_first_person ? 58.81 : (-3.74)"
       ],
       "0.35": [
-       "v.is_first_person ? -62.48 : (-65.7)",
-       "v.is_first_person ? 7.54 : (1.55)",
-       "v.is_first_person ? 62.1 : (9.01)"
+       "v.is_first_person ? -62.48 : (-77.65)",
+       "v.is_first_person ? 7.54 : (2.46)",
+       "v.is_first_person ? 62.1 : (-4.54)"
       ],
       "0.36": [
-       "v.is_first_person ? -63.73 : (-66.2)",
-       "v.is_first_person ? 8.37 : (1.9)",
-       "v.is_first_person ? 63.35 : (8.8)"
+       "v.is_first_person ? -63.73 : (-78.3)",
+       "v.is_first_person ? 8.37 : (2.8)",
+       "v.is_first_person ? 63.35 : (-4.8)"
       ],
       "0.375": [
-       "v.is_first_person ? -65.54 : (-67.38)",
-       "v.is_first_person ? 9.66 : (2.68)",
-       "v.is_first_person ? 65.13 : (8.11)"
+       "v.is_first_person ? -65.54 : (-79.8)",
+       "v.is_first_person ? 9.66 : (3.53)",
+       "v.is_first_person ? 65.13 : (-5.4)"
       ],
       "0.4": [
-       "v.is_first_person ? -68.34 : (-69.04)",
-       "v.is_first_person ? 11.87 : (3.55)",
-       "v.is_first_person ? 67.91 : (6.57)"
+       "v.is_first_person ? -68.34 : (-81.75)",
+       "v.is_first_person ? 11.87 : (4.22)",
+       "v.is_first_person ? 67.91 : (-6.16)"
       ],
       "0.425": [
-       "v.is_first_person ? -68.53 : (-70.29)",
-       "v.is_first_person ? 11.86 : (3.98)",
-       "v.is_first_person ? 67.74 : (4.7)"
+       "v.is_first_person ? -68.53 : (-83.03)",
+       "v.is_first_person ? 11.86 : (4.4)",
+       "v.is_first_person ? 67.74 : (-6.65)"
       ],
       "0.45": [
-       "v.is_first_person ? -68.72 : (-71.13)",
-       "v.is_first_person ? 11.85 : (4.08)",
-       "v.is_first_person ? 67.56 : (2.67)"
+       "v.is_first_person ? -68.72 : (-83.67)",
+       "v.is_first_person ? 11.85 : (4.21)",
+       "v.is_first_person ? 67.56 : (-6.9)"
       ],
       "0.475": [
-       "v.is_first_person ? -68.91 : (-71.54)",
-       "v.is_first_person ? 11.84 : (3.99)",
-       "v.is_first_person ? 67.39 : (0.65)"
+       "v.is_first_person ? -68.91 : (-83.7)",
+       "v.is_first_person ? 11.84 : (3.81)",
+       "v.is_first_person ? 67.39 : (-6.9)"
       ],
       "0.5": [
-       "v.is_first_person ? -69.1 : (-71.51)",
-       "v.is_first_person ? 11.82 : (3.82)",
-       "v.is_first_person ? 67.22 : (-1.18)"
+       "v.is_first_person ? -69.1 : (-83.13)",
+       "v.is_first_person ? 11.82 : (3.33)",
+       "v.is_first_person ? 67.22 : (-6.69)"
       ],
       "0.525": [
-       "v.is_first_person ? -69.3 : (-71.04)",
-       "v.is_first_person ? 11.81 : (3.68)",
-       "v.is_first_person ? 67.04 : (-2.66)"
+       "v.is_first_person ? -69.3 : (-82.0)",
+       "v.is_first_person ? 11.81 : (2.94)",
+       "v.is_first_person ? 67.04 : (-6.28)"
       ],
       "0.55": [
-       "v.is_first_person ? -69.49 : (-70.1)",
-       "v.is_first_person ? 11.8 : (3.72)",
-       "v.is_first_person ? 66.87 : (-3.61)"
+       "v.is_first_person ? -69.49 : (-80.32)",
+       "v.is_first_person ? 11.8 : (2.77)",
+       "v.is_first_person ? 66.87 : (-5.68)"
       ],
       "0.56": [
-       "v.is_first_person ? -69.56 : (-69.6)",
-       "v.is_first_person ? 11.79 : (3.8)",
-       "v.is_first_person ? 66.8 : (-3.8)"
+       "v.is_first_person ? -69.56 : (-79.5)",
+       "v.is_first_person ? 11.79 : (2.8)",
+       "v.is_first_person ? 66.8 : (-5.4)"
       ],
       "0.575": [
-       "v.is_first_person ? -69.68 : (-68.02)",
-       "v.is_first_person ? 11.78 : (4.06)",
-       "v.is_first_person ? 66.7 : (-3.85)"
+       "v.is_first_person ? -69.68 : (-77.09)",
+       "v.is_first_person ? 11.78 : (2.98)",
+       "v.is_first_person ? 66.7 : (-4.57)"
       ],
       "0.6": [
-       "v.is_first_person ? -69.49 : (-63.86)",
-       "v.is_first_person ? 11.79 : (4.57)",
-       "v.is_first_person ? 66.2 : (-3.07)"
+       "v.is_first_person ? -69.49 : (-71.05)",
+       "v.is_first_person ? 11.79 : (3.42)",
+       "v.is_first_person ? 66.2 : (-2.47)"
       ],
       "0.625": [
-       "v.is_first_person ? -69.2 : (-58.57)",
-       "v.is_first_person ? 11.81 : (5.12)",
-       "v.is_first_person ? 65.63 : (-1.56)"
+       "v.is_first_person ? -69.2 : (-63.51)",
+       "v.is_first_person ? 11.81 : (3.97)",
+       "v.is_first_person ? 65.63 : (0.14)"
       ],
       "0.65": [
-       "v.is_first_person ? -68.91 : (-53.01)",
-       "v.is_first_person ? 11.83 : (5.64)",
-       "v.is_first_person ? 65.06 : (0.31)"
+       "v.is_first_person ? -68.91 : (-55.68)",
+       "v.is_first_person ? 11.83 : (4.53)",
+       "v.is_first_person ? 65.06 : (2.88)"
       ],
       "0.675": [
-       "v.is_first_person ? -68.63 : (-48.03)",
-       "v.is_first_person ? 11.85 : (6.06)",
-       "v.is_first_person ? 64.48 : (2.12)"
+       "v.is_first_person ? -68.63 : (-48.74)",
+       "v.is_first_person ? 11.85 : (5.01)",
+       "v.is_first_person ? 64.48 : (5.33)"
       ],
       "0.7": [
-       "v.is_first_person ? -68.34 : (-44.5)",
-       "v.is_first_person ? 11.87 : (6.3)",
-       "v.is_first_person ? 63.91 : (3.5)"
+       "v.is_first_person ? -68.34 : (-43.9)",
+       "v.is_first_person ? 11.87 : (5.3)",
+       "v.is_first_person ? 63.91 : (7.1)"
       ],
       "0.725": [
-       "v.is_first_person ? -68.34 : (-42.48)",
-       "v.is_first_person ? 11.87 : (6.35)",
-       "v.is_first_person ? 64.05 : (4.41)"
+       "v.is_first_person ? -68.34 : (-41.26)",
+       "v.is_first_person ? 11.87 : (5.38)",
+       "v.is_first_person ? 64.05 : (8.09)"
       ],
       "0.75": [
-       "v.is_first_person ? -68.34 : (-40.88)",
-       "v.is_first_person ? 11.87 : (6.29)",
-       "v.is_first_person ? 64.19 : (5.32)"
+       "v.is_first_person ? -68.34 : (-39.33)",
+       "v.is_first_person ? 11.87 : (5.36)",
+       "v.is_first_person ? 64.19 : (8.83)"
       ],
       "0.775": [
-       "v.is_first_person ? -68.34 : (-39.8)",
-       "v.is_first_person ? 11.87 : (6.14)",
-       "v.is_first_person ? 64.33 : (6.16)"
+       "v.is_first_person ? -68.34 : (-38.2)",
+       "v.is_first_person ? 11.87 : (5.25)",
+       "v.is_first_person ? 64.33 : (9.3)"
       ],
       "0.8": [
-       "v.is_first_person ? -68.34 : (-39.35)",
-       "v.is_first_person ? 11.87 : (5.93)",
-       "v.is_first_person ? 64.46 : (6.87)"
+       "v.is_first_person ? -68.34 : (-37.95)",
+       "v.is_first_person ? 11.87 : (5.1)",
+       "v.is_first_person ? 64.46 : (9.52)"
       ],
       "0.825": [
-       "v.is_first_person ? -68.34 : (-39.62)",
-       "v.is_first_person ? 11.87 : (5.68)",
-       "v.is_first_person ? 64.6 : (7.39)"
+       "v.is_first_person ? -68.34 : (-38.65)",
+       "v.is_first_person ? 11.87 : (4.92)",
+       "v.is_first_person ? 64.6 : (9.48)"
       ],
       "0.85": [
-       "v.is_first_person ? -68.34 : (-40.71)",
-       "v.is_first_person ? 11.87 : (5.41)",
-       "v.is_first_person ? 64.74 : (7.67)"
+       "v.is_first_person ? -68.34 : (-40.39)",
+       "v.is_first_person ? 11.87 : (4.76)",
+       "v.is_first_person ? 64.74 : (9.19)"
       ],
       "0.86": [
        "v.is_first_person ? -68.34 : (-41.4)",
-       "v.is_first_person ? 11.87 : (5.3)",
-       "v.is_first_person ? 64.8 : (7.7)"
+       "v.is_first_person ? 11.87 : (4.7)",
+       "v.is_first_person ? 64.8 : (9.0)"
       ],
       "0.875": [
-       "v.is_first_person ? -68.34 : (-42.02)",
-       "v.is_first_person ? 11.87 : (5.22)",
-       "v.is_first_person ? 64.88 : (7.69)"
+       "v.is_first_person ? -68.34 : (-42.28)",
+       "v.is_first_person ? 11.87 : (4.66)",
+       "v.is_first_person ? 64.88 : (8.83)"
       ],
       "0.9": [
-       "v.is_first_person ? -68.34 : (-43.39)",
-       "v.is_first_person ? 11.87 : (5.06)",
-       "v.is_first_person ? 65.16 : (7.62)"
+       "v.is_first_person ? -68.34 : (-44.2)",
+       "v.is_first_person ? 11.87 : (4.59)",
+       "v.is_first_person ? 65.16 : (8.46)"
       ],
       "0.925": [
-       "v.is_first_person ? -68.34 : (-45.12)",
-       "v.is_first_person ? 11.87 : (4.88)",
-       "v.is_first_person ? 65.47 : (7.5)"
+       "v.is_first_person ? -68.34 : (-46.6)",
+       "v.is_first_person ? 11.87 : (4.52)",
+       "v.is_first_person ? 65.47 : (7.99)"
       ],
       "0.95": [
-       "v.is_first_person ? -68.34 : (-47.14)",
-       "v.is_first_person ? 11.87 : (4.69)",
-       "v.is_first_person ? 65.78 : (7.32)"
+       "v.is_first_person ? -68.34 : (-49.39)",
+       "v.is_first_person ? 11.87 : (4.44)",
+       "v.is_first_person ? 65.78 : (7.43)"
       ],
       "0.975": [
-       "v.is_first_person ? -68.34 : (-49.39)",
-       "v.is_first_person ? 11.87 : (4.48)",
-       "v.is_first_person ? 66.1 : (7.09)"
+       "v.is_first_person ? -68.34 : (-52.48)",
+       "v.is_first_person ? 11.87 : (4.35)",
+       "v.is_first_person ? 66.1 : (6.8)"
       ],
       "1.0": [
-       "v.is_first_person ? -68.34 : (-51.8)",
-       "v.is_first_person ? 11.87 : (4.26)",
-       "v.is_first_person ? 66.41 : (6.82)"
+       "v.is_first_person ? -68.34 : (-55.78)",
+       "v.is_first_person ? 11.87 : (4.27)",
+       "v.is_first_person ? 66.41 : (6.12)"
       ],
       "1.025": [
-       "v.is_first_person ? -68.34 : (-54.31)",
-       "v.is_first_person ? 11.87 : (4.04)",
-       "v.is_first_person ? 66.72 : (6.5)"
+       "v.is_first_person ? -68.34 : (-59.2)",
+       "v.is_first_person ? 11.87 : (4.18)",
+       "v.is_first_person ? 66.72 : (5.39)"
       ],
       "1.05": [
-       "v.is_first_person ? -68.34 : (-56.85)",
-       "v.is_first_person ? 11.87 : (3.83)",
-       "v.is_first_person ? 67.03 : (6.16)"
+       "v.is_first_person ? -68.34 : (-62.66)",
+       "v.is_first_person ? 11.87 : (4.09)",
+       "v.is_first_person ? 67.03 : (4.64)"
       ],
       "1.075": [
-       "v.is_first_person ? -68.34 : (-59.35)",
-       "v.is_first_person ? 11.87 : (3.62)",
-       "v.is_first_person ? 67.35 : (5.78)"
+       "v.is_first_person ? -68.34 : (-66.05)",
+       "v.is_first_person ? 11.87 : (4.0)",
+       "v.is_first_person ? 67.35 : (3.89)"
       ],
       "1.1": [
-       "v.is_first_person ? -68.34 : (-61.75)",
-       "v.is_first_person ? 11.87 : (3.43)",
-       "v.is_first_person ? 67.66 : (5.37)"
+       "v.is_first_person ? -68.34 : (-69.3)",
+       "v.is_first_person ? 11.87 : (3.92)",
+       "v.is_first_person ? 67.66 : (3.13)"
       ],
       "1.125": [
-       "v.is_first_person ? -68.34 : (-63.98)",
-       "v.is_first_person ? 11.87 : (3.25)",
-       "v.is_first_person ? 67.97 : (4.95)"
+       "v.is_first_person ? -68.34 : (-72.3)",
+       "v.is_first_person ? 11.87 : (3.83)",
+       "v.is_first_person ? 67.97 : (2.4)"
       ],
       "1.15": [
-       "v.is_first_person ? -68.34 : (-65.97)",
-       "v.is_first_person ? 11.87 : (3.11)",
-       "v.is_first_person ? 68.28 : (4.51)"
+       "v.is_first_person ? -68.34 : (-74.98)",
+       "v.is_first_person ? 11.87 : (3.75)",
+       "v.is_first_person ? 68.28 : (1.71)"
       ],
       "1.175": [
-       "v.is_first_person ? -68.34 : (-67.67)",
-       "v.is_first_person ? 11.87 : (2.99)",
-       "v.is_first_person ? 68.6 : (4.06)"
+       "v.is_first_person ? -68.34 : (-77.25)",
+       "v.is_first_person ? 11.87 : (3.67)",
+       "v.is_first_person ? 68.6 : (1.07)"
       ],
       "1.2": [
-       "v.is_first_person ? -68.34 : (-69.0)",
-       "v.is_first_person ? 11.87 : (2.9)",
-       "v.is_first_person ? 68.91 : (3.6)"
+       "v.is_first_person ? -68.34 : (-79.0)",
+       "v.is_first_person ? 11.87 : (3.6)",
+       "v.is_first_person ? 68.91 : (0.5)"
       ],
       "1.225": [
-       "v.is_first_person ? -68.53 : (-71.13)",
-       "v.is_first_person ? 11.86 : (2.8)",
-       "v.is_first_person ? 68.87 : (2.35)"
+       "v.is_first_person ? -68.53 : (-81.71)",
+       "v.is_first_person ? 11.86 : (3.41)",
+       "v.is_first_person ? 68.87 : (-0.73)"
       ],
       "1.25": [
-       "v.is_first_person ? -68.72 : (-72.72)",
-       "v.is_first_person ? 11.85 : (2.79)",
-       "v.is_first_person ? 68.84 : (0.73)"
+       "v.is_first_person ? -68.72 : (-83.58)",
+       "v.is_first_person ? 11.85 : (3.18)",
+       "v.is_first_person ? 68.84 : (-2.06)"
       ],
       "1.275": [
-       "v.is_first_person ? -68.91 : (-73.71)",
-       "v.is_first_person ? 11.84 : (2.85)",
-       "v.is_first_person ? 68.81 : (-1.03)"
+       "v.is_first_person ? -68.91 : (-84.6)",
+       "v.is_first_person ? 11.84 : (2.95)",
+       "v.is_first_person ? 68.81 : (-3.35)"
       ],
       "1.3": [
-       "v.is_first_person ? -69.1 : (-74.06)",
-       "v.is_first_person ? 11.82 : (2.98)",
-       "v.is_first_person ? 68.77 : (-2.68)"
+       "v.is_first_person ? -69.1 : (-84.74)",
+       "v.is_first_person ? 11.82 : (2.77)",
+       "v.is_first_person ? 68.77 : (-4.46)"
       ],
       "1.325": [
-       "v.is_first_person ? -69.3 : (-73.72)",
-       "v.is_first_person ? 11.81 : (3.17)",
-       "v.is_first_person ? 68.74 : (-4.0)"
+       "v.is_first_person ? -69.3 : (-83.99)",
+       "v.is_first_person ? 11.81 : (2.68)",
+       "v.is_first_person ? 68.74 : (-5.24)"
       ],
       "1.35": [
-       "v.is_first_person ? -69.49 : (-72.65)",
-       "v.is_first_person ? 11.8 : (3.4)",
-       "v.is_first_person ? 68.7 : (-4.73)"
+       "v.is_first_person ? -69.49 : (-82.33)",
+       "v.is_first_person ? 11.8 : (2.73)",
+       "v.is_first_person ? 68.7 : (-5.54)"
       ],
       "1.36": [
-       "v.is_first_person ? -69.56 : (-72.0)",
-       "v.is_first_person ? 11.79 : (3.5)",
-       "v.is_first_person ? 68.69 : (-4.8)"
+       "v.is_first_person ? -69.56 : (-81.4)",
+       "v.is_first_person ? 11.79 : (2.8)",
+       "v.is_first_person ? 68.69 : (-5.5)"
       ],
       "1.375": [
-       "v.is_first_person ? -69.68 : (-70.35)",
-       "v.is_first_person ? 11.78 : (3.72)",
-       "v.is_first_person ? 68.67 : (-4.6)"
+       "v.is_first_person ? -69.68 : (-79.13)",
+       "v.is_first_person ? 11.78 : (3.01)",
+       "v.is_first_person ? 68.67 : (-5.15)"
       ],
       "1.4": [
-       "v.is_first_person ? -69.49 : (-66.07)",
-       "v.is_first_person ? 11.79 : (4.24)",
-       "v.is_first_person ? 67.7 : (-3.49)"
+       "v.is_first_person ? -69.49 : (-73.34)",
+       "v.is_first_person ? 11.79 : (3.61)",
+       "v.is_first_person ? 67.7 : (-3.85)"
       ],
       "1.425": [
-       "v.is_first_person ? -69.2 : (-60.64)",
-       "v.is_first_person ? 11.8 : (4.85)",
-       "v.is_first_person ? 66.5 : (-1.76)"
+       "v.is_first_person ? -69.2 : (-66.08)",
+       "v.is_first_person ? 11.8 : (4.38)",
+       "v.is_first_person ? 66.5 : (-1.98)"
       ],
       "1.45": [
-       "v.is_first_person ? -68.91 : (-54.94)",
-       "v.is_first_person ? 11.82 : (5.46)",
-       "v.is_first_person ? 65.31 : (0.23)"
+       "v.is_first_person ? -68.91 : (-58.49)",
+       "v.is_first_person ? 11.82 : (5.18)",
+       "v.is_first_person ? 65.31 : (0.11)"
       ],
       "1.475": [
-       "v.is_first_person ? -68.63 : (-49.87)",
-       "v.is_first_person ? 11.85 : (5.98)",
-       "v.is_first_person ? 64.11 : (2.11)"
+       "v.is_first_person ? -68.63 : (-51.75)",
+       "v.is_first_person ? 11.85 : (5.87)",
+       "v.is_first_person ? 64.11 : (2.05)"
       ],
       "1.5": [
-       "v.is_first_person ? -68.34 : (-46.3)",
+       "v.is_first_person ? -68.34 : (-47.0)",
        "v.is_first_person ? 11.87 : (6.3)",
        "v.is_first_person ? 62.91 : (3.5)"
       ],
       "1.525": [
-       "v.is_first_person ? -68.34 : (-44.28)",
-       "v.is_first_person ? 11.87 : (6.42)",
-       "v.is_first_person ? 63.05 : (4.41)"
+       "v.is_first_person ? -68.34 : (-44.35)",
+       "v.is_first_person ? 11.87 : (6.45)",
+       "v.is_first_person ? 63.05 : (4.4)"
       ],
       "1.55": [
-       "v.is_first_person ? -68.34 : (-42.69)",
-       "v.is_first_person ? 11.87 : (6.44)",
-       "v.is_first_person ? 63.19 : (5.3)"
+       "v.is_first_person ? -68.34 : (-42.33)",
+       "v.is_first_person ? 11.87 : (6.48)",
+       "v.is_first_person ? 63.19 : (5.2)"
       ],
       "1.575": [
-       "v.is_first_person ? -68.34 : (-41.66)",
-       "v.is_first_person ? 11.87 : (6.38)",
-       "v.is_first_person ? 63.33 : (6.07)"
+       "v.is_first_person ? -68.34 : (-41.06)",
+       "v.is_first_person ? 11.87 : (6.41)",
+       "v.is_first_person ? 63.33 : (5.85)"
       ],
       "1.6": [
-       "v.is_first_person ? -68.34 : (-41.29)",
-       "v.is_first_person ? 11.87 : (6.24)",
-       "v.is_first_person ? 63.46 : (6.64)"
+       "v.is_first_person ? -68.34 : (-40.65)",
+       "v.is_first_person ? 11.87 : (6.25)",
+       "v.is_first_person ? 63.46 : (6.33)"
       ],
       "1.625": [
-       "v.is_first_person ? -68.34 : (-41.7)",
-       "v.is_first_person ? 11.87 : (6.05)",
-       "v.is_first_person ? 63.6 : (6.91)"
+       "v.is_first_person ? -68.34 : (-41.2)",
+       "v.is_first_person ? 11.87 : (6.04)",
+       "v.is_first_person ? 63.6 : (6.61)"
       ],
       "1.65": [
-       "v.is_first_person ? -68.34 : (-43.0)",
-       "v.is_first_person ? 11.87 : (5.81)",
-       "v.is_first_person ? 63.74 : (6.78)"
+       "v.is_first_person ? -68.34 : (-42.83)",
+       "v.is_first_person ? 11.87 : (5.8)",
+       "v.is_first_person ? 63.74 : (6.66)"
       ],
       "1.66": [
        "v.is_first_person ? -68.34 : (-43.8)",
@@ -446610,219 +446610,219 @@
        "v.is_first_person ? 63.8 : (6.6)"
       ],
       "1.675": [
-       "v.is_first_person ? -68.34 : (-44.56)",
-       "v.is_first_person ? 11.87 : (5.61)",
-       "v.is_first_person ? 63.88 : (6.39)"
+       "v.is_first_person ? -68.34 : (-44.73)",
+       "v.is_first_person ? 11.87 : (5.62)",
+       "v.is_first_person ? 63.88 : (6.52)"
       ],
       "1.7": [
-       "v.is_first_person ? -68.43 : (-46.25)",
-       "v.is_first_person ? 11.86 : (5.43)",
-       "v.is_first_person ? 64.33 : (5.89)"
+       "v.is_first_person ? -68.43 : (-46.78)",
+       "v.is_first_person ? 11.86 : (5.46)",
+       "v.is_first_person ? 64.33 : (6.28)"
       ],
       "1.725": [
-       "v.is_first_person ? -68.53 : (-48.37)",
-       "v.is_first_person ? 11.85 : (5.21)",
-       "v.is_first_person ? 64.86 : (5.22)"
+       "v.is_first_person ? -68.53 : (-49.38)",
+       "v.is_first_person ? 11.85 : (5.27)",
+       "v.is_first_person ? 64.86 : (5.94)"
       ],
       "1.75": [
-       "v.is_first_person ? -68.64 : (-50.84)",
-       "v.is_first_person ? 11.84 : (4.97)",
-       "v.is_first_person ? 65.39 : (4.41)"
+       "v.is_first_person ? -68.64 : (-52.4)",
+       "v.is_first_person ? 11.84 : (5.06)",
+       "v.is_first_person ? 65.39 : (5.51)"
       ],
       "1.775": [
-       "v.is_first_person ? -68.75 : (-53.58)",
-       "v.is_first_person ? 11.83 : (4.71)",
-       "v.is_first_person ? 65.91 : (3.49)"
+       "v.is_first_person ? -68.75 : (-55.75)",
+       "v.is_first_person ? 11.83 : (4.83)",
+       "v.is_first_person ? 65.91 : (5.02)"
       ],
       "1.8": [
-       "v.is_first_person ? -68.85 : (-56.48)",
-       "v.is_first_person ? 11.82 : (4.43)",
-       "v.is_first_person ? 66.44 : (2.51)"
+       "v.is_first_person ? -68.85 : (-59.31)",
+       "v.is_first_person ? 11.82 : (4.59)",
+       "v.is_first_person ? 66.44 : (4.48)"
       ],
       "1.825": [
-       "v.is_first_person ? -68.96 : (-59.48)",
-       "v.is_first_person ? 11.81 : (4.16)",
-       "v.is_first_person ? 66.97 : (1.49)"
+       "v.is_first_person ? -68.96 : (-62.97)",
+       "v.is_first_person ? 11.81 : (4.35)",
+       "v.is_first_person ? 66.97 : (3.92)"
       ],
       "1.85": [
-       "v.is_first_person ? -69.07 : (-62.46)",
-       "v.is_first_person ? 11.81 : (3.88)",
-       "v.is_first_person ? 67.5 : (0.46)"
+       "v.is_first_person ? -69.07 : (-66.62)",
+       "v.is_first_person ? 11.81 : (4.11)",
+       "v.is_first_person ? 67.5 : (3.34)"
       ],
       "1.875": [
-       "v.is_first_person ? -69.18 : (-65.36)",
-       "v.is_first_person ? 11.8 : (3.62)",
-       "v.is_first_person ? 68.02 : (-0.53)"
+       "v.is_first_person ? -69.18 : (-70.16)",
+       "v.is_first_person ? 11.8 : (3.88)",
+       "v.is_first_person ? 68.02 : (2.78)"
       ],
       "1.9": [
-       "v.is_first_person ? -69.28 : (-68.07)",
-       "v.is_first_person ? 11.79 : (3.38)",
-       "v.is_first_person ? 68.55 : (-1.46)"
+       "v.is_first_person ? -69.28 : (-73.47)",
+       "v.is_first_person ? 11.79 : (3.66)",
+       "v.is_first_person ? 68.55 : (2.25)"
       ],
       "1.925": [
-       "v.is_first_person ? -69.39 : (-70.51)",
-       "v.is_first_person ? 11.79 : (3.16)",
-       "v.is_first_person ? 69.08 : (-2.29)"
+       "v.is_first_person ? -69.39 : (-76.45)",
+       "v.is_first_person ? 11.79 : (3.45)",
+       "v.is_first_person ? 69.08 : (1.77)"
       ],
       "1.95": [
-       "v.is_first_person ? -69.5 : (-72.6)",
-       "v.is_first_person ? 11.79 : (2.97)",
-       "v.is_first_person ? 69.61 : (-2.98)"
+       "v.is_first_person ? -69.5 : (-78.99)",
+       "v.is_first_person ? 11.79 : (3.27)",
+       "v.is_first_person ? 69.61 : (1.37)"
       ],
       "1.975": [
-       "v.is_first_person ? -69.61 : (-74.23)",
-       "v.is_first_person ? 11.78 : (2.82)",
-       "v.is_first_person ? 70.13 : (-3.52)"
+       "v.is_first_person ? -69.61 : (-80.98)",
+       "v.is_first_person ? 11.78 : (3.13)",
+       "v.is_first_person ? 70.13 : (1.05)"
       ],
       "1.98": [
-       "v.is_first_person ? -69.63 : (-74.5)",
-       "v.is_first_person ? 11.78 : (2.8)",
-       "v.is_first_person ? 70.24 : (-3.6)"
+       "v.is_first_person ? -69.63 : (-81.3)",
+       "v.is_first_person ? 11.78 : (3.1)",
+       "v.is_first_person ? 70.24 : (1.0)"
       ],
       "2.0": [
-       "v.is_first_person ? -69.72 : (-76.12)",
-       "v.is_first_person ? 11.78 : (2.66)",
-       "v.is_first_person ? 70.66 : (-4.1)"
+       "v.is_first_person ? -69.72 : (-83.25)",
+       "v.is_first_person ? 11.78 : (2.92)",
+       "v.is_first_person ? 70.66 : (0.69)"
       ],
       "2.025": [
-       "v.is_first_person ? -69.91 : (-77.6)",
-       "v.is_first_person ? 11.77 : (2.54)",
-       "v.is_first_person ? 71.04 : (-4.52)"
+       "v.is_first_person ? -69.91 : (-85.03)",
+       "v.is_first_person ? 11.77 : (2.71)",
+       "v.is_first_person ? 71.04 : (0.41)"
       ],
       "2.05": [
-       "v.is_first_person ? -70.1 : (-78.52)",
-       "v.is_first_person ? 11.75 : (2.47)",
-       "v.is_first_person ? 71.43 : (-4.74)"
+       "v.is_first_person ? -70.1 : (-86.1)",
+       "v.is_first_person ? 11.75 : (2.52)",
+       "v.is_first_person ? 71.43 : (0.23)"
       ],
       "2.075": [
-       "v.is_first_person ? -70.29 : (-78.89)",
-       "v.is_first_person ? 11.74 : (2.46)",
-       "v.is_first_person ? 71.81 : (-4.77)"
+       "v.is_first_person ? -70.29 : (-86.5)",
+       "v.is_first_person ? 11.74 : (2.38)",
+       "v.is_first_person ? 71.81 : (0.15)"
       ],
       "2.1": [
-       "v.is_first_person ? -70.48 : (-78.74)",
-       "v.is_first_person ? 11.73 : (2.5)",
-       "v.is_first_person ? 72.19 : (-4.62)"
+       "v.is_first_person ? -70.48 : (-86.25)",
+       "v.is_first_person ? 11.73 : (2.31)",
+       "v.is_first_person ? 72.19 : (0.14)"
       ],
       "2.125": [
-       "v.is_first_person ? -70.67 : (-78.1)",
-       "v.is_first_person ? 11.72 : (2.59)",
-       "v.is_first_person ? 72.57 : (-4.3)"
+       "v.is_first_person ? -70.67 : (-85.39)",
+       "v.is_first_person ? 11.72 : (2.31)",
+       "v.is_first_person ? 72.57 : (0.21)"
       ],
       "2.15": [
-       "v.is_first_person ? -70.86 : (-76.98)",
-       "v.is_first_person ? 11.71 : (2.73)",
-       "v.is_first_person ? 72.96 : (-3.83)"
+       "v.is_first_person ? -70.86 : (-83.94)",
+       "v.is_first_person ? 11.71 : (2.42)",
+       "v.is_first_person ? 72.96 : (0.33)"
       ],
       "2.16": [
-       "v.is_first_person ? -70.94 : (-76.4)",
-       "v.is_first_person ? 11.71 : (2.8)",
-       "v.is_first_person ? 73.11 : (-3.6)"
+       "v.is_first_person ? -70.94 : (-83.2)",
+       "v.is_first_person ? 11.71 : (2.5)",
+       "v.is_first_person ? 73.11 : (0.4)"
       ],
       "2.175": [
-       "v.is_first_person ? -71.05 : (-74.83)",
-       "v.is_first_person ? 11.7 : (2.98)",
-       "v.is_first_person ? 73.34 : (-2.99)"
+       "v.is_first_person ? -71.05 : (-81.2)",
+       "v.is_first_person ? 11.7 : (2.73)",
+       "v.is_first_person ? 73.34 : (0.59)"
       ],
       "2.2": [
-       "v.is_first_person ? -70.4 : (-70.79)",
-       "v.is_first_person ? 11.68 : (3.41)",
-       "v.is_first_person ? 70.71 : (-1.49)"
+       "v.is_first_person ? -70.4 : (-76.13)",
+       "v.is_first_person ? 11.68 : (3.35)",
+       "v.is_first_person ? 70.71 : (1.09)"
       ],
       "2.225": [
-       "v.is_first_person ? -69.53 : (-65.72)",
-       "v.is_first_person ? 11.69 : (3.95)",
-       "v.is_first_person ? 67.31 : (0.36)"
+       "v.is_first_person ? -69.53 : (-69.77)",
+       "v.is_first_person ? 11.69 : (4.15)",
+       "v.is_first_person ? 67.31 : (1.74)"
       ],
       "2.25": [
-       "v.is_first_person ? -68.67 : (-60.43)",
-       "v.is_first_person ? 11.75 : (4.51)",
-       "v.is_first_person ? 63.92 : (2.28)"
+       "v.is_first_person ? -68.67 : (-63.15)",
+       "v.is_first_person ? 11.75 : (4.98)",
+       "v.is_first_person ? 63.92 : (2.43)"
       ],
       "2.275": [
-       "v.is_first_person ? -67.81 : (-55.74)",
-       "v.is_first_person ? 11.85 : (5.02)",
-       "v.is_first_person ? 60.53 : (3.96)"
+       "v.is_first_person ? -67.81 : (-57.28)",
+       "v.is_first_person ? 11.85 : (5.71)",
+       "v.is_first_person ? 60.53 : (3.05)"
       ],
       "2.3": [
-       "v.is_first_person ? -66.96 : (-52.5)",
-       "v.is_first_person ? 11.99 : (5.4)",
-       "v.is_first_person ? 57.16 : (5.1)"
+       "v.is_first_person ? -66.96 : (-53.2)",
+       "v.is_first_person ? 11.99 : (6.2)",
+       "v.is_first_person ? 57.16 : (3.5)"
       ],
       "2.325": [
-       "v.is_first_person ? -66.96 : (-51.35)",
-       "v.is_first_person ? 11.99 : (5.75)",
-       "v.is_first_person ? 57.27 : (5.47)"
+       "v.is_first_person ? -66.96 : (-51.71)",
+       "v.is_first_person ? 11.99 : (6.56)",
+       "v.is_first_person ? 57.27 : (3.65)"
       ],
       "2.35": [
-       "v.is_first_person ? -66.96 : (-50.91)",
-       "v.is_first_person ? 11.99 : (6.31)",
-       "v.is_first_person ? 57.39 : (5.55)"
+       "v.is_first_person ? -66.96 : (-51.06)",
+       "v.is_first_person ? 11.99 : (7.07)",
+       "v.is_first_person ? 57.39 : (3.66)"
       ],
       "2.375": [
-       "v.is_first_person ? -66.96 : (-50.96)",
-       "v.is_first_person ? 11.99 : (6.94)",
-       "v.is_first_person ? 57.5 : (5.44)"
+       "v.is_first_person ? -66.96 : (-51.01)",
+       "v.is_first_person ? 11.99 : (7.62)",
+       "v.is_first_person ? 57.5 : (3.59)"
       ],
       "2.4": [
-       "v.is_first_person ? -66.96 : (-51.29)",
-       "v.is_first_person ? 11.99 : (7.49)",
-       "v.is_first_person ? 57.61 : (5.22)"
+       "v.is_first_person ? -66.96 : (-51.32)",
+       "v.is_first_person ? 11.99 : (8.07)",
+       "v.is_first_person ? 57.61 : (3.51)"
       ],
       "2.425": [
-       "v.is_first_person ? -66.96 : (-51.7)",
-       "v.is_first_person ? 11.99 : (7.81)",
-       "v.is_first_person ? 57.73 : (4.98)"
+       "v.is_first_person ? -66.96 : (-51.74)",
+       "v.is_first_person ? 11.99 : (8.28)",
+       "v.is_first_person ? 57.73 : (3.46)"
       ],
       "2.45": [
-       "v.is_first_person ? -66.96 : (-51.96)",
-       "v.is_first_person ? 11.99 : (7.77)",
-       "v.is_first_person ? 57.84 : (4.83)"
+       "v.is_first_person ? -66.96 : (-52.04)",
+       "v.is_first_person ? 11.99 : (8.13)",
+       "v.is_first_person ? 57.84 : (3.5)"
       ],
       "2.475": [
-       "v.is_first_person ? -66.96 : (-51.86)",
-       "v.is_first_person ? 11.99 : (7.21)",
-       "v.is_first_person ? 57.95 : (4.83)"
+       "v.is_first_person ? -66.96 : (-51.98)",
+       "v.is_first_person ? 11.99 : (7.48)",
+       "v.is_first_person ? 57.95 : (3.7)"
       ],
       "2.5": [
-       "v.is_first_person ? -66.96 : (-51.2)",
-       "v.is_first_person ? 11.99 : (6.0)",
-       "v.is_first_person ? 58.07 : (5.1)"
+       "v.is_first_person ? -66.96 : (-51.3)",
+       "v.is_first_person ? 11.99 : (6.2)",
+       "v.is_first_person ? 58.07 : (4.1)"
       ],
       "2.525": [
-       "v.is_first_person ? -65.68 : (-49.33)",
-       "v.is_first_person ? 11.09 : (2.75)",
-       "v.is_first_person ? 57.13 : (5.95)"
+       "v.is_first_person ? -65.68 : (-49.41)",
+       "v.is_first_person ? 11.09 : (2.93)",
+       "v.is_first_person ? 57.13 : (5.07)"
       ],
       "2.55": [
-       "v.is_first_person ? -58.65 : (-47.45)",
-       "v.is_first_person ? 6.85 : (-0.5)",
-       "v.is_first_person ? 51.37 : (6.8)"
+       "v.is_first_person ? -58.65 : (-47.53)",
+       "v.is_first_person ? 6.85 : (-0.35)",
+       "v.is_first_person ? 51.37 : (6.05)"
       ],
       "2.575": [
-       "v.is_first_person ? -50.49 : (-45.57)",
-       "v.is_first_person ? 3.19 : (-3.75)",
-       "v.is_first_person ? 44.47 : (7.65)"
+       "v.is_first_person ? -50.49 : (-45.64)",
+       "v.is_first_person ? 3.19 : (-3.63)",
+       "v.is_first_person ? 44.47 : (7.03)"
       ],
       "2.6": [
-       "v.is_first_person ? -41.22 : (-43.7)",
-       "v.is_first_person ? 0.33 : (-7.0)",
-       "v.is_first_person ? 36.44 : (8.5)"
+       "v.is_first_person ? -41.22 : (-43.75)",
+       "v.is_first_person ? 0.33 : (-6.9)",
+       "v.is_first_person ? 36.44 : (8.0)"
       ],
       "2.625": [
-       "v.is_first_person ? -31.04 : (-41.83)",
-       "v.is_first_person ? -1.5 : (-10.25)",
-       "v.is_first_person ? 27.48 : (9.35)"
+       "v.is_first_person ? -31.04 : (-41.86)",
+       "v.is_first_person ? -1.5 : (-10.17)",
+       "v.is_first_person ? 27.48 : (8.97)"
       ],
       "2.65": [
-       "v.is_first_person ? -20.39 : (-39.95)",
-       "v.is_first_person ? -2.16 : (-13.5)",
-       "v.is_first_person ? 18.04 : (10.2)"
+       "v.is_first_person ? -20.39 : (-39.98)",
+       "v.is_first_person ? -2.16 : (-13.45)",
+       "v.is_first_person ? 18.04 : (9.95)"
       ],
       "2.675": [
-       "v.is_first_person ? -9.86 : (-38.08)",
-       "v.is_first_person ? -1.62 : (-16.75)",
-       "v.is_first_person ? 8.69 : (11.05)"
+       "v.is_first_person ? -9.86 : (-38.09)",
+       "v.is_first_person ? -1.62 : (-16.72)",
+       "v.is_first_person ? 8.69 : (10.92)"
       ],
       "2.7": [
        "v.is_first_person ? 0.0 : (-36.2)",
@@ -447422,36 +447422,36 @@
       ],
       "0.36": {
        "pre": [
-        "v.is_first_person ? 0.0 : (17.5)",
-        "v.is_first_person ? 0.0 : (8.1)",
-        "v.is_first_person ? 0.0 : (-90.0)"
+        "v.is_first_person ? 0.0 : (31.5)",
+        "v.is_first_person ? 0.0 : (19.6)",
+        "v.is_first_person ? 0.0 : (-88.8)"
        ],
        "post": [
-        "v.is_first_person ? 0.0 : (17.5)",
-        "v.is_first_person ? 0.0 : (8.1)",
-        "v.is_first_person ? 0.0 : (-90.0)"
+        "v.is_first_person ? 0.0 : (31.5)",
+        "v.is_first_person ? 0.0 : (19.6)",
+        "v.is_first_person ? 0.0 : (-88.8)"
        ],
        "lerp_mode": "catmullrom"
       },
       "0.56": {
        "post": [
-        "v.is_first_person ? 0.0 : (30.0)",
-        "v.is_first_person ? 0.0 : (12.5)",
+        "v.is_first_person ? 0.0 : (31.5)",
+        "v.is_first_person ? 0.0 : (22.7)",
         "v.is_first_person ? 0.0 : (-90.0)"
        ],
        "lerp_mode": "catmullrom"
       },
       "0.7": {
        "post": [
-        "v.is_first_person ? 0.0 : (25.0)",
-        "v.is_first_person ? 0.0 : (-35.8)",
+        "v.is_first_person ? 0.0 : (21.5)",
+        "v.is_first_person ? 0.0 : (-36.0)",
         "v.is_first_person ? 0.0 : (-90.0)"
        ],
        "lerp_mode": "catmullrom"
       },
       "0.86": {
        "post": [
-        "v.is_first_person ? 0.0 : (21.5)",
+        "v.is_first_person ? 0.0 : (20.2)",
         "v.is_first_person ? 0.0 : (-34.1)",
         "v.is_first_person ? 0.0 : (-90.0)"
        ],
@@ -447459,8 +447459,8 @@
       },
       "1.2": {
        "post": [
-        "v.is_first_person ? 0.0 : (23.1)",
-        "v.is_first_person ? 0.0 : (12.6)",
+        "v.is_first_person ? 0.0 : (26.2)",
+        "v.is_first_person ? 0.0 : (22.6)",
         "v.is_first_person ? 0.0 : (-90.0)"
        ],
        "lerp_mode": "catmullrom"
@@ -447468,7 +447468,7 @@
       "1.36": {
        "post": [
         "v.is_first_person ? 0.0 : (31.5)",
-        "v.is_first_person ? 0.0 : (17.8)",
+        "v.is_first_person ? 0.0 : (27.1)",
         "v.is_first_person ? 0.0 : (-90.0)"
        ],
        "lerp_mode": "catmullrom"
@@ -447476,7 +447476,7 @@
       "1.5": {
        "post": [
         "v.is_first_person ? 0.0 : (25.0)",
-        "v.is_first_person ? 0.0 : (-37.1)",
+        "v.is_first_person ? 0.0 : (-35.8)",
         "v.is_first_person ? 0.0 : (-90.0)"
        ],
        "lerp_mode": "catmullrom"
@@ -447491,32 +447491,32 @@
       },
       "1.98": {
        "post": [
-        "v.is_first_person ? 0.0 : (30.2)",
-        "v.is_first_person ? 0.0 : (23.4)",
+        "v.is_first_person ? 0.0 : (26.1)",
+        "v.is_first_person ? 0.0 : (30.5)",
         "v.is_first_person ? 0.0 : (-90.0)"
        ],
        "lerp_mode": "catmullrom"
       },
       "2.16": {
        "post": [
-        "v.is_first_person ? 0.0 : (30.2)",
-        "v.is_first_person ? 0.0 : (27.8)",
+        "v.is_first_person ? 0.0 : (26.1)",
+        "v.is_first_person ? 0.0 : (34.9)",
         "v.is_first_person ? 0.0 : (-90.0)"
        ],
        "lerp_mode": "catmullrom"
       },
       "2.3": {
        "post": [
-        "v.is_first_person ? 0.0 : (22.5)",
-        "v.is_first_person ? 0.0 : (-39.2)",
+        "v.is_first_person ? 0.0 : (24.2)",
+        "v.is_first_person ? 0.0 : (-38.9)",
         "v.is_first_person ? 0.0 : (-90.0)"
        ],
        "lerp_mode": "catmullrom"
       },
       "2.5": {
        "post": [
-        "v.is_first_person ? 0.0 : (22.5)",
-        "v.is_first_person ? 0.0 : (-38.6)",
+        "v.is_first_person ? 0.0 : (23.6)",
+        "v.is_first_person ? 0.0 : (-38.9)",
         "v.is_first_person ? 0.0 : (-90.0)"
        ],
        "lerp_mode": "catmullrom"
@@ -447537,54 +447537,54 @@
       ],
       "0.36": {
        "pre": [
-        "v.is_first_person ? 0.0 : (-77.0)",
-        "v.is_first_person ? 0.0 : (-12.8)",
-        "v.is_first_person ? 0.0 : (-12.5)"
+        "v.is_first_person ? 0.0 : (-84.2)",
+        "v.is_first_person ? 0.0 : (-14.1)",
+        "v.is_first_person ? 0.0 : (-20.7)"
        ],
        "post": [
-        "v.is_first_person ? 0.0 : (-77.0)",
-        "v.is_first_person ? 0.0 : (-12.8)",
-        "v.is_first_person ? 0.0 : (-12.5)"
+        "v.is_first_person ? 0.0 : (-84.2)",
+        "v.is_first_person ? 0.0 : (-14.1)",
+        "v.is_first_person ? 0.0 : (-20.7)"
        ],
        "lerp_mode": "catmullrom"
       },
       "0.56": {
        "post": [
-        "v.is_first_person ? 0.0 : (-77.0)",
-        "v.is_first_person ? 0.0 : (-12.2)",
-        "v.is_first_person ? 0.0 : (-16.9)"
+        "v.is_first_person ? 0.0 : (-85.1)",
+        "v.is_first_person ? 0.0 : (-14.0)",
+        "v.is_first_person ? 0.0 : (-21.9)"
        ],
        "lerp_mode": "catmullrom"
       },
       "0.7": {
        "post": [
-        "v.is_first_person ? 0.0 : (-64.7)",
-        "v.is_first_person ? 0.0 : (-6.8)",
-        "v.is_first_person ? 0.0 : (-10.0)"
+        "v.is_first_person ? 0.0 : (-64.5)",
+        "v.is_first_person ? 0.0 : (-6.6)",
+        "v.is_first_person ? 0.0 : (-10.9)"
        ],
        "lerp_mode": "catmullrom"
       },
       "0.86": {
        "post": [
-        "v.is_first_person ? 0.0 : (-59.7)",
-        "v.is_first_person ? 0.0 : (-5.5)",
-        "v.is_first_person ? 0.0 : (-11.2)"
+        "v.is_first_person ? 0.0 : (-59.1)",
+        "v.is_first_person ? 0.0 : (-3.0)",
+        "v.is_first_person ? 0.0 : (-15.0)"
        ],
        "lerp_mode": "catmullrom"
       },
       "1.2": {
        "post": [
-        "v.is_first_person ? 0.0 : (-79.7)",
-        "v.is_first_person ? 0.0 : (-13.0)",
-        "v.is_first_person ? 0.0 : (-12.5)"
+        "v.is_first_person ? 0.0 : (-84.2)",
+        "v.is_first_person ? 0.0 : (-14.1)",
+        "v.is_first_person ? 0.0 : (-25.7)"
        ],
        "lerp_mode": "catmullrom"
       },
       "1.36": {
        "post": [
-        "v.is_first_person ? 0.0 : (-80.5)",
-        "v.is_first_person ? 0.0 : (-13.2)",
-        "v.is_first_person ? 0.0 : (-14.4)"
+        "v.is_first_person ? 0.0 : (-84.9)",
+        "v.is_first_person ? 0.0 : (-14.1)",
+        "v.is_first_person ? 0.0 : (-27.5)"
        ],
        "lerp_mode": "catmullrom"
       },
@@ -447592,7 +447592,7 @@
        "post": [
         "v.is_first_person ? 0.0 : (-67.0)",
         "v.is_first_person ? 0.0 : (-5.4)",
-        "v.is_first_person ? 0.0 : (-13.7)"
+        "v.is_first_person ? 0.0 : (-14.3)"
        ],
        "lerp_mode": "catmullrom"
       },
@@ -447606,17 +447606,17 @@
       },
       "1.98": {
        "post": [
-        "v.is_first_person ? 0.0 : (-82.4)",
-        "v.is_first_person ? 0.0 : (-12.8)",
-        "v.is_first_person ? 0.0 : (-20.0)"
+        "v.is_first_person ? 0.0 : (-90.8)",
+        "v.is_first_person ? 0.0 : (-14.5)",
+        "v.is_first_person ? 0.0 : (-17.5)"
        ],
        "lerp_mode": "catmullrom"
       },
       "2.16": {
        "post": [
-        "v.is_first_person ? 0.0 : (-84.2)",
-        "v.is_first_person ? 0.0 : (-13.4)",
-        "v.is_first_person ? 0.0 : (-20.1)"
+        "v.is_first_person ? 0.0 : (-92.6)",
+        "v.is_first_person ? 0.0 : (-14.6)",
+        "v.is_first_person ? 0.0 : (-15.5)"
        ],
        "lerp_mode": "catmullrom"
       },
@@ -448565,12 +448565,12 @@
       "0.36": {
        "pre": [
         "v.is_first_person ? 0.0 : (-0.0)",
-        "v.is_first_person ? 0.0 : (0.72)",
+        "v.is_first_person ? 0.0 : (2.12)",
         "v.is_first_person ? 0.0 : (0.2)"
        ],
        "post": [
         "v.is_first_person ? 0.0 : (-0.0)",
-        "v.is_first_person ? 0.0 : (0.72)",
+        "v.is_first_person ? 0.0 : (2.12)",
         "v.is_first_person ? 0.0 : (0.2)"
        ],
        "lerp_mode": "catmullrom"
@@ -448578,7 +448578,7 @@
       "0.56": {
        "post": [
         "v.is_first_person ? 0.0 : (-0.0)",
-        "v.is_first_person ? 0.0 : (0.85)",
+        "v.is_first_person ? 0.0 : (2.25)",
         "v.is_first_person ? 0.0 : (0.2)"
        ],
        "lerp_mode": "catmullrom"
@@ -448586,7 +448586,7 @@
       "0.7": {
        "post": [
         "v.is_first_person ? 0.0 : (-0.0)",
-        "v.is_first_person ? 0.0 : (-2.09)",
+        "v.is_first_person ? 0.0 : (-5.29)",
         "v.is_first_person ? 0.0 : (-1.6)"
        ],
        "lerp_mode": "catmullrom"
@@ -448594,7 +448594,7 @@
       "0.86": {
        "post": [
         "v.is_first_person ? 0.0 : (-0.0)",
-        "v.is_first_person ? 0.0 : (-1.69)",
+        "v.is_first_person ? 0.0 : (-4.89)",
         "v.is_first_person ? 0.0 : (-1.6)"
        ],
        "lerp_mode": "catmullrom"
@@ -448602,7 +448602,7 @@
       "1.2": {
        "post": [
         "v.is_first_person ? 0.0 : (-0.0)",
-        "v.is_first_person ? 0.0 : (0.95)",
+        "v.is_first_person ? 0.0 : (2.34)",
         "v.is_first_person ? 0.0 : (0.2)"
        ],
        "lerp_mode": "catmullrom"
@@ -448610,7 +448610,7 @@
       "1.36": {
        "post": [
         "v.is_first_person ? 0.0 : (-0.0)",
-        "v.is_first_person ? 0.0 : (1.08)",
+        "v.is_first_person ? 0.0 : (2.48)",
         "v.is_first_person ? 0.0 : (0.2)"
        ],
        "lerp_mode": "catmullrom"
@@ -448618,7 +448618,7 @@
       "1.5": {
        "post": [
         "v.is_first_person ? 0.0 : (-0.0)",
-        "v.is_first_person ? 0.0 : (-2.85)",
+        "v.is_first_person ? 0.0 : (-5.25)",
         "v.is_first_person ? 0.0 : (-1.85)"
        ],
        "lerp_mode": "catmullrom"
@@ -448626,7 +448626,7 @@
       "1.66": {
        "post": [
         "v.is_first_person ? 0.0 : (-0.0)",
-        "v.is_first_person ? 0.0 : (-2.45)",
+        "v.is_first_person ? 0.0 : (-4.85)",
         "v.is_first_person ? 0.0 : (-1.85)"
        ],
        "lerp_mode": "catmullrom"
@@ -448634,7 +448634,7 @@
       "1.98": {
        "post": [
         "v.is_first_person ? 0.0 : (-0.0)",
-        "v.is_first_person ? 0.0 : (1.44)",
+        "v.is_first_person ? 0.0 : (2.84)",
         "v.is_first_person ? 0.0 : (0.2)"
        ],
        "lerp_mode": "catmullrom"
@@ -448642,7 +448642,7 @@
       "2.16": {
        "post": [
         "v.is_first_person ? 0.0 : (-0.0)",
-        "v.is_first_person ? 0.0 : (1.62)",
+        "v.is_first_person ? 0.0 : (3.02)",
         "v.is_first_person ? 0.0 : (0.2)"
        ],
        "lerp_mode": "catmullrom"

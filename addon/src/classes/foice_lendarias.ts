@@ -38,7 +38,7 @@ export const COLHEITA = {
   /** meia largura do caminho de uma estrela */
   trilho: 0.9,
   /** onde o aro da foice fica na pose da puxada: à direita, acima dos pés e à frente (medido no clipe) */
-  aro: { lado: 0.25, alto: 2.2, frente: 0.55 },
+  aro: { lado: 0.4, alto: 2.55, frente: 0.25 },
 };
 export const BADALADAS = {
   batidas: [14, 30, 46],
@@ -182,8 +182,8 @@ const sobre = (e: Entity) => up(e.location, altura(e) + 0.45);
 function ceifa(u: Uso) {
   const p = u.p, dim = p.dimension, c = p.location;
   const { dir } = rumo(p);
-  vfx(dim, "fl_ceifa", up(c, 1.0), dir, { rola: 6, tam: 1.75 });
-  vfx(dim, "corte_ceu", up(c, 1.15), dir, { rola: -5, tam: 1.45 });
+  vfx(dim, "fl_ceifa", up(c, 0.95), dir, { rola: 6, tam: 1.6 });
+  vfx(dim, "corte_ceu", up(c, 1.15), dir, { rola: -5, tam: 1.1 });
   fx(dim, "fendas:twinkle", em(c, dir.x * 2.5, 1, dir.z * 2.5), { color: ESTRELA, count: 18, size: 0.14, life: 0.8, radius: 2.4 });
   flash(dim, em(c, dir.x * 2, 1.2, dir.z * 2), 11, 5);
   sound(dim, "item.trident.throw", c, 1, 0.55);
@@ -296,8 +296,8 @@ function chega(u: Uso) {
   const n = u.estrelas.length;
   for (const s of u.estrelas) apaga(s.ent);
   u.estrelas = [];
-  vfx(dim, "fl_colheu", q, rumo(p).dir, { tam: 0.8 + n * 0.08 });
-  vfx(dim, "onda_ceu", up(chao(dim, p.location), 0.06), rumo(p).dir, { tam: 0.9 });
+  vfx(dim, "fl_colheu", q, rumo(p).dir, { tam: 1.5 + n * 0.12 });
+  vfx(dim, "onda_ceu", up(chao(dim, p.location), 0.06), rumo(p).dir, { tam: 0.6 });
   fx(dim, "fendas:burst", q, { color: ESTRELA, count: 10 + n * 4, speed: 7, size: 0.1 });
   flash(dim, q, 15, 7);
   sound(dim, "random.orb", q, 1, 0.5);
@@ -348,8 +348,7 @@ function bate(u: Uso, i: number) {
   vfx(dim, "fl_sino", up(u.centro, 2.9 + i * 0.25), dir, { tam: 0.75 + i * 0.3 });
   vfx(dim, "fl_batida", up(pe, 0.05), dir, { tam: 0.8 + i * 0.25 });
   if (i === 2) {
-    vfx(dim, "onda_ouro", up(chao(dim, u.centro), 0.1), dir, { tam: 1.5 });
-    vfx(dim, "pilar_ouro", pe, dir, { tam: 0.7 });
+    vfx(dim, "pilar_ouro", pe, dir, { tam: 0.4 });
   }
   fx(dim, "fendas:ring", up(u.centro, 0.15), { color: BRONZE, radius: R, count: 24 + i * 12, life: 0.45 });
   fx(dim, "fendas:shards", up(pe, 0.2), { color: POEIRA, count: 10 + i * 8, speed: 4 + i, size: 0.13 });
