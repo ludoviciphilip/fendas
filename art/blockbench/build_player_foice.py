@@ -196,7 +196,8 @@ def primeira_pessoa(A):
         ossos["rightArm"]["position"] = {str(float(t)): [0.0, 0.0, 0.0] for t in ts}
         for osso, canais in ossos.items():
             for canal, trilha in canais.items():
-                if canal == "scale" or not isinstance(trilha, dict):
+                # as pernas ficam em números: não aparecem em 1ª pessoa, e gen_armaduras.py as lê para a versão de vestido
+                if canal == "scale" or osso in ("rightLeg", "leftLeg") or not isinstance(trilha, dict):
                     continue
                 for t, q in trilha.items():
                     x, y, rx, ry = _linha(ARCO_1P[golpe], float(t))

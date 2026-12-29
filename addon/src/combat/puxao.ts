@@ -20,7 +20,7 @@ const JOGA = 1.25;
 /** 1 = alvo comum, 0,3 = mini-chefe, 0 = não sai do lugar */
 export function leveza(e: Entity): number {
   try {
-    if (e.matches({ families: ["fendas_boss"] }) || e.matches({ families: ["boss"] }) || e.matches({ families: ["inanimate"] })) return 0;
+    if (e.matches({ families: ["fendas_boss"] }) || e.matches({ families: ["boss"] })) return 0;
     if (e.matches({ families: ["fendas_miniboss"] })) return 0.3;
   } catch {}
   return 1;
@@ -92,7 +92,8 @@ function puxa(p: Player, e: Entity, blocos: number) {
 
 /** o que o golpe `act` da foice faz com o corpo de `alvo`, depois de `espera` ticks de parada */
 export function arrasta(p: Player, alvo: Entity, act: string, espera: number) {
-  if (!alive(alvo) || !podeMover(alvo)) return;
+  // estacas, velas e outros objetos (família inanimate) a foice não arrasta
+  if (!alive(alvo) || !podeMover(alvo) || alvo.matches({ families: ["inanimate"] })) return;
   const g = act.slice(act.indexOf("_") + 1);
   const k = leveza(alvo);
   // o dano do jogo empurra no tick seguinte: a foice nunca empurra assim, chefe incluído
