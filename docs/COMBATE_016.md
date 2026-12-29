@@ -68,3 +68,12 @@ Valem as regras comuns da 0.16.0: só visual, discreto no golpe comum, interrupt
 - Mostra o dano como a vida do inimigo o sente (com vida extra). Salta do alvo, sobe pouco, some em até 0,8 s.
 - Branco no comum, dourado no crítico, maior no golpe forte. Dano contínuo junta em um número por vez, sem chuva de números.
 - Módulo `src/combat/numeros.ts`.
+
+## 0.16.2: foices, escolha do Luis (29/12): "2, 3, 2"
+Opções contadas da esquerda para a direita em `docs/concept/foices/`.
+- **Foice de ferro, opção 2:** lâmina larga, ponta curta atrás do colar, couro no cabo.
+- **Colheita de Estrelas, opção 3:** lâmina grande à esquerda e uma menor espelhada à direita, em volta de um aro dourado vazio com uma
+  estrela pálida dentro. Cuidado: não pode ler como machado duplo; a lâmina grande manda na silhueta. Fio claro o bastante para a noite.
+- **Foice do Sineiro, opção 2:** a lâmina é um caco enorme de sino de bronze, com a borda grossa como fio e um badalo na corrente.
+- **Luta, PROPOSTA (ele escolheu só os desenhos, falta confirmar):** golpes largos e lentos que puxam um pouco; fraca contra quem está
+  colado; técnica de arremesso que gira no alvo e volta, com o jogador desarmado enquanto isso; Ceifadora do Inverno passa a foice.
