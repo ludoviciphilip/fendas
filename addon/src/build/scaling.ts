@@ -90,7 +90,8 @@ export const CUSTOM_WEAPONS: Record<string, { kind: string; name: string; sc: Sc
   "fendas:repetidor": { kind: "gun", name: "Repetidor a Vapor", sc: { int: "D", des: "C" } },
 };
 /** registradas, mas ainda sem lugar no mundo: nenhum baú, chefe ou loja as entrega (o Luis aprova onde) */
-export const GUARDADAS = new Set(["fendas:colheita_estrelas", "fendas:ultimo_sineiro"]);
+// a Foice do Sineiro espera a missão dela; a Colheita de Estrelas cai da Clériga Corrompida (world/dungeons.ts)
+export const GUARDADAS = new Set(["fendas:ultimo_sineiro"]);
 export function weaponKind(item: ItemStack | undefined): string {
   const id = item?.typeId ?? "";
   if (!item) return "fists";

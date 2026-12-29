@@ -34,10 +34,12 @@ async function run() {
       setClass(q, "paladino");
       const r = getRT(q);
       const eq = q.getComponent("minecraft:equippable")!;
-      const espera: Record<string, string> = { queda_estrela: "s_arte2", coroa_inteira: "ss_partido", corvo_volta: "hx_revoada", soco_vapor: "gl_pistao", despertar_pedra: "a_arte", passo_vendaval: "sp_arte", primeira_luz: "m_arte", veu_noite: "k_arte", sete_palmos: "gs_tumulo", eclipse_total: "gs_eclipse", jardim_suplicante: "s_rosa", bafo_fornalha: "a_bafo", mil_reflexos: "d_reflexo", ultima_nevasca: "h_nevasca", mao_gigante: "m_gigante", folego_dragao: "sp_dragao", abismo_sobe: "t_abismo", revoada: "arte_estelar", tocata: "g_tocata" };
+      const espera: Record<string, string> = { queda_estrela: "s_arte2", coroa_inteira: "ss_partido", corvo_volta: "hx_revoada", soco_vapor: "gl_pistao", despertar_pedra: "a_arte", passo_vendaval: "sp_arte", primeira_luz: "m_arte", veu_noite: "k_arte", sete_palmos: "gs_tumulo", eclipse_total: "gs_eclipse", jardim_suplicante: "s_rosa", bafo_fornalha: "a_bafo", mil_reflexos: "d_reflexo", ultima_nevasca: "h_nevasca", mao_gigante: "m_gigante", folego_dragao: "sp_dragao", abismo_sobe: "t_abismo", revoada: "arte_estelar", tocata: "g_tocata", ultima_colheita: "fc_colheita", tres_badaladas: "fc_badaladas" };
       // onde se acham: cada especial em um só lugar, primeira garantida, sem repetir enquanto faltar
       const lares = Object.values(LAR_ESPECIAIS).flat();
-      check("lar: toda arma especial em um só lugar", Object.values(PROPRIAS).every((x) => lares.filter((l) => l === x.item).length === 1) && lares.length === Object.keys(PROPRIAS).length, String(lares.length));
+      // só a Foice do Sineiro pode ficar sem lugar: ela vem de uma missão própria, ainda por fazer (docs/COMBATE_016.md)
+      const semLar = "fendas:ultimo_sineiro";
+      check("lar: toda arma especial em um só lugar", Object.values(PROPRIAS).every((x) => lares.filter((l) => l === x.item).length === (x.item === semLar ? 0 : 1)) && lares.length === Object.keys(PROPRIAS).length - 1, String(lares.length));
       for (const [kind, lar] of Object.entries(LAR_ESPECIAIS)) {
         const tem: string[] = [];
         const azar = { next: () => 0.99 }, sorte = { next: () => 0.1 };

@@ -237,7 +237,7 @@ export const LAR_ESPECIAIS: Record<string, string[]> = {
   guardiao_gelo: ["fendas:ceifa_inverno", "fendas:gale_spear", "fendas:noctambula"],
   devorador_selva: ["fendas:rosa_negra", "fendas:asa_osso", "fendas:runic_axe"],
   verme_dunas: ["fendas:espinha_dragao", "fendas:punho_colosso", "fendas:sol_morto"],
-  cleriga_corrompida: ["fendas:orgao", "fendas:coral_abissal", "fendas:dawn_mace", "fendas:asa_corvo"],
+  cleriga_corrompida: ["fendas:orgao", "fendas:coral_abissal", "fendas:dawn_mace", "fendas:asa_corvo", "fendas:colheita_estrelas"],
   rei_sitiado: ["fendas:celeste_sword", "fendas:estilhaco", "fendas:epitafio", "fendas:rei_partido"],
   capitao_bandido: ["fendas:goela_fornalha", "fendas:luvas_pistao"],
 };

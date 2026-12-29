@@ -29,6 +29,8 @@ export const PROPRIAS: Record<string, { item: string; base: number }> = {
   bafo_fornalha: { item: "fendas:goela_fornalha", base: 26 },
   mil_reflexos: { item: "fendas:estilhaco", base: 24 },
   ultima_nevasca: { item: "fendas:ceifa_inverno", base: 28 },
+  ultima_colheita: { item: "fendas:colheita_estrelas", base: 27 },
+  tres_badaladas: { item: "fendas:ultimo_sineiro", base: 27 },
   mao_gigante: { item: "fendas:punho_colosso", base: 29 },
   folego_dragao: { item: "fendas:espinha_dragao", base: 26 },
   abismo_sobe: { item: "fendas:coral_abissal", base: 26 },

@@ -159,3 +159,4 @@ import "./test/sim_preparos";
 import "./test/cinema_cenas";
 import "./test/sim_cinema";
 import "./test/sim_frascos";
+import "./test/sim_lendarias";

@@ -71,6 +71,8 @@ const LORE_SKILL: Record<string, string> = {
   racha_couraca: "Toda armadura é uma porta. Este é o jeito mal-educado de bater.",
   ciclone_rubro: "Parou de girar quando o último caiu. O mundo continuou.",
   colheita_vermelha: "Todo campo devolve o que se planta. Quase todo.",
+  ultima_colheita: "Chamou todas de volta para casa. Nenhuma sabia mais onde era o céu.",
+  tres_badaladas: "Tocou três vezes para chamar os seus. Na terceira, já falava sozinho.",
   leque_punhais: "Cinco avisos. Ninguém reclamou do sexto, porque nunca precisou.",
   veu_fumaca: "Quando a fumaça baixou, só faltava uma coisa: ele.",
   veneno_antigo: "A receita pede paciência. É o único ingrediente que não se compra.",
@@ -344,7 +346,7 @@ function fichaItem(p: Player, id: string): string {
     out.push(`${H("Dano:")} ${dano}   ${H("Com seus atributos:")} ${(dano * (1 + bonus)).toFixed(1).replace(".", ",")}`, `${H("Escala com:")} ${fmtScaling(arma.sc)}`);
     if (dur) out.push(`${H("Durabilidade:")} ${dur}`);
     const tec = ABILITIES.get(propriaDe(id) ?? "");
-    if (tec) out.push("", `${H("Técnica própria:")} §e${tec.name}§r`, tec.desc, `${H("Custo:")} ${tec.st} de stamina   ${H("Recarga:")} ${recarga(tec.cd)}`);
+    if (tec) out.push("", `${H("Técnica própria:")} §e${tec.name}§r`, ...(LORE_SKILL[tec.id] ? [`§7§o${LORE_SKILL[tec.id]}§r`] : []), tec.desc, `${H("Custo:")} ${tec.st} de stamina   ${H("Recarga:")} ${recarga(tec.cd)}`);
   } else if (cat) {
     out.push(
       cat.kind === "instrumento" ? "Toca canções. Vai na mão principal; nas mãos de quem não é Bardo, soa mais fraco. Depois de cada acorde há um tique: golpear junto dele fortalece o próximo." : cat.kind === "selo" ? "Lança milagres e encantamentos." : "Lança feitiços e encantamentos.",
