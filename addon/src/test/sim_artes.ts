@@ -164,18 +164,40 @@ async function run() {
           await wait(1);
           max = Math.max(max, dim.getEntities({ families: ["fendas_vfx"] }).length);
         }
-        let dano = antes - (e.isValid ? (health(e)?.currentValue ?? 0) : 0);
-        // as flechas da chuva caem em pontos sorteados: às vezes nenhuma pega um alvo sozinho. Repete, e anota onde a mira estava
-        for (let v = 0; id === "chuva_flechas" && dano <= 0 && v < 2; v++) {
-          const c = targetPoint(q, 28);
-          log("[simartes] chuva sem acerto: a mira estava a", Math.hypot(c.x - e.location.x, c.z - e.location.z).toFixed(2), "do alvo");
-          s.lookAtEntity(e);
-          await wait(6);
-          r.cd.clear();
-          Object.assign(r, { exhaustedUntil: 0, livreEm: 0, st: maxSt(dd) });
-          castSelected(q);
-          await wait(62);
-          dano = antes - (health(e)?.currentValue ?? 0);
+        const dano = antes - (e.isValid ? (health(e)?.currentValue ?? 0) : 0);
+        // Chuva de Flechas (0.16.3): duas flechas sempre acham o inimigo mirado, em toda vez que se usa
+        if (id === "chuva_flechas") {
+          const vezes: number[] = [];
+          for (let v = 0; v < 6; v++) {
+            if (!e.isValid) {
+              vezes.push(-1);
+              break;
+            }
+            health(e)!.resetToMaxValue();
+            // as flechas empurram: sem voltar ao lugar, o alvo anda a cada chuva até cair da plataforma
+            e.clearVelocity();
+            e.teleport({ x: X + 0.5, y: Y, z: Z - 6.5 + d });
+            await wait(2);
+            s.lookAtEntity(e);
+            await wait(12);
+            r.cd.clear();
+            Object.assign(r, { exhaustedUntil: 0, livreEm: 0, st: maxSt(dd) });
+            let n = 0;
+            const o = world.afterEvents.entityHurt.subscribe((ev) => void (ev.hurtEntity.id === e.id && n++));
+            const c = targetPoint(q, 28);
+            const de0 = { ...e.location };
+            let fim = de0;
+            castSelected(q);
+            for (let i = 0; i < 62; i++) {
+              await wait(1);
+              if (e.isValid) fim = { ...e.location };
+            }
+            log("[simartes] chuva", v + 1, "acertos", n, "mira a", Math.hypot(c.x - de0.x, c.z - de0.z).toFixed(2), "alvo andou", Math.hypot(fim.x - de0.x, fim.z - de0.z).toFixed(2), "altura", (fim.y - Y).toFixed(1), e.isValid ? "" : "SUMIU");
+            world.afterEvents.entityHurt.unsubscribe(o);
+            vezes.push(n);
+          }
+          // uma em cada 30, o empurrão tira o alvo de baixo da segunda (simchuva): nunca zero, e duas quase sempre
+          check("chuva: nunca erra o mirado, e quase sempre são duas flechas", vezes.every((n) => n >= 1 && n <= 4) && vezes.filter((n) => n >= 2).length >= 4, vezes.join(" "));
         }
         const d1 = e.isValid ? Math.hypot(e.location.x - q.location.x, e.location.z - q.location.z) : 0;
         caras.push(`${id} ${dano.toFixed(1)}`);

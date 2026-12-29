@@ -1,6 +1,6 @@
 /**
  * Puxão da foice (0.16.2), a exceção dentro do empurrão de peso.ts. O alvo comum vem um pouco na direção de quem golpeou e
- * para perto de 1 bloco: nunca passa pelo jogador nem entra nele. Anda em passos curtos, e cada passo confere parede no
+ * para a quase 2 blocos: nunca passa pelo jogador nem entra nele. Anda em passos curtos, e cada passo confere parede no
  * caminho e chão embaixo, para não arrastar ninguém através de parede nem para dentro de buraco.
  * O golpe final não puxa: joga para o lado do corte (a lâmina termina à esquerda).
  */
@@ -10,10 +10,15 @@ import { alive, basisFromYaw, log } from "../core/util";
 import { podeMover } from "./pvp";
 
 /** quanto cada golpe puxa, em blocos; o que não está aqui puxa como o leve */
-export const PUXA: Record<string, number> = { c1: 0.8, c2: 0.9, dodge: 0.9, run: 1, heavy: 1.8, charged: 1.4 };
-/** distância (entre os centros, no plano) em que o puxão para */
-export const PARA_A = 1.1;
-const PASSO = 0.35;
+export const PUXA: Record<string, number> = { c1: 1.7, c2: 1.9, dodge: 1.7, run: 1.9, heavy: 3.2, charged: 2.8 };
+/** até quantos blocos além do alcance do golpe a foice puxa (sem ferir) */
+export const ALEM = 2;
+/**
+ * distância (entre os centros, no plano) em que o puxão para. A 1,1 o inimigo chegava ao alcance do próprio soco, revidava na
+ * hora e jogava o jogador 2 blocos para trás (medido em 29/12); a 1,8 ele fica na ponta da lâmina.
+ */
+export const PARA_A = 1.8;
+const PASSO = 0.5;
 /** força do golpe final, para o lado do corte */
 const JOGA = 1.25;
 
@@ -91,7 +96,7 @@ function puxa(p: Player, e: Entity, blocos: number) {
 }
 
 /** o que o golpe `act` da foice faz com o corpo de `alvo`, depois de `espera` ticks de parada */
-export function arrasta(p: Player, alvo: Entity, act: string, espera: number) {
+export function arrasta(p: Player, alvo: Entity, act: string, espera: number, fator = 1) {
   // estacas, velas e outros objetos (família inanimate) a foice não arrasta
   if (!alive(alvo) || !podeMover(alvo) || alvo.matches({ families: ["inanimate"] })) return;
   const g = act.slice(act.indexOf("_") + 1);
@@ -104,7 +109,8 @@ export function arrasta(p: Player, alvo: Entity, act: string, espera: number) {
   system.runTimeout(() => {
     if (!alive(alvo) || !p.isValid) return;
     try {
-      if (g !== "fin") return puxa(p, alvo, (PUXA[g] ?? PUXA.c1) * k);
+      // o puxão dobrou na 0.16.3 só para inimigo comum: mini-chefe continua quase parado
+      if (g !== "fin") return puxa(p, alvo, (PUXA[g] ?? PUXA.c1) * (k < 1 ? k * 0.45 : k) * fator);
       const { fwd, right } = basisFromYaw(p.getRotation().y);
       const x = -right.x * 0.95 + fwd.x * 0.3, z = -right.z * 0.95 + fwd.z * 0.3;
       alvo.applyKnockback({ x: x * JOGA * k, z: z * JOGA * k }, 0.3 * Math.min(1, k + 0.3));

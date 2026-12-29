@@ -6,13 +6,14 @@ A ordem é proposta; o Luis pode trocar.
 | Versão | Ponto | Estado |
 |---|---|---|
 | 0.16.0 | Impacto, parte 1: clarão branco no alvo, corte no cenário, vulto na esquiva | no servidor de teste desde 29/12, 10:56 |
-| 0.16.1 | Impacto, parte 2: rastro largo no golpe final e nas técnicas, alvo que cede, número de dano (desligado por padrão) | em andamento |
-| 0.16.2 | Foice como tipo próprio; arma lançada que gira no alvo e volta | desenho para aprovar |
-| 0.16.3 | Escudos, parry e armas que ocupam as duas mãos | desenho para aprovar |
-| 0.16.4 | Armas à distância e gancho de escalada | desenho para aprovar |
-| 0.16.5 | Famílias de inimigos | desenho para aprovar |
-| 0.16.6 | Chefe que muda de rosto na troca de fase; ajuste geral de chefes | |
-| 0.16.7 | Propósito e equilíbrio de todas as origens (depois dos escudos) | |
+| 0.16.1 | Impacto, parte 2: rastro largo no golpe final e nas técnicas, alvo que cede, número de dano (desligado por padrão) | aprovada pelo Luis em 29/12 ("o knockback ficou ótimo!") |
+| 0.16.2 | Foice como tipo próprio; arma lançada que gira no alvo e volta | testes finais, publicação autorizada |
+| 0.16.3 | Chuva de Flechas: duas flechas sempre no inimigo mirado, mesmo dano médio (pedido do Luis) | pronta para testar |
+| 0.16.4 | Escudos, parry e armas que ocupam as duas mãos | desenho para aprovar |
+| 0.16.5 | Armas à distância e gancho de escalada | desenho para aprovar |
+| 0.16.6 | Famílias de inimigos | desenho para aprovar |
+| 0.16.7 | Chefe que muda de rosto na troca de fase; ajuste geral de chefes | |
+| 0.16.8 | Propósito e equilíbrio de todas as origens (depois dos escudos) | |
 
 **Fora da 0.16 (Luis, 29/12):** o portal do Arquipélago e os serviços do Santuário no Overworld vão para a versão do próprio
 Arquipélago. "nem faz sentido mexermos no arquipélago agora, já que ele vai ganhar um update próprio".
@@ -95,6 +96,10 @@ Opções contadas da esquerda para a direita em `docs/concept/foices/`.
   jogador estiver. Enquanto isso ele está desarmado: não ataca nem usa técnica, mas anda e esquiva. Trocar de item, morrer, sair ou mudar
   de dimensão nunca perde nem duplica a arma. O item não sai do inventário: só some da mão, no visual.
 - Ceifadora do Inverno (`fendas:ceifa_inverno`) passa de alabarda a foice, com a Última Nevasca igual e o mesmo escalonamento.
+
+**Retorno do Luis (29/12, 0.16.2):** peso bom; Última Nevasca "ficou linda"; puxão "suave e talvez até demais, mal dá pra sentir", e exigia
+estar perto; "bem quebrada contra grupos", pediu mais pesada, lenta e com mais gasto. Na 0.16.3: 17% mais lenta no combo, custo por golpe
+acima do da espadona, puxão pelo dobro da distância e até 2 blocos além da lâmina, sem ferir. O dano por golpe não mudou.
 
 ### Lendárias: aprovado pelo Luis (29/12), "Gostei das duas!"
 Fazer depois que a família da foice estiver junta e testada.

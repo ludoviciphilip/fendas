@@ -3,7 +3,12 @@
 Lista única do que só o Luis consegue confirmar jogando (visual, controle, som, ritmo). Sem spoilers.
 Servidor de teste: `192.168.100.100`, porta `19142` (o IP pode mudar; conferir antes). Marcar com [x] e anotar o que ele disse.
 
+## 0.16.3: Chuva de Flechas e conserto da foice
+- [ ] A foice não pisca mais: combo, pesado, carregado, corrida, esquiva e arremesso, em 3ª e em 1ª pessoa.
+- [ ] Mirar um inimigo sozinho e usar várias vezes: nunca erra tudo. Continua bonita e com cara de chuva?
+
 ## 0.16.2: foice
+- [ ] Puxão novo (0.16.3): dá para sentir? Traz quem está um pouco longe? Contra grupo, ainda forte demais?
 - [ ] Foice de ferro em 1ª pessoa: a lâmina cruza a tela, o golpe se vê bem e a mira não fica tapada. Depois na câmera de Ação.
 - [ ] Combo inteiro, pesado, carregado, corrida e esquiva. Sente o peso? Está lenta demais?
 - [ ] Puxão: o inimigo vem um pouco, sem tranco, sem atravessar você nem parede. O final joga para o lado. Chefe não se move.

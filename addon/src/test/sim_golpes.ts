@@ -38,6 +38,7 @@ async function run() {
         const e = spawnMob(dim, "sentinela", { x: X + 0.5 + dx, y: Y, z: Z - 3.5 + dist }, { tag: "fendas_teste" })!;
         e.addEffect("slowness", 2000, { amplifier: 10 });
         // alguns nascem com armadura sorteada, e aí o dano não dá para comparar
+        if (armadura) e.addTag("com_armadura"); // este é vestido de propósito (sem_armadura.ts)
         for (const [k, v] of [["head", "helmet"], ["chest", "chestplate"], ["legs", "leggings"], ["feet", "boots"]]) e.runCommand(`replaceitem entity @s slot.armor.${k} 0 ${armadura ? `${armadura}_${v}` : "air"}`);
         e.addEffect("weakness", 2000, { amplifier: 10 });
         return e;

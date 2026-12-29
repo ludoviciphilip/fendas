@@ -10,7 +10,7 @@ import { RT, exhausted, getRT } from "./state";
 import { RITMO, acertou } from "./peso";
 import { PARADA } from "./blade_paths";
 import { semFoice } from "./foice_base";
-import { arrasta } from "./puxao";
+import { ALEM, arrasta } from "./puxao";
 import { cortaOAr, espetaculo } from "./assinatura";
 
 export type Tipo = "correndo" | "esquiva" | "carregado";
@@ -97,9 +97,9 @@ export const TIPOS: Record<string, TipoArma> = {
     abertura: 80,
     colado: 1.7,
     especiais: {
-      correndo: { act: "fc_run", mult: 1.35, postura: 34, custo: 28, alcance: 4.6, avanco: 0.6, abertura: 75, area: 0.9 },
-      esquiva: { act: "fc_dodge", mult: 1.15, postura: 24, custo: 17, alcance: 4, avanco: 0.2, abertura: 85, area: 0.9 },
-      carregado: { act: "fc_charged", mult: 2.3, postura: 80, custo: 50, alcance: 4.2, avanco: 0.15, abertura: 180, area: 0.9 },
+      correndo: { act: "fc_run", mult: 1.35, postura: 34, custo: 35, alcance: 4.6, avanco: 0.6, abertura: 75, area: 0.9 },
+      esquiva: { act: "fc_dodge", mult: 1.15, postura: 24, custo: 22, alcance: 4, avanco: 0.2, abertura: 85, area: 0.9 },
+      carregado: { act: "fc_charged", mult: 2.3, postura: 80, custo: 62, alcance: 4.2, avanco: 0.15, abertura: 180, area: 0.9 },
     },
   },
   halberd: {
@@ -365,6 +365,11 @@ export function agendaImpacto(p: Player, fam: string, act: string, esp: Especial
           // a foice leva junto todos os que o arco pegou
           if (fam === "scythe") arrasta(p, e, act, PARADA[act] ?? 1);
         }
+      // e puxa, sem ferir, quem está logo além da lâmina: o golpe junta o grupo em vez de só segurar quem já está perto
+      if (fam === "scythe" && !act.endsWith("_fin")) {
+        const pegos = new Set([...L.map((e) => e.id), alvo?.id, r.acertouQuem]);
+        for (const e of naFrente(p, alcance + ALEM, esp?.abertura ?? T.abertura ?? 30, T.colado).filter((q) => !pegos.has(q.id)).slice(0, 5)) arrasta(p, e, act, PARADA[act] ?? 1, 0.8);
+      }
     } catch (e) {
       log("impacto do golpe falhou", String(e));
     } finally {
