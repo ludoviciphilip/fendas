@@ -26029,6 +26029,227 @@
      "scale": 1.0
     }
    }
+  },
+  "animation.fendas.vfx_fz_lua1": {
+   "loop": true,
+   "animation_length": 10,
+   "bones": {
+    "eixo": {
+     "rotation": [
+      0,
+      0,
+      "query.property('fendas:rola')"
+     ],
+     "scale": "math.lerp(0.8, 1.08, math.min(1.0, query.life_time * 5.0))"
+    }
+   }
+  },
+  "animation.fendas.vfx_fz_lua2": {
+   "loop": true,
+   "animation_length": 10,
+   "bones": {
+    "eixo": {
+     "rotation": [
+      0,
+      0,
+      "query.property('fendas:rola')"
+     ],
+     "scale": "math.lerp(0.8, 1.08, math.min(1.0, query.life_time * 5.0))"
+    }
+   }
+  },
+  "animation.fendas.vfx_fz_lua3": {
+   "loop": true,
+   "animation_length": 10,
+   "bones": {
+    "eixo": {
+     "rotation": [
+      0,
+      0,
+      "query.property('fendas:rola')"
+     ],
+     "scale": "math.lerp(0.8, 1.08, math.min(1.0, query.life_time * 5.0))"
+    }
+   }
+  },
+  "animation.fendas.vfx_fz_fase1": {
+   "loop": true,
+   "animation_length": 10,
+   "bones": {
+    "raiz": {
+     "scale": 1.0
+    }
+   }
+  },
+  "animation.fendas.vfx_fz_fase2": {
+   "loop": true,
+   "animation_length": 10,
+   "bones": {
+    "raiz": {
+     "scale": 1.0
+    }
+   }
+  },
+  "animation.fendas.vfx_fz_fase3": {
+   "loop": true,
+   "animation_length": 10,
+   "bones": {
+    "raiz": {
+     "scale": 1.0
+    }
+   }
+  },
+  "animation.fendas.vfx_fz_hora_marca": {
+   "loop": true,
+   "animation_length": 10,
+   "bones": {
+    "raiz": {
+     "position": [
+      0,
+      "math.sin(query.life_time * 200.0) * 0.6",
+      0
+     ]
+    }
+   }
+  },
+  "animation.fendas.vfx_fz_hora_sela": {
+   "loop": true,
+   "animation_length": 10,
+   "bones": {
+    "raiz": {
+     "rotation": [
+      0,
+      "query.life_time * 60.0",
+      0
+     ]
+    }
+   }
+  },
+  "animation.fendas.vfx_fz_sombra_foice": {
+   "loop": true,
+   "animation_length": 10,
+   "bones": {
+    "cai": {
+     "position": [
+      0,
+      "query.life_time < 0.45 ? 54.0 - query.life_time * 4.0 : (query.life_time < 0.7 ? 52.2 - (query.life_time - 0.45) * 232.8 : -6.0)",
+      0
+     ],
+     "rotation": [
+      0,
+      0,
+      "query.life_time < 0.45 ? -48.0 - query.life_time * 30.0 : (query.life_time < 0.7 ? -61.5 + (query.life_time - 0.45) * 376.0 : 32.5)"
+     ],
+     "scale": "math.lerp(0.5, 1.0, math.min(1.0, query.life_time * 3.0))"
+    }
+   }
+  },
+  "animation.fendas.vfx_fz_hora_rasgo": {
+   "loop": true,
+   "animation_length": 10,
+   "bones": {
+    "raiz": {
+     "scale": 1.0
+    }
+   }
+  },
+  "animation.fendas.vfx_fz_hora_onda": {
+   "loop": true,
+   "animation_length": 10,
+   "bones": {
+    "raiz": {
+     "rotation": [
+      0,
+      "query.life_time * 90",
+      0
+     ]
+    }
+   }
+  },
+  "animation.fendas.vfx_fz_chamado": {
+   "loop": true,
+   "animation_length": 10,
+   "bones": {
+    "raiz": {
+     "scale": 1.0
+    }
+   }
+  },
+  "animation.fendas.vfx_fz_palha": {
+   "loop": true,
+   "animation_length": 10,
+   "bones": {
+    "raiz": {
+     "scale": 1.0
+    }
+   }
+  },
+  "animation.fendas.vfx_fz_sulco": {
+   "loop": true,
+   "animation_length": 10,
+   "bones": {
+    "raiz": {
+     "scale": 1.0
+    }
+   }
+  },
+  "animation.fendas.vfx_fz_sulco_fim": {
+   "loop": true,
+   "animation_length": 10,
+   "bones": {
+    "eixo": {
+     "rotation": [
+      0,
+      0,
+      "query.property('fendas:rola')"
+     ],
+     "scale": "math.lerp(0.8, 1.08, math.min(1.0, query.life_time * 5.0))"
+    }
+   }
+  },
+  "animation.fendas.vfx_fz_safra_aura": {
+   "loop": true,
+   "animation_length": 10,
+   "bones": {
+    "raiz": {
+     "rotation": [
+      0,
+      "query.life_time * 24.0",
+      0
+     ]
+    }
+   }
+  },
+  "animation.fendas.vfx_fz_safra_onda": {
+   "loop": true,
+   "animation_length": 10,
+   "bones": {
+    "raiz": {
+     "rotation": [
+      0,
+      "query.life_time * 90",
+      0
+     ]
+    }
+   }
+  },
+  "animation.fendas.vfx_fz_colhida": {
+   "loop": true,
+   "animation_length": 10,
+   "bones": {
+    "raiz": {
+     "scale": 1.0
+    }
+   }
+  },
+  "animation.fendas.vfx_fz_cura": {
+   "loop": true,
+   "animation_length": 10,
+   "bones": {
+    "raiz": {
+     "scale": 1.0
+    }
+   }
   }
  }
 }

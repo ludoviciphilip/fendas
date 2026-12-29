@@ -1,0 +1,41 @@
+{
+ "format_version": "1.10.0",
+ "minecraft:client_entity": {
+  "description": {
+   "identifier": "fendas:vfx_fz_hora_marca",
+   "materials": {
+    "default": "entity_emissive_alpha"
+   },
+   "textures": {
+    "q0": "textures/entity/vfx/fz_hora_marca_0",
+    "q1": "textures/entity/vfx/fz_hora_marca_1",
+    "q2": "textures/entity/vfx/fz_hora_marca_2",
+    "q3": "textures/entity/vfx/fz_hora_marca_3",
+    "q4": "textures/entity/vfx/fz_hora_marca_4",
+    "q5": "textures/entity/vfx/fz_hora_marca_5",
+    "q6": "textures/entity/vfx/fz_hora_marca_6",
+    "q7": "textures/entity/vfx/fz_hora_marca_7",
+    "q8": "textures/entity/vfx/fz_hora_marca_8",
+    "q9": "textures/entity/vfx/fz_hora_marca_9",
+    "q10": "textures/entity/vfx/fz_hora_marca_10",
+    "q11": "textures/entity/vfx/fz_hora_marca_11",
+    "q12": "textures/entity/vfx/fz_hora_marca_12"
+   },
+   "geometry": {
+    "default": "geometry.fendas.vfx_fz_hora_marca"
+   },
+   "animations": {
+    "vive": "animation.fendas.vfx_fz_hora_marca"
+   },
+   "scripts": {
+    "scale": "query.property('fendas:tam')",
+    "animate": [
+     "vive"
+    ]
+   },
+   "render_controllers": [
+    "controller.render.fendas_vfx_fz_hora_marca"
+   ]
+  }
+ }
+}

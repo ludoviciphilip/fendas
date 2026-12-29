@@ -38,7 +38,7 @@ import { forceGenerateStructure, SPAWN_PROTECT_DIST } from "./placement";
 import { allVillages } from "./villages";
 import { DISSIDENTES } from "./dissidentes_dados";
 import { MANTO, freios } from "../magia/freios";
-import { ganchosInimigo, iscas, provocados } from "../magia/seguidores";
+import { chamarizes, ganchosInimigo, iscas, provocados } from "../magia/seguidores";
 
 const T = (s: number) => Math.round(s * 20); // segundos -> ticks
 
@@ -457,6 +457,8 @@ const iscaViva = (id: string | undefined, e: Entity) => {
 /** o alvo do golpe: o jogador mais perto, ou o companheiro que o feriu ou está mais perto que ele */
 function alvoDe(e: Entity, ai: EnemyAI, r: number): Entity | undefined {
   const p = nearestTarget(e.dimension, e.location, r, e);
+  const c = chamarizes.get(e.id);
+  if (c && miraCompanheiro(ai) && iscaViva(c.id, e)) return c;
   if (!miraCompanheiro(ai) || !iscas.size) return p;
   const max = alcanceIsca(ai);
   const serve = (i: Entity | undefined): i is Entity => !!i && distXZ(i.location, e.location) <= max && Math.abs(i.location.y - e.location.y) <= 3;

@@ -1,0 +1,37 @@
+{
+ "format_version": "1.10.0",
+ "minecraft:client_entity": {
+  "description": {
+   "identifier": "fendas:vfx_fz_lua2",
+   "materials": {
+    "default": "entity_emissive_alpha"
+   },
+   "textures": {
+    "q0": "textures/entity/vfx/fz_lua2_0",
+    "q1": "textures/entity/vfx/fz_lua2_1",
+    "q2": "textures/entity/vfx/fz_lua2_2",
+    "q3": "textures/entity/vfx/fz_lua2_3",
+    "q4": "textures/entity/vfx/fz_lua2_4",
+    "q5": "textures/entity/vfx/fz_lua2_5",
+    "q6": "textures/entity/vfx/fz_lua2_6",
+    "q7": "textures/entity/vfx/fz_lua2_7",
+    "q8": "textures/entity/vfx/fz_lua2_8"
+   },
+   "geometry": {
+    "default": "geometry.fendas.vfx_fz_lua2"
+   },
+   "animations": {
+    "vive": "animation.fendas.vfx_fz_lua2"
+   },
+   "scripts": {
+    "scale": "query.property('fendas:tam')",
+    "animate": [
+     "vive"
+    ]
+   },
+   "render_controllers": [
+    "controller.render.fendas_vfx_fz_lua2"
+   ]
+  }
+ }
+}

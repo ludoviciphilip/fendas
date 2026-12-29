@@ -43,6 +43,7 @@ node scripts/confere_carga.mjs BP/scripts/main.js  # o mod liga? (ciclo de impor
 /usr/bin/python3 scripts/art_enemies.py >/dev/null  # v0.11: roster de inimigos do Mundo Vivo
 /usr/bin/python3 scripts/art_bestiario.py >/dev/null  # v0.11: bestiário próprio do Arquipélago (12 criaturas)
 /usr/bin/python3 scripts/gen_ilusao.py >/dev/null  # 0.15: a cópia das Miragens
+/usr/bin/python3 scripts/gen_espantalho.py >/dev/null  # 0.16.5: entidade do Espantalho
 /usr/bin/python3 scripts/gen_familiares.py >/dev/null  # 0.15: familiares e servos (antes do bb_import)
 /usr/bin/python3 scripts/gen_sapo.py >/dev/null  # 0.15.36: Sapo do Brejo (antes do bb_import)
 /usr/bin/python3 scripts/gen_nuvem.py >/dev/null  # 0.15.38: Nuvem de Estimação (antes do bb_import)

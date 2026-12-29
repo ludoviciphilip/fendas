@@ -75,6 +75,8 @@ export const ACTS = [
   "fc_c1", "fc_c2", "fc_fin", "fc_heavy", "fc_run", "fc_dodge", "fc_charge", "fc_charged", "fc_lanca", "fc_pega",
   // foices lendárias (0.16.4)
   "fc_colheita", "fc_badaladas",
+  // Cinzas da foice (0.16.5)
+  "fc_hora", "fc_finca", "fc_sulco", "fc_safra",
 ] as const;
 export type ActName = (typeof ACTS)[number];
 const ACT_INDEX: Record<string, number> = Object.fromEntries(ACTS.map((a, i) => [a, i]));

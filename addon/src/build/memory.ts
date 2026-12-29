@@ -105,6 +105,12 @@ export const SKILLS: Record<string, SkillMeta> = {
   veu_fumaca: { school: "tecnica", req: { des: 14 }, weapon: "dagger", base: 0, art: true },
   veneno_antigo: { school: "tecnica", req: { des: 12 }, weapon: "dagger", base: 10, art: true },
   foice_lancada: { school: "tecnica", req: { for: 14, des: 10 }, weapon: "scythe", base: 6, art: true },
+  // 0.16.5 — Cinzas da foice (classes/foice_cinzas.ts). Na Hora Marcada, `base` é o teto do golpe final
+  lua_minguante: { school: "tecnica", req: { des: 14, for: 10 }, weapon: "scythe", base: 8, art: true },
+  hora_marcada: { school: "tecnica", req: { for: 12, des: 12 }, weapon: "scythe", base: 30, art: true },
+  espantalho: { school: "tecnica", req: { for: 12 }, weapon: "scythe", base: 0, art: true },
+  sulco: { school: "tecnica", req: { des: 14 }, weapon: "scythe", base: 2.2, art: true },
+  ultima_safra: { school: "tecnica", req: { for: 14 }, weapon: "scythe", base: 0, art: true },
   moinho_aco: { school: "tecnica", req: { for: 14 }, weapon: "halberd", base: 1.8, art: true },
   estandarte: { school: "tecnica", req: { for: 12 }, weapon: "halberd", base: 0, art: true },
   ceifa_reunida: { school: "tecnica", req: { for: 14, des: 10 }, weapon: "halberd", base: 10, art: true },

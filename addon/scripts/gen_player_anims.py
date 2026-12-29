@@ -54,9 +54,11 @@ ACTS = [
     "fc_c1", "fc_c2", "fc_fin", "fc_heavy", "fc_run", "fc_dodge", "fc_charge", "fc_charged", "fc_lanca", "fc_pega",
     # foices lendárias (0.16.4)
     "fc_colheita", "fc_badaladas",
+    # Cinzas da foice (0.16.5)
+    "fc_hora", "fc_finca", "fc_sulco", "fc_safra",
 ]
 BARDO = [a for a in ACTS if a.startswith(("toca_", "forte_"))]
-assert ACTS.index("toca_violino") == 229 and len(ACTS) == 252, (ACTS.index("toca_violino"), len(ACTS))
+assert ACTS.index("toca_violino") == 229 and len(ACTS) == 256, (ACTS.index("toca_violino"), len(ACTS))
 # ids com clipe próprio gerado por este script (as 6 de conjuração ficam no outro arquivo)
 GEN_IDS = [a for a in ACTS if a not in BARDO and a not in ("none", "di_abre", "di_fecha", "em_usa", "cast_forward", "cast_raise", "roar", "slam", "palm", "volley")]
 

@@ -448671,6 +448671,3828 @@
      }
     }
    }
+  },
+  "animation.fendas.fc_hora": {
+   "animation_length": 0.9,
+   "bones": {
+    "rightArm": {
+     "rotation": {
+      "0.0": [
+       "v.is_first_person ? 0.0 : (-36.2)",
+       "v.is_first_person ? 0.0 : (-20.0)",
+       "v.is_first_person ? 0.0 : (11.9)"
+      ],
+      "0.025": [
+       "v.is_first_person ? -8.49 : (-44.59)",
+       "v.is_first_person ? -1.84 : (-18.38)",
+       "v.is_first_person ? 11.3 : (9.33)"
+      ],
+      "0.05": [
+       "v.is_first_person ? -17.8 : (-56.88)",
+       "v.is_first_person ? -2.46 : (-16.12)",
+       "v.is_first_person ? 23.48 : (5.5)"
+      ],
+      "0.075": [
+       "v.is_first_person ? -27.24 : (-71.46)",
+       "v.is_first_person ? -1.7 : (-13.44)",
+       "v.is_first_person ? 35.83 : (0.97)"
+      ],
+      "0.1": [
+       "v.is_first_person ? -36.06 : (-86.71)",
+       "v.is_first_person ? 0.41 : (-10.54)",
+       "v.is_first_person ? 47.62 : (-3.73)"
+      ],
+      "0.125": [
+       "v.is_first_person ? -43.74 : (-101.01)",
+       "v.is_first_person ? 3.66 : (-7.61)",
+       "v.is_first_person ? 58.3 : (-8.05)"
+      ],
+      "0.15": [
+       "v.is_first_person ? -50.05 : (-112.76)",
+       "v.is_first_person ? 7.77 : (-4.87)",
+       "v.is_first_person ? 67.67 : (-11.47)"
+      ],
+      "0.175": [
+       "v.is_first_person ? -55.05 : (-120.33)",
+       "v.is_first_person ? 12.45 : (-2.51)",
+       "v.is_first_person ? 75.76 : (-13.43)"
+      ],
+      "0.18": [
+       "v.is_first_person ? -55.9 : (-121.2)",
+       "v.is_first_person ? 13.44 : (-2.1)",
+       "v.is_first_person ? 77.24 : (-13.6)"
+      ],
+      "0.2": [
+       "v.is_first_person ? -54.25 : (-122.68)",
+       "v.is_first_person ? 13.28 : (-0.55)",
+       "v.is_first_person ? 71.8 : (-13.53)"
+      ],
+      "0.225": [
+       "v.is_first_person ? -52.15 : (-120.9)",
+       "v.is_first_person ? 13.27 : (1.3)",
+       "v.is_first_person ? 64.9 : (-12.07)"
+      ],
+      "0.25": [
+       "v.is_first_person ? -50.03 : (-116.17)",
+       "v.is_first_person ? 13.47 : (3.01)",
+       "v.is_first_person ? 57.94 : (-9.52)"
+      ],
+      "0.275": [
+       "v.is_first_person ? -47.96 : (-109.68)",
+       "v.is_first_person ? 13.9 : (4.58)",
+       "v.is_first_person ? 50.99 : (-6.36)"
+      ],
+      "0.3": [
+       "v.is_first_person ? -45.98 : (-102.6)",
+       "v.is_first_person ? 14.53 : (5.98)",
+       "v.is_first_person ? 44.1 : (-3.06)"
+      ],
+      "0.325": [
+       "v.is_first_person ? -44.12 : (-96.12)",
+       "v.is_first_person ? 15.36 : (7.18)",
+       "v.is_first_person ? 37.34 : (-0.09)"
+      ],
+      "0.35": [
+       "v.is_first_person ? -42.43 : (-91.42)",
+       "v.is_first_person ? 16.36 : (8.17)",
+       "v.is_first_person ? 30.76 : (2.07)"
+      ],
+      "0.36": [
+       "v.is_first_person ? -41.8 : (-90.3)",
+       "v.is_first_person ? 16.8 : (8.5)",
+       "v.is_first_person ? 28.18 : (2.6)"
+      ],
+      "0.375": [
+       "v.is_first_person ? -41.8 : (-89.59)",
+       "v.is_first_person ? 16.8 : (8.84)",
+       "v.is_first_person ? 27.95 : (2.96)"
+      ],
+      "0.4": [
+       "v.is_first_person ? -41.8 : (-89.14)",
+       "v.is_first_person ? 16.8 : (9.44)",
+       "v.is_first_person ? 27.57 : (3.26)"
+      ],
+      "0.425": [
+       "v.is_first_person ? -41.8 : (-89.4)",
+       "v.is_first_person ? 16.8 : (10.05)",
+       "v.is_first_person ? 27.18 : (3.25)"
+      ],
+      "0.45": [
+       "v.is_first_person ? -41.8 : (-90.13)",
+       "v.is_first_person ? 16.8 : (10.61)",
+       "v.is_first_person ? 26.8 : (3.01)"
+      ],
+      "0.475": [
+       "v.is_first_person ? -41.8 : (-91.13)",
+       "v.is_first_person ? 16.8 : (11.07)",
+       "v.is_first_person ? 26.41 : (2.63)"
+      ],
+      "0.5": [
+       "v.is_first_person ? -41.8 : (-92.15)",
+       "v.is_first_person ? 16.8 : (11.38)",
+       "v.is_first_person ? 26.03 : (2.17)"
+      ],
+      "0.525": [
+       "v.is_first_person ? -41.8 : (-92.97)",
+       "v.is_first_person ? 16.8 : (11.49)",
+       "v.is_first_person ? 25.64 : (1.71)"
+      ],
+      "0.55": [
+       "v.is_first_person ? -41.8 : (-93.37)",
+       "v.is_first_person ? 16.8 : (11.34)",
+       "v.is_first_person ? 25.26 : (1.34)"
+      ],
+      "0.575": [
+       "v.is_first_person ? -41.8 : (-93.12)",
+       "v.is_first_person ? 16.8 : (10.88)",
+       "v.is_first_person ? 24.87 : (1.13)"
+      ],
+      "0.6": [
+       "v.is_first_person ? -41.8 : (-91.99)",
+       "v.is_first_person ? 16.8 : (10.05)",
+       "v.is_first_person ? 24.49 : (1.16)"
+      ],
+      "0.62": [
+       "v.is_first_person ? -41.8 : (-90.3)",
+       "v.is_first_person ? 16.8 : (9.1)",
+       "v.is_first_person ? 24.18 : (1.4)"
+      ],
+      "0.625": [
+       "v.is_first_person ? -41.22 : (-89.33)",
+       "v.is_first_person ? 16.4 : (8.58)",
+       "v.is_first_person ? 23.93 : (1.59)"
+      ],
+      "0.65": [
+       "v.is_first_person ? -38.2 : (-84.5)",
+       "v.is_first_person ? 14.45 : (5.98)",
+       "v.is_first_person ? 22.59 : (2.53)"
+      ],
+      "0.675": [
+       "v.is_first_person ? -35.05 : (-79.67)",
+       "v.is_first_person ? 12.55 : (3.38)",
+       "v.is_first_person ? 21.1 : (3.46)"
+      ],
+      "0.7": [
+       "v.is_first_person ? -31.76 : (-74.84)",
+       "v.is_first_person ? 10.72 : (0.79)",
+       "v.is_first_person ? 19.43 : (4.4)"
+      ],
+      "0.725": [
+       "v.is_first_person ? -28.31 : (-70.01)",
+       "v.is_first_person ? 8.97 : (-1.81)",
+       "v.is_first_person ? 17.6 : (5.34)"
+      ],
+      "0.75": [
+       "v.is_first_person ? -24.7 : (-65.18)",
+       "v.is_first_person ? 7.3 : (-4.41)",
+       "v.is_first_person ? 15.58 : (6.28)"
+      ],
+      "0.775": [
+       "v.is_first_person ? -20.94 : (-60.35)",
+       "v.is_first_person ? 5.74 : (-7.01)",
+       "v.is_first_person ? 13.39 : (7.21)"
+      ],
+      "0.8": [
+       "v.is_first_person ? -17.02 : (-55.52)",
+       "v.is_first_person ? 4.3 : (-9.61)",
+       "v.is_first_person ? 11.03 : (8.15)"
+      ],
+      "0.825": [
+       "v.is_first_person ? -12.95 : (-50.69)",
+       "v.is_first_person ? 3.0 : (-12.21)",
+       "v.is_first_person ? 8.49 : (9.09)"
+      ],
+      "0.85": [
+       "v.is_first_person ? -8.75 : (-45.86)",
+       "v.is_first_person ? 1.84 : (-14.8)",
+       "v.is_first_person ? 5.8 : (10.02)"
+      ],
+      "0.875": [
+       "v.is_first_person ? -4.42 : (-41.03)",
+       "v.is_first_person ? 0.84 : (-17.4)",
+       "v.is_first_person ? 2.96 : (10.96)"
+      ],
+      "0.9": [
+       "v.is_first_person ? 0.0 : (-36.2)",
+       "v.is_first_person ? 0.0 : (-20.0)",
+       "v.is_first_person ? 0.0 : (11.9)"
+      ]
+     },
+     "position": {
+      "0.0": [
+       "v.is_first_person ? 0.0 : (0.0)",
+       "v.is_first_person ? 0.0 : (0.0)",
+       "v.is_first_person ? -0.0 : (0.0)"
+      ],
+      "0.025": [
+       "v.is_first_person ? 0.05 : (0.0)",
+       "v.is_first_person ? -0.86 : (0.0)",
+       "v.is_first_person ? 0.53 : (0.0)"
+      ],
+      "0.05": [
+       "v.is_first_person ? 0.44 : (0.0)",
+       "v.is_first_person ? -1.55 : (0.0)",
+       "v.is_first_person ? 0.43 : (0.0)"
+      ],
+      "0.075": [
+       "v.is_first_person ? 0.98 : (0.0)",
+       "v.is_first_person ? -2.06 : (0.0)",
+       "v.is_first_person ? -0.11 : (0.0)"
+      ],
+      "0.1": [
+       "v.is_first_person ? 1.5 : (0.0)",
+       "v.is_first_person ? -2.43 : (0.0)",
+       "v.is_first_person ? -0.88 : (0.0)"
+      ],
+      "0.125": [
+       "v.is_first_person ? 1.81 : (0.0)",
+       "v.is_first_person ? -2.66 : (0.0)",
+       "v.is_first_person ? -1.7 : (0.0)"
+      ],
+      "0.15": [
+       "v.is_first_person ? 1.76 : (0.0)",
+       "v.is_first_person ? -2.79 : (0.0)",
+       "v.is_first_person ? -2.35 : (0.0)"
+      ],
+      "0.175": [
+       "v.is_first_person ? 1.2 : (0.0)",
+       "v.is_first_person ? -2.87 : (0.0)",
+       "v.is_first_person ? -2.64 : (0.0)"
+      ],
+      "0.18": [
+       "v.is_first_person ? 1.01 : (0.0)",
+       "v.is_first_person ? -2.89 : (0.0)",
+       "v.is_first_person ? -2.63 : (0.0)"
+      ],
+      "0.2": [
+       "v.is_first_person ? 2.52 : (0.0)",
+       "v.is_first_person ? -3.57 : (0.0)",
+       "v.is_first_person ? -3.67 : (0.0)"
+      ],
+      "0.225": [
+       "v.is_first_person ? 4.07 : (0.0)",
+       "v.is_first_person ? -4.37 : (0.0)",
+       "v.is_first_person ? -4.74 : (0.0)"
+      ],
+      "0.25": [
+       "v.is_first_person ? 5.35 : (0.0)",
+       "v.is_first_person ? -5.03 : (0.0)",
+       "v.is_first_person ? -5.61 : (0.0)"
+      ],
+      "0.275": [
+       "v.is_first_person ? 6.49 : (0.0)",
+       "v.is_first_person ? -5.48 : (0.0)",
+       "v.is_first_person ? -6.34 : (0.0)"
+      ],
+      "0.3": [
+       "v.is_first_person ? 7.58 : (0.0)",
+       "v.is_first_person ? -5.69 : (0.0)",
+       "v.is_first_person ? -6.97 : (0.0)"
+      ],
+      "0.325": [
+       "v.is_first_person ? 8.74 : (0.0)",
+       "v.is_first_person ? -5.59 : (0.0)",
+       "v.is_first_person ? -7.56 : (0.0)"
+      ],
+      "0.35": [
+       "v.is_first_person ? 10.07 : (0.0)",
+       "v.is_first_person ? -5.15 : (0.0)",
+       "v.is_first_person ? -8.15 : (0.0)"
+      ],
+      "0.36": [
+       "v.is_first_person ? 10.68 : (0.0)",
+       "v.is_first_person ? -4.88 : (0.0)",
+       "v.is_first_person ? -8.4 : (0.0)"
+      ],
+      "0.375": [
+       "v.is_first_person ? 10.56 : (0.0)",
+       "v.is_first_person ? -4.96 : (0.0)",
+       "v.is_first_person ? -8.45 : (0.0)"
+      ],
+      "0.4": [
+       "v.is_first_person ? 10.44 : (0.0)",
+       "v.is_first_person ? -5.09 : (0.0)",
+       "v.is_first_person ? -8.57 : (0.0)"
+      ],
+      "0.425": [
+       "v.is_first_person ? 10.4 : (0.0)",
+       "v.is_first_person ? -5.18 : (0.0)",
+       "v.is_first_person ? -8.73 : (0.0)"
+      ],
+      "0.45": [
+       "v.is_first_person ? 10.43 : (0.0)",
+       "v.is_first_person ? -5.24 : (0.0)",
+       "v.is_first_person ? -8.9 : (0.0)"
+      ],
+      "0.475": [
+       "v.is_first_person ? 10.52 : (0.0)",
+       "v.is_first_person ? -5.27 : (0.0)",
+       "v.is_first_person ? -9.06 : (0.0)"
+      ],
+      "0.5": [
+       "v.is_first_person ? 10.65 : (0.0)",
+       "v.is_first_person ? -5.28 : (0.0)",
+       "v.is_first_person ? -9.18 : (0.0)"
+      ],
+      "0.525": [
+       "v.is_first_person ? 10.81 : (0.0)",
+       "v.is_first_person ? -5.25 : (0.0)",
+       "v.is_first_person ? -9.23 : (0.0)"
+      ],
+      "0.55": [
+       "v.is_first_person ? 10.98 : (0.0)",
+       "v.is_first_person ? -5.19 : (0.0)",
+       "v.is_first_person ? -9.19 : (0.0)"
+      ],
+      "0.575": [
+       "v.is_first_person ? 11.16 : (0.0)",
+       "v.is_first_person ? -5.11 : (0.0)",
+       "v.is_first_person ? -9.04 : (0.0)"
+      ],
+      "0.6": [
+       "v.is_first_person ? 11.31 : (0.0)",
+       "v.is_first_person ? -5.0 : (0.0)",
+       "v.is_first_person ? -8.75 : (0.0)"
+      ],
+      "0.62": [
+       "v.is_first_person ? 11.42 : (0.0)",
+       "v.is_first_person ? -4.9 : (0.0)",
+       "v.is_first_person ? -8.4 : (0.0)"
+      ],
+      "0.625": [
+       "v.is_first_person ? 11.23 : (0.0)",
+       "v.is_first_person ? -4.84 : (0.0)",
+       "v.is_first_person ? -8.4 : (0.0)"
+      ],
+      "0.65": [
+       "v.is_first_person ? 10.28 : (0.0)",
+       "v.is_first_person ? -4.51 : (0.0)",
+       "v.is_first_person ? -8.2 : (0.0)"
+      ],
+      "0.675": [
+       "v.is_first_person ? 9.31 : (0.0)",
+       "v.is_first_person ? -4.11 : (0.0)",
+       "v.is_first_person ? -7.68 : (0.0)"
+      ],
+      "0.7": [
+       "v.is_first_person ? 8.32 : (0.0)",
+       "v.is_first_person ? -3.64 : (0.0)",
+       "v.is_first_person ? -6.91 : (0.0)"
+      ],
+      "0.725": [
+       "v.is_first_person ? 7.32 : (0.0)",
+       "v.is_first_person ? -3.13 : (0.0)",
+       "v.is_first_person ? -5.96 : (0.0)"
+      ],
+      "0.75": [
+       "v.is_first_person ? 6.3 : (0.0)",
+       "v.is_first_person ? -2.61 : (0.0)",
+       "v.is_first_person ? -4.9 : (0.0)"
+      ],
+      "0.775": [
+       "v.is_first_person ? 5.27 : (0.0)",
+       "v.is_first_person ? -2.07 : (0.0)",
+       "v.is_first_person ? -3.8 : (0.0)"
+      ],
+      "0.8": [
+       "v.is_first_person ? 4.23 : (0.0)",
+       "v.is_first_person ? -1.56 : (0.0)",
+       "v.is_first_person ? -2.71 : (0.0)"
+      ],
+      "0.825": [
+       "v.is_first_person ? 3.18 : (0.0)",
+       "v.is_first_person ? -1.07 : (0.0)",
+       "v.is_first_person ? -1.72 : (0.0)"
+      ],
+      "0.85": [
+       "v.is_first_person ? 2.12 : (0.0)",
+       "v.is_first_person ? -0.64 : (0.0)",
+       "v.is_first_person ? -0.89 : (0.0)"
+      ],
+      "0.875": [
+       "v.is_first_person ? 1.06 : (0.0)",
+       "v.is_first_person ? -0.27 : (0.0)",
+       "v.is_first_person ? -0.3 : (0.0)"
+      ],
+      "0.9": [
+       "v.is_first_person ? 0.0 : (0.0)",
+       "v.is_first_person ? 0.0 : (0.0)",
+       "v.is_first_person ? -0.0 : (0.0)"
+      ]
+     }
+    },
+    "rightItem": {
+     "rotation": {
+      "0.0": [
+       "v.is_first_person ? 0.0 : (17.5)",
+       "v.is_first_person ? 0.0 : (-9.4)",
+       "v.is_first_person ? 0.0 : (-17.5)"
+      ],
+      "0.18": {
+       "pre": [
+        "v.is_first_person ? 0.0 : (64.7)",
+        "v.is_first_person ? 0.0 : (30.2)",
+        "v.is_first_person ? 0.0 : (-23.8)"
+       ],
+       "post": [
+        "v.is_first_person ? 0.0 : (64.7)",
+        "v.is_first_person ? 0.0 : (30.2)",
+        "v.is_first_person ? 0.0 : (-23.8)"
+       ],
+       "lerp_mode": "catmullrom"
+      },
+      "0.36": {
+       "post": [
+        "v.is_first_person ? 0.0 : (93.4)",
+        "v.is_first_person ? 0.0 : (11.3)",
+        "v.is_first_person ? 0.0 : (-2.4)"
+       ],
+       "lerp_mode": "catmullrom"
+      },
+      "0.62": {
+       "post": [
+        "v.is_first_person ? 0.0 : (95.3)",
+        "v.is_first_person ? 0.0 : (10.1)",
+        "v.is_first_person ? 0.0 : (-1.1)"
+       ],
+       "lerp_mode": "catmullrom"
+      },
+      "0.9": [
+       "v.is_first_person ? 0.0 : (17.5)",
+       "v.is_first_person ? 0.0 : (-9.4)",
+       "v.is_first_person ? 0.0 : (-17.5)"
+      ]
+     }
+    },
+    "leftArm": {
+     "rotation": {
+      "0.0": [
+       "v.is_first_person ? 0.0 : (-54.5)",
+       "v.is_first_person ? 0.0 : (-22.8)",
+       "v.is_first_person ? 0.0 : (-9.0)"
+      ],
+      "0.18": {
+       "pre": [
+        "v.is_first_person ? 0.0 : (-53.9)",
+        "v.is_first_person ? 0.0 : (-32.8)",
+        "v.is_first_person ? 0.0 : (-9.6)"
+       ],
+       "post": [
+        "v.is_first_person ? 0.0 : (-53.9)",
+        "v.is_first_person ? 0.0 : (-32.8)",
+        "v.is_first_person ? 0.0 : (-9.6)"
+       ],
+       "lerp_mode": "catmullrom"
+      },
+      "0.36": {
+       "post": [
+        "v.is_first_person ? 0.0 : (-69.5)",
+        "v.is_first_person ? 0.0 : (-12.2)",
+        "v.is_first_person ? 0.0 : (-14.0)"
+       ],
+       "lerp_mode": "catmullrom"
+      },
+      "0.62": {
+       "post": [
+        "v.is_first_person ? 0.0 : (-70.1)",
+        "v.is_first_person ? 0.0 : (-10.3)",
+        "v.is_first_person ? 0.0 : (-15.6)"
+       ],
+       "lerp_mode": "catmullrom"
+      },
+      "0.9": [
+       "v.is_first_person ? 0.0 : (-54.5)",
+       "v.is_first_person ? 0.0 : (-22.8)",
+       "v.is_first_person ? 0.0 : (-9.0)"
+      ]
+     }
+    },
+    "body": {
+     "rotation": {
+      "0.0": [
+       "v.is_first_person ? 0.0 : (4.0)",
+       "v.is_first_person ? 0.0 : (28.0)",
+       "v.is_first_person ? 0.0 : (0.0)"
+      ],
+      "0.18": {
+       "pre": [
+        "v.is_first_person ? 0.0 : (-12.0)",
+        "v.is_first_person ? 0.0 : (28.0)",
+        "v.is_first_person ? 0.0 : (0.0)"
+       ],
+       "post": [
+        "v.is_first_person ? 0.0 : (-12.0)",
+        "v.is_first_person ? 0.0 : (28.0)",
+        "v.is_first_person ? 0.0 : (0.0)"
+       ],
+       "lerp_mode": "catmullrom"
+      },
+      "0.36": {
+       "post": [
+        "v.is_first_person ? 0.0 : (16.0)",
+        "v.is_first_person ? 0.0 : (-6.0)",
+        "v.is_first_person ? 0.0 : (0.0)"
+       ],
+       "lerp_mode": "catmullrom"
+      },
+      "0.62": {
+       "post": [
+        "v.is_first_person ? 0.0 : (18.0)",
+        "v.is_first_person ? 0.0 : (-8.0)",
+        "v.is_first_person ? 0.0 : (0.0)"
+       ],
+       "lerp_mode": "catmullrom"
+      },
+      "0.9": [
+       "v.is_first_person ? 0.0 : (4.0)",
+       "v.is_first_person ? 0.0 : (28.0)",
+       "v.is_first_person ? 0.0 : (0.0)"
+      ]
+     },
+     "position": {
+      "0.0": [
+       "v.is_first_person ? 0.0 : (-0.0)",
+       "v.is_first_person ? 0.0 : (0.0)",
+       "v.is_first_person ? 0.0 : (0.0)"
+      ],
+      "0.18": {
+       "pre": [
+        "v.is_first_person ? 0.0 : (-0.0)",
+        "v.is_first_person ? 0.0 : (-0.26)",
+        "v.is_first_person ? 0.0 : (2.2)"
+       ],
+       "post": [
+        "v.is_first_person ? 0.0 : (-0.0)",
+        "v.is_first_person ? 0.0 : (-0.26)",
+        "v.is_first_person ? 0.0 : (2.2)"
+       ],
+       "lerp_mode": "catmullrom"
+      },
+      "0.36": {
+       "post": [
+        "v.is_first_person ? 0.0 : (-0.0)",
+        "v.is_first_person ? 0.0 : (-0.46)",
+        "v.is_first_person ? 0.0 : (-3.29)"
+       ],
+       "lerp_mode": "catmullrom"
+      },
+      "0.62": {
+       "post": [
+        "v.is_first_person ? 0.0 : (-0.0)",
+        "v.is_first_person ? 0.0 : (-0.59)",
+        "v.is_first_person ? 0.0 : (-3.67)"
+       ],
+       "lerp_mode": "catmullrom"
+      },
+      "0.9": [
+       "v.is_first_person ? 0.0 : (-0.0)",
+       "v.is_first_person ? 0.0 : (0.0)",
+       "v.is_first_person ? 0.0 : (0.0)"
+      ]
+     }
+    },
+    "head": {
+     "rotation": {
+      "0.0": [
+       "v.is_first_person ? 0.0 : (-0.0)",
+       "v.is_first_person ? 0.0 : (-0.0)",
+       "v.is_first_person ? 0.0 : (0.0)"
+      ],
+      "0.18": {
+       "pre": [
+        "v.is_first_person ? 0.0 : (7.2)",
+        "v.is_first_person ? 0.0 : (-30.0)",
+        "v.is_first_person ? 0.0 : (0.0)"
+       ],
+       "post": [
+        "v.is_first_person ? 0.0 : (7.2)",
+        "v.is_first_person ? 0.0 : (-30.0)",
+        "v.is_first_person ? 0.0 : (0.0)"
+       ],
+       "lerp_mode": "catmullrom"
+      },
+      "0.36": {
+       "post": [
+        "v.is_first_person ? 0.0 : (-9.6)",
+        "v.is_first_person ? 0.0 : (7.5)",
+        "v.is_first_person ? 0.0 : (0.0)"
+       ],
+       "lerp_mode": "catmullrom"
+      },
+      "0.62": {
+       "post": [
+        "v.is_first_person ? 0.0 : (-10.8)",
+        "v.is_first_person ? 0.0 : (9.8)",
+        "v.is_first_person ? 0.0 : (0.0)"
+       ],
+       "lerp_mode": "catmullrom"
+      },
+      "0.9": [
+       "v.is_first_person ? 0.0 : (-0.0)",
+       "v.is_first_person ? 0.0 : (-0.0)",
+       "v.is_first_person ? 0.0 : (0.0)"
+      ]
+     }
+    },
+    "rightLeg": {
+     "rotation": {
+      "0.0": [
+       -0.0,
+       -0.0,
+       "0.0"
+      ],
+      "0.18": {
+       "pre": [
+        12.0,
+        -0.0,
+        "8.0"
+       ],
+       "post": [
+        12.0,
+        -0.0,
+        "8.0"
+       ],
+       "lerp_mode": "catmullrom"
+      },
+      "0.36": {
+       "post": [
+        30.0,
+        -0.0,
+        "10.0"
+       ],
+       "lerp_mode": "catmullrom"
+      },
+      "0.62": {
+       "post": [
+        30.0,
+        -0.0,
+        "10.0"
+       ],
+       "lerp_mode": "catmullrom"
+      },
+      "0.9": [
+       -0.0,
+       -0.0,
+       "0.0"
+      ]
+     },
+     "position": {
+      "0.0": [
+       -0.0,
+       "0.0",
+       "0.0"
+      ],
+      "0.18": {
+       "pre": [
+        -0.0,
+        "0.04",
+        "0.0"
+       ],
+       "post": [
+        -0.0,
+        "0.04",
+        "0.0"
+       ],
+       "lerp_mode": "catmullrom"
+      },
+      "0.36": {
+       "post": [
+        -0.0,
+        "0.45",
+        "0.0"
+       ],
+       "lerp_mode": "catmullrom"
+      },
+      "0.62": {
+       "post": [
+        -0.0,
+        "0.45",
+        "0.0"
+       ],
+       "lerp_mode": "catmullrom"
+      },
+      "0.9": [
+       -0.0,
+       "0.0",
+       "0.0"
+      ]
+     }
+    },
+    "leftLeg": {
+     "rotation": {
+      "0.0": [
+       -0.0,
+       -0.0,
+       "0.0"
+      ],
+      "0.18": {
+       "pre": [
+        -16.0,
+        -0.0,
+        "-7.0"
+       ],
+       "post": [
+        -16.0,
+        -0.0,
+        "-7.0"
+       ],
+       "lerp_mode": "catmullrom"
+      },
+      "0.36": {
+       "post": [
+        -40.0,
+        -0.0,
+        "-9.0"
+       ],
+       "lerp_mode": "catmullrom"
+      },
+      "0.62": {
+       "post": [
+        -40.0,
+        -0.0,
+        "-9.0"
+       ],
+       "lerp_mode": "catmullrom"
+      },
+      "0.9": [
+       -0.0,
+       -0.0,
+       "0.0"
+      ]
+     },
+     "position": {
+      "0.0": [
+       -0.0,
+       "0.0",
+       "0.0"
+      ],
+      "0.18": {
+       "pre": [
+        -0.0,
+        "-0.04",
+        "0.0"
+       ],
+       "post": [
+        -0.0,
+        "-0.04",
+        "0.0"
+       ],
+       "lerp_mode": "catmullrom"
+      },
+      "0.36": {
+       "post": [
+        -0.0,
+        "-0.45",
+        "0.0"
+       ],
+       "lerp_mode": "catmullrom"
+      },
+      "0.62": {
+       "post": [
+        -0.0,
+        "-0.45",
+        "0.0"
+       ],
+       "lerp_mode": "catmullrom"
+      },
+      "0.9": [
+       -0.0,
+       "0.0",
+       "0.0"
+      ]
+     }
+    },
+    "root": {
+     "rotation": {
+      "0.0": [
+       "v.is_first_person ? 0.0 : (-0.0)",
+       "v.is_first_person ? 0.0 : (-0.0)",
+       "v.is_first_person ? 0.0 : (0.0)"
+      ],
+      "0.18": {
+       "pre": [
+        "v.is_first_person ? 0.0 : (-0.0)",
+        "v.is_first_person ? 0.0 : (12.0)",
+        "v.is_first_person ? 0.0 : (0.0)"
+       ],
+       "post": [
+        "v.is_first_person ? 0.0 : (-0.0)",
+        "v.is_first_person ? 0.0 : (12.0)",
+        "v.is_first_person ? 0.0 : (0.0)"
+       ],
+       "lerp_mode": "catmullrom"
+      },
+      "0.36": {
+       "post": [
+        "v.is_first_person ? 0.0 : (-0.0)",
+        "v.is_first_person ? 0.0 : (-4.0)",
+        "v.is_first_person ? 0.0 : (0.0)"
+       ],
+       "lerp_mode": "catmullrom"
+      },
+      "0.62": {
+       "post": [
+        "v.is_first_person ? 0.0 : (-0.0)",
+        "v.is_first_person ? 0.0 : (-5.0)",
+        "v.is_first_person ? 0.0 : (0.0)"
+       ],
+       "lerp_mode": "catmullrom"
+      },
+      "0.9": [
+       "v.is_first_person ? 0.0 : (-0.0)",
+       "v.is_first_person ? 0.0 : (-0.0)",
+       "v.is_first_person ? 0.0 : (0.0)"
+      ]
+     },
+     "position": {
+      "0.0": [
+       "v.is_first_person ? 0.0 : (-0.0)",
+       "v.is_first_person ? 0.0 : (0.0)",
+       "v.is_first_person ? 0.0 : (0.0)"
+      ],
+      "0.18": {
+       "pre": [
+        "v.is_first_person ? 0.0 : (-0.0)",
+        "v.is_first_person ? 0.0 : (0.78)",
+        "v.is_first_person ? 0.0 : (0.8)"
+       ],
+       "post": [
+        "v.is_first_person ? 0.0 : (-0.0)",
+        "v.is_first_person ? 0.0 : (0.78)",
+        "v.is_first_person ? 0.0 : (0.8)"
+       ],
+       "lerp_mode": "catmullrom"
+      },
+      "0.36": {
+       "post": [
+        "v.is_first_person ? 0.0 : (-0.0)",
+        "v.is_first_person ? 0.0 : (-1.29)",
+        "v.is_first_person ? 0.0 : (-3.2)"
+       ],
+       "lerp_mode": "catmullrom"
+      },
+      "0.62": {
+       "post": [
+        "v.is_first_person ? 0.0 : (-0.0)",
+        "v.is_first_person ? 0.0 : (-1.39)",
+        "v.is_first_person ? 0.0 : (-3.4)"
+       ],
+       "lerp_mode": "catmullrom"
+      },
+      "0.9": [
+       "v.is_first_person ? 0.0 : (-0.0)",
+       "v.is_first_person ? 0.0 : (0.0)",
+       "v.is_first_person ? 0.0 : (0.0)"
+      ]
+     }
+    }
+   }
+  },
+  "animation.fendas.fc_finca": {
+   "animation_length": 1.0,
+   "bones": {
+    "rightArm": {
+     "rotation": {
+      "0.0": [
+       "v.is_first_person ? 0.0 : (-36.2)",
+       "v.is_first_person ? 0.0 : (-20.0)",
+       "v.is_first_person ? 0.0 : (11.9)"
+      ],
+      "0.025": [
+       "v.is_first_person ? -7.16 : (-40.54)",
+       "v.is_first_person ? -1.0 : (-19.57)",
+       "v.is_first_person ? 7.45 : (10.04)"
+      ],
+      "0.05": [
+       "v.is_first_person ? -14.67 : (-46.76)",
+       "v.is_first_person ? -1.33 : (-19.04)",
+       "v.is_first_person ? 15.25 : (7.39)"
+      ],
+      "0.075": [
+       "v.is_first_person ? -22.25 : (-54.27)",
+       "v.is_first_person ? -0.94 : (-18.41)",
+       "v.is_first_person ? 23.13 : (4.2)"
+      ],
+      "0.1": [
+       "v.is_first_person ? -29.65 : (-62.46)",
+       "v.is_first_person ? 0.17 : (-17.7)",
+       "v.is_first_person ? 30.83 : (0.71)"
+      ],
+      "0.125": [
+       "v.is_first_person ? -36.61 : (-70.74)",
+       "v.is_first_person ? 1.95 : (-16.91)",
+       "v.is_first_person ? 38.1 : (-2.84)"
+      ],
+      "0.15": [
+       "v.is_first_person ? -42.99 : (-78.52)",
+       "v.is_first_person ? 4.32 : (-16.05)",
+       "v.is_first_person ? 44.78 : (-6.18)"
+      ],
+      "0.175": [
+       "v.is_first_person ? -48.7 : (-85.19)",
+       "v.is_first_person ? 7.17 : (-15.12)",
+       "v.is_first_person ? 50.8 : (-9.08)"
+      ],
+      "0.2": [
+       "v.is_first_person ? -53.73 : (-90.15)",
+       "v.is_first_person ? 10.41 : (-14.13)",
+       "v.is_first_person ? 56.15 : (-11.29)"
+      ],
+      "0.22": [
+       "v.is_first_person ? -57.29 : (-92.5)",
+       "v.is_first_person ? 13.2 : (-13.3)",
+       "v.is_first_person ? 59.97 : (-12.4)"
+      ],
+      "0.225": [
+       "v.is_first_person ? -57.29 : (-92.86)",
+       "v.is_first_person ? 13.2 : (-13.06)",
+       "v.is_first_person ? 59.92 : (-12.59)"
+      ],
+      "0.25": [
+       "v.is_first_person ? -57.29 : (-93.14)",
+       "v.is_first_person ? 13.2 : (-11.69)",
+       "v.is_first_person ? 59.67 : (-12.94)"
+      ],
+      "0.275": [
+       "v.is_first_person ? -57.29 : (-91.32)",
+       "v.is_first_person ? 13.2 : (-10.09)",
+       "v.is_first_person ? 59.42 : (-12.46)"
+      ],
+      "0.3": [
+       "v.is_first_person ? -57.29 : (-87.99)",
+       "v.is_first_person ? 13.2 : (-8.37)",
+       "v.is_first_person ? 59.17 : (-11.39)"
+      ],
+      "0.325": [
+       "v.is_first_person ? -57.29 : (-83.73)",
+       "v.is_first_person ? 13.2 : (-6.62)",
+       "v.is_first_person ? 58.92 : (-9.93)"
+      ],
+      "0.35": [
+       "v.is_first_person ? -57.29 : (-79.12)",
+       "v.is_first_person ? 13.2 : (-4.94)",
+       "v.is_first_person ? 58.67 : (-8.33)"
+      ],
+      "0.375": [
+       "v.is_first_person ? -57.29 : (-74.76)",
+       "v.is_first_person ? 13.2 : (-3.42)",
+       "v.is_first_person ? 58.42 : (-6.79)"
+      ],
+      "0.4": [
+       "v.is_first_person ? -57.29 : (-71.23)",
+       "v.is_first_person ? 13.2 : (-2.16)",
+       "v.is_first_person ? 58.17 : (-5.54)"
+      ],
+      "0.42": [
+       "v.is_first_person ? -57.29 : (-69.4)",
+       "v.is_first_person ? 13.2 : (-1.4)",
+       "v.is_first_person ? 57.97 : (-4.9)"
+      ],
+      "0.425": [
+       "v.is_first_person ? -57.29 : (-69.15)",
+       "v.is_first_person ? 13.2 : (-1.27)",
+       "v.is_first_person ? 57.92 : (-4.82)"
+      ],
+      "0.45": [
+       "v.is_first_person ? -57.29 : (-68.29)",
+       "v.is_first_person ? 13.2 : (-0.65)",
+       "v.is_first_person ? 57.72 : (-4.55)"
+      ],
+      "0.475": [
+       "v.is_first_person ? -57.29 : (-68.0)",
+       "v.is_first_person ? 13.2 : (-0.09)",
+       "v.is_first_person ? 57.51 : (-4.49)"
+      ],
+      "0.5": [
+       "v.is_first_person ? -57.29 : (-68.09)",
+       "v.is_first_person ? 13.2 : (0.37)",
+       "v.is_first_person ? 57.3 : (-4.57)"
+      ],
+      "0.525": [
+       "v.is_first_person ? -57.29 : (-68.4)",
+       "v.is_first_person ? 13.2 : (0.71)",
+       "v.is_first_person ? 57.09 : (-4.71)"
+      ],
+      "0.55": [
+       "v.is_first_person ? -57.29 : (-68.77)",
+       "v.is_first_person ? 13.2 : (0.9)",
+       "v.is_first_person ? 56.88 : (-4.86)"
+      ],
+      "0.575": [
+       "v.is_first_person ? -57.29 : (-69.03)",
+       "v.is_first_person ? 13.2 : (0.91)",
+       "v.is_first_person ? 56.67 : (-4.93)"
+      ],
+      "0.6": [
+       "v.is_first_person ? -57.29 : (-69.03)",
+       "v.is_first_person ? 13.2 : (0.71)",
+       "v.is_first_person ? 56.47 : (-4.86)"
+      ],
+      "0.625": [
+       "v.is_first_person ? -57.29 : (-68.58)",
+       "v.is_first_person ? 13.2 : (0.27)",
+       "v.is_first_person ? 56.26 : (-4.58)"
+      ],
+      "0.65": [
+       "v.is_first_person ? -57.29 : (-67.53)",
+       "v.is_first_person ? 13.2 : (-0.44)",
+       "v.is_first_person ? 56.05 : (-4.02)"
+      ],
+      "0.66": [
+       "v.is_first_person ? -57.29 : (-66.9)",
+       "v.is_first_person ? 13.2 : (-0.8)",
+       "v.is_first_person ? 55.97 : (-3.7)"
+      ],
+      "0.675": [
+       "v.is_first_person ? -55.56 : (-65.55)",
+       "v.is_first_person ? 11.87 : (-1.65)",
+       "v.is_first_person ? 54.29 : (-3.01)"
+      ],
+      "0.7": [
+       "v.is_first_person ? -52.48 : (-63.29)",
+       "v.is_first_person ? 9.74 : (-3.06)",
+       "v.is_first_person ? 51.31 : (-1.86)"
+      ],
+      "0.725": [
+       "v.is_first_person ? -49.14 : (-61.03)",
+       "v.is_first_person ? 7.74 : (-4.47)",
+       "v.is_first_person ? 48.08 : (-0.72)"
+      ],
+      "0.75": [
+       "v.is_first_person ? -45.54 : (-58.77)",
+       "v.is_first_person ? 5.87 : (-5.88)",
+       "v.is_first_person ? 44.58 : (0.43)"
+      ],
+      "0.775": [
+       "v.is_first_person ? -41.68 : (-56.52)",
+       "v.is_first_person ? 4.18 : (-7.29)",
+       "v.is_first_person ? 40.82 : (1.58)"
+      ],
+      "0.8": [
+       "v.is_first_person ? -37.57 : (-54.26)",
+       "v.is_first_person ? 2.69 : (-8.71)",
+       "v.is_first_person ? 36.8 : (2.72)"
+      ],
+      "0.825": [
+       "v.is_first_person ? -33.21 : (-52.0)",
+       "v.is_first_person ? 1.42 : (-10.12)",
+       "v.is_first_person ? 32.55 : (3.87)"
+      ],
+      "0.85": [
+       "v.is_first_person ? -28.65 : (-49.74)",
+       "v.is_first_person ? 0.39 : (-11.53)",
+       "v.is_first_person ? 28.08 : (5.02)"
+      ],
+      "0.875": [
+       "v.is_first_person ? -23.92 : (-47.49)",
+       "v.is_first_person ? -0.37 : (-12.94)",
+       "v.is_first_person ? 23.45 : (6.16)"
+      ],
+      "0.9": [
+       "v.is_first_person ? -19.09 : (-45.23)",
+       "v.is_first_person ? -0.85 : (-14.35)",
+       "v.is_first_person ? 18.72 : (7.31)"
+      ],
+      "0.925": [
+       "v.is_first_person ? -14.22 : (-42.97)",
+       "v.is_first_person ? -1.05 : (-15.76)",
+       "v.is_first_person ? 13.94 : (8.46)"
+      ],
+      "0.95": [
+       "v.is_first_person ? -9.37 : (-40.71)",
+       "v.is_first_person ? -0.97 : (-17.18)",
+       "v.is_first_person ? 9.18 : (9.61)"
+      ],
+      "0.975": [
+       "v.is_first_person ? -4.61 : (-38.46)",
+       "v.is_first_person ? -0.61 : (-18.59)",
+       "v.is_first_person ? 4.52 : (10.75)"
+      ],
+      "1.0": [
+       "v.is_first_person ? 0.0 : (-36.2)",
+       "v.is_first_person ? 0.0 : (-20.0)",
+       "v.is_first_person ? 0.0 : (11.9)"
+      ]
+     },
+     "position": {
+      "0.0": [
+       "v.is_first_person ? 0.0 : (0.0)",
+       "v.is_first_person ? 0.0 : (0.0)",
+       "v.is_first_person ? -0.0 : (0.0)"
+      ],
+      "0.025": [
+       "v.is_first_person ? 0.64 : (0.0)",
+       "v.is_first_person ? -0.66 : (0.0)",
+       "v.is_first_person ? 0.36 : (0.0)"
+      ],
+      "0.05": [
+       "v.is_first_person ? 1.37 : (0.0)",
+       "v.is_first_person ? -1.05 : (0.0)",
+       "v.is_first_person ? 0.38 : (0.0)"
+      ],
+      "0.075": [
+       "v.is_first_person ? 2.13 : (0.0)",
+       "v.is_first_person ? -1.27 : (0.0)",
+       "v.is_first_person ? 0.15 : (0.0)"
+      ],
+      "0.1": [
+       "v.is_first_person ? 2.87 : (0.0)",
+       "v.is_first_person ? -1.39 : (0.0)",
+       "v.is_first_person ? -0.22 : (0.0)"
+      ],
+      "0.125": [
+       "v.is_first_person ? 3.54 : (0.0)",
+       "v.is_first_person ? -1.49 : (0.0)",
+       "v.is_first_person ? -0.65 : (0.0)"
+      ],
+      "0.15": [
+       "v.is_first_person ? 4.08 : (0.0)",
+       "v.is_first_person ? -1.67 : (0.0)",
+       "v.is_first_person ? -1.04 : (0.0)"
+      ],
+      "0.175": [
+       "v.is_first_person ? 4.44 : (0.0)",
+       "v.is_first_person ? -2.02 : (0.0)",
+       "v.is_first_person ? -1.3 : (0.0)"
+      ],
+      "0.2": [
+       "v.is_first_person ? 4.59 : (0.0)",
+       "v.is_first_person ? -2.61 : (0.0)",
+       "v.is_first_person ? -1.34 : (0.0)"
+      ],
+      "0.22": [
+       "v.is_first_person ? 4.53 : (0.0)",
+       "v.is_first_person ? -3.33 : (0.0)",
+       "v.is_first_person ? -1.15 : (0.0)"
+      ],
+      "0.225": [
+       "v.is_first_person ? 4.55 : (0.0)",
+       "v.is_first_person ? -3.47 : (0.0)",
+       "v.is_first_person ? -1.27 : (0.0)"
+      ],
+      "0.25": [
+       "v.is_first_person ? 4.53 : (0.0)",
+       "v.is_first_person ? -4.56 : (0.0)",
+       "v.is_first_person ? -1.82 : (0.0)"
+      ],
+      "0.275": [
+       "v.is_first_person ? 4.36 : (0.0)",
+       "v.is_first_person ? -6.15 : (0.0)",
+       "v.is_first_person ? -2.22 : (0.0)"
+      ],
+      "0.3": [
+       "v.is_first_person ? 4.09 : (0.0)",
+       "v.is_first_person ? -8.08 : (0.0)",
+       "v.is_first_person ? -2.52 : (0.0)"
+      ],
+      "0.325": [
+       "v.is_first_person ? 3.76 : (0.0)",
+       "v.is_first_person ? -10.17 : (0.0)",
+       "v.is_first_person ? -2.72 : (0.0)"
+      ],
+      "0.35": [
+       "v.is_first_person ? 3.43 : (0.0)",
+       "v.is_first_person ? -12.26 : (0.0)",
+       "v.is_first_person ? -2.87 : (0.0)"
+      ],
+      "0.375": [
+       "v.is_first_person ? 3.12 : (0.0)",
+       "v.is_first_person ? -14.16 : (0.0)",
+       "v.is_first_person ? -2.97 : (0.0)"
+      ],
+      "0.4": [
+       "v.is_first_person ? 2.9 : (0.0)",
+       "v.is_first_person ? -15.71 : (0.0)",
+       "v.is_first_person ? -3.06 : (0.0)"
+      ],
+      "0.42": [
+       "v.is_first_person ? 2.82 : (0.0)",
+       "v.is_first_person ? -16.58 : (0.0)",
+       "v.is_first_person ? -3.15 : (0.0)"
+      ],
+      "0.425": [
+       "v.is_first_person ? 2.81 : (0.0)",
+       "v.is_first_person ? -16.75 : (0.0)",
+       "v.is_first_person ? -3.17 : (0.0)"
+      ],
+      "0.45": [
+       "v.is_first_person ? 2.79 : (0.0)",
+       "v.is_first_person ? -17.47 : (0.0)",
+       "v.is_first_person ? -3.31 : (0.0)"
+      ],
+      "0.475": [
+       "v.is_first_person ? 2.82 : (0.0)",
+       "v.is_first_person ? -18.05 : (0.0)",
+       "v.is_first_person ? -3.48 : (0.0)"
+      ],
+      "0.5": [
+       "v.is_first_person ? 2.89 : (0.0)",
+       "v.is_first_person ? -18.48 : (0.0)",
+       "v.is_first_person ? -3.65 : (0.0)"
+      ],
+      "0.525": [
+       "v.is_first_person ? 3.0 : (0.0)",
+       "v.is_first_person ? -18.76 : (0.0)",
+       "v.is_first_person ? -3.79 : (0.0)"
+      ],
+      "0.55": [
+       "v.is_first_person ? 3.12 : (0.0)",
+       "v.is_first_person ? -18.91 : (0.0)",
+       "v.is_first_person ? -3.88 : (0.0)"
+      ],
+      "0.575": [
+       "v.is_first_person ? 3.25 : (0.0)",
+       "v.is_first_person ? -18.93 : (0.0)",
+       "v.is_first_person ? -3.91 : (0.0)"
+      ],
+      "0.6": [
+       "v.is_first_person ? 3.38 : (0.0)",
+       "v.is_first_person ? -18.82 : (0.0)",
+       "v.is_first_person ? -3.84 : (0.0)"
+      ],
+      "0.625": [
+       "v.is_first_person ? 3.5 : (0.0)",
+       "v.is_first_person ? -18.6 : (0.0)",
+       "v.is_first_person ? -3.65 : (0.0)"
+      ],
+      "0.65": [
+       "v.is_first_person ? 3.6 : (0.0)",
+       "v.is_first_person ? -18.26 : (0.0)",
+       "v.is_first_person ? -3.32 : (0.0)"
+      ],
+      "0.66": [
+       "v.is_first_person ? 3.63 : (0.0)",
+       "v.is_first_person ? -18.09 : (0.0)",
+       "v.is_first_person ? -3.15 : (0.0)"
+      ],
+      "0.675": [
+       "v.is_first_person ? 3.62 : (0.0)",
+       "v.is_first_person ? -17.58 : (0.0)",
+       "v.is_first_person ? -3.25 : (0.0)"
+      ],
+      "0.7": [
+       "v.is_first_person ? 3.58 : (0.0)",
+       "v.is_first_person ? -16.54 : (0.0)",
+       "v.is_first_person ? -3.27 : (0.0)"
+      ],
+      "0.725": [
+       "v.is_first_person ? 3.5 : (0.0)",
+       "v.is_first_person ? -15.28 : (0.0)",
+       "v.is_first_person ? -3.13 : (0.0)"
+      ],
+      "0.75": [
+       "v.is_first_person ? 3.37 : (0.0)",
+       "v.is_first_person ? -13.85 : (0.0)",
+       "v.is_first_person ? -2.85 : (0.0)"
+      ],
+      "0.775": [
+       "v.is_first_person ? 3.2 : (0.0)",
+       "v.is_first_person ? -12.3 : (0.0)",
+       "v.is_first_person ? -2.47 : (0.0)"
+      ],
+      "0.8": [
+       "v.is_first_person ? 2.98 : (0.0)",
+       "v.is_first_person ? -10.66 : (0.0)",
+       "v.is_first_person ? -2.02 : (0.0)"
+      ],
+      "0.825": [
+       "v.is_first_person ? 2.72 : (0.0)",
+       "v.is_first_person ? -8.99 : (0.0)",
+       "v.is_first_person ? -1.53 : (0.0)"
+      ],
+      "0.85": [
+       "v.is_first_person ? 2.43 : (0.0)",
+       "v.is_first_person ? -7.33 : (0.0)",
+       "v.is_first_person ? -1.05 : (0.0)"
+      ],
+      "0.875": [
+       "v.is_first_person ? 2.09 : (0.0)",
+       "v.is_first_person ? -5.71 : (0.0)",
+       "v.is_first_person ? -0.59 : (0.0)"
+      ],
+      "0.9": [
+       "v.is_first_person ? 1.73 : (0.0)",
+       "v.is_first_person ? -4.2 : (0.0)",
+       "v.is_first_person ? -0.21 : (0.0)"
+      ],
+      "0.925": [
+       "v.is_first_person ? 1.33 : (0.0)",
+       "v.is_first_person ? -2.82 : (0.0)",
+       "v.is_first_person ? 0.08 : (0.0)"
+      ],
+      "0.95": [
+       "v.is_first_person ? 0.91 : (0.0)",
+       "v.is_first_person ? -1.64 : (0.0)",
+       "v.is_first_person ? 0.24 : (0.0)"
+      ],
+      "0.975": [
+       "v.is_first_person ? 0.46 : (0.0)",
+       "v.is_first_person ? -0.68 : (0.0)",
+       "v.is_first_person ? 0.22 : (0.0)"
+      ],
+      "1.0": [
+       "v.is_first_person ? 0.0 : (0.0)",
+       "v.is_first_person ? 0.0 : (0.0)",
+       "v.is_first_person ? -0.0 : (0.0)"
+      ]
+     }
+    },
+    "rightItem": {
+     "rotation": {
+      "0.0": [
+       "v.is_first_person ? 0.0 : (17.5)",
+       "v.is_first_person ? 0.0 : (-9.4)",
+       "v.is_first_person ? 0.0 : (-17.5)"
+      ],
+      "0.22": {
+       "pre": [
+        "v.is_first_person ? 0.0 : (40.6)",
+        "v.is_first_person ? 0.0 : (32.1)",
+        "v.is_first_person ? 0.0 : (-81.3)"
+       ],
+       "post": [
+        "v.is_first_person ? 0.0 : (40.6)",
+        "v.is_first_person ? 0.0 : (32.1)",
+        "v.is_first_person ? 0.0 : (-81.3)"
+       ],
+       "lerp_mode": "catmullrom"
+      },
+      "0.42": {
+       "post": [
+        "v.is_first_person ? 0.0 : (31.2)",
+        "v.is_first_person ? 0.0 : (-23.5)",
+        "v.is_first_person ? 0.0 : (-90.0)"
+       ],
+       "lerp_mode": "catmullrom"
+      },
+      "0.66": {
+       "post": [
+        "v.is_first_person ? 0.0 : (29.9)",
+        "v.is_first_person ? 0.0 : (-27.9)",
+        "v.is_first_person ? 0.0 : (-90.0)"
+       ],
+       "lerp_mode": "catmullrom"
+      },
+      "1.0": [
+       "v.is_first_person ? 0.0 : (17.5)",
+       "v.is_first_person ? 0.0 : (-9.4)",
+       "v.is_first_person ? 0.0 : (-17.5)"
+      ]
+     }
+    },
+    "leftArm": {
+     "rotation": {
+      "0.0": [
+       "v.is_first_person ? 0.0 : (-54.5)",
+       "v.is_first_person ? 0.0 : (-22.8)",
+       "v.is_first_person ? 0.0 : (-9.0)"
+      ],
+      "0.22": {
+       "pre": [
+        "v.is_first_person ? 0.0 : (-100.3)",
+        "v.is_first_person ? 0.0 : (-17.3)",
+        "v.is_first_person ? 0.0 : (-25.0)"
+       ],
+       "post": [
+        "v.is_first_person ? 0.0 : (-100.3)",
+        "v.is_first_person ? 0.0 : (-17.3)",
+        "v.is_first_person ? 0.0 : (-25.0)"
+       ],
+       "lerp_mode": "catmullrom"
+      },
+      "0.42": {
+       "post": [
+        "v.is_first_person ? 0.0 : (-84.7)",
+        "v.is_first_person ? 0.0 : (1.4)",
+        "v.is_first_person ? 0.0 : (-21.9)"
+       ],
+       "lerp_mode": "catmullrom"
+      },
+      "0.66": {
+       "post": [
+        "v.is_first_person ? 0.0 : (-82.8)",
+        "v.is_first_person ? 0.0 : (2.2)",
+        "v.is_first_person ? 0.0 : (-20.6)"
+       ],
+       "lerp_mode": "catmullrom"
+      },
+      "1.0": [
+       "v.is_first_person ? 0.0 : (-54.5)",
+       "v.is_first_person ? 0.0 : (-22.8)",
+       "v.is_first_person ? 0.0 : (-9.0)"
+      ]
+     }
+    },
+    "body": {
+     "rotation": {
+      "0.0": [
+       "v.is_first_person ? 0.0 : (4.0)",
+       "v.is_first_person ? 0.0 : (28.0)",
+       "v.is_first_person ? 0.0 : (0.0)"
+      ],
+      "0.22": {
+       "pre": [
+        "v.is_first_person ? 0.0 : (-8.0)",
+        "v.is_first_person ? 0.0 : (10.0)",
+        "v.is_first_person ? 0.0 : (0.0)"
+       ],
+       "post": [
+        "v.is_first_person ? 0.0 : (-8.0)",
+        "v.is_first_person ? 0.0 : (10.0)",
+        "v.is_first_person ? 0.0 : (0.0)"
+       ],
+       "lerp_mode": "catmullrom"
+      },
+      "0.42": {
+       "post": [
+        "v.is_first_person ? 0.0 : (30.0)",
+        "v.is_first_person ? 0.0 : (-0.0)",
+        "v.is_first_person ? 0.0 : (0.0)"
+       ],
+       "lerp_mode": "catmullrom"
+      },
+      "0.66": {
+       "post": [
+        "v.is_first_person ? 0.0 : (33.0)",
+        "v.is_first_person ? 0.0 : (-0.0)",
+        "v.is_first_person ? 0.0 : (0.0)"
+       ],
+       "lerp_mode": "catmullrom"
+      },
+      "1.0": [
+       "v.is_first_person ? 0.0 : (4.0)",
+       "v.is_first_person ? 0.0 : (28.0)",
+       "v.is_first_person ? 0.0 : (0.0)"
+      ]
+     },
+     "position": {
+      "0.0": [
+       "v.is_first_person ? 0.0 : (-0.0)",
+       "v.is_first_person ? 0.0 : (0.0)",
+       "v.is_first_person ? 0.0 : (0.0)"
+      ],
+      "0.22": {
+       "pre": [
+        "v.is_first_person ? 0.0 : (-0.0)",
+        "v.is_first_person ? 0.0 : (-0.12)",
+        "v.is_first_person ? 0.0 : (1.64)"
+       ],
+       "post": [
+        "v.is_first_person ? 0.0 : (-0.0)",
+        "v.is_first_person ? 0.0 : (-0.12)",
+        "v.is_first_person ? 0.0 : (1.64)"
+       ],
+       "lerp_mode": "catmullrom"
+      },
+      "0.42": {
+       "post": [
+        "v.is_first_person ? 0.0 : (-0.0)",
+        "v.is_first_person ? 0.0 : (-1.61)",
+        "v.is_first_person ? 0.0 : (-6.0)"
+       ],
+       "lerp_mode": "catmullrom"
+      },
+      "0.66": {
+       "post": [
+        "v.is_first_person ? 0.0 : (-0.0)",
+        "v.is_first_person ? 0.0 : (-1.94)",
+        "v.is_first_person ? 0.0 : (-6.54)"
+       ],
+       "lerp_mode": "catmullrom"
+      },
+      "1.0": [
+       "v.is_first_person ? 0.0 : (-0.0)",
+       "v.is_first_person ? 0.0 : (0.0)",
+       "v.is_first_person ? 0.0 : (0.0)"
+      ]
+     }
+    },
+    "head": {
+     "rotation": {
+      "0.0": [
+       "v.is_first_person ? 0.0 : (-0.0)",
+       "v.is_first_person ? 0.0 : (-0.0)",
+       "v.is_first_person ? 0.0 : (0.0)"
+      ],
+      "0.22": {
+       "pre": [
+        "v.is_first_person ? 0.0 : (4.8)",
+        "v.is_first_person ? 0.0 : (-10.5)",
+        "v.is_first_person ? 0.0 : (0.0)"
+       ],
+       "post": [
+        "v.is_first_person ? 0.0 : (4.8)",
+        "v.is_first_person ? 0.0 : (-10.5)",
+        "v.is_first_person ? 0.0 : (0.0)"
+       ],
+       "lerp_mode": "catmullrom"
+      },
+      "0.42": {
+       "post": [
+        "v.is_first_person ? 0.0 : (-18.0)",
+        "v.is_first_person ? 0.0 : (-0.0)",
+        "v.is_first_person ? 0.0 : (0.0)"
+       ],
+       "lerp_mode": "catmullrom"
+      },
+      "0.66": {
+       "post": [
+        "v.is_first_person ? 0.0 : (-19.8)",
+        "v.is_first_person ? 0.0 : (-0.0)",
+        "v.is_first_person ? 0.0 : (0.0)"
+       ],
+       "lerp_mode": "catmullrom"
+      },
+      "1.0": [
+       "v.is_first_person ? 0.0 : (-0.0)",
+       "v.is_first_person ? 0.0 : (-0.0)",
+       "v.is_first_person ? 0.0 : (0.0)"
+      ]
+     }
+    },
+    "rightLeg": {
+     "rotation": {
+      "0.0": [
+       -0.0,
+       -0.0,
+       "0.0"
+      ],
+      "0.22": {
+       "pre": [
+        10.0,
+        -0.0,
+        "7.0"
+       ],
+       "post": [
+        10.0,
+        -0.0,
+        "7.0"
+       ],
+       "lerp_mode": "catmullrom"
+      },
+      "0.42": {
+       "post": [
+        42.0,
+        -0.0,
+        "12.0"
+       ],
+       "lerp_mode": "catmullrom"
+      },
+      "0.66": {
+       "post": [
+        44.0,
+        -0.0,
+        "12.0"
+       ],
+       "lerp_mode": "catmullrom"
+      },
+      "1.0": [
+       -0.0,
+       -0.0,
+       "0.0"
+      ]
+     },
+     "position": {
+      "0.0": [
+       -0.0,
+       "0.0",
+       "0.0"
+      ],
+      "0.22": {
+       "pre": [
+        -0.0,
+        "0.02",
+        "0.0"
+       ],
+       "post": [
+        -0.0,
+        "0.02",
+        "0.0"
+       ],
+       "lerp_mode": "catmullrom"
+      },
+      "0.42": {
+       "post": [
+        -0.0,
+        "0.24",
+        "0.0"
+       ],
+       "lerp_mode": "catmullrom"
+      },
+      "0.66": {
+       "post": [
+        -0.0,
+        "0.25",
+        "0.0"
+       ],
+       "lerp_mode": "catmullrom"
+      },
+      "1.0": [
+       -0.0,
+       "0.0",
+       "0.0"
+      ]
+     }
+    },
+    "leftLeg": {
+     "rotation": {
+      "0.0": [
+       -0.0,
+       -0.0,
+       "0.0"
+      ],
+      "0.22": {
+       "pre": [
+        -14.0,
+        -0.0,
+        "-7.0"
+       ],
+       "post": [
+        -14.0,
+        -0.0,
+        "-7.0"
+       ],
+       "lerp_mode": "catmullrom"
+      },
+      "0.42": {
+       "post": [
+        -46.0,
+        -0.0,
+        "-11.0"
+       ],
+       "lerp_mode": "catmullrom"
+      },
+      "0.66": {
+       "post": [
+        -48.0,
+        -0.0,
+        "-11.0"
+       ],
+       "lerp_mode": "catmullrom"
+      },
+      "1.0": [
+       -0.0,
+       -0.0,
+       "0.0"
+      ]
+     },
+     "position": {
+      "0.0": [
+       -0.0,
+       "0.0",
+       "0.0"
+      ],
+      "0.22": {
+       "pre": [
+        -0.0,
+        "-0.02",
+        "0.0"
+       ],
+       "post": [
+        -0.0,
+        "-0.02",
+        "0.0"
+       ],
+       "lerp_mode": "catmullrom"
+      },
+      "0.42": {
+       "post": [
+        -0.0,
+        "-0.24",
+        "0.0"
+       ],
+       "lerp_mode": "catmullrom"
+      },
+      "0.66": {
+       "post": [
+        -0.0,
+        "-0.25",
+        "0.0"
+       ],
+       "lerp_mode": "catmullrom"
+      },
+      "1.0": [
+       -0.0,
+       "0.0",
+       "0.0"
+      ]
+     }
+    },
+    "root": {
+     "rotation": {
+      "0.0": [
+       "v.is_first_person ? 0.0 : (-0.0)",
+       "v.is_first_person ? 0.0 : (-0.0)",
+       "v.is_first_person ? 0.0 : (0.0)"
+      ],
+      "0.22": {
+       "pre": [
+        "v.is_first_person ? 0.0 : (-0.0)",
+        "v.is_first_person ? 0.0 : (4.0)",
+        "v.is_first_person ? 0.0 : (0.0)"
+       ],
+       "post": [
+        "v.is_first_person ? 0.0 : (-0.0)",
+        "v.is_first_person ? 0.0 : (4.0)",
+        "v.is_first_person ? 0.0 : (0.0)"
+       ],
+       "lerp_mode": "catmullrom"
+      },
+      "0.42": {
+       "post": [
+        "v.is_first_person ? 0.0 : (-0.0)",
+        "v.is_first_person ? 0.0 : (-0.0)",
+        "v.is_first_person ? 0.0 : (0.0)"
+       ],
+       "lerp_mode": "catmullrom"
+      },
+      "0.66": {
+       "post": [
+        "v.is_first_person ? 0.0 : (-0.0)",
+        "v.is_first_person ? 0.0 : (-0.0)",
+        "v.is_first_person ? 0.0 : (0.0)"
+       ],
+       "lerp_mode": "catmullrom"
+      },
+      "1.0": [
+       "v.is_first_person ? 0.0 : (-0.0)",
+       "v.is_first_person ? 0.0 : (-0.0)",
+       "v.is_first_person ? 0.0 : (0.0)"
+      ]
+     },
+     "position": {
+      "0.0": [
+       "v.is_first_person ? 0.0 : (-0.0)",
+       "v.is_first_person ? 0.0 : (0.0)",
+       "v.is_first_person ? 0.0 : (0.0)"
+      ],
+      "0.22": {
+       "pre": [
+        "v.is_first_person ? 0.0 : (-0.0)",
+        "v.is_first_person ? 0.0 : (1.1)",
+        "v.is_first_person ? 0.0 : (0.4)"
+       ],
+       "post": [
+        "v.is_first_person ? 0.0 : (-0.0)",
+        "v.is_first_person ? 0.0 : (1.1)",
+        "v.is_first_person ? 0.0 : (0.4)"
+       ],
+       "lerp_mode": "catmullrom"
+      },
+      "0.42": {
+       "post": [
+        "v.is_first_person ? 0.0 : (-0.0)",
+        "v.is_first_person ? 0.0 : (-3.99)",
+        "v.is_first_person ? 0.0 : (-2.6)"
+       ],
+       "lerp_mode": "catmullrom"
+      },
+      "0.66": {
+       "post": [
+        "v.is_first_person ? 0.0 : (-0.0)",
+        "v.is_first_person ? 0.0 : (-4.43)",
+        "v.is_first_person ? 0.0 : (-2.8)"
+       ],
+       "lerp_mode": "catmullrom"
+      },
+      "1.0": [
+       "v.is_first_person ? 0.0 : (-0.0)",
+       "v.is_first_person ? 0.0 : (0.0)",
+       "v.is_first_person ? 0.0 : (0.0)"
+      ]
+     }
+    }
+   }
+  },
+  "animation.fendas.fc_sulco": {
+   "animation_length": 1.1,
+   "bones": {
+    "rightArm": {
+     "rotation": {
+      "0.0": [
+       "v.is_first_person ? 0.0 : (-36.2)",
+       "v.is_first_person ? 0.0 : (-20.0)",
+       "v.is_first_person ? 0.0 : (11.9)"
+      ],
+      "0.025": [
+       "v.is_first_person ? 16.38 : (-41.66)",
+       "v.is_first_person ? 3.26 : (-13.93)",
+       "v.is_first_person ? -16.89 : (5.12)"
+      ],
+      "0.05": [
+       "v.is_first_person ? 31.05 : (-49.5)",
+       "v.is_first_person ? 10.3 : (-5.17)",
+       "v.is_first_person ? -32.14 : (-4.62)"
+      ],
+      "0.075": [
+       "v.is_first_person ? 42.66 : (-58.79)",
+       "v.is_first_person ? 20.46 : (5.24)",
+       "v.is_first_person ? -44.42 : (-16.19)"
+      ],
+      "0.1": [
+       "v.is_first_person ? 51.3 : (-68.65)",
+       "v.is_first_person ? 32.61 : (16.22)",
+       "v.is_first_person ? -53.83 : (-28.44)"
+      ],
+      "0.125": [
+       "v.is_first_person ? 57.59 : (-78.18)",
+       "v.is_first_person ? 45.6 : (26.7)",
+       "v.is_first_person ? -61.04 : (-40.21)"
+      ],
+      "0.15": [
+       "v.is_first_person ? 62.15 : (-86.46)",
+       "v.is_first_person ? 58.5 : (35.63)",
+       "v.is_first_person ? -66.69 : (-50.37)"
+      ],
+      "0.175": [
+       "v.is_first_person ? 65.42 : (-92.61)",
+       "v.is_first_person ? 70.69 : (41.95)",
+       "v.is_first_person ? -71.3 : (-57.75)"
+      ],
+      "0.18": [
+       "v.is_first_person ? 65.95 : (-93.5)",
+       "v.is_first_person ? 73.0 : (42.8)",
+       "v.is_first_person ? -72.13 : (-58.8)"
+      ],
+      "0.2": [
+       "v.is_first_person ? 65.95 : (-95.43)",
+       "v.is_first_person ? 73.0 : (44.48)",
+       "v.is_first_person ? -71.98 : (-60.98)"
+      ],
+      "0.225": [
+       "v.is_first_person ? 65.95 : (-97.1)",
+       "v.is_first_person ? 73.0 : (45.59)",
+       "v.is_first_person ? -71.79 : (-62.71)"
+      ],
+      "0.25": [
+       "v.is_first_person ? 65.95 : (-98.07)",
+       "v.is_first_person ? 73.0 : (45.76)",
+       "v.is_first_person ? -71.61 : (-63.49)"
+      ],
+      "0.275": [
+       "v.is_first_person ? 65.95 : (-98.47)",
+       "v.is_first_person ? 73.0 : (45.18)",
+       "v.is_first_person ? -71.42 : (-63.51)"
+      ],
+      "0.3": [
+       "v.is_first_person ? 65.95 : (-98.43)",
+       "v.is_first_person ? 73.0 : (44.04)",
+       "v.is_first_person ? -71.24 : (-62.95)"
+      ],
+      "0.325": [
+       "v.is_first_person ? 65.95 : (-98.07)",
+       "v.is_first_person ? 73.0 : (42.53)",
+       "v.is_first_person ? -71.05 : (-61.99)"
+      ],
+      "0.35": [
+       "v.is_first_person ? 65.95 : (-97.51)",
+       "v.is_first_person ? 73.0 : (40.84)",
+       "v.is_first_person ? -70.87 : (-60.81)"
+      ],
+      "0.375": [
+       "v.is_first_person ? 65.95 : (-96.89)",
+       "v.is_first_person ? 73.0 : (39.15)",
+       "v.is_first_person ? -70.68 : (-59.59)"
+      ],
+      "0.4": [
+       "v.is_first_person ? 65.95 : (-96.33)",
+       "v.is_first_person ? 73.0 : (37.66)",
+       "v.is_first_person ? -70.5 : (-58.51)"
+      ],
+      "0.425": [
+       "v.is_first_person ? 65.95 : (-95.96)",
+       "v.is_first_person ? 73.0 : (36.55)",
+       "v.is_first_person ? -70.31 : (-57.76)"
+      ],
+      "0.45": [
+       "v.is_first_person ? 65.95 : (-95.9)",
+       "v.is_first_person ? 73.0 : (36.0)",
+       "v.is_first_person ? -70.13 : (-57.5)"
+      ],
+      "0.475": [
+       "v.is_first_person ? 65.95 : (-96.01)",
+       "v.is_first_person ? 73.0 : (36.09)",
+       "v.is_first_person ? -69.94 : (-57.64)"
+      ],
+      "0.5": [
+       "v.is_first_person ? 65.95 : (-96.05)",
+       "v.is_first_person ? 73.0 : (36.64)",
+       "v.is_first_person ? -69.76 : (-57.91)"
+      ],
+      "0.525": [
+       "v.is_first_person ? 65.95 : (-96.06)",
+       "v.is_first_person ? 73.0 : (37.51)",
+       "v.is_first_person ? -69.57 : (-58.28)"
+      ],
+      "0.55": [
+       "v.is_first_person ? 65.95 : (-96.04)",
+       "v.is_first_person ? 73.0 : (38.55)",
+       "v.is_first_person ? -69.38 : (-58.7)"
+      ],
+      "0.575": [
+       "v.is_first_person ? 65.95 : (-96.02)",
+       "v.is_first_person ? 73.0 : (39.62)",
+       "v.is_first_person ? -69.2 : (-59.15)"
+      ],
+      "0.6": [
+       "v.is_first_person ? 65.95 : (-96.0)",
+       "v.is_first_person ? 73.0 : (40.55)",
+       "v.is_first_person ? -69.01 : (-59.57)"
+      ],
+      "0.625": [
+       "v.is_first_person ? 65.95 : (-96.0)",
+       "v.is_first_person ? 73.0 : (41.2)",
+       "v.is_first_person ? -68.83 : (-59.92)"
+      ],
+      "0.65": [
+       "v.is_first_person ? 65.95 : (-96.04)",
+       "v.is_first_person ? 73.0 : (41.43)",
+       "v.is_first_person ? -68.64 : (-60.17)"
+      ],
+      "0.675": [
+       "v.is_first_person ? 65.95 : (-96.14)",
+       "v.is_first_person ? 73.0 : (41.07)",
+       "v.is_first_person ? -68.46 : (-60.29)"
+      ],
+      "0.7": [
+       "v.is_first_person ? 65.95 : (-96.3)",
+       "v.is_first_person ? 73.0 : (39.99)",
+       "v.is_first_person ? -68.27 : (-60.21)"
+      ],
+      "0.72": [
+       "v.is_first_person ? 65.95 : (-96.5)",
+       "v.is_first_person ? 73.0 : (38.5)",
+       "v.is_first_person ? -68.13 : (-60.0)"
+      ],
+      "0.725": [
+       "v.is_first_person ? 65.66 : (-96.63)",
+       "v.is_first_person ? 69.76 : (37.67)",
+       "v.is_first_person ? -66.7 : (-59.89)"
+      ],
+      "0.75": [
+       "v.is_first_person ? 62.46 : (-98.25)",
+       "v.is_first_person ? 51.1 : (31.63)",
+       "v.is_first_person ? -58.43 : (-59.58)"
+      ],
+      "0.775": [
+       "v.is_first_person ? 54.69 : (-100.79)",
+       "v.is_first_person ? 29.14 : (23.24)",
+       "v.is_first_person ? -46.45 : (-59.36)"
+      ],
+      "0.8": [
+       "v.is_first_person ? 37.54 : (-103.4)",
+       "v.is_first_person ? 7.67 : (13.62)",
+       "v.is_first_person ? -25.77 : (-58.8)"
+      ],
+      "0.825": [
+       "v.is_first_person ? 4.92 : (-105.2)",
+       "v.is_first_person ? -4.23 : (3.89)",
+       "v.is_first_person ? 9.86 : (-57.46)"
+      ],
+      "0.85": [
+       "v.is_first_person ? -29.0 : (-105.31)",
+       "v.is_first_person ? 0.01 : (-4.87)",
+       "v.is_first_person ? 46.37 : (-54.9)"
+      ],
+      "0.875": [
+       "v.is_first_person ? -47.91 : (-102.87)",
+       "v.is_first_person ? 12.03 : (-11.52)",
+       "v.is_first_person ? 67.53 : (-50.68)"
+      ],
+      "0.88": [
+       "v.is_first_person ? -50.32 : (-102.0)",
+       "v.is_first_person ? 14.56 : (-12.5)",
+       "v.is_first_person ? 70.36 : (-49.6)"
+      ],
+      "0.9": [
+       "v.is_first_person ? -47.59 : (-96.02)",
+       "v.is_first_person ? 11.63 : (-13.18)",
+       "v.is_first_person ? 65.71 : (-44.01)"
+      ],
+      "0.925": [
+       "v.is_first_person ? -43.56 : (-88.54)",
+       "v.is_first_person ? 8.19 : (-14.03)",
+       "v.is_first_person ? 59.3 : (-37.02)"
+      ],
+      "0.95": [
+       "v.is_first_person ? -38.79 : (-81.06)",
+       "v.is_first_person ? 5.11 : (-14.89)",
+       "v.is_first_person ? 52.18 : (-30.03)"
+      ],
+      "0.975": [
+       "v.is_first_person ? -33.27 : (-73.59)",
+       "v.is_first_person ? 2.52 : (-15.74)",
+       "v.is_first_person ? 44.35 : (-23.04)"
+      ],
+      "1.0": [
+       "v.is_first_person ? -27.08 : (-66.11)",
+       "v.is_first_person ? 0.54 : (-16.59)",
+       "v.is_first_person ? 35.87 : (-16.05)"
+      ],
+      "1.025": [
+       "v.is_first_person ? -20.38 : (-58.63)",
+       "v.is_first_person ? -0.73 : (-17.44)",
+       "v.is_first_person ? 26.92 : (-9.07)"
+      ],
+      "1.05": [
+       "v.is_first_person ? -13.43 : (-51.15)",
+       "v.is_first_person ? -1.24 : (-18.3)",
+       "v.is_first_person ? 17.75 : (-2.08)"
+      ],
+      "1.075": [
+       "v.is_first_person ? -6.54 : (-43.68)",
+       "v.is_first_person ? -0.98 : (-19.15)",
+       "v.is_first_person ? 8.68 : (4.91)"
+      ],
+      "1.1": [
+       "v.is_first_person ? 0.0 : (-36.2)",
+       "v.is_first_person ? 0.0 : (-20.0)",
+       "v.is_first_person ? 0.0 : (11.9)"
+      ]
+     },
+     "position": {
+      "0.0": [
+       "v.is_first_person ? 0.0 : (0.0)",
+       "v.is_first_person ? 0.0 : (0.0)",
+       "v.is_first_person ? -0.0 : (0.0)"
+      ],
+      "0.025": [
+       "v.is_first_person ? -1.7 : (0.0)",
+       "v.is_first_person ? 0.81 : (0.0)",
+       "v.is_first_person ? -1.15 : (0.0)"
+      ],
+      "0.05": [
+       "v.is_first_person ? -3.51 : (0.0)",
+       "v.is_first_person ? 0.48 : (0.0)",
+       "v.is_first_person ? -2.62 : (0.0)"
+      ],
+      "0.075": [
+       "v.is_first_person ? -5.38 : (0.0)",
+       "v.is_first_person ? -0.78 : (0.0)",
+       "v.is_first_person ? -3.95 : (0.0)"
+      ],
+      "0.1": [
+       "v.is_first_person ? -7.14 : (0.0)",
+       "v.is_first_person ? -2.73 : (0.0)",
+       "v.is_first_person ? -4.82 : (0.0)"
+      ],
+      "0.125": [
+       "v.is_first_person ? -8.61 : (0.0)",
+       "v.is_first_person ? -5.09 : (0.0)",
+       "v.is_first_person ? -5.05 : (0.0)"
+      ],
+      "0.15": [
+       "v.is_first_person ? -9.69 : (0.0)",
+       "v.is_first_person ? -7.45 : (0.0)",
+       "v.is_first_person ? -4.59 : (0.0)"
+      ],
+      "0.175": [
+       "v.is_first_person ? -10.4 : (0.0)",
+       "v.is_first_person ? -9.31 : (0.0)",
+       "v.is_first_person ? -3.41 : (0.0)"
+      ],
+      "0.18": [
+       "v.is_first_person ? -10.52 : (0.0)",
+       "v.is_first_person ? -9.57 : (0.0)",
+       "v.is_first_person ? -3.07 : (0.0)"
+      ],
+      "0.2": [
+       "v.is_first_person ? -10.43 : (0.0)",
+       "v.is_first_person ? -9.9 : (0.0)",
+       "v.is_first_person ? -3.36 : (0.0)"
+      ],
+      "0.225": [
+       "v.is_first_person ? -10.35 : (0.0)",
+       "v.is_first_person ? -10.27 : (0.0)",
+       "v.is_first_person ? -3.66 : (0.0)"
+      ],
+      "0.25": [
+       "v.is_first_person ? -10.29 : (0.0)",
+       "v.is_first_person ? -10.58 : (0.0)",
+       "v.is_first_person ? -3.9 : (0.0)"
+      ],
+      "0.275": [
+       "v.is_first_person ? -10.24 : (0.0)",
+       "v.is_first_person ? -10.84 : (0.0)",
+       "v.is_first_person ? -4.08 : (0.0)"
+      ],
+      "0.3": [
+       "v.is_first_person ? -10.22 : (0.0)",
+       "v.is_first_person ? -11.04 : (0.0)",
+       "v.is_first_person ? -4.21 : (0.0)"
+      ],
+      "0.325": [
+       "v.is_first_person ? -10.2 : (0.0)",
+       "v.is_first_person ? -11.2 : (0.0)",
+       "v.is_first_person ? -4.3 : (0.0)"
+      ],
+      "0.35": [
+       "v.is_first_person ? -10.2 : (0.0)",
+       "v.is_first_person ? -11.3 : (0.0)",
+       "v.is_first_person ? -4.35 : (0.0)"
+      ],
+      "0.375": [
+       "v.is_first_person ? -10.21 : (0.0)",
+       "v.is_first_person ? -11.36 : (0.0)",
+       "v.is_first_person ? -4.35 : (0.0)"
+      ],
+      "0.4": [
+       "v.is_first_person ? -10.23 : (0.0)",
+       "v.is_first_person ? -11.38 : (0.0)",
+       "v.is_first_person ? -4.33 : (0.0)"
+      ],
+      "0.425": [
+       "v.is_first_person ? -10.26 : (0.0)",
+       "v.is_first_person ? -11.35 : (0.0)",
+       "v.is_first_person ? -4.28 : (0.0)"
+      ],
+      "0.45": [
+       "v.is_first_person ? -10.3 : (0.0)",
+       "v.is_first_person ? -11.28 : (0.0)",
+       "v.is_first_person ? -4.2 : (0.0)"
+      ],
+      "0.475": [
+       "v.is_first_person ? -10.34 : (0.0)",
+       "v.is_first_person ? -11.18 : (0.0)",
+       "v.is_first_person ? -4.11 : (0.0)"
+      ],
+      "0.5": [
+       "v.is_first_person ? -10.39 : (0.0)",
+       "v.is_first_person ? -11.04 : (0.0)",
+       "v.is_first_person ? -4.0 : (0.0)"
+      ],
+      "0.525": [
+       "v.is_first_person ? -10.44 : (0.0)",
+       "v.is_first_person ? -10.87 : (0.0)",
+       "v.is_first_person ? -3.87 : (0.0)"
+      ],
+      "0.55": [
+       "v.is_first_person ? -10.49 : (0.0)",
+       "v.is_first_person ? -10.66 : (0.0)",
+       "v.is_first_person ? -3.75 : (0.0)"
+      ],
+      "0.575": [
+       "v.is_first_person ? -10.53 : (0.0)",
+       "v.is_first_person ? -10.42 : (0.0)",
+       "v.is_first_person ? -3.62 : (0.0)"
+      ],
+      "0.6": [
+       "v.is_first_person ? -10.58 : (0.0)",
+       "v.is_first_person ? -10.16 : (0.0)",
+       "v.is_first_person ? -3.49 : (0.0)"
+      ],
+      "0.625": [
+       "v.is_first_person ? -10.62 : (0.0)",
+       "v.is_first_person ? -9.87 : (0.0)",
+       "v.is_first_person ? -3.38 : (0.0)"
+      ],
+      "0.65": [
+       "v.is_first_person ? -10.66 : (0.0)",
+       "v.is_first_person ? -9.55 : (0.0)",
+       "v.is_first_person ? -3.27 : (0.0)"
+      ],
+      "0.675": [
+       "v.is_first_person ? -10.68 : (0.0)",
+       "v.is_first_person ? -9.22 : (0.0)",
+       "v.is_first_person ? -3.18 : (0.0)"
+      ],
+      "0.7": [
+       "v.is_first_person ? -10.7 : (0.0)",
+       "v.is_first_person ? -8.86 : (0.0)",
+       "v.is_first_person ? -3.11 : (0.0)"
+      ],
+      "0.72": [
+       "v.is_first_person ? -10.71 : (0.0)",
+       "v.is_first_person ? -8.56 : (0.0)",
+       "v.is_first_person ? -3.07 : (0.0)"
+      ],
+      "0.725": [
+       "v.is_first_person ? -10.54 : (0.0)",
+       "v.is_first_person ? -8.34 : (0.0)",
+       "v.is_first_person ? -3.51 : (0.0)"
+      ],
+      "0.75": [
+       "v.is_first_person ? -9.15 : (0.0)",
+       "v.is_first_person ? -7.1 : (0.0)",
+       "v.is_first_person ? -6.0 : (0.0)"
+      ],
+      "0.775": [
+       "v.is_first_person ? -6.65 : (0.0)",
+       "v.is_first_person ? -6.27 : (0.0)",
+       "v.is_first_person ? -8.52 : (0.0)"
+      ],
+      "0.8": [
+       "v.is_first_person ? -3.44 : (0.0)",
+       "v.is_first_person ? -6.42 : (0.0)",
+       "v.is_first_person ? -10.01 : (0.0)"
+      ],
+      "0.825": [
+       "v.is_first_person ? -0.58 : (0.0)",
+       "v.is_first_person ? -7.33 : (0.0)",
+       "v.is_first_person ? -9.64 : (0.0)"
+      ],
+      "0.85": [
+       "v.is_first_person ? 1.03 : (0.0)",
+       "v.is_first_person ? -8.21 : (0.0)",
+       "v.is_first_person ? -7.72 : (0.0)"
+      ],
+      "0.875": [
+       "v.is_first_person ? 1.38 : (0.0)",
+       "v.is_first_person ? -8.7 : (0.0)",
+       "v.is_first_person ? -5.11 : (0.0)"
+      ],
+      "0.88": [
+       "v.is_first_person ? 1.33 : (0.0)",
+       "v.is_first_person ? -8.76 : (0.0)",
+       "v.is_first_person ? -4.56 : (0.0)"
+      ],
+      "0.9": [
+       "v.is_first_person ? 1.51 : (0.0)",
+       "v.is_first_person ? -7.92 : (0.0)",
+       "v.is_first_person ? -4.29 : (0.0)"
+      ],
+      "0.925": [
+       "v.is_first_person ? 1.55 : (0.0)",
+       "v.is_first_person ? -6.82 : (0.0)",
+       "v.is_first_person ? -3.69 : (0.0)"
+      ],
+      "0.95": [
+       "v.is_first_person ? 1.43 : (0.0)",
+       "v.is_first_person ? -5.7 : (0.0)",
+       "v.is_first_person ? -2.89 : (0.0)"
+      ],
+      "0.975": [
+       "v.is_first_person ? 1.19 : (0.0)",
+       "v.is_first_person ? -4.59 : (0.0)",
+       "v.is_first_person ? -2.0 : (0.0)"
+      ],
+      "1.0": [
+       "v.is_first_person ? 0.88 : (0.0)",
+       "v.is_first_person ? -3.5 : (0.0)",
+       "v.is_first_person ? -1.12 : (0.0)"
+      ],
+      "1.025": [
+       "v.is_first_person ? 0.55 : (0.0)",
+       "v.is_first_person ? -2.46 : (0.0)",
+       "v.is_first_person ? -0.38 : (0.0)"
+      ],
+      "1.05": [
+       "v.is_first_person ? 0.25 : (0.0)",
+       "v.is_first_person ? -1.51 : (0.0)",
+       "v.is_first_person ? 0.13 : (0.0)"
+      ],
+      "1.075": [
+       "v.is_first_person ? 0.05 : (0.0)",
+       "v.is_first_person ? -0.68 : (0.0)",
+       "v.is_first_person ? 0.29 : (0.0)"
+      ],
+      "1.1": [
+       "v.is_first_person ? 0.0 : (0.0)",
+       "v.is_first_person ? 0.0 : (0.0)",
+       "v.is_first_person ? -0.0 : (0.0)"
+      ]
+     }
+    },
+    "rightItem": {
+     "rotation": {
+      "0.0": [
+       "v.is_first_person ? 0.0 : (17.5)",
+       "v.is_first_person ? 0.0 : (-9.4)",
+       "v.is_first_person ? 0.0 : (-17.5)"
+      ],
+      "0.18": {
+       "pre": [
+        "v.is_first_person ? 0.0 : (108.8)",
+        "v.is_first_person ? 0.0 : (26.2)",
+        "v.is_first_person ? 0.0 : (34.4)"
+       ],
+       "post": [
+        "v.is_first_person ? 0.0 : (108.8)",
+        "v.is_first_person ? 0.0 : (26.2)",
+        "v.is_first_person ? 0.0 : (34.4)"
+       ],
+       "lerp_mode": "catmullrom"
+      },
+      "0.45": {
+       "post": [
+        "v.is_first_person ? 0.0 : (108.8)",
+        "v.is_first_person ? 0.0 : (23.8)",
+        "v.is_first_person ? 0.0 : (35.7)"
+       ],
+       "lerp_mode": "catmullrom"
+      },
+      "0.72": {
+       "post": [
+        "v.is_first_person ? 0.0 : (110.0)",
+        "v.is_first_person ? 0.0 : (25.7)",
+        "v.is_first_person ? 0.0 : (35.7)"
+       ],
+       "lerp_mode": "catmullrom"
+      },
+      "0.88": {
+       "post": [
+        "v.is_first_person ? 0.0 : (110.0)",
+        "v.is_first_person ? 0.0 : (36.7)",
+        "v.is_first_person ? 0.0 : (-30.1)"
+       ],
+       "lerp_mode": "catmullrom"
+      },
+      "1.1": [
+       "v.is_first_person ? 0.0 : (17.5)",
+       "v.is_first_person ? 0.0 : (-9.4)",
+       "v.is_first_person ? 0.0 : (-17.5)"
+      ]
+     }
+    },
+    "leftArm": {
+     "rotation": {
+      "0.0": [
+       "v.is_first_person ? 0.0 : (-54.5)",
+       "v.is_first_person ? 0.0 : (-22.8)",
+       "v.is_first_person ? 0.0 : (-9.0)"
+      ],
+      "0.18": {
+       "pre": [
+        "v.is_first_person ? 0.0 : (-80.3)",
+        "v.is_first_person ? 0.0 : (-22.3)",
+        "v.is_first_person ? 0.0 : (-21.2)"
+       ],
+       "post": [
+        "v.is_first_person ? 0.0 : (-80.3)",
+        "v.is_first_person ? 0.0 : (-22.3)",
+        "v.is_first_person ? 0.0 : (-21.2)"
+       ],
+       "lerp_mode": "catmullrom"
+      },
+      "0.45": {
+       "post": [
+        "v.is_first_person ? 0.0 : (-83.8)",
+        "v.is_first_person ? 0.0 : (-26.5)",
+        "v.is_first_person ? 0.0 : (-23.8)"
+       ],
+       "lerp_mode": "catmullrom"
+      },
+      "0.72": {
+       "post": [
+        "v.is_first_person ? 0.0 : (-80.3)",
+        "v.is_first_person ? 0.0 : (-24.2)",
+        "v.is_first_person ? 0.0 : (-25.6)"
+       ],
+       "lerp_mode": "catmullrom"
+      },
+      "0.88": {
+       "post": [
+        "v.is_first_person ? 0.0 : (-71.2)",
+        "v.is_first_person ? 0.0 : (4.0)",
+        "v.is_first_person ? 0.0 : (-15.7)"
+       ],
+       "lerp_mode": "catmullrom"
+      },
+      "1.1": [
+       "v.is_first_person ? 0.0 : (-54.5)",
+       "v.is_first_person ? 0.0 : (-22.8)",
+       "v.is_first_person ? 0.0 : (-9.0)"
+      ]
+     }
+    },
+    "body": {
+     "rotation": {
+      "0.0": [
+       "v.is_first_person ? 0.0 : (4.0)",
+       "v.is_first_person ? 0.0 : (28.0)",
+       "v.is_first_person ? 0.0 : (0.0)"
+      ],
+      "0.18": {
+       "pre": [
+        "v.is_first_person ? 0.0 : (32.0)",
+        "v.is_first_person ? 0.0 : (40.0)",
+        "v.is_first_person ? 0.0 : (0.0)"
+       ],
+       "post": [
+        "v.is_first_person ? 0.0 : (32.0)",
+        "v.is_first_person ? 0.0 : (40.0)",
+        "v.is_first_person ? 0.0 : (0.0)"
+       ],
+       "lerp_mode": "catmullrom"
+      },
+      "0.45": {
+       "post": [
+        "v.is_first_person ? 0.0 : (36.0)",
+        "v.is_first_person ? 0.0 : (44.0)",
+        "v.is_first_person ? 0.0 : (0.0)"
+       ],
+       "lerp_mode": "catmullrom"
+      },
+      "0.72": {
+       "post": [
+        "v.is_first_person ? 0.0 : (36.0)",
+        "v.is_first_person ? 0.0 : (42.0)",
+        "v.is_first_person ? 0.0 : (0.0)"
+       ],
+       "lerp_mode": "catmullrom"
+      },
+      "0.88": {
+       "post": [
+        "v.is_first_person ? 0.0 : (6.0)",
+        "v.is_first_person ? 0.0 : (-26.0)",
+        "v.is_first_person ? 0.0 : (0.0)"
+       ],
+       "lerp_mode": "catmullrom"
+      },
+      "1.1": [
+       "v.is_first_person ? 0.0 : (4.0)",
+       "v.is_first_person ? 0.0 : (28.0)",
+       "v.is_first_person ? 0.0 : (0.0)"
+      ]
+     },
+     "position": {
+      "0.0": [
+       "v.is_first_person ? 0.0 : (-0.0)",
+       "v.is_first_person ? 0.0 : (0.0)",
+       "v.is_first_person ? 0.0 : (0.0)"
+      ],
+      "0.18": {
+       "pre": [
+        "v.is_first_person ? 0.0 : (-0.0)",
+        "v.is_first_person ? 0.0 : (-1.82)",
+        "v.is_first_person ? 0.0 : (-4.87)"
+       ],
+       "post": [
+        "v.is_first_person ? 0.0 : (-0.0)",
+        "v.is_first_person ? 0.0 : (-1.82)",
+        "v.is_first_person ? 0.0 : (-4.87)"
+       ],
+       "lerp_mode": "catmullrom"
+      },
+      "0.45": {
+       "post": [
+        "v.is_first_person ? 0.0 : (-0.0)",
+        "v.is_first_person ? 0.0 : (-2.29)",
+        "v.is_first_person ? 0.0 : (-5.07)"
+       ],
+       "lerp_mode": "catmullrom"
+      },
+      "0.72": {
+       "post": [
+        "v.is_first_person ? 0.0 : (-0.0)",
+        "v.is_first_person ? 0.0 : (-2.29)",
+        "v.is_first_person ? 0.0 : (-5.24)"
+       ],
+       "lerp_mode": "catmullrom"
+      },
+      "0.88": {
+       "post": [
+        "v.is_first_person ? 0.0 : (-0.0)",
+        "v.is_first_person ? 0.0 : (-0.07)",
+        "v.is_first_person ? 0.0 : (-1.13)"
+       ],
+       "lerp_mode": "catmullrom"
+      },
+      "1.1": [
+       "v.is_first_person ? 0.0 : (-0.0)",
+       "v.is_first_person ? 0.0 : (0.0)",
+       "v.is_first_person ? 0.0 : (0.0)"
+      ]
+     }
+    },
+    "head": {
+     "rotation": {
+      "0.0": [
+       "v.is_first_person ? 0.0 : (-0.0)",
+       "v.is_first_person ? 0.0 : (-0.0)",
+       "v.is_first_person ? 0.0 : (0.0)"
+      ],
+      "0.18": {
+       "pre": [
+        "v.is_first_person ? 0.0 : (-19.2)",
+        "v.is_first_person ? 0.0 : (-45.0)",
+        "v.is_first_person ? 0.0 : (0.0)"
+       ],
+       "post": [
+        "v.is_first_person ? 0.0 : (-19.2)",
+        "v.is_first_person ? 0.0 : (-45.0)",
+        "v.is_first_person ? 0.0 : (0.0)"
+       ],
+       "lerp_mode": "catmullrom"
+      },
+      "0.45": {
+       "post": [
+        "v.is_first_person ? 0.0 : (-20.0)",
+        "v.is_first_person ? 0.0 : (-49.5)",
+        "v.is_first_person ? 0.0 : (0.0)"
+       ],
+       "lerp_mode": "catmullrom"
+      },
+      "0.72": {
+       "post": [
+        "v.is_first_person ? 0.0 : (-20.0)",
+        "v.is_first_person ? 0.0 : (-46.5)",
+        "v.is_first_person ? 0.0 : (0.0)"
+       ],
+       "lerp_mode": "catmullrom"
+      },
+      "0.88": {
+       "post": [
+        "v.is_first_person ? 0.0 : (-3.6)",
+        "v.is_first_person ? 0.0 : (30.0)",
+        "v.is_first_person ? 0.0 : (0.0)"
+       ],
+       "lerp_mode": "catmullrom"
+      },
+      "1.1": [
+       "v.is_first_person ? 0.0 : (-0.0)",
+       "v.is_first_person ? 0.0 : (-0.0)",
+       "v.is_first_person ? 0.0 : (0.0)"
+      ]
+     }
+    },
+    "rightLeg": {
+     "rotation": {
+      "0.0": [
+       -0.0,
+       -0.0,
+       "0.0"
+      ],
+      "0.18": {
+       "pre": [
+        40.0,
+        -0.0,
+        "10.0"
+       ],
+       "post": [
+        40.0,
+        -0.0,
+        "10.0"
+       ],
+       "lerp_mode": "catmullrom"
+      },
+      "0.45": {
+       "post": [
+        -38.0,
+        -0.0,
+        "10.0"
+       ],
+       "lerp_mode": "catmullrom"
+      },
+      "0.72": {
+       "post": [
+        42.0,
+        -0.0,
+        "10.0"
+       ],
+       "lerp_mode": "catmullrom"
+      },
+      "0.88": {
+       "post": [
+        36.0,
+        -0.0,
+        "11.0"
+       ],
+       "lerp_mode": "catmullrom"
+      },
+      "1.1": [
+       -0.0,
+       -0.0,
+       "0.0"
+      ]
+     },
+     "position": {
+      "0.0": [
+       -0.0,
+       "0.0",
+       "0.0"
+      ],
+      "0.18": {
+       "pre": [
+        -0.0,
+        "0.11",
+        "0.0"
+       ],
+       "post": [
+        -0.0,
+        "0.11",
+        "0.0"
+       ],
+       "lerp_mode": "catmullrom"
+      },
+      "0.45": {
+       "post": [
+        -0.0,
+        "0.1",
+        "0.0"
+       ],
+       "lerp_mode": "catmullrom"
+      },
+      "0.72": {
+       "post": [
+        -0.0,
+        "0.12",
+        "0.0"
+       ],
+       "lerp_mode": "catmullrom"
+      },
+      "0.88": {
+       "post": [
+        -0.0,
+        "0.2",
+        "0.0"
+       ],
+       "lerp_mode": "catmullrom"
+      },
+      "1.1": [
+       -0.0,
+       "0.0",
+       "0.0"
+      ]
+     }
+    },
+    "leftLeg": {
+     "rotation": {
+      "0.0": [
+       -0.0,
+       -0.0,
+       "0.0"
+      ],
+      "0.18": {
+       "pre": [
+        -42.0,
+        -0.0,
+        "-10.0"
+       ],
+       "post": [
+        -42.0,
+        -0.0,
+        "-10.0"
+       ],
+       "lerp_mode": "catmullrom"
+      },
+      "0.45": {
+       "post": [
+        40.0,
+        -0.0,
+        "-10.0"
+       ],
+       "lerp_mode": "catmullrom"
+      },
+      "0.72": {
+       "post": [
+        -44.0,
+        -0.0,
+        "-10.0"
+       ],
+       "lerp_mode": "catmullrom"
+      },
+      "0.88": {
+       "post": [
+        -40.0,
+        -0.0,
+        "-10.0"
+       ],
+       "lerp_mode": "catmullrom"
+      },
+      "1.1": [
+       -0.0,
+       -0.0,
+       "0.0"
+      ]
+     },
+     "position": {
+      "0.0": [
+       -0.0,
+       "0.0",
+       "0.0"
+      ],
+      "0.18": {
+       "pre": [
+        -0.0,
+        "-0.11",
+        "0.0"
+       ],
+       "post": [
+        -0.0,
+        "-0.11",
+        "0.0"
+       ],
+       "lerp_mode": "catmullrom"
+      },
+      "0.45": {
+       "post": [
+        -0.0,
+        "-0.1",
+        "0.0"
+       ],
+       "lerp_mode": "catmullrom"
+      },
+      "0.72": {
+       "post": [
+        -0.0,
+        "-0.12",
+        "0.0"
+       ],
+       "lerp_mode": "catmullrom"
+      },
+      "0.88": {
+       "post": [
+        -0.0,
+        "-0.2",
+        "0.0"
+       ],
+       "lerp_mode": "catmullrom"
+      },
+      "1.1": [
+       -0.0,
+       "0.0",
+       "0.0"
+      ]
+     }
+    },
+    "root": {
+     "rotation": {
+      "0.0": [
+       "v.is_first_person ? 0.0 : (-0.0)",
+       "v.is_first_person ? 0.0 : (-0.0)",
+       "v.is_first_person ? 0.0 : (0.0)"
+      ],
+      "0.18": {
+       "pre": [
+        "v.is_first_person ? 0.0 : (-0.0)",
+        "v.is_first_person ? 0.0 : (20.0)",
+        "v.is_first_person ? 0.0 : (0.0)"
+       ],
+       "post": [
+        "v.is_first_person ? 0.0 : (-0.0)",
+        "v.is_first_person ? 0.0 : (20.0)",
+        "v.is_first_person ? 0.0 : (0.0)"
+       ],
+       "lerp_mode": "catmullrom"
+      },
+      "0.45": {
+       "post": [
+        "v.is_first_person ? 0.0 : (-0.0)",
+        "v.is_first_person ? 0.0 : (22.0)",
+        "v.is_first_person ? 0.0 : (0.0)"
+       ],
+       "lerp_mode": "catmullrom"
+      },
+      "0.72": {
+       "post": [
+        "v.is_first_person ? 0.0 : (-0.0)",
+        "v.is_first_person ? 0.0 : (20.0)",
+        "v.is_first_person ? 0.0 : (0.0)"
+       ],
+       "lerp_mode": "catmullrom"
+      },
+      "0.88": {
+       "post": [
+        "v.is_first_person ? 0.0 : (-0.0)",
+        "v.is_first_person ? 0.0 : (-14.0)",
+        "v.is_first_person ? 0.0 : (0.0)"
+       ],
+       "lerp_mode": "catmullrom"
+      },
+      "1.1": [
+       "v.is_first_person ? 0.0 : (-0.0)",
+       "v.is_first_person ? 0.0 : (-0.0)",
+       "v.is_first_person ? 0.0 : (0.0)"
+      ]
+     },
+     "position": {
+      "0.0": [
+       "v.is_first_person ? 0.0 : (-0.0)",
+       "v.is_first_person ? 0.0 : (0.0)",
+       "v.is_first_person ? 0.0 : (0.0)"
+      ],
+      "0.18": {
+       "pre": [
+        "v.is_first_person ? 0.0 : (-0.0)",
+        "v.is_first_person ? 0.0 : (-3.24)",
+        "v.is_first_person ? 0.0 : (-1.2)"
+       ],
+       "post": [
+        "v.is_first_person ? 0.0 : (-0.0)",
+        "v.is_first_person ? 0.0 : (-3.24)",
+        "v.is_first_person ? 0.0 : (-1.2)"
+       ],
+       "lerp_mode": "catmullrom"
+      },
+      "0.45": {
+       "post": [
+        "v.is_first_person ? 0.0 : (-0.0)",
+        "v.is_first_person ? 0.0 : (-3.03)",
+        "v.is_first_person ? 0.0 : (-2.6)"
+       ],
+       "lerp_mode": "catmullrom"
+      },
+      "0.72": {
+       "post": [
+        "v.is_first_person ? 0.0 : (-0.0)",
+        "v.is_first_person ? 0.0 : (-3.47)",
+        "v.is_first_person ? 0.0 : (-3.4)"
+       ],
+       "lerp_mode": "catmullrom"
+      },
+      "0.88": {
+       "post": [
+        "v.is_first_person ? 0.0 : (-0.0)",
+        "v.is_first_person ? 0.0 : (-0.93)",
+        "v.is_first_person ? 0.0 : (-3.0)"
+       ],
+       "lerp_mode": "catmullrom"
+      },
+      "1.1": [
+       "v.is_first_person ? 0.0 : (-0.0)",
+       "v.is_first_person ? 0.0 : (0.0)",
+       "v.is_first_person ? 0.0 : (0.0)"
+      ]
+     }
+    }
+   }
+  },
+  "animation.fendas.fc_safra": {
+   "animation_length": 1.2,
+   "bones": {
+    "rightArm": {
+     "rotation": {
+      "0.0": [
+       "v.is_first_person ? 0.0 : (-36.2)",
+       "v.is_first_person ? 0.0 : (-20.0)",
+       "v.is_first_person ? 0.0 : (11.9)"
+      ],
+      "0.025": [
+       "v.is_first_person ? -5.37 : (-39.15)",
+       "v.is_first_person ? 0.99 : (-16.68)",
+       "v.is_first_person ? 0.55 : (13.87)"
+      ],
+      "0.05": [
+       "v.is_first_person ? -10.76 : (-43.11)",
+       "v.is_first_person ? 2.04 : (-12.29)",
+       "v.is_first_person ? 0.97 : (16.46)"
+      ],
+      "0.075": [
+       "v.is_first_person ? -16.14 : (-47.88)",
+       "v.is_first_person ? 3.12 : (-7.03)",
+       "v.is_first_person ? 1.25 : (19.57)"
+      ],
+      "0.1": [
+       "v.is_first_person ? -21.49 : (-53.24)",
+       "v.is_first_person ? 4.24 : (-1.11)",
+       "v.is_first_person ? 1.39 : (23.06)"
+      ],
+      "0.125": [
+       "v.is_first_person ? -26.79 : (-59.01)",
+       "v.is_first_person ? 5.37 : (5.26)",
+       "v.is_first_person ? 1.39 : (26.83)"
+      ],
+      "0.15": [
+       "v.is_first_person ? -32.04 : (-64.96)",
+       "v.is_first_person ? 6.51 : (11.88)",
+       "v.is_first_person ? 1.26 : (30.74)"
+      ],
+      "0.175": [
+       "v.is_first_person ? -37.21 : (-70.9)",
+       "v.is_first_person ? 7.63 : (18.52)",
+       "v.is_first_person ? 1.0 : (34.68)"
+      ],
+      "0.2": [
+       "v.is_first_person ? -42.29 : (-76.61)",
+       "v.is_first_person ? 8.72 : (25.0)",
+       "v.is_first_person ? 0.62 : (38.53)"
+      ],
+      "0.225": [
+       "v.is_first_person ? -47.26 : (-81.89)",
+       "v.is_first_person ? 9.77 : (31.09)",
+       "v.is_first_person ? 0.14 : (42.16)"
+      ],
+      "0.25": [
+       "v.is_first_person ? -52.12 : (-86.54)",
+       "v.is_first_person ? 10.77 : (36.6)",
+       "v.is_first_person ? -0.44 : (45.47)"
+      ],
+      "0.275": [
+       "v.is_first_person ? -56.85 : (-90.34)",
+       "v.is_first_person ? 11.71 : (41.3)",
+       "v.is_first_person ? -1.1 : (48.32)"
+      ],
+      "0.3": [
+       "v.is_first_person ? -61.45 : (-93.1)",
+       "v.is_first_person ? 12.58 : (45.0)",
+       "v.is_first_person ? -1.83 : (50.6)"
+      ],
+      "0.325": [
+       "v.is_first_person ? -61.58 : (-95.04)",
+       "v.is_first_person ? 12.58 : (48.16)",
+       "v.is_first_person ? -2.91 : (52.62)"
+      ],
+      "0.35": [
+       "v.is_first_person ? -61.71 : (-95.98)",
+       "v.is_first_person ? 12.57 : (50.49)",
+       "v.is_first_person ? -3.99 : (54.19)"
+      ],
+      "0.375": [
+       "v.is_first_person ? -61.85 : (-96.1)",
+       "v.is_first_person ? 12.56 : (52.14)",
+       "v.is_first_person ? -5.07 : (55.4)"
+      ],
+      "0.4": [
+       "v.is_first_person ? -61.98 : (-95.57)",
+       "v.is_first_person ? 12.54 : (53.22)",
+       "v.is_first_person ? -6.15 : (56.29)"
+      ],
+      "0.425": [
+       "v.is_first_person ? -62.11 : (-94.56)",
+       "v.is_first_person ? 12.53 : (53.86)",
+       "v.is_first_person ? -7.24 : (56.94)"
+      ],
+      "0.45": [
+       "v.is_first_person ? -62.25 : (-93.24)",
+       "v.is_first_person ? 12.51 : (54.18)",
+       "v.is_first_person ? -8.32 : (57.4)"
+      ],
+      "0.475": [
+       "v.is_first_person ? -62.38 : (-91.78)",
+       "v.is_first_person ? 12.49 : (54.31)",
+       "v.is_first_person ? -9.4 : (57.73)"
+      ],
+      "0.5": [
+       "v.is_first_person ? -62.51 : (-90.35)",
+       "v.is_first_person ? 12.47 : (54.37)",
+       "v.is_first_person ? -10.49 : (58.01)"
+      ],
+      "0.525": [
+       "v.is_first_person ? -62.64 : (-89.13)",
+       "v.is_first_person ? 12.45 : (54.49)",
+       "v.is_first_person ? -11.57 : (58.29)"
+      ],
+      "0.55": [
+       "v.is_first_person ? -62.77 : (-88.29)",
+       "v.is_first_person ? 12.42 : (54.8)",
+       "v.is_first_person ? -12.65 : (58.63)"
+      ],
+      "0.56": [
+       "v.is_first_person ? -62.83 : (-88.1)",
+       "v.is_first_person ? 12.41 : (55.0)",
+       "v.is_first_person ? -13.08 : (58.8)"
+      ],
+      "0.575": [
+       "v.is_first_person ? -62.83 : (-87.97)",
+       "v.is_first_person ? 12.41 : (55.44)",
+       "v.is_first_person ? -12.97 : (59.13)"
+      ],
+      "0.6": [
+       "v.is_first_person ? -62.83 : (-88.05)",
+       "v.is_first_person ? 12.41 : (56.53)",
+       "v.is_first_person ? -12.78 : (59.86)"
+      ],
+      "0.625": [
+       "v.is_first_person ? -62.83 : (-88.4)",
+       "v.is_first_person ? 12.41 : (57.89)",
+       "v.is_first_person ? -12.58 : (60.75)"
+      ],
+      "0.65": [
+       "v.is_first_person ? -62.83 : (-88.89)",
+       "v.is_first_person ? 12.41 : (59.34)",
+       "v.is_first_person ? -12.39 : (61.66)"
+      ],
+      "0.675": [
+       "v.is_first_person ? -62.83 : (-89.38)",
+       "v.is_first_person ? 12.41 : (60.7)",
+       "v.is_first_person ? -12.2 : (62.5)"
+      ],
+      "0.7": [
+       "v.is_first_person ? -62.83 : (-89.75)",
+       "v.is_first_person ? 12.41 : (61.76)",
+       "v.is_first_person ? -12.01 : (63.15)"
+      ],
+      "0.725": [
+       "v.is_first_person ? -62.83 : (-89.86)",
+       "v.is_first_person ? 12.41 : (62.35)",
+       "v.is_first_person ? -11.81 : (63.49)"
+      ],
+      "0.75": [
+       "v.is_first_person ? -62.83 : (-89.58)",
+       "v.is_first_person ? 12.41 : (62.27)",
+       "v.is_first_person ? -11.62 : (63.41)"
+      ],
+      "0.775": [
+       "v.is_first_person ? -62.83 : (-88.78)",
+       "v.is_first_person ? 12.41 : (61.33)",
+       "v.is_first_person ? -11.43 : (62.8)"
+      ],
+      "0.8": [
+       "v.is_first_person ? -62.83 : (-87.32)",
+       "v.is_first_person ? 12.41 : (59.36)",
+       "v.is_first_person ? -11.24 : (61.54)"
+      ],
+      "0.82": [
+       "v.is_first_person ? -62.83 : (-85.6)",
+       "v.is_first_person ? 12.41 : (56.9)",
+       "v.is_first_person ? -11.08 : (60.0)"
+      ],
+      "0.825": [
+       "v.is_first_person ? -62.09 : (-84.95)",
+       "v.is_first_person ? 12.33 : (55.89)",
+       "v.is_first_person ? -10.87 : (59.37)"
+      ],
+      "0.85": [
+       "v.is_first_person ? -58.32 : (-81.7)",
+       "v.is_first_person ? 11.88 : (50.83)",
+       "v.is_first_person ? -9.79 : (56.2)"
+      ],
+      "0.875": [
+       "v.is_first_person ? -54.46 : (-78.45)",
+       "v.is_first_person ? 11.37 : (45.77)",
+       "v.is_first_person ? -8.73 : (53.04)"
+      ],
+      "0.9": [
+       "v.is_first_person ? -50.52 : (-75.2)",
+       "v.is_first_person ? 10.79 : (40.71)",
+       "v.is_first_person ? -7.68 : (49.87)"
+      ],
+      "0.925": [
+       "v.is_first_person ? -46.51 : (-71.95)",
+       "v.is_first_person ? 10.13 : (35.65)",
+       "v.is_first_person ? -6.66 : (46.71)"
+      ],
+      "0.95": [
+       "v.is_first_person ? -42.42 : (-68.7)",
+       "v.is_first_person ? 9.41 : (30.59)",
+       "v.is_first_person ? -5.69 : (43.54)"
+      ],
+      "0.975": [
+       "v.is_first_person ? -38.28 : (-65.45)",
+       "v.is_first_person ? 8.63 : (25.53)",
+       "v.is_first_person ? -4.76 : (40.38)"
+      ],
+      "1.0": [
+       "v.is_first_person ? -34.09 : (-62.2)",
+       "v.is_first_person ? 7.79 : (20.47)",
+       "v.is_first_person ? -3.89 : (37.22)"
+      ],
+      "1.025": [
+       "v.is_first_person ? -29.86 : (-58.95)",
+       "v.is_first_person ? 6.91 : (15.41)",
+       "v.is_first_person ? -3.08 : (34.05)"
+      ],
+      "1.05": [
+       "v.is_first_person ? -25.61 : (-55.7)",
+       "v.is_first_person ? 5.98 : (10.36)",
+       "v.is_first_person ? -2.36 : (30.89)"
+      ],
+      "1.075": [
+       "v.is_first_person ? -21.33 : (-52.45)",
+       "v.is_first_person ? 5.01 : (5.3)",
+       "v.is_first_person ? -1.72 : (27.72)"
+      ],
+      "1.1": [
+       "v.is_first_person ? -17.05 : (-49.2)",
+       "v.is_first_person ? 4.02 : (0.24)",
+       "v.is_first_person ? -1.18 : (24.56)"
+      ],
+      "1.125": [
+       "v.is_first_person ? -12.76 : (-45.95)",
+       "v.is_first_person ? 3.02 : (-4.82)",
+       "v.is_first_person ? -0.73 : (21.39)"
+      ],
+      "1.15": [
+       "v.is_first_person ? -8.49 : (-42.7)",
+       "v.is_first_person ? 2.0 : (-9.88)",
+       "v.is_first_person ? -0.38 : (18.23)"
+      ],
+      "1.175": [
+       "v.is_first_person ? -4.23 : (-39.45)",
+       "v.is_first_person ? 1.0 : (-14.94)",
+       "v.is_first_person ? -0.14 : (15.06)"
+      ],
+      "1.2": [
+       "v.is_first_person ? 0.0 : (-36.2)",
+       "v.is_first_person ? 0.0 : (-20.0)",
+       "v.is_first_person ? 0.0 : (11.9)"
+      ]
+     },
+     "position": {
+      "0.0": [
+       "v.is_first_person ? 0.0 : (0.0)",
+       "v.is_first_person ? 0.0 : (0.0)",
+       "v.is_first_person ? -0.0 : (0.0)"
+      ],
+      "0.025": [
+       "v.is_first_person ? 2.24 : (0.0)",
+       "v.is_first_person ? -0.46 : (0.0)",
+       "v.is_first_person ? -0.24 : (0.0)"
+      ],
+      "0.05": [
+       "v.is_first_person ? 4.62 : (0.0)",
+       "v.is_first_person ? -0.75 : (0.0)",
+       "v.is_first_person ? -0.58 : (0.0)"
+      ],
+      "0.075": [
+       "v.is_first_person ? 7.09 : (0.0)",
+       "v.is_first_person ? -0.85 : (0.0)",
+       "v.is_first_person ? -0.97 : (0.0)"
+      ],
+      "0.1": [
+       "v.is_first_person ? 9.61 : (0.0)",
+       "v.is_first_person ? -0.78 : (0.0)",
+       "v.is_first_person ? -1.37 : (0.0)"
+      ],
+      "0.125": [
+       "v.is_first_person ? 12.14 : (0.0)",
+       "v.is_first_person ? -0.53 : (0.0)",
+       "v.is_first_person ? -1.71 : (0.0)"
+      ],
+      "0.15": [
+       "v.is_first_person ? 14.64 : (0.0)",
+       "v.is_first_person ? -0.1 : (0.0)",
+       "v.is_first_person ? -1.97 : (0.0)"
+      ],
+      "0.175": [
+       "v.is_first_person ? 17.06 : (0.0)",
+       "v.is_first_person ? 0.49 : (0.0)",
+       "v.is_first_person ? -2.09 : (0.0)"
+      ],
+      "0.2": [
+       "v.is_first_person ? 19.36 : (0.0)",
+       "v.is_first_person ? 1.23 : (0.0)",
+       "v.is_first_person ? -2.05 : (0.0)"
+      ],
+      "0.225": [
+       "v.is_first_person ? 21.51 : (0.0)",
+       "v.is_first_person ? 2.1 : (0.0)",
+       "v.is_first_person ? -1.82 : (0.0)"
+      ],
+      "0.25": [
+       "v.is_first_person ? 23.47 : (0.0)",
+       "v.is_first_person ? 3.09 : (0.0)",
+       "v.is_first_person ? -1.36 : (0.0)"
+      ],
+      "0.275": [
+       "v.is_first_person ? 25.2 : (0.0)",
+       "v.is_first_person ? 4.17 : (0.0)",
+       "v.is_first_person ? -0.66 : (0.0)"
+      ],
+      "0.3": [
+       "v.is_first_person ? 26.7 : (0.0)",
+       "v.is_first_person ? 5.31 : (0.0)",
+       "v.is_first_person ? 0.32 : (0.0)"
+      ],
+      "0.325": [
+       "v.is_first_person ? 26.95 : (0.0)",
+       "v.is_first_person ? 5.91 : (0.0)",
+       "v.is_first_person ? 0.09 : (0.0)"
+      ],
+      "0.35": [
+       "v.is_first_person ? 27.11 : (0.0)",
+       "v.is_first_person ? 6.54 : (0.0)",
+       "v.is_first_person ? 0.03 : (0.0)"
+      ],
+      "0.375": [
+       "v.is_first_person ? 27.22 : (0.0)",
+       "v.is_first_person ? 7.19 : (0.0)",
+       "v.is_first_person ? 0.09 : (0.0)"
+      ],
+      "0.4": [
+       "v.is_first_person ? 27.27 : (0.0)",
+       "v.is_first_person ? 7.84 : (0.0)",
+       "v.is_first_person ? 0.25 : (0.0)"
+      ],
+      "0.425": [
+       "v.is_first_person ? 27.3 : (0.0)",
+       "v.is_first_person ? 8.5 : (0.0)",
+       "v.is_first_person ? 0.48 : (0.0)"
+      ],
+      "0.45": [
+       "v.is_first_person ? 27.3 : (0.0)",
+       "v.is_first_person ? 9.16 : (0.0)",
+       "v.is_first_person ? 0.76 : (0.0)"
+      ],
+      "0.475": [
+       "v.is_first_person ? 27.31 : (0.0)",
+       "v.is_first_person ? 9.8 : (0.0)",
+       "v.is_first_person ? 1.06 : (0.0)"
+      ],
+      "0.5": [
+       "v.is_first_person ? 27.32 : (0.0)",
+       "v.is_first_person ? 10.42 : (0.0)",
+       "v.is_first_person ? 1.34 : (0.0)"
+      ],
+      "0.525": [
+       "v.is_first_person ? 27.36 : (0.0)",
+       "v.is_first_person ? 11.02 : (0.0)",
+       "v.is_first_person ? 1.58 : (0.0)"
+      ],
+      "0.55": [
+       "v.is_first_person ? 27.44 : (0.0)",
+       "v.is_first_person ? 11.58 : (0.0)",
+       "v.is_first_person ? 1.76 : (0.0)"
+      ],
+      "0.56": [
+       "v.is_first_person ? 27.49 : (0.0)",
+       "v.is_first_person ? 11.79 : (0.0)",
+       "v.is_first_person ? 1.81 : (0.0)"
+      ],
+      "0.575": [
+       "v.is_first_person ? 27.43 : (0.0)",
+       "v.is_first_person ? 11.79 : (0.0)",
+       "v.is_first_person ? 1.82 : (0.0)"
+      ],
+      "0.6": [
+       "v.is_first_person ? 27.36 : (0.0)",
+       "v.is_first_person ? 11.77 : (0.0)",
+       "v.is_first_person ? 1.8 : (0.0)"
+      ],
+      "0.625": [
+       "v.is_first_person ? 27.32 : (0.0)",
+       "v.is_first_person ? 11.73 : (0.0)",
+       "v.is_first_person ? 1.73 : (0.0)"
+      ],
+      "0.65": [
+       "v.is_first_person ? 27.31 : (0.0)",
+       "v.is_first_person ? 11.67 : (0.0)",
+       "v.is_first_person ? 1.63 : (0.0)"
+      ],
+      "0.675": [
+       "v.is_first_person ? 27.32 : (0.0)",
+       "v.is_first_person ? 11.58 : (0.0)",
+       "v.is_first_person ? 1.52 : (0.0)"
+      ],
+      "0.7": [
+       "v.is_first_person ? 27.33 : (0.0)",
+       "v.is_first_person ? 11.47 : (0.0)",
+       "v.is_first_person ? 1.43 : (0.0)"
+      ],
+      "0.725": [
+       "v.is_first_person ? 27.35 : (0.0)",
+       "v.is_first_person ? 11.33 : (0.0)",
+       "v.is_first_person ? 1.37 : (0.0)"
+      ],
+      "0.75": [
+       "v.is_first_person ? 27.37 : (0.0)",
+       "v.is_first_person ? 11.16 : (0.0)",
+       "v.is_first_person ? 1.37 : (0.0)"
+      ],
+      "0.775": [
+       "v.is_first_person ? 27.39 : (0.0)",
+       "v.is_first_person ? 10.97 : (0.0)",
+       "v.is_first_person ? 1.44 : (0.0)"
+      ],
+      "0.8": [
+       "v.is_first_person ? 27.39 : (0.0)",
+       "v.is_first_person ? 10.76 : (0.0)",
+       "v.is_first_person ? 1.6 : (0.0)"
+      ],
+      "0.82": [
+       "v.is_first_person ? 27.37 : (0.0)",
+       "v.is_first_person ? 10.56 : (0.0)",
+       "v.is_first_person ? 1.81 : (0.0)"
+      ],
+      "0.825": [
+       "v.is_first_person ? 27.17 : (0.0)",
+       "v.is_first_person ? 10.31 : (0.0)",
+       "v.is_first_person ? 1.63 : (0.0)"
+      ],
+      "0.85": [
+       "v.is_first_person ? 26.04 : (0.0)",
+       "v.is_first_person ? 9.01 : (0.0)",
+       "v.is_first_person ? 0.79 : (0.0)"
+      ],
+      "0.875": [
+       "v.is_first_person ? 24.77 : (0.0)",
+       "v.is_first_person ? 7.72 : (0.0)",
+       "v.is_first_person ? 0.09 : (0.0)"
+      ],
+      "0.9": [
+       "v.is_first_person ? 23.34 : (0.0)",
+       "v.is_first_person ? 6.45 : (0.0)",
+       "v.is_first_person ? -0.48 : (0.0)"
+      ],
+      "0.925": [
+       "v.is_first_person ? 21.77 : (0.0)",
+       "v.is_first_person ? 5.23 : (0.0)",
+       "v.is_first_person ? -0.92 : (0.0)"
+      ],
+      "0.95": [
+       "v.is_first_person ? 20.07 : (0.0)",
+       "v.is_first_person ? 4.09 : (0.0)",
+       "v.is_first_person ? -1.23 : (0.0)"
+      ],
+      "0.975": [
+       "v.is_first_person ? 18.25 : (0.0)",
+       "v.is_first_person ? 3.03 : (0.0)",
+       "v.is_first_person ? -1.43 : (0.0)"
+      ],
+      "1.0": [
+       "v.is_first_person ? 16.33 : (0.0)",
+       "v.is_first_person ? 2.09 : (0.0)",
+       "v.is_first_person ? -1.52 : (0.0)"
+      ],
+      "1.025": [
+       "v.is_first_person ? 14.34 : (0.0)",
+       "v.is_first_person ? 1.27 : (0.0)",
+       "v.is_first_person ? -1.52 : (0.0)"
+      ],
+      "1.05": [
+       "v.is_first_person ? 12.28 : (0.0)",
+       "v.is_first_person ? 0.6 : (0.0)",
+       "v.is_first_person ? -1.42 : (0.0)"
+      ],
+      "1.075": [
+       "v.is_first_person ? 10.19 : (0.0)",
+       "v.is_first_person ? 0.08 : (0.0)",
+       "v.is_first_person ? -1.25 : (0.0)"
+      ],
+      "1.1": [
+       "v.is_first_person ? 8.09 : (0.0)",
+       "v.is_first_person ? -0.28 : (0.0)",
+       "v.is_first_person ? -1.03 : (0.0)"
+      ],
+      "1.125": [
+       "v.is_first_person ? 6.0 : (0.0)",
+       "v.is_first_person ? -0.47 : (0.0)",
+       "v.is_first_person ? -0.77 : (0.0)"
+      ],
+      "1.15": [
+       "v.is_first_person ? 3.95 : (0.0)",
+       "v.is_first_person ? -0.49 : (0.0)",
+       "v.is_first_person ? -0.49 : (0.0)"
+      ],
+      "1.175": [
+       "v.is_first_person ? 1.94 : (0.0)",
+       "v.is_first_person ? -0.33 : (0.0)",
+       "v.is_first_person ? -0.23 : (0.0)"
+      ],
+      "1.2": [
+       "v.is_first_person ? 0.0 : (0.0)",
+       "v.is_first_person ? 0.0 : (0.0)",
+       "v.is_first_person ? -0.0 : (0.0)"
+      ]
+     }
+    },
+    "rightItem": {
+     "rotation": {
+      "0.0": [
+       "v.is_first_person ? 0.0 : (17.5)",
+       "v.is_first_person ? 0.0 : (-9.4)",
+       "v.is_first_person ? 0.0 : (-17.5)"
+      ],
+      "0.3": {
+       "pre": [
+        "v.is_first_person ? 0.0 : (37.5)",
+        "v.is_first_person ? 0.0 : (3.1)",
+        "v.is_first_person ? 0.0 : (-75.0)"
+       ],
+       "post": [
+        "v.is_first_person ? 0.0 : (37.5)",
+        "v.is_first_person ? 0.0 : (3.1)",
+        "v.is_first_person ? 0.0 : (-75.0)"
+       ],
+       "lerp_mode": "catmullrom"
+      },
+      "0.56": {
+       "post": [
+        "v.is_first_person ? 0.0 : (40.6)",
+        "v.is_first_person ? 0.0 : (-2.5)",
+        "v.is_first_person ? 0.0 : (-80.0)"
+       ],
+       "lerp_mode": "catmullrom"
+      },
+      "0.82": {
+       "post": [
+        "v.is_first_person ? 0.0 : (51.9)",
+        "v.is_first_person ? 0.0 : (-1.2)",
+        "v.is_first_person ? 0.0 : (-80.0)"
+       ],
+       "lerp_mode": "catmullrom"
+      },
+      "1.2": [
+       "v.is_first_person ? 0.0 : (17.5)",
+       "v.is_first_person ? 0.0 : (-9.4)",
+       "v.is_first_person ? 0.0 : (-17.5)"
+      ]
+     }
+    },
+    "leftArm": {
+     "rotation": {
+      "0.0": [
+       "v.is_first_person ? 0.0 : (-54.5)",
+       "v.is_first_person ? 0.0 : (-22.8)",
+       "v.is_first_person ? 0.0 : (-9.0)"
+      ],
+      "0.3": {
+       "pre": [
+        "v.is_first_person ? 0.0 : (-111.4)",
+        "v.is_first_person ? 0.0 : (-54.1)",
+        "v.is_first_person ? 0.0 : (-40.0)"
+       ],
+       "post": [
+        "v.is_first_person ? 0.0 : (-111.4)",
+        "v.is_first_person ? 0.0 : (-54.1)",
+        "v.is_first_person ? 0.0 : (-40.0)"
+       ],
+       "lerp_mode": "catmullrom"
+      },
+      "0.56": {
+       "post": [
+        "v.is_first_person ? 0.0 : (-120.5)",
+        "v.is_first_person ? 0.0 : (-49.1)",
+        "v.is_first_person ? 0.0 : (-40.0)"
+       ],
+       "lerp_mode": "catmullrom"
+      },
+      "0.82": {
+       "post": [
+        "v.is_first_person ? 0.0 : (-122.4)",
+        "v.is_first_person ? 0.0 : (-44.1)",
+        "v.is_first_person ? 0.0 : (-38.8)"
+       ],
+       "lerp_mode": "catmullrom"
+      },
+      "1.2": [
+       "v.is_first_person ? 0.0 : (-54.5)",
+       "v.is_first_person ? 0.0 : (-22.8)",
+       "v.is_first_person ? 0.0 : (-9.0)"
+      ]
+     }
+    },
+    "body": {
+     "rotation": {
+      "0.0": [
+       "v.is_first_person ? 0.0 : (4.0)",
+       "v.is_first_person ? 0.0 : (28.0)",
+       "v.is_first_person ? 0.0 : (0.0)"
+      ],
+      "0.3": {
+       "pre": [
+        "v.is_first_person ? 0.0 : (-12.0)",
+        "v.is_first_person ? 0.0 : (14.0)",
+        "v.is_first_person ? 0.0 : (0.0)"
+       ],
+       "post": [
+        "v.is_first_person ? 0.0 : (-12.0)",
+        "v.is_first_person ? 0.0 : (14.0)",
+        "v.is_first_person ? 0.0 : (0.0)"
+       ],
+       "lerp_mode": "catmullrom"
+      },
+      "0.56": {
+       "post": [
+        "v.is_first_person ? 0.0 : (-18.0)",
+        "v.is_first_person ? 0.0 : (-0.0)",
+        "v.is_first_person ? 0.0 : (0.0)"
+       ],
+       "lerp_mode": "catmullrom"
+      },
+      "0.82": {
+       "post": [
+        "v.is_first_person ? 0.0 : (-16.0)",
+        "v.is_first_person ? 0.0 : (-8.0)",
+        "v.is_first_person ? 0.0 : (0.0)"
+       ],
+       "lerp_mode": "catmullrom"
+      },
+      "1.2": [
+       "v.is_first_person ? 0.0 : (4.0)",
+       "v.is_first_person ? 0.0 : (28.0)",
+       "v.is_first_person ? 0.0 : (0.0)"
+      ]
+     },
+     "position": {
+      "0.0": [
+       "v.is_first_person ? 0.0 : (-0.0)",
+       "v.is_first_person ? 0.0 : (0.0)",
+       "v.is_first_person ? 0.0 : (0.0)"
+      ],
+      "0.3": {
+       "pre": [
+        "v.is_first_person ? 0.0 : (-0.0)",
+        "v.is_first_person ? 0.0 : (-0.26)",
+        "v.is_first_person ? 0.0 : (2.42)"
+       ],
+       "post": [
+        "v.is_first_person ? 0.0 : (-0.0)",
+        "v.is_first_person ? 0.0 : (-0.26)",
+        "v.is_first_person ? 0.0 : (2.42)"
+       ],
+       "lerp_mode": "catmullrom"
+      },
+      "0.56": {
+       "post": [
+        "v.is_first_person ? 0.0 : (-0.0)",
+        "v.is_first_person ? 0.0 : (-0.59)",
+        "v.is_first_person ? 0.0 : (3.71)"
+       ],
+       "lerp_mode": "catmullrom"
+      },
+      "0.82": {
+       "post": [
+        "v.is_first_person ? 0.0 : (-0.0)",
+        "v.is_first_person ? 0.0 : (-0.46)",
+        "v.is_first_person ? 0.0 : (3.28)"
+       ],
+       "lerp_mode": "catmullrom"
+      },
+      "1.2": [
+       "v.is_first_person ? 0.0 : (-0.0)",
+       "v.is_first_person ? 0.0 : (0.0)",
+       "v.is_first_person ? 0.0 : (0.0)"
+      ]
+     }
+    },
+    "head": {
+     "rotation": {
+      "0.0": [
+       "v.is_first_person ? 0.0 : (-0.0)",
+       "v.is_first_person ? 0.0 : (-0.0)",
+       "v.is_first_person ? 0.0 : (0.0)"
+      ],
+      "0.3": {
+       "pre": [
+        "v.is_first_person ? 0.0 : (7.2)",
+        "v.is_first_person ? 0.0 : (-15.0)",
+        "v.is_first_person ? 0.0 : (0.0)"
+       ],
+       "post": [
+        "v.is_first_person ? 0.0 : (7.2)",
+        "v.is_first_person ? 0.0 : (-15.0)",
+        "v.is_first_person ? 0.0 : (0.0)"
+       ],
+       "lerp_mode": "catmullrom"
+      },
+      "0.56": {
+       "post": [
+        "v.is_first_person ? 0.0 : (10.8)",
+        "v.is_first_person ? 0.0 : (-0.0)",
+        "v.is_first_person ? 0.0 : (0.0)"
+       ],
+       "lerp_mode": "catmullrom"
+      },
+      "0.82": {
+       "post": [
+        "v.is_first_person ? 0.0 : (9.6)",
+        "v.is_first_person ? 0.0 : (9.0)",
+        "v.is_first_person ? 0.0 : (0.0)"
+       ],
+       "lerp_mode": "catmullrom"
+      },
+      "1.2": [
+       "v.is_first_person ? 0.0 : (-0.0)",
+       "v.is_first_person ? 0.0 : (-0.0)",
+       "v.is_first_person ? 0.0 : (0.0)"
+      ]
+     }
+    },
+    "rightLeg": {
+     "rotation": {
+      "0.0": [
+       -0.0,
+       -0.0,
+       "0.0"
+      ],
+      "0.3": {
+       "pre": [
+        10.0,
+        -0.0,
+        "9.0"
+       ],
+       "post": [
+        10.0,
+        -0.0,
+        "9.0"
+       ],
+       "lerp_mode": "catmullrom"
+      },
+      "0.56": {
+       "post": [
+        14.0,
+        -0.0,
+        "11.0"
+       ],
+       "lerp_mode": "catmullrom"
+      },
+      "0.82": {
+       "post": [
+        14.0,
+        -0.0,
+        "11.0"
+       ],
+       "lerp_mode": "catmullrom"
+      },
+      "1.2": [
+       -0.0,
+       -0.0,
+       "0.0"
+      ]
+     },
+     "position": {
+      "0.0": [
+       -0.0,
+       "0.0",
+       "0.0"
+      ],
+      "0.3": {
+       "pre": [
+        -0.0,
+        "0.01",
+        "0.0"
+       ],
+       "post": [
+        -0.0,
+        "0.01",
+        "0.0"
+       ],
+       "lerp_mode": "catmullrom"
+      },
+      "0.56": {
+       "post": [
+        -0.0,
+        "0.02",
+        "0.0"
+       ],
+       "lerp_mode": "catmullrom"
+      },
+      "0.82": {
+       "post": [
+        -0.0,
+        "0.02",
+        "0.0"
+       ],
+       "lerp_mode": "catmullrom"
+      },
+      "1.2": [
+       -0.0,
+       "0.0",
+       "0.0"
+      ]
+     }
+    },
+    "leftLeg": {
+     "rotation": {
+      "0.0": [
+       -0.0,
+       -0.0,
+       "0.0"
+      ],
+      "0.3": {
+       "pre": [
+        -12.0,
+        -0.0,
+        "-9.0"
+       ],
+       "post": [
+        -12.0,
+        -0.0,
+        "-9.0"
+       ],
+       "lerp_mode": "catmullrom"
+      },
+      "0.56": {
+       "post": [
+        -16.0,
+        -0.0,
+        "-11.0"
+       ],
+       "lerp_mode": "catmullrom"
+      },
+      "0.82": {
+       "post": [
+        -16.0,
+        -0.0,
+        "-11.0"
+       ],
+       "lerp_mode": "catmullrom"
+      },
+      "1.2": [
+       -0.0,
+       -0.0,
+       "0.0"
+      ]
+     },
+     "position": {
+      "0.0": [
+       -0.0,
+       "0.0",
+       "0.0"
+      ],
+      "0.3": {
+       "pre": [
+        -0.0,
+        "-0.01",
+        "0.0"
+       ],
+       "post": [
+        -0.0,
+        "-0.01",
+        "0.0"
+       ],
+       "lerp_mode": "catmullrom"
+      },
+      "0.56": {
+       "post": [
+        -0.0,
+        "-0.02",
+        "0.0"
+       ],
+       "lerp_mode": "catmullrom"
+      },
+      "0.82": {
+       "post": [
+        -0.0,
+        "-0.02",
+        "0.0"
+       ],
+       "lerp_mode": "catmullrom"
+      },
+      "1.2": [
+       -0.0,
+       "0.0",
+       "0.0"
+      ]
+     }
+    },
+    "root": {
+     "rotation": {
+      "0.0": [
+       "v.is_first_person ? 0.0 : (-0.0)",
+       "v.is_first_person ? 0.0 : (-0.0)",
+       "v.is_first_person ? 0.0 : (0.0)"
+      ],
+      "0.3": {
+       "pre": [
+        "v.is_first_person ? 0.0 : (-0.0)",
+        "v.is_first_person ? 0.0 : (6.0)",
+        "v.is_first_person ? 0.0 : (0.0)"
+       ],
+       "post": [
+        "v.is_first_person ? 0.0 : (-0.0)",
+        "v.is_first_person ? 0.0 : (6.0)",
+        "v.is_first_person ? 0.0 : (0.0)"
+       ],
+       "lerp_mode": "catmullrom"
+      },
+      "0.56": {
+       "post": [
+        "v.is_first_person ? 0.0 : (-0.0)",
+        "v.is_first_person ? 0.0 : (-0.0)",
+        "v.is_first_person ? 0.0 : (0.0)"
+       ],
+       "lerp_mode": "catmullrom"
+      },
+      "0.82": {
+       "post": [
+        "v.is_first_person ? 0.0 : (-0.0)",
+        "v.is_first_person ? 0.0 : (-4.0)",
+        "v.is_first_person ? 0.0 : (0.0)"
+       ],
+       "lerp_mode": "catmullrom"
+      },
+      "1.2": [
+       "v.is_first_person ? 0.0 : (-0.0)",
+       "v.is_first_person ? 0.0 : (-0.0)",
+       "v.is_first_person ? 0.0 : (0.0)"
+      ]
+     },
+     "position": {
+      "0.0": [
+       "v.is_first_person ? 0.0 : (-0.0)",
+       "v.is_first_person ? 0.0 : (0.0)",
+       "v.is_first_person ? 0.0 : (0.0)"
+      ],
+      "0.3": {
+       "pre": [
+        "v.is_first_person ? 0.0 : (-0.0)",
+        "v.is_first_person ? 0.0 : (0.72)",
+        "v.is_first_person ? 0.0 : (0.4)"
+       ],
+       "post": [
+        "v.is_first_person ? 0.0 : (-0.0)",
+        "v.is_first_person ? 0.0 : (0.72)",
+        "v.is_first_person ? 0.0 : (0.4)"
+       ],
+       "lerp_mode": "catmullrom"
+      },
+      "0.56": {
+       "post": [
+        "v.is_first_person ? 0.0 : (-0.0)",
+        "v.is_first_person ? 0.0 : (1.17)",
+        "v.is_first_person ? 0.0 : (0.6)"
+       ],
+       "lerp_mode": "catmullrom"
+      },
+      "0.82": {
+       "post": [
+        "v.is_first_person ? 0.0 : (-0.0)",
+        "v.is_first_person ? 0.0 : (1.07)",
+        "v.is_first_person ? 0.0 : (0.6)"
+       ],
+       "lerp_mode": "catmullrom"
+      },
+      "1.2": [
+       "v.is_first_person ? 0.0 : (-0.0)",
+       "v.is_first_person ? 0.0 : (0.0)",
+       "v.is_first_person ? 0.0 : (0.0)"
+      ]
+     }
+    }
+   }
   }
  }
 }

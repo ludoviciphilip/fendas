@@ -321,6 +321,9 @@ HOLDS["fc_charge"] = HOLDS["s_charge"]
 # foices lendárias (0.16.4): art/blockbench/player_anims_foice_lendarias.bbmodel
 for _n, _L in {"fc_colheita": 2.70, "fc_badaladas": 2.70}.items():
     MOVES[_n] = (_L, MOVES["s_c1"][1])
+# Cinzas da foice (0.16.5): os clipes também vêm de player_anims_foice.bbmodel
+for _n, _L in {'fc_hora': .90, 'fc_finca': 1.00, 'fc_sulco': 1.10, 'fc_safra': 1.20}.items():
+    MOVES[_n] = (_L, MOVES["s_c1"][1])
 # Foice Lançada: a mão fica vazia no desenho (o item continua no inventário). classes/foice.ts repõe enquanto ela voa
 HOLDS["fc_vazia"] = {"rightItem": {"scale": [0.0, 0.0, 0.0]}}
 # espada curta, machadinha, luvas e tridente (0.13.48): art/blockbench/player_anims_{curtas,cinzas6,luvas,cinzas7,tridente,unicas48}.bbmodel
