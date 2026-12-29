@@ -9,6 +9,7 @@ import { TIPOS, mao } from "./golpes";
 import { weaponKind } from "../build/scaling";
 import { weaponStyle } from "./weaponfx";
 import { flash } from "../core/light";
+import { clarao, startClarao } from "./clarao";
 
 const stagUntil = new Map<string, number>();
 export function react(e: Entity, kind: "flinch" | "heavy" | "stagger") {
@@ -39,6 +40,7 @@ export function impactFx(attacker: Player, target: Entity, color: RGBA, big: boo
 }
 
 export function startReactions() {
+  startClarao();
   world.afterEvents.entityHurt.subscribe((ev) => {
     const src = ev.damageSource.damagingEntity;
     const tgt = ev.hurtEntity;
@@ -47,6 +49,7 @@ export function startReactions() {
     const r = getRT(src);
     const big = (melee && now() < r.heavyUntil) || ev.damage >= 9;
     react(tgt, big ? "heavy" : "flinch");
+    clarao(src, tgt, ev.damageSource.cause, ev.damage, big);
     if (!melee) return;
     // lança, tridente e punhos ainda acertam no clique: sem parada, mas com o som e o tremor do acerto
     if (!r.doMod && !TIPOS[weaponKind(mao(src))]) hitFeel(src, big ? "heavy" : "light");
