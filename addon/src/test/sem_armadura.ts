@@ -8,7 +8,7 @@ world.afterEvents.entitySpawn.subscribe(({ entity }) => {
     // a marca é posta logo depois do nascimento, no mesmo tick
     system.run(() => {
       try {
-        if (entity.isValid && entity.hasTag("fendas_teste")) for (const k of ["head", "chest", "legs", "feet"]) entity.runCommand(`replaceitem entity @s slot.armor.${k} 0 air`);
+        if (entity.isValid && entity.hasTag("fendas_teste") && !entity.hasTag("com_armadura")) for (const k of ["head", "chest", "legs", "feet"]) entity.runCommand(`replaceitem entity @s slot.armor.${k} 0 air`);
       } catch {}
     });
   } catch {}

@@ -3,7 +3,8 @@
 Lista única do que só o Luis consegue confirmar jogando (visual, controle, som, ritmo). Sem spoilers.
 Servidor de teste: `192.168.100.100`, porta `19142` (o IP pode mudar; conferir antes). Marcar com [x] e anotar o que ele disse.
 
-## 0.16.3: Chuva de Flechas
+## 0.16.3: Chuva de Flechas e conserto da foice
+- [ ] A foice não pisca mais: combo, pesado, carregado, corrida, esquiva e arremesso, em 3ª e em 1ª pessoa.
 - [ ] Mirar um inimigo sozinho e usar várias vezes: nunca erra tudo. Continua bonita e com cara de chuva?
 
 ## 0.16.2: foice

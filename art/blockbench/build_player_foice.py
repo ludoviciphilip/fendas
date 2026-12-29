@@ -318,7 +318,9 @@ def primeira_pessoa(A):
         # o arco tem os instantes dele: o braço ganha quadros a cada 0,025 s, com o movimento de 3ª pessoa igual
         ts = sorted({float(t) for t in giro} | {round(i * .025, 3) for i in range(int(L / .025) + 1)})
         tres = ossos["rightArm"].get("position")
-        ossos["rightArm"]["rotation"] = {str(t): {"post": [round(float(x), 2) for x in ae.track(giro, t)], "lerp_mode": "linear"} for t in ts}
+        # lista simples, que já é linear: quadro linear só com "post" faz o jogo tomar o "pre" que falta como zero, e o braço
+        # caía e voltava a cada quadro (a foice piscava na 0.16.2)
+        ossos["rightArm"]["rotation"] = {str(t): [round(float(x), 2) for x in ae.track(giro, t)] for t in ts}
         ossos["rightArm"]["position"] = {str(t): [round(float(x), 2) for x in ae.track(tres, t)] if tres else [0.0, 0.0, 0.0] for t in ts}
         fim = ARCO_1P[golpe][-1][0]
         fonte = [min(fim, _no_golpe(golpe, t) if nome.endswith("_hit") else t) for t in ts]
