@@ -29,12 +29,12 @@ export const PALETAS: [string, number, number, number][] = [
 ];
 const DO_ENCANTO: Record<string, string> = { fogo: "brasa", sagrado: "ouro", arcano: "arcano", veneno: "veneno", gelo: "gelo", raio: "raio", agua: "mar", sombra: "violeta", vento: "vento", sorte: "sorte" };
 /** técnicas que ganharam a faixa: os ticks do clipe em que a lâmina faz o corte desenhado (BLADE) */
-export const TECNICAS: Record<string, [number, number]> = {
-  arte_rebatida: [9, 13],
-  arte_rasteira: [4, 9],
-  arte_enterro: [11, 16],
-  arte_muralha: [48, 52],
-  arte_ceifa: [14, 20],
+export const TECNICAS: Record<string, number[]> = {
+  arte_rebatida: [9, 10, 11, 13], // o 12 é o tranco do impacto, fora do arco
+  arte_rasteira: [4, 5, 6, 7, 8, 9],
+  arte_enterro: [11, 12, 13, 14, 15, 16],
+  arte_muralha: [48, 49, 50, 51, 52],
+  arte_ceifa: [14, 15, 16, 17, 18, 19, 20],
 };
 
 /** a arma especial usa a cor dela; arma encantada, a do encantamento; a comum, aço claro */
@@ -122,16 +122,28 @@ function ajusta(pts: Vector3[]) {
     const fora = ponto(d, n);
     erro = Math.max(erro, Math.hypot(fora, tam(sub(d, ad(ZERO, n, fora))) - R));
   });
-  return { centro, n, e1, e2, R, ini, fim, erro };
+  return { centro, n, e1, e2, R, ini, fim, erro, total: fim - ang[0], de: Math.max(0, ang.findIndex((t) => t >= ini - 1)) };
 }
 
-/** o caminho vira uma faixa; se o círculo não assenta (o golpe muda de plano), vira duas */
-function arcos(pts: Vector3[], nivel = 0): Faixa[] {
-  const c = ajusta(pts);
-  if ((!c || c.erro > 0.24) && nivel < 2 && pts.length >= 7) {
-    const k = pts.length >> 1;
-    const partes = [...arcos(pts.slice(0, k + 1), nivel + 1), ...arcos(pts.slice(k), nivel + 1)];
-    if (partes.length) return partes;
+/** o caminho vira uma faixa; se o círculo não assenta (o golpe muda de plano), vira duas, partidas onde as duas assentam melhor */
+function arcos(pts: Vector3[], preparo: (q: Vector3[]) => boolean, parte = true): Faixa[] {
+  let c = ajusta(pts);
+  // o giro dá mais de uma volta: fica só a última, e o círculo é refeito com ela
+  for (let i = 0; i < 2 && c && c.fim - c.ini < c.total - 1 && c.de > 0 && pts.length - c.de >= 5; i++) {
+    pts = pts.slice(c.de);
+    c = ajusta(pts);
+  }
+  if (parte && (!c || c.erro > 0.3) && pts.length >= 7) {
+    let melhor: [number, number] = [0, Infinity];
+    for (let k = 3; k < pts.length - 3; k++) {
+      const e = Math.max(ajusta(pts.slice(0, k + 1))?.erro ?? 9, ajusta(pts.slice(k))?.erro ?? 9);
+      if (e < melhor[1]) melhor = [k, e];
+    }
+    if (melhor[0] && melhor[1] < (c?.erro ?? 9)) {
+      // o pedaço que fica todo atrás do corpo é o preparo, não o corte
+      const partes = [pts.slice(0, melhor[0] + 1), pts.slice(melhor[0])].filter((q) => !preparo(q)).flatMap((q) => arcos(q, preparo, false));
+      if (partes.length) return partes;
+    }
   }
   if (!c) return [];
   const varre = c.fim - c.ini;
@@ -148,11 +160,9 @@ export function trecho(act: string): { pts: number[][]; fim: number } | undefine
   const t = TECNICAS[act];
   const b = BLADE[act];
   if (t) {
-    if (!b || b.length <= t[1]) return undefined;
-    // meio tick entre as amostras, para o ajuste não depender de quatro pontos
-    const pts: number[][] = [b[t[0]]];
-    for (let k = t[0] + 1; k <= t[1]; k++) pts.push(b[k - 1].map((v, i) => (v + b[k][i]) / 2), b[k]);
-    return { pts, fim: t[1] };
+    const fim = t[t.length - 1];
+    if (!b || b.length <= fim) return undefined;
+    return { pts: t.map((k) => b[k]), fim };
   }
   const c = CUT[act];
   if (c) return { pts: c.pts, fim: (c.t0 + c.pts.length * 0.7) / 3 };
@@ -187,11 +197,11 @@ export function faixas(p: Player, act: string, item: string | undefined): Faixa[
   if (!t) return [];
   const medidas = t.pts.map((s) => naMedida(s, item));
   const pontas = medidas.map((s) => relToWorld(p, s, 3));
-  if (!estocando(act)) return arcos(pontas);
-  // um traço só, na direção em que a arma aponta no fim, do começo do bote até onde a ponta chegou
-  const cabos = medidas.map((s) => relToWorld(p, s, 0));
   const r = p.getRotation().y / GRAU;
   const frente = { x: -Math.sin(r), y: 0, z: Math.cos(r) };
+  if (!estocando(act)) return arcos(pontas, (q) => q.every((v) => ponto(sub(v, p.location), frente) < 0.3));
+  // um traço só, na direção em que a arma aponta no fim, do começo do bote até onde a ponta chegou
+  const cabos = medidas.map((s) => relToWorld(p, s, 0));
   let longe = 0;
   pontas.forEach((q, i) => ponto(sub(q, pontas[longe]), frente) > 0 && (longe = i));
   const dir = unit(ad(unit(sub(pontas[longe], cabos[longe])), frente, 2));
@@ -214,6 +224,7 @@ export function orienta(a: Vector3, b: Vector3) {
 /** quanto da faixa (amostras) cai em cima da mira de quem golpeia */
 export function naMira(olho: Vector3, vista: Vector3, f: Faixa, fino = false): number {
   let n = 0;
+  const normal = unit(vezes(f.a, f.b));
   const arco = f.varre ? Number(f.qual.slice("largo_a".length)) : 0;
   for (let i = 0; i <= 24; i++) {
     for (const r of fino ? [0.84, 0.92, 1] : [0.45, 0.65, 0.84, 1]) {
@@ -224,7 +235,8 @@ export function naMira(olho: Vector3, vista: Vector3, f: Faixa, fino = false): n
       } else q = ad(ad(f.pos, f.a, (i / 12 - 1) * f.raio), f.b, (r - 0.7) * (fino ? 0.2 : 0.7));
       const d = sub(q, olho);
       const l = tam(d);
-      if (l > 0.15 && ponto(d, vista) / l > 0.993) n++; // menos de 7 graus do centro
+      // menos de 7 graus do centro, e a folha virada o bastante para ter largura na tela (de quina é só um risco)
+      if (l > 0.15 && ponto(d, vista) / l > 0.993 && (!arco || Math.abs(ponto(d, normal)) / l > 0.22)) n++;
     }
   }
   return n;

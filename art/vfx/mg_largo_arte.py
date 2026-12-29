@@ -41,17 +41,17 @@ def arco(A, ate=1.0, solta=0.0):
 
     k = np.zeros((T, T), np.uint8)
     # fita da ponta: da cauda à frente, afinando em degraus
-    largo = np.select([meio < .2, meio < .45], [.09, .14], .19)
+    largo = np.select([meio < .2, meio < .45, meio < .72], [.10, .16, .21], .25)
     fita = dentro_do_arco & (rho >= 1.0 - largo)
     k[fita] = tom[fita]
     k[fita & (rho >= .93) & (tom > 2)] -= 1              # o gume é um tom mais claro
     k[fita & (rho >= .93) & (idade < .3)] = 1
 
     # degrau do meio: começa depois, separado da fita por um vão
-    m = dentro_do_arco & (meio > .28) & (rho < .73) & (rho >= np.where(meio < .55, .63, .56))
+    m = dentro_do_arco & (meio > .28) & (rho < .70) & (rho >= np.where(meio < .55, .60, .54))
     k[m] = np.clip(tom[m] + 1, 2, 5)
     # degrau de dentro: só perto da frente
-    d = dentro_do_arco & (meio > .6) & (rho < .50) & (rho >= np.where(meio < .8, .42, .36))
+    d = dentro_do_arco & (meio > .6) & (rho < .48) & (rho >= np.where(meio < .8, .40, .34))
     k[d] = np.clip(tom[d] + 2, 3, 5)
     # a frente junta tudo numa cunha cheia e clara, do cabo à ponta
     cunha = dentro_do_arco & (u >= ate - max(.1, 16 / A) * np.clip((rho - .3) / .7, .25, 1)) & (rho >= .40)
@@ -92,14 +92,14 @@ def estocada(ate=1.0, solta=0.0):
     vivo = (u <= ate) & (u >= 0)
     seta = np.floor((ate - u) * T / 3)                   # degraus da ponta, de 3 em 3 px
     k = np.zeros((T, T), np.uint8)
-    nucleo = vivo & (d < np.minimum(np.where(meio < .3, 1, 2), seta + 1))
+    nucleo = vivo & (d < np.minimum(np.where(meio < .45, 1, 2), seta + 1))
     k[nucleo] = np.clip(tom[nucleo] - 1, 1, 5)
-    lado = vivo & (meio > .3) & (d >= 3) & (d < np.minimum(np.where(meio < .6, 5, 6), seta * 2 + 2))
+    lado = vivo & (meio > .3) & (d >= 3) & (d < np.minimum(np.where(meio < .6, 4, 5), seta + 2))
     k[lado] = np.clip(tom[lado] + (d[lado] >= 5), 2, 5)
-    fora_ = vivo & (meio > .55) & (d >= 7) & (d < np.minimum(9, seta * 2 - 2))
+    fora_ = vivo & (meio > .5) & (meio < .86) & (d >= 6) & (d < 7)
     k[fora_] = np.clip(tom[fora_] + 1, 3, 5)
-    cabeca = vivo & (ate - u < .22) & (d < np.minimum(6, seta * 2 + 1))
-    k[cabeca] = np.where(d[cabeca] < 2.5, 1, np.where(d[cabeca] < 4.5, 2, 3))
+    cabeca = vivo & (ate - u < .24) & (d < np.minimum(5, seta + 1))
+    k[cabeca] = np.where(d[cabeca] < 2, 1, np.where(d[cabeca] < 3.5, 2, 3))
     frac = (u / ate * S) % 1.0
     k[(~cabeca) & (d >= 3) & (frac > .72)] = 0           # vãos entre os degraus
     k[(~cabeca) & (d < 3) & (meio < .3) & (frac > .6)] = 0
