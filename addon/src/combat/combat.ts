@@ -274,6 +274,8 @@ export const custoDeCorrida: ((p: Player) => number)[] = [];
 export const deCorrida = (p: Player, custo: number) => custoDeCorrida.reduce((a, f) => a * f(p), custo);
 export const aoEsquivar: ((p: Player) => void)[] = [];
 export const aoEsquivarBem: ((p: Player) => void)[] = [];
+/** ao investir, no chão ou no ar (combat/vulto.ts) */
+export const aoInvestir: ((p: Player) => void)[] = [];
 
 // --------------- helpers ---------------
 function attackerPlayer(ev: EntityHurtBeforeEvent): Player | undefined {
@@ -674,6 +676,7 @@ export function tryDash(p: Player) {
     p.applyImpulse({ x: fwd.x * DASH_SPEED, y: 0.08, z: fwd.z * DASH_SPEED });
   } catch {}
   playAct(p, "dash");
+  for (const f of aoInvestir) f(p);
   dashFeel(p);
   speedTrail(p, COL.vento, 7, true);
   sound(p.dimension, "mob.phantom.swoop", p.location, 0.4, 1.3);
@@ -690,6 +693,7 @@ export function tryAirDash(p: Player) {
     p.applyImpulse({ x: fwd.x * AIRDASH_SPEED, y: 0.12, z: fwd.z * AIRDASH_SPEED });
   } catch {}
   playAct(p, "dash");
+  for (const f of aoInvestir) f(p);
   dashFeel(p);
   speedTrail(p, COL.gelo, 7, true);
 }

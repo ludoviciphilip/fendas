@@ -1,0 +1,101 @@
+{
+ "format_version": "1.10.0",
+ "render_controllers": {
+  "controller.render.fendas_vulto": {
+   "arrays": {
+    "geometries": {
+     "Array.g": [
+      "Geometry.nenhum",
+      "Geometry.herdeiro",
+      "Geometry.shadar",
+      "Geometry.mudapele",
+      "Geometry.feerico",
+      "Geometry.ventano",
+      "Geometry.forjado"
+     ]
+    },
+    "textures": {
+     "Array.t": [
+      "Texture.nenhum_0",
+      "Texture.nenhum_1",
+      "Texture.nenhum_2",
+      "Texture.nenhum_3",
+      "Texture.nenhum_4",
+      "Texture.nenhum_5",
+      "Texture.nenhum_6",
+      "Texture.nenhum_7",
+      "Texture.vazio",
+      "Texture.herdeiro_0",
+      "Texture.herdeiro_1",
+      "Texture.herdeiro_2",
+      "Texture.herdeiro_3",
+      "Texture.herdeiro_4",
+      "Texture.herdeiro_5",
+      "Texture.herdeiro_6",
+      "Texture.herdeiro_7",
+      "Texture.vazio",
+      "Texture.shadar_0",
+      "Texture.shadar_1",
+      "Texture.shadar_2",
+      "Texture.shadar_3",
+      "Texture.shadar_4",
+      "Texture.shadar_5",
+      "Texture.shadar_6",
+      "Texture.shadar_7",
+      "Texture.vazio",
+      "Texture.mudapele_0",
+      "Texture.mudapele_1",
+      "Texture.mudapele_2",
+      "Texture.mudapele_3",
+      "Texture.mudapele_4",
+      "Texture.mudapele_5",
+      "Texture.mudapele_6",
+      "Texture.mudapele_7",
+      "Texture.vazio",
+      "Texture.feerico_0",
+      "Texture.feerico_1",
+      "Texture.feerico_2",
+      "Texture.feerico_3",
+      "Texture.feerico_4",
+      "Texture.feerico_5",
+      "Texture.feerico_6",
+      "Texture.feerico_7",
+      "Texture.vazio",
+      "Texture.ventano_0",
+      "Texture.ventano_1",
+      "Texture.ventano_2",
+      "Texture.ventano_3",
+      "Texture.ventano_4",
+      "Texture.ventano_5",
+      "Texture.ventano_6",
+      "Texture.ventano_7",
+      "Texture.vazio",
+      "Texture.forjado_0",
+      "Texture.forjado_1",
+      "Texture.forjado_2",
+      "Texture.forjado_3",
+      "Texture.forjado_4",
+      "Texture.forjado_5",
+      "Texture.forjado_6",
+      "Texture.forjado_7",
+      "Texture.vazio"
+     ]
+    }
+   },
+   "geometry": "Array.g[query.property('fendas:povo')]",
+   "materials": [
+    {
+     "*": "Material.default"
+    }
+   ],
+   "textures": [
+    "Array.t[query.property('fendas:povo') * 9 + math.min(8, math.floor(query.life_time * 20.0))]"
+   ],
+   "part_visibility": [
+    {
+     "*": "query.distance_from_camera > 2.4"
+    }
+   ]
+  }
+ }
+}

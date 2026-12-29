@@ -1,0 +1,350 @@
+{
+ "format_version": "1.21.60",
+ "minecraft:entity": {
+  "description": {
+   "identifier": "fendas:vulto",
+   "is_spawnable": false,
+   "is_summonable": true,
+   "is_experimental": false,
+   "properties": {
+    "fendas:povo": {
+     "type": "int",
+     "range": [
+      0,
+      6
+     ],
+     "default": 0,
+     "client_sync": true
+    },
+    "fendas:tam": {
+     "type": "float",
+     "range": [
+      0.5,
+      1.5
+     ],
+     "default": 1.0,
+     "client_sync": true
+    }
+   }
+  },
+  "components": {
+   "minecraft:type_family": {
+    "family": [
+     "fendas_vfx",
+     "inanimate"
+    ]
+   },
+   "minecraft:collision_box": {
+    "width": 0.01,
+    "height": 0.01
+   },
+   "minecraft:custom_hit_test": {
+    "hitboxes": [
+     {
+      "width": 0.0,
+      "height": 0.0,
+      "pivot": [
+       0,
+       -60,
+       0
+      ]
+     }
+    ]
+   },
+   "minecraft:health": {
+    "value": 1,
+    "max": 1
+   },
+   "minecraft:physics": {
+    "has_gravity": false,
+    "has_collision": false
+   },
+   "minecraft:pushable": {
+    "is_pushable": false,
+    "is_pushable_by_piston": false
+   },
+   "minecraft:damage_sensor": {
+    "triggers": [
+     {
+      "cause": "all",
+      "deals_damage": "no"
+     }
+    ]
+   },
+   "minecraft:fire_immune": {},
+   "minecraft:timer": {
+    "looping": false,
+    "time": 1.0,
+    "time_down_event": {
+     "event": "fendas:some"
+    }
+   }
+  },
+  "component_groups": {
+   "fendas:some": {
+    "minecraft:instant_despawn": {}
+   }
+  },
+  "events": {
+   "fendas:v0_0": {
+    "set_property": {
+     "fendas:povo": 0,
+     "fendas:tam": 0.88
+    }
+   },
+   "fendas:v0_1": {
+    "set_property": {
+     "fendas:povo": 0,
+     "fendas:tam": 0.92
+    }
+   },
+   "fendas:v0_2": {
+    "set_property": {
+     "fendas:povo": 0,
+     "fendas:tam": 0.94
+    }
+   },
+   "fendas:v0_3": {
+    "set_property": {
+     "fendas:povo": 0,
+     "fendas:tam": 0.96
+    }
+   },
+   "fendas:v0_4": {
+    "set_property": {
+     "fendas:povo": 0,
+     "fendas:tam": 1.0
+    }
+   },
+   "fendas:v0_5": {
+    "set_property": {
+     "fendas:povo": 0,
+     "fendas:tam": 1.06
+    }
+   },
+   "fendas:v1_0": {
+    "set_property": {
+     "fendas:povo": 1,
+     "fendas:tam": 0.88
+    }
+   },
+   "fendas:v1_1": {
+    "set_property": {
+     "fendas:povo": 1,
+     "fendas:tam": 0.92
+    }
+   },
+   "fendas:v1_2": {
+    "set_property": {
+     "fendas:povo": 1,
+     "fendas:tam": 0.94
+    }
+   },
+   "fendas:v1_3": {
+    "set_property": {
+     "fendas:povo": 1,
+     "fendas:tam": 0.96
+    }
+   },
+   "fendas:v1_4": {
+    "set_property": {
+     "fendas:povo": 1,
+     "fendas:tam": 1.0
+    }
+   },
+   "fendas:v1_5": {
+    "set_property": {
+     "fendas:povo": 1,
+     "fendas:tam": 1.06
+    }
+   },
+   "fendas:v2_0": {
+    "set_property": {
+     "fendas:povo": 2,
+     "fendas:tam": 0.88
+    }
+   },
+   "fendas:v2_1": {
+    "set_property": {
+     "fendas:povo": 2,
+     "fendas:tam": 0.92
+    }
+   },
+   "fendas:v2_2": {
+    "set_property": {
+     "fendas:povo": 2,
+     "fendas:tam": 0.94
+    }
+   },
+   "fendas:v2_3": {
+    "set_property": {
+     "fendas:povo": 2,
+     "fendas:tam": 0.96
+    }
+   },
+   "fendas:v2_4": {
+    "set_property": {
+     "fendas:povo": 2,
+     "fendas:tam": 1.0
+    }
+   },
+   "fendas:v2_5": {
+    "set_property": {
+     "fendas:povo": 2,
+     "fendas:tam": 1.06
+    }
+   },
+   "fendas:v3_0": {
+    "set_property": {
+     "fendas:povo": 3,
+     "fendas:tam": 0.88
+    }
+   },
+   "fendas:v3_1": {
+    "set_property": {
+     "fendas:povo": 3,
+     "fendas:tam": 0.92
+    }
+   },
+   "fendas:v3_2": {
+    "set_property": {
+     "fendas:povo": 3,
+     "fendas:tam": 0.94
+    }
+   },
+   "fendas:v3_3": {
+    "set_property": {
+     "fendas:povo": 3,
+     "fendas:tam": 0.96
+    }
+   },
+   "fendas:v3_4": {
+    "set_property": {
+     "fendas:povo": 3,
+     "fendas:tam": 1.0
+    }
+   },
+   "fendas:v3_5": {
+    "set_property": {
+     "fendas:povo": 3,
+     "fendas:tam": 1.06
+    }
+   },
+   "fendas:v4_0": {
+    "set_property": {
+     "fendas:povo": 4,
+     "fendas:tam": 0.88
+    }
+   },
+   "fendas:v4_1": {
+    "set_property": {
+     "fendas:povo": 4,
+     "fendas:tam": 0.92
+    }
+   },
+   "fendas:v4_2": {
+    "set_property": {
+     "fendas:povo": 4,
+     "fendas:tam": 0.94
+    }
+   },
+   "fendas:v4_3": {
+    "set_property": {
+     "fendas:povo": 4,
+     "fendas:tam": 0.96
+    }
+   },
+   "fendas:v4_4": {
+    "set_property": {
+     "fendas:povo": 4,
+     "fendas:tam": 1.0
+    }
+   },
+   "fendas:v4_5": {
+    "set_property": {
+     "fendas:povo": 4,
+     "fendas:tam": 1.06
+    }
+   },
+   "fendas:v5_0": {
+    "set_property": {
+     "fendas:povo": 5,
+     "fendas:tam": 0.88
+    }
+   },
+   "fendas:v5_1": {
+    "set_property": {
+     "fendas:povo": 5,
+     "fendas:tam": 0.92
+    }
+   },
+   "fendas:v5_2": {
+    "set_property": {
+     "fendas:povo": 5,
+     "fendas:tam": 0.94
+    }
+   },
+   "fendas:v5_3": {
+    "set_property": {
+     "fendas:povo": 5,
+     "fendas:tam": 0.96
+    }
+   },
+   "fendas:v5_4": {
+    "set_property": {
+     "fendas:povo": 5,
+     "fendas:tam": 1.0
+    }
+   },
+   "fendas:v5_5": {
+    "set_property": {
+     "fendas:povo": 5,
+     "fendas:tam": 1.06
+    }
+   },
+   "fendas:v6_0": {
+    "set_property": {
+     "fendas:povo": 6,
+     "fendas:tam": 0.88
+    }
+   },
+   "fendas:v6_1": {
+    "set_property": {
+     "fendas:povo": 6,
+     "fendas:tam": 0.92
+    }
+   },
+   "fendas:v6_2": {
+    "set_property": {
+     "fendas:povo": 6,
+     "fendas:tam": 0.94
+    }
+   },
+   "fendas:v6_3": {
+    "set_property": {
+     "fendas:povo": 6,
+     "fendas:tam": 0.96
+    }
+   },
+   "fendas:v6_4": {
+    "set_property": {
+     "fendas:povo": 6,
+     "fendas:tam": 1.0
+    }
+   },
+   "fendas:v6_5": {
+    "set_property": {
+     "fendas:povo": 6,
+     "fendas:tam": 1.06
+    }
+   },
+   "fendas:some": {
+    "add": {
+     "component_groups": [
+      "fendas:some"
+     ]
+    }
+   }
+  }
+ }
+}
