@@ -254,8 +254,10 @@ def colheita():
 
 
 # ------------------------------------------------------------------ Foice do Sineiro (opção 2)
-VERDETE = tinta("2d4034 3b5443 4a6650 5d7456 767f52")
-BRONZE = tinta("292413 3f381d 585027 726a35 928848 b5a966")
+# tons amostrados do alvo e aquecidos: o bronze dourado domina, o azinhavre verde-azulado fica em manchas
+VERDETE = tinta("2b433c 3a564b 4c695a 607d69")
+BRONZE = tinta("261d11 403219 5e4c26 7b6532 977f40 b59a55")
+POLIDO = tinta("7e602a a48240 c5a455 e2c474")
 FERRO_NEGRO = tinta("121215 1d1d22 2a2a31 3c3c45 55555f")
 EBANO = tinta("100c0a 19130f 251c16 33271e")
 FITA = tinta("3f2d55 544070 6c558a 846da3")
@@ -274,20 +276,21 @@ def sineiro():
         m &= ~(d < 2.4 * (1 - onde))
     dd, _ = Q.dist(dorso)
     df, _ = Q.dist(fio)
-    r = np.random.default_rng(61)
-    mancha = np.zeros((ALTO, LARGO))
-    for _ in range(46):                                   # manchas redondas de azinhavre, de tamanhos diferentes
-        z0, j0, raio = r.uniform(-52, 0), r.uniform(2, 52), r.uniform(2.0, 6.5)
-        mancha[np.hypot(Q.Z - z0, (Q.J - j0) * 1.3) < raio + (ruido(62, 2, 2) - .5) * 2.4] += r.choice([-.3, -.15, .2, .3])
-    lamina.poe(m, degrade(VERDETE, .5 + mancha + (ruido(67, 1, 1) - .5) * .2), .9, 130, 140)
-    lamina.poe(m & (mancha < -.32) & (ruido(63, 2, 2) > .35), degrade(BRONZE[2:4], ruido(64, 2, 2)), .9, 170, 100)      # bronze à mostra
-    anel = m & (np.abs(df - 9.0) < .6) & (ruido(68, 2, 5) > .62) & (dd > 3)                        # restos do friso do sino, gasto
-    lamina.poe(anel, BRONZE[3], 1.1, 160, 110)
-    lamina.poe(m & (dd < 2.6), degrade(BRONZE[2:5], ruido(65, 2, 3)), .8, 190, 90)                 # borda quebrada, fina
-    boca = m & (df < 5.2)                                                                       # a boca do sino é o fio: grossa
-    t = np.select([df < 1.3, df < 2.6, df < 4.0], [1.0, .8, .6], .1) + (ruido(66, 3, 6) - .5) * .12
-    lamina.poe(boca, degrade(BRONZE, t), 1.0, 200, 75)
-    lamina.poe(boca & (df >= 1.3) & (df < 4.0), degrade(BRONZE, t), 1.7, 200, 80)
+    tom = .6 + (ruido(61, 6, 9) - .5) * .22 + (ruido(67, 2, 2) - .5) * .1
+    lamina.poe(m, degrade(BRONZE, tom), .9, 180, 120)
+    verde = azinhavre(Q.Z, Q.J, 61, 15, (-52, 0), (4, 46)) & m
+    lamina.poe(verde, degrade(VERDETE, .25 + ruido(64, 3, 3) * .7), .9, 90, 180)
+    for desloca, forca in ((9.4, .18), (14.5, .55)):                  # duas faixas fundidas do sino, em relevo discreto e gasto
+        anel = m & (np.abs(df - desloca) < .6) & (dd > 2.6) & (ruido(68, 2, 4) > forca)
+        lamina.poe(anel, BRONZE[4], 1.25, 190, 100)
+        lamina.poe(m & (np.abs(df - desloca - 1.1) < .55) & (dd > 2.6) & (ruido(68, 2, 4) > forca), BRONZE[2], .9, 160, 140)
+    lamina.poe(m & (dd < 2.6), degrade(BRONZE[2:5], ruido(65, 2, 3)), .8, 190, 90, 45)                 # borda quebrada, fina
+    # o fio é a borda grossa da boca do sino: bronze polido claro, contínuo da base à ponta, com uma luz fraca
+    boca = m & (df < 5.4)
+    lamina.poe(boca, BRONZE[1], 1.0, 190, 110)                                                  # o sulco atrás do aro
+    for lim, cor, esp, luz in ((4.4, POLIDO[0], 1.7, 80), (3.6, POLIDO[1], 1.7, 160), (2.4, POLIDO[3], 1.2, 225)):
+        lamina.poe(m & (df < lim), cor, esp, 220, 60, luz)
+    lamina.poe(m & (df < 3.2) & (df >= 1.7) & (ruido(66, 2, 5) > .7), POLIDO[2], 1.7, 220, 60, 100)
 
     frente = Camada()
     cabo(Q, frente, EBANO, 0, 117, esp=2.3, semente=71)
@@ -325,61 +328,141 @@ def sineiro():
     return [lamina, frente, sino], coroa()
 
 
+PERFIL = ((2, 4.0), (5, 6.0), (7, 8.0), (13, 7.0), (15, 9.4), (19, 8.6), (21, 10.8), (26, 13.0))   # (até s, raio)
+OCO = ((9, 0.0), (15, 4.5), (21, 6.5), (26, 9.6))                                                  # (até s, raio do vão)
+COROA_BASE = (0.0, 82 - 27.0, 4.5)     # (x, y acima do punho, z) do colar
+COROA_GIRO = 45.0                      # o eixo do sino sobe e vai para +z
+FALHA = (6, 9, 5, 7, 3)   # quanto falta da boca, de 14 em 14 graus a partir do lado da lâmina
+TRINCA = ((8, -1.0), (11, .0), (12, 1.6), (15, 1.0), (16, -.4), (20, .2))
+
+
+def raio(tabela, s):
+    return next((r for ate, r in tabela if s < ate), tabela[-1][1])
+
+
+def oitava(x, b):
+    return np.maximum(np.maximum(np.abs(x), np.abs(b)), (np.abs(x) + np.abs(b)) / 1.42)
+
+
+def boca_em(x, b):
+    """até onde o sino chega nesse ângulo: inteiro atrás, partido irregular do lado de onde a lâmina se soltou"""
+    a = math.degrees(math.atan2(abs(x), -b))
+    k = int(a // 14)
+    falta = FALHA[k] if k < len(FALHA) else 0
+    if x < 0 and 1 <= k < len(FALHA): falta = FALHA[k - 1] - 2          # os dois lados não são espelho
+    return 26 - max(0, falta)
+
+
+def retangulos(m):
+    m = m.copy()
+    for j in range(m.shape[0]):
+        for i in range(m.shape[1]):
+            if not m[j, i]: continue
+            w = 1
+            while i + w < m.shape[1] and m[j, i + w]: w += 1
+            h_ = 1
+            while j + h_ < m.shape[0] and m[j + h_, i:i + w].all(): h_ += 1
+            m[j:j + h_, i:i + w] = False
+            yield i, j, w, h_
+
+
 def coroa():
-    """o sino partido atrás do cabo: corpo em degraus inclinado 42 graus, a boca para cima e para trás; a vela embaixo"""
+    """o sino partido atrás do cabo, inclinado, a boca para cima e para trás: perfil que abre em degraus, duas faixas,
+    aro grosso, seção oitavada, oco, e a boca quebrada do lado de onde a lâmina saiu. A vela fica embaixo"""
+    n = 13
+    c = np.arange(-n, n) + .5
+    bb, xx = np.meshgrid(c, c, indexing="ij")
+    fim = np.array([[boca_em(x, b) for x in c] for b in c])
+    fatias = []
+    for s0 in range(26):
+        m = (oitava(xx, bb) <= raio(PERFIL, s0)) & (s0 < fim)
+        vao = raio(OCO, s0)
+        if vao: m &= oitava(xx, bb) > vao
+        if fatias and np.array_equal(fatias[-1][2], m) and s0 not in (5, 7, 13, 15, 21): fatias[-1][1] = s0 + 1
+        else: fatias.append([s0, s0 + 1, m])
     caixas = []
-    base = (0.0, 82 - 24.5, 5.0)           # (x, y acima do punho, z) do colar
-    ang = 42.0                             # o eixo do sino sobe e vai para +z
-
-    def anel(s0, s1, r, pinta, **extra):
-        # duas caixas cruzadas dão um corpo quase redondo
-        for hx, hz in ((r, r * .66), (r * .66, r)):
-            caixas.append({"o": (-hx, base[1] + s0, base[2] - hz), "t": (2 * hx, s1 - s0, 2 * hz), "rx": -ang, "pivo": base, "pinta": pinta, **extra})
-
-    anel(0, 3.5, 6.2, casco(1, faixa=(0,)))
-    anel(3.5, 8, 8.0, casco(2, trinca=True))
-    anel(8, 13, 8.6, casco(3, trinca=True))
-    anel(13, 16, 9.3, casco(4, faixa=(1,), trinca=True))
-    anel(16, 19, 10.4, casco(5, faixa=(0, 2)))
-    anel(19, 22.5, 12.2, casco(6, boca=True, claro=.16))
-    # a vela: um toco só, de cera e chama comprida, sob a borda de baixo do sino, atrás do colar (ponto redondo ou par leria como olho)
+    for s0, s1, m in fatias:
+        for i, j, w, h_ in retangulos(m):
+            o = (i - n, COROA_BASE[1] + s0, COROA_BASE[2] + j - n)
+            caixas.append({"o": o, "t": (w, s1 - s0, h_), "rx": -COROA_GIRO, "pivo": COROA_BASE, "pinta": casco(i - n, s0, j - n, w, s1 - s0, h_)})
+    # a vela: um toco só, de cera e chama comprida, sob o sino, atrás do colar (ponto redondo ou par leria como olho)
     caixas.append({"o": (-1.3, 82 - 34, 5.2), "t": (2.6, 6, 2.8), "pinta": cera})
     caixas.append({"o": (-.6, 82 - 28, 6.0), "t": (1.2, 3.4, 1.2), "pinta": chama})
     caixas.append({"o": (-1.7, 82 - 35.4, 4.8), "t": (3.4, 1.4, 3.8), "pinta": pires})
     return caixas
 
 
-def casco(semente, faixa=(), trinca=False, boca=False, claro=0.0):
-    """pintor de uma face do sino: bronze com manchas largas de verdete, frisos e uma trinca com um fio de luz de vela"""
+def azinhavre(U_, V, semente, quantas, faixa_u, faixa_v):
+    """manchas irregulares com um escorrido para baixo (V cresce para baixo)"""
+    r = np.random.default_rng(semente)
+    borda = (ruido(semente + 1, 2, 2) - .5) * 2.6
+    m = np.zeros(U_.shape, bool)
+    for _ in range(quantas):
+        u0, v0, raio_ = r.uniform(*faixa_u), r.uniform(*faixa_v), r.uniform(1.6, 4.6)
+        ju = np.resize(borda, U_.shape)
+        m |= np.hypot(U_ - u0, (V - v0) * 1.35) + ju < raio_
+        for _ in range(2):
+            du, L = r.uniform(-raio_ * .7, raio_ * .7), r.uniform(3, 11)
+            m |= (np.abs(U_ - u0 - du) < .8) & (V > v0) & (V < v0 + L)
+    return m
+
+
+def casco(x0, s0, b0, w_, alto, fundo):
+    """pintor das faces de uma caixa do sino: cada texel sabe onde está no sino, então as manchas passam de caixa em caixa"""
+    x1, s1, b1 = x0 + w_, s0 + alto, b0 + fundo
+
     def pinta(face, w, altura, rng):
-        r = np.random.default_rng(semente * 31 + w)
-        cor = np.zeros((altura, w, 3)); luz = np.zeros((altura, w))
-        for y in range(altura):
-            for x in range(w):
-                t = .56 + claro - .22 * (x > w * .66) + .14 * (x < w * .2)
-                c = BRONZE[int(np.clip(round(t * 5), 0, 5))]
-                if math.sin(x * .42 + semente * 1.7) + math.sin(y * .33 + x * .18 + semente) > 1.25:
-                    c = VERDETE[3]
-                cor[y, x] = c
-        if face in ("east", "west", "north", "south"):
-            for f in faixa:
-                if f < altura: cor[f] = BRONZE[4]
-                if f + 1 < altura: cor[f + 1] = BRONZE[1]
-        if trinca and face in ("east", "west"):
-            x = w * .38 + (semente - 2) * 1.6
-            for y in range(altura):
-                x = float(np.clip(x + r.choice([-1, 0, 0, 1]), 2, w - 3))
-                i = int(x)
-                acesa = semente == 3
-                cor[y, i] = (214, 148, 72) if acesa else BRONZE[0]
-                luz[y, i] = 100 if acesa else 0
-        if boca and face == "up":                       # o oco: escuro morno, sem furo preto (leria como olho)
-            for y in range(altura):
-                for x in range(w):
-                    d = max(abs(x - w / 2 + .5) / (w / 2), abs(y - altura / 2 + .5) / (altura / 2))
-                    if d < .76:
-                        cor[y, x] = BRONZE[1] if d > .5 else (96, 66, 28)
-                        luz[y, x] = 0 if d > .5 else 30
+        jj, ii = np.mgrid[0:altura, 0:w] + .5
+        topo = face in ("up", "down")
+        if face == "west": x, b, s, dentro = np.full(ii.shape, x1 - .5), b0 + ii, s1 - jj, None
+        elif face == "east": x, b, s = np.full(ii.shape, x0 + .5), b1 - ii, s1 - jj
+        elif face == "north": x, b, s = x0 + ii, np.full(ii.shape, b0 + .5), s1 - jj
+        elif face == "south": x, b, s = x1 - ii, np.full(ii.shape, b1 - .5), s1 - jj
+        else: x, b, s = x0 + ii, b0 + jj, np.full(ii.shape, s1 - .5 if face == "up" else s0 + .5)
+        re = np.array([[raio(PERFIL, v) for v in l] for l in s])
+        dentro = (oitava(x, b) < re - 1.4) & (s > 8)
+        volta = np.degrees(np.arctan2(x, b))                                       # 0 = costas do sino
+        arco = volta / 180 * 26
+        chanfro = np.abs(np.abs(x) - np.abs(b)) < re * .38                          # as quatro faces cortadas da oitava
+        quina = np.abs(np.abs(np.abs(x) - np.abs(b)) - re * .42) < .7
+        liso = np.sin(arco * .55 + s * .21) * .06 + np.sin(arco * .23 - s * .47) * .05
+        t = .63 + liso * .6 - .1 * chanfro + .06 * quina
+        cor = degrade(BRONZE, t)
+        luz = np.zeros(ii.shape)
+        verde = azinhavre(arco, 26 - s, 83, 8, (-26, 26), (6, 20))
+        cor[verde] = degrade(VERDETE, .55 - .2 * chanfro + .2 * quina + liso * 2)[verde]
+        for a, z in ((5, 7), (13, 15)):                                             # faixas em relevo
+            f = (s >= a) & (s < z)
+            cor[f & (s >= z - 1)] = BRONZE[5]
+            cor[f & (s < z - 1)] = BRONZE[2]
+            cor[(s >= a - 1) & (s < a)] = BRONZE[1]
+        aro = s >= 21
+        cor[aro] = degrade(POLIDO, .62 - .22 * chanfro + .12 * quina + liso)[aro]
+        cor[aro & (s >= 25)] = POLIDO[3]
+        cor[(s >= 20) & (s < 21)] = BRONZE[1]
+        luz[aro] = 45
+        luz[aro & (s >= 25)] = 110
+        if face in ("west", "east"):                                                # a trinca acesa pela vela
+            bt = np.interp(s, [p[0] for p in TRINCA], [p[1] for p in TRINCA])
+            lado = (s >= TRINCA[0][0]) & (s < TRINCA[-1][0])  & (np.abs(x) > 4) & ~dentro
+            fio = lado & (np.abs(b - bt) < .72)
+            cor[lado & (b - bt >= .72) & (b - bt < 1.5)] = BRONZE[1]
+            cor[fio] = (226, 132, 52)
+            cor[fio & (s > 11) & (s < 17)] = (255, 184, 92)
+            luz[fio] = 200
+            luz[fio & (s > 11) & (s < 17)] = 240
+        if topo:                                                                    # a borda: aro polido atrás, metal partido na falha
+            a_ = np.degrees(np.arctan2(np.abs(x), -b))
+            fim_ = (s > 14) & (face == "up")
+            partida = fim_ & (a_ < 14 * len(FALHA)) & ~((s >= 25))
+            cor[fim_ & ~partida] = POLIDO[3]
+            luz[fim_ & ~partida] = 110
+            cor[partida] = degrade(BRONZE[3:6], (np.floor(x * .7 + b * 1.3) % 3) / 2)[partida]
+        cor[dentro] = degrade(tinta("140d08 1f150c 2d1f10 402c14"), np.clip((s - 9) / 17, 0, 1))[dentro]     # o oco escuro
+        quente = dentro & (s < 13)
+        cor[quente] = (74, 44, 18)
+        luz[dentro] = 0
+        luz[quente] = 35
         return cor, luz
     return pinta
 
@@ -404,12 +487,7 @@ def pires(face, w, altura, rng):
 # ------------------------------------------------------------------ montagem
 def _comum(n):
     def faz():
-        if n == "ferro":
-            lam, fio, gua = FERRO[0], FERRO[1], h("4a4c50 5f6266 76797d 8f9396")
-        else:
-            lam_g, gua = M[n]
-            lam = lam_g[:-1]
-            fio = h("857580 a596a0") if n == "netherite" else lam_g[-2:]
+        lam, fio, gua = paleta(n)
         m, a = MATERIAIS[n]
         return comum(n, lam, fio, gua, m, a)
     return faz
@@ -482,6 +560,126 @@ def icone(nome, F):
                 q = v[:, :3]
                 claro = q[q.mean(1) >= np.percentile(q.mean(1), 55)]     # a mediana da metade clara segura o fio
                 ic[y, x] = [*np.median(claro, 0), 255]
+    return Image.fromarray(ic)
+
+
+def paleta(n):
+    """(lâmina, fio, guarda) do material: as mesmas do modelo"""
+    if n == "ferro":
+        return FERRO[0], FERRO[1], h("4a4c50 5f6266 76797d 8f9396")
+    lam, gua = M[n]
+    return lam[:-1], h("857580 a596a0") if n == "netherite" else lam[-2:], gua
+
+
+# contornos em pixels do ícone: o dorso sobe do colar, cruza o alto e despenca até a ponta; o fio volta por dentro
+ICONE_DORSO = [(25.5, 5.5), (21, 2.4), (15, 1.4), (9.5, 2.8), (5.2, 6.2), (2.6, 10.5), (1.5, 15), (1.5, 20.5)]
+ICONE_FIO = [(1.5, 20.5), (3.8, 15.5), (6, 12), (9, 9.6), (13.5, 8.2), (18, 8.6), (22.5, 10.8)]
+
+
+def icone_comum(n):
+    lam, fio, gua = paleta(n)
+    lam, fio, gua = tinta_de(lam), tinta_de(fio), tinta_de(gua)
+    mad, cou = tinta_de(GASTA), tinta_de(COURO)
+    ic = np.zeros((32, 32, 4), np.uint8)
+
+    def poe(x, y, c):
+        if 0 <= x < 32 and 0 <= y < 32: ic[y, x] = [*(int(v) for v in c), 255]
+
+    def dist(px, py, L):
+        d = 99.0
+        for a, b in zip(L, L[1:]):
+            a, v = np.array(a, float), np.subtract(b, a)
+            t = np.clip(np.dot((px - a[0], py - a[1]), v) / np.dot(v, v), 0, 1)
+            d = min(d, float(np.hypot(*(np.array((px, py)) - a - t * v))))
+        return d
+
+    # cabo fino de 2 px em diagonal, com o couro no meio de baixo
+    for k in range(24):
+        x, y = 4 + k, 29 - k
+        couro = 4 <= k <= 10
+        claro, escuro = (cou[2 if k % 3 else 3], cou[0]) if couro else (mad[3 + (k % 7 == 0)], mad[1])
+        poe(x, y, claro); poe(x + 1, y, escuro)
+    poe(3, 30, gua[0]); poe(4, 30, gua[1]); poe(3, 29, gua[1])
+    P = ICONE_DORSO + ICONE_FIO[1:]
+    for y in range(32):
+        for x in range(32):
+            px, py = x + .5, y + .5
+            dentro = False
+            for (ax, ay), (bx, by) in zip(P, P[1:] + P[:1]):
+                if (ay > py) != (by > py) and px < ax + (py - ay) * (bx - ax) / (by - ay): dentro = not dentro
+            df, dd = dist(px, py, ICONE_FIO), dist(px, py, ICONE_DORSO)
+            if not dentro: continue
+            if df < 1.25: c = fio[-1 if (x + y) % 5 else 0]
+            elif dd < 1.0: c = lam[0]
+            elif df < 2.4: c = lam[min(3, len(lam) - 1)]
+            else: c = lam[1 if n != "netherite" else 2]
+            poe(x, y, c)
+    # colar com rebite e a ponta curtinha do outro lado
+    for x, y, c in ((24, 6, gua[3]), (25, 6, gua[2]), (26, 6, gua[1]), (23, 7, gua[3]), (24, 7, fio[-1]), (25, 7, gua[1]), (26, 7, gua[0]),
+                    (23, 8, gua[2]), (24, 8, gua[1]), (25, 8, gua[0]), (24, 9, gua[0]), (25, 5, gua[2]), (26, 5, gua[2]),
+                    (27, 6, gua[2]), (28, 6, gua[1]), (27, 7, gua[0]), (22, 9, gua[2]), (23, 9, gua[1])):
+        poe(x, y, c)
+    return Image.fromarray(ic)
+
+
+def icone_sineiro():
+    """a silhueta das foices com o que é do Sineiro: fio grosso de bronze polido, azinhavre, a coroa do sino aberta
+    atrás do cabo, o sininho na corrente sob a lâmina, a fita violeta e o cabo de ébano"""
+    ic = np.array(icone_comum("ferro"))
+    br, po, vd, eb, fi = (tinta_de(c) for c in (BRONZE, POLIDO, VERDETE, EBANO, FITA))
+    ic[:] = 0
+
+    def poe(x, y, c):
+        if 0 <= x < 32 and 0 <= y < 32: ic[y, x] = [*(int(v) for v in c), 255]
+
+    def dentro(px, py, P):
+        d = False
+        for (ax, ay), (bx, by) in zip(P, P[1:] + P[:1]):
+            if (ay > py) != (by > py) and px < ax + (py - ay) * (bx - ax) / (by - ay): d = not d
+        return d
+
+    def dist(px, py, L):
+        d = 99.0
+        for a, b in zip(L, L[1:]):
+            a, v = np.array(a, float), np.subtract(b, a)
+            t = np.clip(np.dot((px - a[0], py - a[1]), v) / np.dot(v, v), 0, 1)
+            d = min(d, float(np.hypot(*(np.array((px, py)) - a - t * v))))
+        return d
+
+    for k in range(21):                                   # cabo
+        poe(4 + k, 29 - k, eb[3]); poe(5 + k, 29 - k, eb[1])
+    poe(3, 30, br[1]); poe(4, 30, br[2]); poe(3, 29, br[2])
+    lam = ICONE_DORSO + ICONE_FIO[1:]
+    for y in range(32):
+        for x in range(32):
+            px, py = x + .5, y + .5
+            if not dentro(px, py, lam): continue
+            df, dd = dist(px, py, ICONE_FIO), dist(px, py, ICONE_DORSO)
+            c = br[3]
+            if df < 1.15: c = po[3]
+            elif df < 2.2: c = po[1]
+            elif df < 3.0: c = br[1]
+            elif dd < 1.0: c = br[4]
+            elif (x * 3 + y * 5) % 17 < 5 or (x in (9, 10, 17) and y < 8): c = vd[2 if (x + y) % 3 else 1]
+            poe(x, y, c)
+    for x, y in ((12, 2), (12, 3), (13, 4), (4, 9), (5, 10)):      # o caco rachado
+        ic[y, x] = 0 if y < 3 or x < 5 else [*(int(v) for v in br[0]), 255]
+    # a coroa: estreita junto do cabo, abrindo para a boca, para cima e para fora
+    coroa_ = [(23.5, 7), (26, 5.2), (27, 2.5), (28.5, 1), (31.8, 4.8), (30.5, 6), (29.5, 8.5), (27, 10.5)]
+    for y in range(32):
+        for x in range(32):
+            px, py = x + .5, y + .5
+            if not dentro(px, py, coroa_): continue
+            longe = (px - 24) * .72 - (py - 9) * .7             # quanto se andou do colar para a boca
+            c = po[3] if longe > 7.6 else po[1] if longe > 6.3 else br[1] if longe > 5.3 else po[0] if 2.4 < longe <= 3.5 else br[3] if (px - 24) * .7 + (py - 9) * .72 < 3 else br[2]
+            poe(x, y, c)
+    for x, y, c in ((29, 3, br[0]), (30, 4, br[0]), (27, 6, (255, 184, 92)), (27, 7, (226, 132, 52)), (23, 8, (70, 70, 82)), (24, 8, (45, 45, 54)),
+                    (22, 9, (70, 70, 82)), (23, 9, (45, 45, 54)), (24, 7, (90, 90, 104)),
+                    (21, 12, fi[3]), (22, 12, fi[2]), (20, 11, fi[2]), (21, 11, fi[3]), (22, 13, fi[1]), (21, 14, fi[2]), (21, 15, fi[1]), (21, 16, fi[0]),
+                    (9, 11, br[4]), (9, 13, br[3]), (9, 14, br[4]), (9, 12, br[1]),
+                    (8, 15, po[2]), (9, 15, po[3]), (10, 15, po[1]), (8, 16, po[1]), (9, 16, br[4]), (10, 16, br[2]),
+                    (7, 17, po[2]), (8, 17, po[3]), (9, 17, po[1]), (10, 17, br[4]), (11, 17, br[2])):
+        poe(x, y, c)
     return Image.fromarray(ic)
 
 
@@ -578,7 +776,7 @@ def liga(G):
         metal, asp = MATERIAIS.get(nome.removeprefix("foice_"), (150, 100))
         G["ARMAS"][nome] = {"item": f"fendas:{nome}", "icone": nome, "metal": metal, "aspereza": asp, "punho": PUNHO_LINHA, "ponta": PONTA,
                             "primeira": "foice", "foice": True, **({"brilha": True} if nome in LENDARIAS else {}),
-                            "icone_img": lambda n=nome: icone(n, retrato(*pecas(n), gordo=True))}
+                            "icone_img": icone_sineiro if nome == "ultimo_sineiro" else (lambda n=nome: icone(n, retrato(*pecas(n), gordo=True))) if nome in LENDARIAS else (lambda n=nome: icone_comum(n.removeprefix("foice_")))}
     antes = G["modelo"]
 
     def modelo(nome, A):
