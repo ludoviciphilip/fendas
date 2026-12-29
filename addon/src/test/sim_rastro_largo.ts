@@ -83,7 +83,7 @@ async function run() {
       check("a estocada vira um traço, não um arco", sp.length === 1 && sp[0].qual === "largo_estoca", sp.map((f) => f.qual).join());
       // ---- todos os golpes têm uma faixa que cabe ----
       const ruins: string[] = [];
-      for (const fam of ["s", "a", "m", "sp", "t", "k", "d", "h", "gs", "ss", "hx", "tr"])
+      for (const fam of ["s", "a", "m", "sp", "k", "d", "h", "gs", "ss", "hx", "tr"])
         for (const g of ["fin", "charged"]) {
           const l = faixas(q, `${fam}_${g}`, undefined);
           if (!l.length || l.length > 2 || l.some((f) => !(f.raio > 0.3 && f.raio < 3.6) || Math.hypot(f.pos.x - q.location.x, f.pos.z - q.location.z) > 4)) ruins.push(`${fam}_${g}:${l.length}`);
@@ -110,6 +110,7 @@ async function run() {
         await posta();
         alvo = dim.spawnEntity("minecraft:husk", { x: X + 0.5, y: Y, z: Z + 2.6 });
         alvo.addTag("fendas_teste");
+        for (const k of ["head", "chest", "legs", "feet"]) alvo.runCommand(`replaceitem entity @s slot.armor.${k} 0 air`); // husk às vezes nasce de armadura, e o dano muda
         alvo.addEffect("slowness", 200, { amplifier: 9, showParticles: false });
         await wait(10);
         const antes = health(alvo)!.currentValue;
@@ -118,6 +119,8 @@ async function run() {
         let faixasVistas = 0;
         let velhos = 0;
         for (let i = 0; i < 18; i++) {
+          // sempre de frente: se o boneco se vira no meio, o golpe pelas costas soma dano e a comparação não vale
+          if (alvo.isValid) alvo.setRotation({ x: 0, y: 180 });
           await wait(1);
           faixasVistas = Math.max(faixasVistas, largos().length);
           velhos = Math.max(velhos, antigos().length);

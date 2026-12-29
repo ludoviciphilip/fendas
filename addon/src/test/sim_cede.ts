@@ -39,6 +39,7 @@ async function run() {
         for (const e of alvos.splice(0)) if (e.isValid) e.remove();
         const e = dim.spawnEntity(tipo as any, meio);
         e.addTag("fendas_teste");
+        for (const k of ["head", "chest", "legs", "feet"]) e.runCommand(`replaceitem entity @s slot.armor.${k} 0 air`); // husk às vezes nasce de armadura, e o dano muda
         e.addEffect("slowness", 600, { amplifier: 250, showParticles: false });
         e.addEffect("weakness", 600, { amplifier: 250, showParticles: false });
         alvos.push(e);

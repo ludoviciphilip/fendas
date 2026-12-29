@@ -1,3 +1,4 @@
+import "./classes/abilities"; // primeiro de todos: por outro caminho, magia/passivas carrega antes de combat/combat e o mod não liga
 import { defineBotaoMira, medeAtaque } from "./combat/lockon";
 import { mostraEncantos } from "./combat/encantos";
 import { startSustento } from "./core/sustento";

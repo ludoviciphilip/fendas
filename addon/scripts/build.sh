@@ -22,6 +22,7 @@ npx tsc -p .
 npx esbuild src/main.ts --bundle --format=esm --target=es2022 \
   --external:@minecraft/server --external:@minecraft/server-ui \
   --outfile=BP/scripts/main.js --log-level=warning
+node scripts/confere_carga.mjs BP/scripts/main.js  # o mod liga? (ciclo de importação passa pelo tsc e pelo esbuild)
 /usr/bin/python3 scripts/gen_assets.py >/dev/null
 /usr/bin/python3 scripts/art_items.py >/dev/null  # depois do gen_assets: substitui texturas placeholder dos itens
 /usr/bin/python3 scripts/gen_preparos.py >/dev/null  # 0.15.54: ícones dos preparos da Alquimia
