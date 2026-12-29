@@ -75,5 +75,23 @@ Opções contadas da esquerda para a direita em `docs/concept/foices/`.
 - **Colheita de Estrelas, opção 3:** lâmina grande à esquerda e uma menor espelhada à direita, em volta de um aro dourado vazio com uma
   estrela pálida dentro. Cuidado: não pode ler como machado duplo; a lâmina grande manda na silhueta. Fio claro o bastante para a noite.
 - **Foice do Sineiro, opção 2:** a lâmina é um caco enorme de sino de bronze, com a borda grossa como fio e um badalo na corrente.
-- **Luta, PROPOSTA (ele escolheu só os desenhos, falta confirmar):** golpes largos e lentos que puxam um pouco; fraca contra quem está
-  colado; técnica de arremesso que gira no alvo e volta, com o jogador desarmado enquanto isso; Ceifadora do Inverno passa a foice.
+- **Luta, aprovada pelo Luis (29/12):** "sim para as três! Só acho que não precisa fazer elas errarem fácil quem está colado em você".
+
+### Contrato da foice
+**Nomes fixos** (as duas equipes usam estes, sem mudar)
+- Família `scythe`, texto "Foice", prefixo de clipe `fc`.
+- Comuns `fendas:foice_<material>`, nos mesmos sete materiais da espadona e com os mesmos sufixos dela.
+- Lendárias `fendas:colheita_estrelas` ("Colheita de Estrelas") e `fendas:ultimo_sineiro` ("Foice do Sineiro").
+- Técnica de arremesso `foice_lancada` ("Foice Lançada").
+
+**Luta**
+- Duas mãos. Golpes largos e lentos, que pegam vários inimigos. Acerta também quem está colado: NENHUMA zona morta perto do jogador.
+- Puxa um pouco em vez de empurrar: o alvo comum vem até perto de 1 bloco na direção do jogador e nunca passa por ele nem para dentro
+  dele. O golpe final joga para o lado do corte. Chefe não se move; mini-chefe, pouco. Dano contínuo nunca move.
+- Dano por segundo entre a alabarda e a espadona contra um alvo; a vantagem é acertar vários. Fôlego de arma pesada.
+- Alcance menor que o da alabarda, que segue sendo a arma de manter distância.
+- Foice Lançada: sai da mão, para no alvo ou no fim do caminho, gira ali por cerca de 1 s ferindo em volta e volta para a mão, onde o
+  jogador estiver. Enquanto isso ele está desarmado: não ataca nem usa técnica, mas anda e esquiva. Trocar de item, morrer, sair ou mudar
+  de dimensão nunca perde nem duplica a arma. O item não sai do inventário: só some da mão, no visual.
+- Ceifadora do Inverno (`fendas:ceifa_inverno`) passa de alabarda a foice, com a Última Nevasca igual e o mesmo escalonamento.
+- Técnicas próprias das duas lendárias: ainda não. Primeiro o Luis aprova as ideias. Onde achar as foices no mundo: idem.
