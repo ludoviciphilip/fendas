@@ -110,6 +110,7 @@ async function run() {
         await posta();
         alvo = dim.spawnEntity("minecraft:husk", { x: X + 0.5, y: Y, z: Z + 2.6 });
         alvo.addTag("fendas_teste");
+        for (const k of ["head", "chest", "legs", "feet"]) alvo.runCommand(`replaceitem entity @s slot.armor.${k} 0 air`); // husk às vezes nasce de armadura, e o dano muda
         alvo.addEffect("slowness", 200, { amplifier: 9, showParticles: false });
         await wait(10);
         const antes = health(alvo)!.currentValue;
