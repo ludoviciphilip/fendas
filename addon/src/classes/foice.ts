@@ -23,8 +23,8 @@ export const VOO = {
   passo: 1.25,
   raio: 2.5,
   /** ticks do giro em que a lâmina fere, e quanto do dano base vai em cada um (ver `giro`) */
-  batidas: [0, 5, 12, 17, 24],
-  degrau: [0.8, 0.9, 1, 1.1, 1.2],
+  batidas: [0, 5, 17, 24],
+  degrau: [1.1, 1.2, 1.3, 1.4],
   giro: 26,
   volta: 1.4,
   /** dano na volta, em relação ao de uma batida */
@@ -179,8 +179,9 @@ function ida(v: Voo) {
 }
 
 /**
- * O jogo ignora um segundo acerto no mesmo meio segundo, a não ser que seja maior que o anterior; se for maior, vale
- * inteiro (medido no servidor em 29/12). Por isso cada batida é um pouco mais forte que a de antes: as cinco contam.
+ * O jogo ignora um segundo acerto no mesmo meio segundo, a não ser que seja maior que o anterior, e só aceita UM a mais
+ * assim: o terceiro some mesmo sendo maior (medido no servidor em 29/12). Por isso as batidas vêm em dois pares, com mais
+ * de 10 ticks entre um par e outro, e cada uma é um pouco mais forte que a de antes. Ao mudar, rode o simfoice.
  */
 function giro(v: Voo) {
   const k = v.idade - v.desde;
