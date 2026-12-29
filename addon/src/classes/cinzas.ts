@@ -449,6 +449,11 @@ def({
 });
 
 // ======================= arco =======================
+/**
+ * Chuva de Flechas: `certas` são os momentos das duas flechas que buscam o mirado (longe um do outro, para o jogo contar as
+ * duas); `noMirado` é quanto vale cada acerto nele, para o dano médio ficar o de quando tudo era sorteio (simchuva mede).
+ */
+export const CHUVA = { certas: [8, 22], noMirado: 0.86 };
 def({
   id: "chuva_flechas",
   name: "Chuva de Flechas",
@@ -483,7 +488,7 @@ def({
     for (let k = 0; k < 30; k += 2)
       depois(p, 12 + k, () => {
         for (let j = 0; j < 2; j++) {
-          const certa = j === 0 && CERTAS.includes(k) && !!mirado && living(mirado) && distXZ(mirado.location, c) <= 3.5;
+          const certa = j === 0 && CHUVA.certas.includes(k) && !!mirado && living(mirado) && distXZ(mirado.location, c) <= 3.5;
           const m = certa ? mirado.location : c;
           const a = Math.random() * TAU;
           const r = Math.sqrt(Math.random()) * (certa ? 0.4 : 3);
@@ -497,7 +502,7 @@ def({
             particle: "",
             hits: "inimigos",
             onHit: (pos, alvo) => {
-              if (alvo) dealDamage(alvo, alvo.id === mirado?.id ? d * NO_MIRADO : d, p, "magic", "distancia");
+              if (alvo) dealDamage(alvo, alvo.id === mirado?.id ? d * CHUVA.noMirado : d, p, "magic", "distancia");
               fx(dim, "fendas:burst", pos, { color: VENTO, count: 5, speed: 3, size: 0.07 });
               if (j === 0) sound(dim, "random.bowhit", pos, 0.5, 1.3);
             },
@@ -508,10 +513,6 @@ def({
     return true;
   },
 });
-/** Chuva de Flechas: momentos das duas flechas certas (longe um do outro, para o jogo contar as duas) */
-const CERTAS = [8, 22];
-/** o mirado passa de 1,94 para 2,26 acertos em média: cada um vale menos, e o dano médio fica o de antes */
-const NO_MIRADO = 0.86;
 function dir0(p: Player): Vector3 {
   const a = aimDir(p);
   return norm({ x: a.x, y: 0, z: a.z });
