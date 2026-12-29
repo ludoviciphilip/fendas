@@ -27,4 +27,7 @@ export const PAGINAS: Pagina[] = [
   { id: "h_estrela", titulo: "Receita para guardar uma estrela", texto: "Um pote limpo. Silêncio. Nenhuma pressa.\n\nEla entra se quiser. Se entrar, não feche a tampa. Eu fechei. A cozinha ficou clara por três dias, e depois muito, muito escura." },
 ];
 
+/** a etiqueta embaixo do título: diz do que a página trata, sem entregar o nome da combinação */
+export const tipoDaPagina = (q: Pagina): string => (q.combo ? "Magia combinada" : q.id.startsWith("d_") ? "Anotação de magia" : "História");
+
 export const PAGINA = new Map(PAGINAS.map((p) => [p.id, p]));

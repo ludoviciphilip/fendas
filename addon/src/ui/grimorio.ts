@@ -10,7 +10,7 @@ import { getData } from "../core/data";
 import { log, sound } from "../core/util";
 import { COMBINADAS } from "../magia/combinadas";
 import { ABRE, abertos, achadas, fechaLivro, sobeLivro, viraFolha } from "../magia/grimorio";
-import { PAGINA, PAGINAS } from "../magia/grimorio_paginas";
+import { PAGINA, PAGINAS, tipoDaPagina } from "../magia/grimorio_paginas";
 import { MAX_NIVEL, ehMagia, nivelDe } from "../magia/maestria";
 import { SINAIS, Sinal, sinalDe } from "../magia/sinais";
 import { Janela } from "./janela";
@@ -167,7 +167,7 @@ export function monta(p: Player, onde: Onde, veioDe?: Onde): Tela {
     case "pagina": {
       const q = PAGINA.get(onde.item ?? "");
       t.titulo = "Página perdida";
-      paginado(q ? [`§d${q.titulo}`, ...q.texto.split("\n\n")] : [""]);
+      paginado(q ? [`§d${q.titulo}§r\n§7${tipoDaPagina(q)}§r`, ...q.texto.split("\n\n").map((x) => `§f${x}`)] : [""]);
       volta({ parte: "paginas", item: onde.item });
       break;
     }
