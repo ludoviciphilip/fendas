@@ -3,11 +3,18 @@
 Lista única do que só o Luis consegue confirmar jogando (visual, controle, som, ritmo). Sem spoilers.
 Servidor de teste: `192.168.100.100`, porta `19142` (o IP pode mudar; conferir antes). Marcar com [x] e anotar o que ele disse.
 
+## 0.16.1: impacto, parte 2
+- [ ] Empurrão de volta em todas as armas: comum perto de 1 bloco, final e pesado bem mais; o combo ainda alcança? Chefe não sai do lugar.
+- [ ] Rastro largo no golpe final e no carregado de cada arma: segue a lâmina, sai na hora certa, dá para ver o inimigo através dele.
+- [ ] Rastro: cor da arma especial e do encantamento; brilho à noite; em 1ª pessoa não cobre a mira. Carregamento no Switch 2.
+- [ ] Rastro nas técnicas Rebatida, Enterro, Muralha, Rasteira e Ceifa Reunida.
+- [ ] O inimigo entorta para longe do golpe, conforme o lado; pouco no comum, muito no forte. Testar humanoide, urso, voador e chefe.
+- [ ] Chefe: só um solavanco, sem esconder o aviso do ataque.
+- [ ] Opções, "Número de dano": começa desligado; ligado, só quem ligou vê, e só o próprio dano. Tamanho bom no PC e no Switch 2?
+- [ ] Número alinhado olhando de lados diferentes; crítico pelas costas em dourado; veneno e golpes rápidos juntam em um só.
+
 ## 0.16.0: impacto, parte 1
 `/fendas:teste`, "Comparar impacto (0.16)", liga e desliga cada efeito na hora.
-- [ ] Clarão branco: o inimigo pisca em branco ao apanhar? Se NADA piscar, avisar (há um plano B).
-- [ ] Clarão mais forte no golpe final, pesado, carregado e técnica do que no comum. Veneno e fogo não piscam.
-- [ ] Clarão em chefe grande, de noite e com os olhos do enderman e da aranha.
 - [ ] Corte no cenário: golpe pesado olhando para o chão e para uma parede, com espada, machado, maça e lança. Ângulo certo na parede?
 - [ ] Corte: some sozinho, não pisca, não treme contra o bloco, e quebrar o bloco tira a marca.
 - [ ] Vulto na esquiva, câmera de Ação: cor do povo, tamanho, some rápido. De noite, Umbrais e Forjados aparecem?

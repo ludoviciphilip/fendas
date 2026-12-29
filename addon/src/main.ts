@@ -1,3 +1,4 @@
+import "./classes/abilities"; // primeiro de todos: por outro caminho, magia/passivas carrega antes de combat/combat e o mod não liga
 import { defineBotaoMira, medeAtaque } from "./combat/lockon";
 import { mostraEncantos } from "./combat/encantos";
 import { startSustento } from "./core/sustento";
@@ -161,6 +162,7 @@ import { startCaldeirao } from "./magia/caldeirao";
 import "./magia/caldeirao_tela";
 import { vantagemDeBruxa } from "./magia/caldeirao_vantagem";
 import { bruxaGancho, startPreparos } from "./magia/preparos_efeitos"; // por último: no alto, puxava combat.ts antes da hora
+import "./combat/numeros"; // 0.16.1: número de dano (opção do jogador)
 
 // ---------------- registro (startup) ----------------
 system.beforeEvents.startup.subscribe((ev) => {

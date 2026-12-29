@@ -7,6 +7,7 @@ cd "$(dirname "$0")/.."
 /usr/bin/python3 scripts/gen_vilas.py >/dev/null
 /usr/bin/python3 scripts/gen_laboratorio.py >/dev/null  # marcos do laboratório -> world/laboratorio_dados.ts
 /usr/bin/python3 scripts/gen_particles.py >/dev/null
+/usr/bin/python3 scripts/gen_numeros.py >/dev/null  # 0.16.1: algarismos do número de dano
 /usr/bin/python3 scripts/gen_player_anims.py >/dev/null
 /usr/bin/python3 scripts/bb_player_anims.py >/dev/null
 /usr/bin/python3 scripts/gen_blade_paths.py >/dev/null
@@ -21,6 +22,7 @@ npx tsc -p .
 npx esbuild src/main.ts --bundle --format=esm --target=es2022 \
   --external:@minecraft/server --external:@minecraft/server-ui \
   --outfile=BP/scripts/main.js --log-level=warning
+node scripts/confere_carga.mjs BP/scripts/main.js  # o mod liga? (ciclo de importação passa pelo tsc e pelo esbuild)
 /usr/bin/python3 scripts/gen_assets.py >/dev/null
 /usr/bin/python3 scripts/art_items.py >/dev/null  # depois do gen_assets: substitui texturas placeholder dos itens
 /usr/bin/python3 scripts/gen_preparos.py >/dev/null  # 0.15.54: ícones dos preparos da Alquimia
@@ -76,7 +78,7 @@ npx esbuild src/main.ts --bundle --format=esm --target=es2022 \
 /usr/bin/python3 scripts/gen_lua.py >/dev/null  # 0.15.15: a Lua da Viúva no jogador (depois do gen_artefatos)
 /usr/bin/python3 scripts/gen_oleo.py >/dev/null  # 0.15.56: passar óleo em 3ª pessoa (depois de todos que mexem no jogador)
 /usr/bin/python3 scripts/brilho.py >/dev/null  # por último: acende o passe emissivo por cima do que os geradores e o bb_import gravaram
-/usr/bin/python3 scripts/gen_clarao.py  # 0.16.0: clarão no alvo (depois de tudo que grava render controllers); confere no fim
+/usr/bin/python3 scripts/gen_cede.py  # 0.16.1: o corpo que cede ao golpe (depois de tudo que grava geometria)
 /usr/bin/python3 scripts/confere_clipes.py  # formato que o cliente aceita; recusa é calada
 /usr/bin/python3 - <<'PY'
 import io, zipfile, pathlib

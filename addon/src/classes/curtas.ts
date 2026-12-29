@@ -11,6 +11,7 @@ import { jorro, sequencia, tipado } from "./cinzas4";
 import { PROPRIAS, SKILLS } from "../build/memory";
 import { hurtHooks } from "../combat/combat";
 import { playAct } from "../combat/anim";
+import { faixaDaTecnica } from "../combat/rastro_largo";
 import { mao } from "../combat/golpes";
 import { getRT, maxSt } from "../combat/state";
 import { speedTrail } from "../combat/trails";
@@ -511,7 +512,7 @@ def({
     depois(p, 8, () => {
       const { dir } = rumo(p);
       const q = chao(dim, frente(p.location, dir, 1.4));
-      vfx(dim, "corte_aco", up(q, 0.35), dir, { rola: 4, tam: 1.35 });
+      faixaDaTecnica(p, "arte_rasteira") || vfx(dim, "corte_aco", up(q, 0.35), dir, { rola: 4, tam: 1.35 });
       vfx(dim, "onda_terra", up(q, 0.06), dir, { tam: 0.9 });
       fx(dim, "fendas:shards", up(q, 0.2), { color: TERRA, count: 20, speed: 6, size: 0.13, radius: 0.8 });
       sound(dim, "dig.gravel", q, 1, 0.7);

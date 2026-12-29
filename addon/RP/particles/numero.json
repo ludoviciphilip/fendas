@@ -1,0 +1,66 @@
+{
+ "format_version": "1.10.0",
+ "particle_effect": {
+  "description": {
+   "identifier": "fendas:numero",
+   "basic_render_parameters": {
+    "material": "particles_blend",
+    "texture": "textures/particle/fendas_numeros"
+   }
+  },
+  "components": {
+   "minecraft:emitter_rate_instant": {
+    "num_particles": 1
+   },
+   "minecraft:emitter_lifetime_once": {
+    "active_time": 0.05
+   },
+   "minecraft:emitter_shape_point": {
+    "direction": [
+     "v.dx",
+     1,
+     "v.dz"
+    ]
+   },
+   "minecraft:particle_initial_speed": "v.speed",
+   "minecraft:particle_lifetime_expression": {
+    "max_lifetime": 0.75
+   },
+   "minecraft:particle_motion_dynamic": {
+    "linear_acceleration": [
+     0,
+     -5.5,
+     0
+    ],
+    "linear_drag_coefficient": 0.6
+   },
+   "minecraft:particle_appearance_billboard": {
+    "size": [
+     "v.size * (v.particle_age < 0.1 ? 1.4 - 4 * v.particle_age : 1.0) * 2.9091",
+     "v.size * (v.particle_age < 0.1 ? 1.4 - 4 * v.particle_age : 1.0)"
+    ],
+    "facing_camera_mode": "rotate_xyz",
+    "uv": {
+     "texture_width": 64,
+     "texture_height": 128,
+     "uv": [
+      "12.0 - (v.i - (v.n - 1) / 2) * 7",
+      "v.d * 11"
+     ],
+     "uv_size": [
+      32,
+      11
+     ]
+    }
+   },
+   "minecraft:particle_appearance_tinting": {
+    "color": [
+     "v.color.r",
+     "v.color.g",
+     "v.color.b",
+     "math.clamp((0.75 - v.particle_age) / 0.2, 0, 1)"
+    ]
+   }
+  }
+ }
+}

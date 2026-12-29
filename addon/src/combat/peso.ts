@@ -28,7 +28,8 @@ export const RITMO: Record<string, number> = {
   tr_c1: 11, tr_c2: 11, tr_c3: 13, tr_fin: 18, tr_heavy: 20, tr_run: 14, tr_dodge: 11, tr_charged: 19,
   m_c1: 14, m_c2: 14, m_fin: 20, m_heavy: 23, m_run: 17, m_dodge: 12, m_charged: 24,
 };
-const EMPURRA: Record<string, number> = { c1: 0.25, c2: 0.28, c3: 0.42, dodge: 0.35, run: 0.6, fin: 0.75, heavy: 0.95, charged: 1.15 };
+/** 0.16.1: o golpe comum empurrava 0,3 bloco e o Luis sentiu falta (29/12); agora perto do que o jogo dá, e mais nos fortes */
+const EMPURRA: Record<string, number> = { c1: 0.55, c2: 0.6, c3: 0.75, dodge: 0.7, run: 1, fin: 1.15, heavy: 1.3, charged: 1.45 };
 const DA_ARMA: Record<string, number> = { s: 1, sp: 0.95, d: 0.7, k: 0.9, h: 1.3, a: 1.2, m: 1.45, gs: 1.6, ss: 0.85, hx: 1.05, gl: 1.15, tr: 1.15 };
 const TIPO: Record<string, HitKind> = { c1: "light", c2: "light", c3: "combo", dodge: "combo", run: "combo", fin: "finisher", heavy: "heavy", charged: "heavy" };
 const partes = (act: string) => act.split("_") as [string, string];
@@ -78,9 +79,9 @@ export function acertou(p: Player, alvo: Entity, act: string) {
   } catch {}
   system.runTimeout(() => {
     if (!alive(alvo)) return;
-    const f = (EMPURRA[g] ?? 0.25) * (DA_ARMA[arma] ?? 1) * k;
+    const f = (EMPURRA[g] ?? 0.55) * Math.sqrt(DA_ARMA[arma] ?? 1) * k; // raiz: a espadona empurra mais, sem jogar longe demais
     try {
-      alvo.applyKnockback({ x: dir.x * f, z: dir.z * f }, f > 0.7 ? 0.22 : 0.08);
+      alvo.applyKnockback({ x: dir.x * f, z: dir.z * f }, (f > 0.9 ? 0.3 : 0.2) * Math.min(1, k + 0.3));
     } catch (e) {
       log("empurrão falhou", alvo.typeId, String(e));
     }

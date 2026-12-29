@@ -11,6 +11,7 @@ rm -rf build/BPT build/RPT && mkdir -p build && cp -r BP build/BPT && cp -r RP b
 npx esbuild src/test-entry.ts --bundle --format=esm --target=es2022 \
   --external:@minecraft/server --external:@minecraft/server-ui --external:@minecraft/server-gametest \
   --outfile=build/BPT/scripts/main.js --log-level=warning
+node scripts/confere_carga.mjs build/BPT/scripts/main.js || { echo "aviso: error, o mod não ligaria"; rm -rf build/BPT build/RPT; exit 1; }
 /usr/bin/python3 - <<'PY'
 import json, pathlib
 U = json.loads(pathlib.Path("scripts/uuids.json").read_text())

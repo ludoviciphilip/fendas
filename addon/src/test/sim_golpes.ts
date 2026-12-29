@@ -1,4 +1,5 @@
 /** Espada longa: golpe correndo, depois da esquiva, carregado, alcance e parede. scriptevent fendas:simgolpes */
+import { acertou } from "../combat/peso";
 import { EquipmentSlot, GameMode, ItemStack, Player, system, world } from "@minecraft/server";
 import { spawnSimulatedPlayer } from "@minecraft/server-gametest";
 import { actNow, lastAct } from "../combat/anim";
@@ -127,6 +128,22 @@ async function run() {
         check("o inimigo trava no acerto e depois é empurrado", Math.abs(anda[h1] ?? 9) < 0.12 && Math.max(...anda) > 0.25, anda.filter((_, i) => i % 2 === 0).join(" "));
         if (e.isValid) e.remove();
         await wait(20);
+        // empurrão de cada golpe, do impacto até parar (0.16.1)
+        const longe: string[] = [];
+        let certo = true;
+        for (const [act, min, max] of [["s_c1", 0.7, 1.9], ["d_c1", 0.6, 1.8], ["s_fin", 1.3, 3.6], ["s_heavy", 1.5, 4], ["gs_heavy", 1.7, 4.6], ["m_fin", 1.5, 4.2]] as [string, number, number][]) {
+          const a = await novo(2.4);
+          await wait(5);
+          const de = { ...a.location };
+          acertou(q, a, act);
+          await wait(26);
+          const d = Math.hypot(a.location.x - de.x, a.location.z - de.z);
+          longe.push(`${act}=${d.toFixed(2)}`);
+          certo &&= d >= min && d <= max;
+          a.remove();
+          await wait(2);
+        }
+        check("toda arma empurra: pouco no comum, bem mais no forte", certo, longe.join(" "));
       }
       const vazio = r.golpe;
       s.attack();

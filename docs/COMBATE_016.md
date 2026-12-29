@@ -27,6 +27,7 @@ Regras comuns
 - Cada peça tem módulo próprio e exporta um interruptor (`export const X = { ligado: true }`), para a comparação antes e depois.
 
 ### A. Clarão branco no alvo
+**Retirado na 0.16.1.** Luis, 29/12: "achei que ficou estranho, acho que essa piscada não combina com o minecraft". Não propor de novo.
 - Alvo atingido por golpe de jogador pisca em branco por 0,08 a 0,12 s, e só então segue a cor de dano do jogo.
 - Golpe comum: branco parcial. Golpe final, pesado, carregado e técnica: branco cheio.
 - Inimigos do Fendas, chefes e os monstros comuns do Minecraft. Dano contínuo (veneno, brasa) não pisca.
