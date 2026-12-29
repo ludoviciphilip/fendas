@@ -141,7 +141,7 @@ async function run() {
           await wait(1);
           levou.clear();
           Object.assign(r, { st: maxSt(d), exhaustedUntil: 0 });
-          const [v] = await golpe([e], i === 2 ? 34 : 22);
+          const [v] = await golpe([e], i === 2 ? 42 : 30); // o ritmo mais a parada do acerto: antes disso o clique fica na fila
           atos.push((lastAct.get(p.id) ?? "").replace("_hit", ""));
           danos.push(v);
           vezes.push(levou.get(e.id) ?? 0);
@@ -192,7 +192,7 @@ async function run() {
       {
         const [e] = await monta([[0, 5.7]]);
         const d0 = distXZ(e.location, p.location);
-        const [v] = await golpe([e], 14);
+        const [v] = await golpe([e], 24);
         const d1 = distXZ(e.location, p.location);
         check("puxão: traz quem está além da lâmina, sem ferir", v === 0 && d1 < d0 - 0.9 && d1 > PARA_A, `${d0.toFixed(2)} > ${d1.toFixed(2)}, dano ${v.toFixed(1)}`);
       }
@@ -248,13 +248,13 @@ async function run() {
         const [e] = await monta([[0, 3]]);
         for (let i = 0; i < 2; i++) {
           Object.assign(r, { st: maxSt(d), exhaustedUntil: 0 });
-          await golpe([e], 22);
+          await golpe([e], 30);
           e.teleport({ x: casa.x, y: Y, z: casa.z + 3 }, { facingLocation: casa });
           await wait(1);
         }
         const x0 = e.location.x;
         Object.assign(r, { st: maxSt(d), exhaustedUntil: 0 });
-        const [v] = await golpe([e], 34);
+        const [v] = await golpe([e], 42);
         check("o golpe final joga para o lado do corte (esquerda)", v > 1 && e.location.x > x0 + 0.5, `andou ${(e.location.x - x0).toFixed(2)}`);
       }
       {
