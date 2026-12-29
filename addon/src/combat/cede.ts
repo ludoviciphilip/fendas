@@ -66,6 +66,13 @@ export function ladoDoGolpe(alvoPos: Vector3, alvoYaw: number, quemPos: Vector3,
   return frente >= 0 ? "frente" : "tras";
 }
 
+/** golpe final, pesado, carregado ou técnica: mesmas regras do clarão. `big` é o das reações */
+export function golpeForte(p: Player, causa: EntityDamageCause, big: boolean): boolean {
+  const gesto = actNow.get(p.id);
+  if (gesto && now() - gesto.start <= DURA_TECNICA && TECNICA.test(gesto.name)) return true;
+  return causa === EntityDamageCause.entityAttack ? GOLPE_CHEIO.test(lastAct.get(p.id) ?? "") || now() < getRT(p).heavyUntil : big;
+}
+
 const ehChefe = (e: Entity) => ["fendas_boss", "boss", "fendas_miniboss"].some((f) => e.matches({ families: [f] }));
 
 /** tem clipe próprio: inimigo do Fendas (família monster) ou monstro do jogo da lista */
@@ -90,10 +97,8 @@ export function cede(p: Player, alvo: Entity, causa: EntityDamageCause, big: boo
 
     const gesto = actNow.get(p.id);
     const desde = gesto ? t - gesto.start : Infinity;
-    const act = lastAct.get(p.id) ?? "";
-    const tecnica = !!gesto && desde <= DURA_TECNICA && TECNICA.test(gesto.name);
-    const forte = tecnica || (corpo ? GOLPE_CHEIO.test(act) || t < getRT(p).heavyUntil : big);
-    const lado = ladoDoGolpe(alvo.location, alvo.getRotation().y, p.location, p.getRotation().y, corpo && desde <= DURA_GOLPE ? act : undefined);
+    const forte = golpeForte(p, causa, big);
+    const lado = ladoDoGolpe(alvo.location, alvo.getRotation().y, p.location, p.getRotation().y, corpo && desde <= DURA_GOLPE ? lastAct.get(p.id) : undefined);
     const clipe = `animation.fendas.cede.${alvo.typeId.replace(":", ".")}.${lado}_${forte ? "forte" : "leve"}`;
     alvo.playAnimation(clipe, { controller: "fendas_react", blendOutTime: 0.1, stopExpression: "query.any_animation_finished" });
     cedeTeste.pedidos.push({ alvo: alvo.id, lado, forte, chefe: ehChefe(alvo), clipe });
