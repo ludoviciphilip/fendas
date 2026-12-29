@@ -31,7 +31,6 @@ import { INGREDIENTES } from "../magia/alquimia_dados";
 import { kitPreparos } from "../magia/preparos_efeitos";
 import { GRIMORIO, makePage } from "../magia/grimorio";
 import { PAGINAS } from "../magia/grimorio_paginas";
-import { CLARAO } from "../combat/clarao";
 import { VULTO } from "../combat/vulto";
 import { MARCAS } from "../combat/marcas";
 import { CEDE } from "../combat/cede";
@@ -534,7 +533,6 @@ const menuBrilho = (p: Player) =>
 
 /** 0.16.0: cada efeito novo do impacto liga e desliga na hora, para comparar com o de antes; vale para todos no servidor */
 const IMPACTO_NOVO: [string, { ligado: boolean }][] = [
-  ["Clarão branco no alvo", CLARAO],
   ["Corte no cenário", MARCAS],
   ["Vulto na esquiva", VULTO],
   ["Inimigo que cede ao golpe", CEDE],

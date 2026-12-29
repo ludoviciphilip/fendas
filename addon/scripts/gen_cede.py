@@ -9,12 +9,29 @@ Lado é de onde o golpe VEM, visto pela criatura; o corpo vai para o outro. No a
 -z é a frente e o cliente gira por rot_matrix(-x, y, -z).
 Uso: gen_cede.py   (FENDAS_ADDON_ROOT troca a pasta do addon; roda depois de tudo que grava geometria)
 """
-import json, re
+import json, os, re
 from pathlib import Path
 
 import numpy as np
 
-from gen_clarao import ADDON, BP, RP, le, monstros
+ADDON = Path(os.environ.get("FENDAS_ADDON_ROOT") or Path(__file__).resolve().parent.parent)
+RP, BP = ADDON / "RP", ADDON / "BP"
+
+
+def le(f):
+    s = f.read_text(encoding="utf-8-sig")
+    return json.loads(re.sub(r'("(?:\\.|[^"\\])*")|//[^\n]*|/\*.*?\*/', lambda m: m.group(1) or "", s, flags=re.S))
+
+
+def monstros():
+    """ids do Fendas com a família `monster` no comportamento"""
+    ids = set()
+    for f in (BP / "entities").rglob("*.json"):
+        e = le(f)["minecraft:entity"]
+        grupos = [e.get("components", {}), *e.get("component_groups", {}).values()]
+        if any("monster" in g.get("minecraft:type_family", {}).get("family", []) for g in grupos):
+            ids.add(e["description"]["identifier"])
+    return {i for i in ids if i.startswith("fendas:")}
 
 LADOS = ("esq", "dir", "frente", "tras", "cima")
 # instante -> quanto do pico: ida seca, um respiro entortado, volta com peso e um leve passar do ponto

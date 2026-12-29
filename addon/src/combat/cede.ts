@@ -19,7 +19,7 @@ export const cedeTeste = { pedidos: [] as { alvo: string; lado: Lado; forte: boo
 const DO_JOGO = new Set(
   "zombie husk drowned skeleton wither_skeleton stray bogged spider cave_spider creeper enderman endermite phantom witch pillager vindicator evocation_illager piglin piglin_brute zombie_pigman".split(" ")
 );
-/** golpe final, pesado, carregado e técnicas: as mesmas regras do clarão (clarao.ts) */
+/** golpe final, pesado, carregado e técnicas */
 const GOLPE_CHEIO = /_(fin|heavy|charged)$/;
 const TECNICA = /^arte_|_arte\d?$|^(gs_eclipse|gs_tumulo|gl_pistao|h_nevasca|hx_revoada|sp_dragao|s_rosa|ss_partido|g_tocata|t_abismo|couraca_investida|canhao_disparo)$/;
 const DURA_TECNICA = 60;
@@ -66,7 +66,7 @@ export function ladoDoGolpe(alvoPos: Vector3, alvoYaw: number, quemPos: Vector3,
   return frente >= 0 ? "frente" : "tras";
 }
 
-/** golpe final, pesado, carregado ou técnica: mesmas regras do clarão. `big` é o das reações */
+/** golpe final, pesado, carregado ou técnica. `big` é o das reações */
 export function golpeForte(p: Player, causa: EntityDamageCause, big: boolean): boolean {
   const gesto = actNow.get(p.id);
   if (gesto && now() - gesto.start <= DURA_TECNICA && TECNICA.test(gesto.name)) return true;

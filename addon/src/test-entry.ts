@@ -23,7 +23,6 @@ import "./test/sim_folhas";
 import "./test/sim_conversas";
 import "./test/sim_diario";
 import "./test/sim_diario3d";
-import "./test/sim_clarao";
 import "./test/sim_vulto";
 import "./test/sim_marcas";
 import "./test/sim_cede";

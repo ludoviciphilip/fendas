@@ -9,7 +9,6 @@ import { TIPOS, mao } from "./golpes";
 import { weaponKind } from "../build/scaling";
 import { weaponStyle } from "./weaponfx";
 import { flash } from "../core/light";
-import { clarao, startClarao } from "./clarao";
 import { cede, startCede } from "./cede";
 
 const stagUntil = new Map<string, number>();
@@ -45,7 +44,6 @@ export function impactFx(attacker: Player, target: Entity, color: RGBA, big: boo
 }
 
 export function startReactions() {
-  startClarao();
   startCede();
   world.afterEvents.entityHurt.subscribe((ev) => {
     const src = ev.damageSource.damagingEntity;
@@ -56,7 +54,6 @@ export function startReactions() {
     const big = (melee && now() < r.heavyUntil) || ev.damage >= 9;
     // o corpo cede pelo lado do golpe (cede.ts); cambaleando, ou sem clipe próprio, fica o recuo de sempre
     if ((stagUntil.get(tgt.id) ?? 0) > now() || !cede(src, tgt, ev.damageSource.cause, big)) react(tgt, big ? "heavy" : "flinch");
-    clarao(src, tgt, ev.damageSource.cause, ev.damage, big);
     if (!melee) return;
     // lança, tridente e punhos ainda acertam no clique: sem parada, mas com o som e o tremor do acerto
     if (!r.doMod && !TIPOS[weaponKind(mao(src))]) hitFeel(src, big ? "heavy" : "light");
