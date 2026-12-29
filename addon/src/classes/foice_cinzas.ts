@@ -272,8 +272,10 @@ const NAO_VEM = new Set(["minecraft:creeper", "minecraft:enderman", "minecraft:z
 export function atraivel(e: Entity): boolean {
   try {
     if (!isEnemy(e) || !living(e) || NAO_VEM.has(e.typeId) || nomeChefe(e)) return false;
-    // inimigo das Fendas com luta própria (ou mini-chefe) não larga o jogador
-    return !e.getDynamicProperty("fendas:kind") || !!ganchosInimigo.mira?.(e);
+    if (e.hasTag("fendas_miniboss")) return false;
+    // corpo de monstro do jogo (a Sentinela de Pedra é um husk): quem o move é o jogo, vem como qualquer outro.
+    // Já o corpo próprio com luta própria não larga o jogador
+    return e.typeId.startsWith("minecraft:") || !e.getDynamicProperty("fendas:kind") || !!ganchosInimigo.mira?.(e);
   } catch {
     return false;
   }

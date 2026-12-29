@@ -222,7 +222,7 @@ async function run() {
         if (m) m.dono = passante;
         (passante as unknown as { disconnect(): void }).disconnect();
         await wait(5);
-        check("hora: dono fora encerra limpo", !T.marcas.size && !efeitos("fz_hora"), `${T.marcas.size} marcas, ${efeitos("fz_hora")} efeitos`);
+        check("hora: dono fora encerra limpo", !T.marcas.size && !efeitos("fz_hora_marca") && !efeitos("fz_sombra_foice"), `${T.marcas.size} marcas, ${efeitos("fz_hora_marca") + efeitos("fz_sombra_foice")} efeitos`);
       }
 
       // ================= Espantalho =================
@@ -232,6 +232,8 @@ async function run() {
         await volta();
         const comum = cria(-5, 6, "sentinela", true);
         const husk = vanilla("minecraft:husk", 5, 6);
+        const proprio = cria(-3, 8, "bandido_raso", true); // corpo e luta das Fendas
+        for (const tipo of ["minecraft:item", "minecraft:xp_orb"]) for (const q of dim.getEntities({ type: tipo, location: casa, maxDistance: 30 })) q.remove(); // das mortes dos testes anteriores
         const chefe = cria(-7, 2, "capitao_bandido");
         const creeper = vanilla("minecraft:creeper", 7, -1);
         parado(creeper);
@@ -242,7 +244,7 @@ async function run() {
         const e = dim.getEntities({ type: ESPANTALHO.tipo, location: casa, maxDistance: 20 })[0];
         check("espantalho: nasce à frente", !!e && distXZ(e.location, p.location) > 1.5, e ? distXZ(e.location, p.location).toFixed(1) : "nenhum");
         if (e) {
-          check("espantalho: chefe e creeper não são chamados", !atraivel(chefe) && !atraivel(creeper) && atraivel(comum) && atraivel(husk));
+          check("espantalho: chefe e creeper não são chamados", !atraivel(chefe) && !atraivel(creeper) && atraivel(comum) && atraivel(husk) && atraivel(proprio), [chefe, creeper, comum, husk, proprio].map((m) => `${m.typeId.split(":")[1]} ${atraivel(m)}`).join(", "));
           const d0 = [comum, husk].map((m) => distXZ(m.location, e.location));
           let menor = [...d0];
           const antes = soma(e);
@@ -252,7 +254,7 @@ async function run() {
           }
           check("espantalho: o inimigo das Fendas vai até ele", menor[0] < Math.max(2.5, d0[0] - 2), `${d0[0].toFixed(1)} -> ${menor[0].toFixed(1)}`);
           check("espantalho: o zumbi do jogo vai até ele", menor[1] < Math.max(2.5, d0[1] - 2), `${d0[1].toFixed(1)} -> ${menor[1].toFixed(1)}`);
-          check("espantalho: os atraídos miram nele", !e.isValid || (chamarizes.get(comum.id)?.id === e.id && iscas.has(e.id)), `apanhou ${(soma(e) - antes).toFixed(1)}`);
+          check("espantalho: os atraídos miram nele", !e.isValid || ([comum, husk, proprio].every((m) => !m.isValid || chamarizes.get(m.id)?.id === e.id) && iscas.has(e.id)), `apanhou ${(soma(e) - antes).toFixed(1)}`);
           check("espantalho: chefe e creeper ficam de fora", !chamarizes.has(chefe.id) && !chamarizes.has(creeper.id));
           check("espantalho: o arranhão não gasta a vida de quem foi chamado", (health(husk)?.currentValue ?? 0) >= (health(husk)?.effectiveMax ?? 20) - 0.5, `${health(husk)?.currentValue}`);
           check("espantalho: não empurra o jogador", distXZ(p.location, aqui) < 0.3, distXZ(p.location, aqui).toFixed(2));
@@ -387,7 +389,7 @@ async function run() {
         }
         mortal.kill();
         await wait(5);
-        check("safra: morte do dono encerra", !!minha && !T.safras.size && !efeitos("fz_safra"), `${T.safras.size}`);
+        check("safra: morte do dono encerra", !!minha && !T.safras.size && !efeitos("fz_safra_aura"), `${T.safras.size}, ${efeitos("fz_safra_aura")}`);
       }
 
       limpa();
