@@ -32,7 +32,7 @@ DI_ABRE, EM_USA = _ACTS.index("di_abre"), _ACTS.index("em_usa")
 # 1ª pessoa: onde se quer VER a pega (unidades = altura da tela, a partir do centro), escala, cima e face
 PRIMEIRA = {"diario": (.56, -.33, .56, (-.1, 1, .16), (.92, 0, -.39)), "emblema": (.55, -.015, .54, (-.03, 1, .03), (.93, 0, -.36))}
 # 3ª pessoa: deslocamento a partir do punho e escala
-TERCEIRA = {"diario": ((-1.2, .3, -2.4), .74), "emblema": ((-2.2, -.2, -2.9), .68)}
+TERCEIRA = {"diario": ((-1.2, .3, -2.4), .66), "emblema": ((-1.6, -.2, -2.7), .5)}
 PEGA = {"diario": (0, 3.0, 0), "emblema": (0, 12.4, 0)}  # ponto do modelo que vai para a mão
 
 

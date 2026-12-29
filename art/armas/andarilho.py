@@ -208,7 +208,8 @@ def diario():
     B(-.2, 2.8, 2.95, 3.55, -2.55, -2.14, fivela, cin)
     B(-.2, .4, 3.55, 5.55, -2.52, -2.17, fivela, cin)
     B(2.2, 2.8, 3.55, 5.55, -2.52, -2.17, fivela, cin)
-    B(.4, 1.6, 4.3, 4.8, -2.62, -2.24, fivela, cin)
+    # o pino atravessa a fivela inteira, fino e escuro: curto e claro, ele e o quadro liam como a letra E
+    B(.35, 2.25, 4.42, 4.68, -2.47, -2.12, liso(LATAO, 200, 75, k=0), cin)
     B(-.05, .85, 1.75, 3.0, -2.04, -1.74, liso(CINTA, k=2), cin, rz=-28)
     return q
 
@@ -227,7 +228,7 @@ def aro(face, x, y, z):
 
 
 # as fases em volta da estrela: (ângulo, forma)
-LUAS = ((90, "olho"), (0, "cheia"), (180, "cheia"), (270, "meia"), (45, "cresc_d"), (135, "cresc_e"), (315, "cresc_d"), (225, "cresc_e"))
+LUAS = ((90, "cheia"), (0, "cheia"), (180, "cheia"), (270, "meia"), (45, "cresc_d"), (135, "cresc_e"), (315, "cresc_d"), (225, "cresc_e"))
 
 
 def esmalte(face, x, y, z):
