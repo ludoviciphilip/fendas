@@ -25,6 +25,7 @@ import "./test/sim_diario";
 import "./test/sim_diario3d";
 import "./test/sim_clarao";
 import "./test/sim_vulto";
+import "./test/sim_marcas";
 import "./test/sim_pistas";
 import "./test/sim_feixes";
 import "./test/sim_sonhos";

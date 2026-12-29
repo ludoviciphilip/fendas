@@ -3,6 +3,17 @@
 Lista única do que só o Luis consegue confirmar jogando (visual, controle, som, ritmo). Sem spoilers.
 Servidor de teste: `192.168.100.100`, porta `19142` (o IP pode mudar; conferir antes). Marcar com [x] e anotar o que ele disse.
 
+## 0.16.0: impacto, parte 1
+`/fendas:teste`, "Comparar impacto (0.16)", liga e desliga cada efeito na hora.
+- [ ] Clarão branco: o inimigo pisca em branco ao apanhar? Se NADA piscar, avisar (há um plano B).
+- [ ] Clarão mais forte no golpe final, pesado, carregado e técnica do que no comum. Veneno e fogo não piscam.
+- [ ] Clarão em chefe grande, de noite e com os olhos do enderman e da aranha.
+- [ ] Corte no cenário: golpe pesado olhando para o chão e para uma parede, com espada, machado, maça e lança. Ângulo certo na parede?
+- [ ] Corte: some sozinho, não pisca, não treme contra o bloco, e quebrar o bloco tira a marca.
+- [ ] Vulto na esquiva, câmera de Ação: cor do povo, tamanho, some rápido. De noite, Umbrais e Forjados aparecem?
+- [ ] Vulto na câmera Clássica: para trás ou parado não aparece; em 1ª pessoa nunca cobre a tela.
+- [ ] Em grupo: os amigos veem o vulto e os cortes; cinco lutando juntos não polui.
+
 ## 0.15.60: Diário e Emblema em 3D
 - [ ] Diário na mão em 1ª pessoa: tamanho e posição bons, mira livre? Ao usar, a cinta solta, a capa abre, a janela chega e o livro fecha quando ela termina (atraso de 0,3 s incomoda?)
 - [ ] Agachado + usar: só troca a câmera, o livro não abre
