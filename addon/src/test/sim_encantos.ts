@@ -79,7 +79,11 @@ async function run() {
         const o = world.afterEvents.entityHurt.subscribe((ev) => void (ev.hurtEntity.id === e.id && !dano && ev.damageSource.cause === EntityDamageCause.entityAttack && (dano = ev.damage)));
         vistas.length = 0;
         s.attack();
-        await wait(forte ? 30 : 20);
+        for (let i = 0; i < (forte ? 30 : 20); i++) {
+          // de frente até o golpe chegar: a aranha às vezes se vira, e o golpe pelas costas dá uma vez e meia o dano
+          if (e.isValid && !dano) e.setRotation({ x: 0, y: 180 });
+          await wait(1);
+        }
         world.afterEvents.entityHurt.unsubscribe(o);
         s.isSneaking = false;
         if (e.isValid) e.remove();

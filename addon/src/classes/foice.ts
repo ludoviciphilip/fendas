@@ -24,7 +24,7 @@ export const VOO = {
   raio: 2.5,
   /** ticks do giro em que a lâmina fere, e quanto do dano base vai em cada um (ver `giro`) */
   batidas: [0, 5, 12, 17, 24],
-  degrau: [1, 2, 1, 2, 1],
+  degrau: [0.8, 0.9, 1, 1.1, 1.2],
   giro: 26,
   volta: 1.4,
   /** dano na volta, em relação ao de uma batida */
@@ -179,8 +179,8 @@ function ida(v: Voo) {
 }
 
 /**
- * O jogo ignora um segundo acerto no mesmo meio segundo, a não ser que seja maior que o anterior, e então tira só a
- * diferença. Por isso as batidas sobem em degraus (1, 2, 1, 2, 1): cada uma tira uma parte igual da vida.
+ * O jogo ignora um segundo acerto no mesmo meio segundo, a não ser que seja maior que o anterior; se for maior, vale
+ * inteiro (medido no servidor em 29/12). Por isso cada batida é um pouco mais forte que a de antes: as cinco contam.
  */
 function giro(v: Voo) {
   const k = v.idade - v.desde;
