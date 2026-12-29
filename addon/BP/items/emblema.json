@@ -16,8 +16,7 @@
       "minecraft:cooldown": {
         "category": "fendas_emblema",
         "duration": 0.3
-      },
-      "minecraft:glint": true
+      }
     }
   }
 }

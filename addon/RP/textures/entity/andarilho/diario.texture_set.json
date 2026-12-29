@@ -1,0 +1,7 @@
+{
+ "format_version": "1.16.100",
+ "minecraft:texture_set": {
+  "color": "diario",
+  "metalness_emissive_roughness": "diario_mer"
+ }
+}

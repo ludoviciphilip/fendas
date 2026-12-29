@@ -7,7 +7,7 @@ from PIL import Image, ImageDraw
 
 ROOT = Path(__file__).resolve().parent.parent
 BP, RP = ROOT / "BP", ROOT / "RP"
-VERSION = [0, 15, 59]
+VERSION = [0, 15, 60]
 MIN_ENGINE = [1, 26, 70]
 
 uf = ROOT / "scripts" / "uuids.json"
@@ -68,7 +68,7 @@ def WEAPON(dmg, slot, dur):
 
 ITEMS = {
     # id: (nome, stack, extra components)
-    "emblema": ("Emblema do Andarilho", 1, {"minecraft:cooldown": {"category": "fendas_emblema", "duration": 0.3}, "minecraft:glint": True}),
+    "emblema": ("Emblema do Andarilho", 1, {"minecraft:cooldown": {"category": "fendas_emblema", "duration": 0.3}}),
     "diario": ("Diário do Andarilho", 1, {}),
     "grimorio": ("Grimório", 1, {}),  # ícones: gen_grimorio.py
     "pagina_perdida": ("Página Perdida", 1, {}),

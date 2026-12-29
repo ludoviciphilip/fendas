@@ -1,0 +1,79 @@
+{
+ "format_version": "1.10.0",
+ "minecraft:attachable": {
+  "description": {
+   "identifier": "fendas:emblema",
+   "materials": {
+    "default": "entity_alphatest",
+    "glow": "entity_emissive_alpha"
+   },
+   "textures": {
+    "default": "textures/entity/andarilho/emblema",
+    "glow": "textures/entity/andarilho/emblema_glow"
+   },
+   "geometry": {
+    "default": "geometry.fendas_andarilho_emblema"
+   },
+   "animations": {
+    "lado": "animation.fendas_andarilho.emblema_lado",
+    "primeira": "animation.fendas_andarilho.emblema_primeira",
+    "terceira": "animation.fendas_andarilho.emblema_terceira",
+    "vivo": "animation.fendas_andarilho.emblema_vivo"
+   },
+   "scripts": {
+    "initialize": [
+     "v.fendas_em_dt = 0.0;",
+     "v.fendas_em_an = 0.0;",
+     "v.fendas_em_novo = 0.0;",
+     "v.fendas_em_puxa = 0.0;",
+     "v.fendas_em_luz = 0.0;",
+     "v.fendas_em_mv = 0.0;",
+     "v.fendas_em_yaw = 0.0;",
+     "v.fendas_em_yaw0 = 0.0;",
+     "v.fendas_em_dy = 0.0;",
+     "v.fendas_em_vel = 0.0;",
+     "v.fendas_em_a = 0.0;",
+     "v.fendas_em_velx = 0.0;",
+     "v.fendas_em_b = 0.0;",
+     "v.fendas_em_passo = 0.0;",
+     "v.fendas_em_agacha = 0.0;",
+     "v.fendas_em_an_ant = -1.0;",
+     "v.fendas_em_t = 9.0;"
+    ],
+    "pre_animation": [
+     "v.fendas_em_dt = math.min(query.delta_time, 0.05);",
+     "v.fendas_em_an = c.owning_entity -> q.property('fendas:act_n');",
+     "v.fendas_em_novo = (c.item_slot == 'main_hand' && v.fendas_em_an_ant >= 0.0 && v.fendas_em_an != v.fendas_em_an_ant && (c.owning_entity -> q.property('fendas:act')) == 239) ? 1.0 : 0.0;",
+     "v.fendas_em_an_ant = v.fendas_em_an;",
+     "v.fendas_em_t = v.fendas_em_novo > 0.5 ? 0.0 : v.fendas_em_t + query.delta_time;",
+     "v.fendas_em_puxa = math.clamp(v.fendas_em_t / 0.1, 0.0, 1.0) * math.clamp(1.0 - (v.fendas_em_t - 0.14) / 0.3, 0.0, 1.0);",
+     "v.fendas_em_luz = math.clamp(v.fendas_em_t / 0.06, 0.0, 1.0) * math.clamp(1.0 - (v.fendas_em_t - 0.3) / 0.25, 0.0, 1.0);",
+     "v.fendas_em_mv = math.clamp((c.owning_entity -> q.modified_move_speed) * 4.0, 0.0, 1.0);",
+     "v.fendas_em_yaw = c.owning_entity -> q.body_y_rotation;",
+     "v.fendas_em_dy = math.clamp(math.mod(v.fendas_em_yaw - v.fendas_em_yaw0 + 540.0, 360.0) - 180.0, -15.0, 15.0);",
+     "v.fendas_em_yaw0 = v.fendas_em_yaw;",
+     "v.fendas_em_vel = math.clamp(v.fendas_em_vel + (-70.0 * v.fendas_em_a - 2.6 * v.fendas_em_vel + 520.0 * v.fendas_em_mv * math.sin(query.life_time * 430.0)) * v.fendas_em_dt - v.fendas_em_dy * 2.5, -220.0, 220.0);",
+     "v.fendas_em_a = math.clamp(v.fendas_em_a + v.fendas_em_vel * v.fendas_em_dt, -20.0, 20.0);",
+     "v.fendas_em_velx = math.clamp(v.fendas_em_velx + (-80.0 * v.fendas_em_b - 3.0 * v.fendas_em_velx) * v.fendas_em_dt + (v.fendas_em_novo > 0.5 ? 150.0 : 0.0), -220.0, 220.0);",
+     "v.fendas_em_b = math.clamp(v.fendas_em_b + v.fendas_em_velx * v.fendas_em_dt, -22.0, 22.0);",
+     "v.fendas_em_passo = math.cos((c.owning_entity -> q.modified_distance_moved) * 38.17) * (c.owning_entity -> q.modified_move_speed) * 57.3;",
+     "v.fendas_em_agacha = (c.owning_entity -> q.is_sneaking) ? 5.7 : 0.0;"
+    ],
+    "animate": [
+     "lado",
+     {
+      "primeira": "context.is_first_person == 1.0"
+     },
+     {
+      "terceira": "context.is_first_person != 1.0"
+     },
+     "vivo"
+    ]
+   },
+   "render_controllers": [
+    "controller.render.item_default",
+    "controller.render.fendas_andarilho_glow"
+   ]
+  }
+ }
+}

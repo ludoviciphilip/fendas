@@ -1,0 +1,60 @@
+{
+ "format_version": "1.10.0",
+ "minecraft:attachable": {
+  "description": {
+   "identifier": "fendas:diario",
+   "materials": {
+    "default": "entity_alphatest"
+   },
+   "textures": {
+    "default": "textures/entity/andarilho/diario"
+   },
+   "geometry": {
+    "default": "geometry.fendas_andarilho_diario"
+   },
+   "animations": {
+    "lado": "animation.fendas_andarilho.diario_lado",
+    "primeira": "animation.fendas_andarilho.diario_primeira",
+    "terceira": "animation.fendas_andarilho.diario_terceira",
+    "vivo": "animation.fendas_andarilho.diario_vivo"
+   },
+   "scripts": {
+    "initialize": [
+     "v.fendas_di_dt = 0.0;",
+     "v.fendas_di_alvo = 0.0;",
+     "v.fendas_di_k = 0.0;",
+     "v.fendas_di_h = 0.0;",
+     "v.fendas_di_cinta = 0.0;",
+     "v.fendas_di_capa = 0.0;",
+     "v.fendas_di_folha = 0.0;",
+     "v.fendas_di_mv = 0.0;"
+    ],
+    "pre_animation": [
+     "v.fendas_di_dt = math.min(query.delta_time, 0.05);",
+     "v.fendas_di_alvo = (c.item_slot == 'main_hand' && (c.owning_entity -> q.property('fendas:act')) == 237) ? 1.0 : 0.0;",
+     "v.fendas_di_k = math.clamp(v.fendas_di_k + (v.fendas_di_alvo > 0.5 ? 1.0 : -1.0) * v.fendas_di_dt / 0.32, 0.0, 1.0);",
+     "v.fendas_di_h = math.clamp(v.fendas_di_k / 0.45, 0.0, 1.0);",
+     "v.fendas_di_cinta = v.fendas_di_h * v.fendas_di_h * (3.0 - 2.0 * v.fendas_di_h);",
+     "v.fendas_di_h = math.clamp((v.fendas_di_k - 0.2) / 0.7, 0.0, 1.0);",
+     "v.fendas_di_capa = v.fendas_di_h * v.fendas_di_h * (3.0 - 2.0 * v.fendas_di_h);",
+     "v.fendas_di_h = math.clamp((v.fendas_di_k - 0.5) / 0.5, 0.0, 1.0);",
+     "v.fendas_di_folha = v.fendas_di_h * v.fendas_di_h * (3.0 - 2.0 * v.fendas_di_h);",
+     "v.fendas_di_mv = math.clamp((c.owning_entity -> q.modified_move_speed) * 4.0, 0.0, 1.0);"
+    ],
+    "animate": [
+     "lado",
+     {
+      "primeira": "context.is_first_person == 1.0"
+     },
+     {
+      "terceira": "context.is_first_person != 1.0"
+     },
+     "vivo"
+    ]
+   },
+   "render_controllers": [
+    "controller.render.item_default"
+   ]
+  }
+ }
+}

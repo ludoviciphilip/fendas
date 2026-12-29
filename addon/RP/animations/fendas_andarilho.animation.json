@@ -1,0 +1,373 @@
+{
+ "format_version": "1.8.0",
+ "animations": {
+  "animation.fendas_andarilho.diario_lado": {
+   "loop": true,
+   "bones": {
+    "di_mao": {
+     "scale": "context.item_slot == 'main_hand' ? 1.0 : 0.0"
+    },
+    "di_mao_l": {
+     "scale": "context.item_slot == 'off_hand' ? 1.0 : 0.0"
+    }
+   }
+  },
+  "animation.fendas_andarilho.diario_primeira": {
+   "loop": true,
+   "bones": {
+    "di_mao": {
+     "position": [
+      -3.75,
+      1.45,
+      -1.6
+     ],
+     "rotation": [
+      59.3,
+      -48.97,
+      164.55
+     ],
+     "scale": [
+      0.56,
+      0.56,
+      0.56
+     ]
+    },
+    "di_mao_l": {
+     "position": [
+      -18.21,
+      6.23,
+      13.42
+     ],
+     "rotation": [
+      -9.75,
+      -21.76,
+      9.35
+     ],
+     "scale": [
+      0.56,
+      0.56,
+      0.56
+     ]
+    }
+   }
+  },
+  "animation.fendas_andarilho.diario_terceira": {
+   "loop": true,
+   "bones": {
+    "di_pose": {
+     "position": [
+      -1.2,
+      0.3,
+      -2.4
+     ],
+     "rotation": [
+      18.0,
+      0.0,
+      0.0
+     ],
+     "scale": [
+      0.74,
+      0.74,
+      0.74
+     ]
+    },
+    "di_pose_l": {
+     "position": [
+      1.2,
+      0.3,
+      -2.4
+     ],
+     "rotation": [
+      18.0,
+      -0.0,
+      -0.0
+     ],
+     "scale": [
+      0.74,
+      0.74,
+      0.74
+     ]
+    }
+   }
+  },
+  "animation.fendas_andarilho.diario_vivo": {
+   "loop": true,
+   "bones": {
+    "di_ges": {
+     "position": [
+      "context.is_first_person == 1.0 ? (-v.fendas_di_capa * 0.4) : (-v.fendas_di_capa * 2.6)",
+      "context.is_first_person == 1.0 ? (v.fendas_di_capa * 1.2) : (v.fendas_di_capa * 1.6)",
+      "context.is_first_person == 1.0 ? (0.0) : (-v.fendas_di_capa * 3.4)"
+     ],
+     "rotation": [
+      "context.is_first_person == 1.0 ? (v.fendas_di_capa * 9.0) : (v.fendas_di_capa * 24.0)",
+      "context.is_first_person == 1.0 ? (-v.fendas_di_capa * 8.0) : (35.0 + v.fendas_di_capa * 105.0)",
+      "context.is_first_person == 1.0 ? (v.fendas_di_capa * 3.0) : (0.0)"
+     ]
+    },
+    "di_corpo": {
+     "position": [
+      0.0,
+      "math.sin(query.life_time * 95.0) * 0.14",
+      0.0
+     ],
+     "rotation": [
+      0.0,
+      0.0,
+      "math.sin(query.life_time * 70.0) * 0.8"
+     ]
+    },
+    "di_capa": {
+     "rotation": [
+      0.0,
+      "v.fendas_di_capa * 156.0",
+      0.0
+     ]
+    },
+    "di_cinta": {
+     "rotation": [
+      0.0,
+      "-v.fendas_di_cinta * 55.0",
+      "v.fendas_di_cinta * 68.0"
+     ],
+     "position": [
+      "v.fendas_di_cinta * 0.5",
+      "-v.fendas_di_cinta * 0.6",
+      0.0
+     ]
+    },
+    "di_folha": {
+     "rotation": [
+      0.0,
+      "v.fendas_di_folha * 138.0 + v.fendas_di_folha * math.sin(query.life_time * 260.0) * 4.0",
+      0.0
+     ],
+     "position": [
+      0.0,
+      0.0,
+      "-v.fendas_di_folha * 0.1"
+     ]
+    },
+    "di_fita": {
+     "rotation": [
+      "math.sin(query.life_time * 120.0) * (2.0 + v.fendas_di_mv * 6.0)",
+      0.0,
+      "math.sin(query.life_time * 83.0 + 40.0) * (4.0 + v.fendas_di_mv * 12.0)"
+     ]
+    },
+    "di_ges_l": {
+     "position": [
+      "-(context.is_first_person == 1.0 ? (-v.fendas_di_capa * 0.4) : (-v.fendas_di_capa * 2.6))",
+      "context.is_first_person == 1.0 ? (v.fendas_di_capa * 1.2) : (v.fendas_di_capa * 1.6)",
+      "context.is_first_person == 1.0 ? (0.0) : (-v.fendas_di_capa * 3.4)"
+     ],
+     "rotation": [
+      "context.is_first_person == 1.0 ? (v.fendas_di_capa * 9.0) : (v.fendas_di_capa * 24.0)",
+      "-(context.is_first_person == 1.0 ? (-v.fendas_di_capa * 8.0) : (35.0 + v.fendas_di_capa * 105.0))",
+      "-(context.is_first_person == 1.0 ? (v.fendas_di_capa * 3.0) : (0.0))"
+     ]
+    },
+    "di_corpo_l": {
+     "position": [
+      -0.0,
+      "math.sin(query.life_time * 95.0) * 0.14",
+      0.0
+     ],
+     "rotation": [
+      0.0,
+      -0.0,
+      "-(math.sin(query.life_time * 70.0) * 0.8)"
+     ]
+    },
+    "di_capa_l": {
+     "rotation": [
+      0.0,
+      "-(v.fendas_di_capa * 156.0)",
+      -0.0
+     ]
+    },
+    "di_cinta_l": {
+     "rotation": [
+      0.0,
+      "-(-v.fendas_di_cinta * 55.0)",
+      "-(v.fendas_di_cinta * 68.0)"
+     ],
+     "position": [
+      "-(v.fendas_di_cinta * 0.5)",
+      "-v.fendas_di_cinta * 0.6",
+      0.0
+     ]
+    },
+    "di_folha_l": {
+     "rotation": [
+      0.0,
+      "-(v.fendas_di_folha * 138.0 + v.fendas_di_folha * math.sin(query.life_time * 260.0) * 4.0)",
+      -0.0
+     ],
+     "position": [
+      -0.0,
+      0.0,
+      "-v.fendas_di_folha * 0.1"
+     ]
+    },
+    "di_fita_l": {
+     "rotation": [
+      "math.sin(query.life_time * 120.0) * (2.0 + v.fendas_di_mv * 6.0)",
+      -0.0,
+      "-(math.sin(query.life_time * 83.0 + 40.0) * (4.0 + v.fendas_di_mv * 12.0))"
+     ]
+    }
+   }
+  },
+  "animation.fendas_andarilho.emblema_lado": {
+   "loop": true,
+   "bones": {
+    "em_mao": {
+     "scale": "context.item_slot == 'main_hand' ? 1.0 : 0.0"
+    },
+    "em_mao_l": {
+     "scale": "context.item_slot == 'off_hand' ? 1.0 : 0.0"
+    }
+   }
+  },
+  "animation.fendas_andarilho.emblema_primeira": {
+   "loop": true,
+   "bones": {
+    "em_mao": {
+     "position": [
+      -7.71,
+      -2.25,
+      -4.77
+     ],
+     "rotation": [
+      62.1,
+      -55.18,
+      167.79
+     ],
+     "scale": [
+      0.54,
+      0.54,
+      0.54
+     ]
+    },
+    "em_mao_l": {
+     "position": [
+      -18.01,
+      12.5,
+      13.42
+     ],
+     "rotation": [
+      -1.84,
+      -21.11,
+      2.38
+     ],
+     "scale": [
+      0.54,
+      0.54,
+      0.54
+     ]
+    }
+   }
+  },
+  "animation.fendas_andarilho.emblema_terceira": {
+   "loop": true,
+   "bones": {
+    "em_pose": {
+     "position": [
+      -2.2,
+      -0.2,
+      -2.9
+     ],
+     "scale": [
+      0.68,
+      0.68,
+      0.68
+     ],
+     "rotation": [
+      "18.0 + v.fendas_em_passo * 0.5 + v.fendas_em_agacha",
+      0.0,
+      0.0
+     ]
+    },
+    "em_pose_l": {
+     "position": [
+      2.2,
+      -0.2,
+      -2.9
+     ],
+     "scale": [
+      0.68,
+      0.68,
+      0.68
+     ],
+     "rotation": [
+      "18.0 - v.fendas_em_passo * 0.5 + v.fendas_em_agacha",
+      0.0,
+      0.0
+     ]
+    }
+   }
+  },
+  "animation.fendas_andarilho.emblema_vivo": {
+   "loop": true,
+   "bones": {
+    "em_ges": {
+     "position": [
+      "context.is_first_person == 1.0 ? (-v.fendas_em_puxa * 2.4) : (v.fendas_em_puxa * 0.3)",
+      "context.is_first_person == 1.0 ? (v.fendas_em_puxa * 2.0) : (v.fendas_em_puxa * 1.6)",
+      "context.is_first_person == 1.0 ? (v.fendas_em_puxa * 3.0) : (-v.fendas_em_puxa * 2.6)"
+     ]
+    },
+    "em_corr": {
+     "rotation": [
+      "context.is_first_person == 1.0 ? (v.fendas_em_b * 0.7 + v.fendas_em_puxa * 14.0) : (-v.fendas_em_b * 0.9 - v.fendas_em_puxa * 16.0)",
+      0.0,
+      "math.sin(query.life_time * 105.0) * 3.2 + v.fendas_em_a * 0.65"
+     ]
+    },
+    "em_med": {
+     "rotation": [
+      "context.is_first_person == 1.0 ? (v.fendas_em_b * 0.35) : (-v.fendas_em_b * 0.35)",
+      "math.sin(query.life_time * 57.0) * 11.0 * (1.0 - v.fendas_em_puxa)",
+      "math.sin(query.life_time * 105.0 - 55.0) * 2.2 + v.fendas_em_a * 0.45"
+     ]
+    },
+    "em_clarao": {
+     "scale": [
+      "v.fendas_em_luz * (1.0 + v.fendas_em_puxa * 0.1)",
+      "v.fendas_em_luz * (1.0 + v.fendas_em_puxa * 0.1)",
+      "math.min(1.0, v.fendas_em_luz * 8.0)"
+     ]
+    },
+    "em_ges_l": {
+     "position": [
+      "-(context.is_first_person == 1.0 ? (-v.fendas_em_puxa * 2.4) : (v.fendas_em_puxa * 0.3))",
+      "context.is_first_person == 1.0 ? (v.fendas_em_puxa * 2.0) : (v.fendas_em_puxa * 1.6)",
+      "context.is_first_person == 1.0 ? (v.fendas_em_puxa * 3.0) : (-v.fendas_em_puxa * 2.6)"
+     ]
+    },
+    "em_corr_l": {
+     "rotation": [
+      "context.is_first_person == 1.0 ? (v.fendas_em_b * 0.7 + v.fendas_em_puxa * 14.0) : (-v.fendas_em_b * 0.9 - v.fendas_em_puxa * 16.0)",
+      -0.0,
+      "-(math.sin(query.life_time * 105.0) * 3.2 + v.fendas_em_a * 0.65)"
+     ]
+    },
+    "em_med_l": {
+     "rotation": [
+      "context.is_first_person == 1.0 ? (v.fendas_em_b * 0.35) : (-v.fendas_em_b * 0.35)",
+      "-(math.sin(query.life_time * 57.0) * 11.0 * (1.0 - v.fendas_em_puxa))",
+      "-(math.sin(query.life_time * 105.0 - 55.0) * 2.2 + v.fendas_em_a * 0.45)"
+     ]
+    },
+    "em_clarao_l": {
+     "scale": [
+      "v.fendas_em_luz * (1.0 + v.fendas_em_puxa * 0.1)",
+      "v.fendas_em_luz * (1.0 + v.fendas_em_puxa * 0.1)",
+      "math.min(1.0, v.fendas_em_luz * 8.0)"
+     ]
+    }
+   }
+  }
+ }
+}
