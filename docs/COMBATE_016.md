@@ -7,10 +7,10 @@ A ordem é proposta; o Luis pode trocar.
 |---|---|---|
 | 0.16.0 | Impacto, parte 1: clarão branco no alvo, corte no cenário, vulto na esquiva | no servidor de teste desde 29/12, 10:56 |
 | 0.16.1 | Impacto, parte 2: rastro largo no golpe final e nas técnicas, alvo que cede, número de dano (desligado por padrão) | aprovada pelo Luis em 29/12 ("o knockback ficou ótimo!") |
-| 0.16.2 | Foice como tipo próprio; arma lançada que gira no alvo e volta | testes finais, publicação autorizada |
-| 0.16.3 | Chuva de Flechas: duas flechas sempre no inimigo mirado, mesmo dano médio (pedido do Luis) | pronta para testar |
-| 0.16.4 | Técnicas das foices lendárias: Última Colheita e Três Badaladas | em andamento |
-| 0.16.5 | Cinco Cinzas próprias da foice | em andamento |
+| 0.16.2 | Foice como tipo próprio; arma lançada que gira no alvo e volta | no servidor de teste desde 29/12, 14:38 |
+| 0.16.3 | Chuva de Flechas: duas flechas sempre no inimigo mirado, mesmo dano médio (pedido do Luis); conserto da foice piscando; foice mais lenta, com puxão maior | no servidor de teste desde 29/12, 17:27 |
+| 0.16.4 | Técnicas das foices lendárias: Última Colheita e Três Badaladas | subiu junto com a 0.16.5 |
+| 0.16.5 | Cinco Cinzas próprias da foice | no servidor de teste desde 29/12, 18:25 |
 | 0.16.6 | Escudos, parry e armas que ocupam as duas mãos | desenho para aprovar |
 | 0.16.7 | Armas à distância e gancho de escalada | desenho para aprovar |
 | 0.16.8 | Famílias de inimigos | desenho para aprovar |

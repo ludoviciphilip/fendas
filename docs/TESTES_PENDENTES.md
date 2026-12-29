@@ -1,7 +1,18 @@
 # Testes em jogo pendentes
 
 Lista única do que só o Luis consegue confirmar jogando (visual, controle, som, ritmo). Sem spoilers.
-Servidor de teste: `192.168.100.100`, porta `19142` (o IP pode mudar; conferir antes). Marcar com [x] e anotar o que ele disse.
+Servidor de teste: `192.168.100.197`, porta `19142` (o IP pode mudar; conferir antes). Marcar com [x] e anotar o que ele disse.
+
+## 0.16.5: técnicas da foice (lendárias e Cinzas)
+`/fendas:cinzas foice` dá as seis Cinzas; `/fendas:arsenal` dá as duas lendárias.
+- [ ] Hora Marcada, de preferência em dupla: o mostrador se lê, não esconde o aviso do chefe, e a foice de sombra impressiona?
+- [ ] Última Colheita, à noite e contra três ou mais: as estrelas se veem e a volta ao aro é o ponto alto? O aro acende?
+- [ ] Três Badaladas: ondas crescentes, som do sino, sininho balançando; levar um golpe no meio racha o sino.
+- [ ] Espantalho: os inimigos largam você e vão nele? Junto com a varredura da foice, fica forte demais?
+- [ ] Lua Minguante contra inimigo forte: cada corte parece mais pesado que o anterior?
+- [ ] Sulco em degrau e beirada; vale a pena usar?
+- [ ] Última Safra: dá para entender que a morte cura o grupo? O clarão ao ativar ficou de bom tamanho?
+- [ ] As sete em 1ª pessoa, com a mira livre, e com vestido longo.
 
 ## 0.16.3: Chuva de Flechas e conserto da foice
 - [ ] A foice não pisca mais: combo, pesado, carregado, corrida, esquiva e arremesso, em 3ª e em 1ª pessoa.
