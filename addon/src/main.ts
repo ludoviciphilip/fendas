@@ -30,7 +30,7 @@ import { alternaCamera, startCameraSystem } from "./core/camera";
 import { startCameraArma } from "./combat/camera_arma";
 import { alternaCameraTrava, medeMouse, startCameraAcao } from "./combat/camera_acao";
 import { startLockOn } from "./combat/lockon";
-import { playAct } from "./combat/anim";
+import { playAct, sinalDoGesto } from "./combat/anim";
 import { applyVigor, dropRT, getRT, maxMp, maxSt, addXp, xpToNext } from "./combat/state";
 import { startXp } from "./combat/xp";
 import { startWeaponFx } from "./combat/weaponfx";
@@ -125,6 +125,7 @@ import { startAlquimia } from "./quests/alquimia";
 import { startBruxas } from "./quests/bruxas";
 import { chegadaDe, structureSites, procuraSitio, constroiParaTeste, podeForcar, prazoDe, LIMITE_BUSCA, Busca, Prazo, structureGroup, registeredTypeIds, findSafeStandY, SiteRecord } from "./world/placement";
 import { ashMenu, adminRaceMenu, altarMenu, classMenu, firstRaceMenu, aposPovo, openDiario, questList, shopMenu, starterKit } from "./ui/menu";
+import { usaDiario } from "./ui/diario3d";
 import { runSelfTest } from "./test/selftest";
 import "./races/poderes_mudapele"; // um arquivo por povo (races/poderes.ts)
 import "./races/poderes_shadar";
@@ -760,12 +761,15 @@ export function onItemUse(p: Player, typeId: string) {
     case "fendas:emblema":
       if (!d.race) void firstRaceMenu(p);
       else if (!d.cls) void aposPovo(p);
-      else if (p.isSneaking) cycleAbility(p); // só troca se tiver técnica de punho além da racial
-      else castSelected(p);
+      else {
+        sinalDoGesto(p, "em_usa"); // só o modelo na mão; a técnica sai no mesmo tick
+        if (p.isSneaking) cycleAbility(p); // só troca se tiver técnica de punho além da racial
+        else castSelected(p);
+      }
       break;
     case "fendas:diario":
       if (p.isSneaking) alternaCamera(p);
-      else void openDiario(p);
+      else void usaDiario(p);
       break;
     case "fendas:grimorio":
       void abreGrimorio(p);

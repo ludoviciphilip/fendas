@@ -3,6 +3,15 @@
 Lista única do que só o Luis consegue confirmar jogando (visual, controle, som, ritmo). Sem spoilers.
 Servidor de teste: `192.168.100.100`, porta `19142` (o IP pode mudar; conferir antes). Marcar com [x] e anotar o que ele disse.
 
+## 0.15.60: Diário e Emblema em 3D
+- [ ] Diário na mão em 1ª pessoa: tamanho e posição bons, mira livre? Ao usar, a cinta solta, a capa abre, a janela chega e o livro fecha quando ela termina (atraso de 0,3 s incomoda?)
+- [ ] Agachado + usar: só troca a câmera, o livro não abre
+- [ ] Emblema em 1ª pessoa: balanço parado e andando; no uso, puxão e estrela acendendo (a estrela brilha no Vibrant Visuals, fraca em repouso)
+- [ ] 3ª pessoa: a corrente fica a prumo parado, andando e agachado? Alguma parte atravessa mão, corpo ou saia longa? E na mão esquerda?
+- [ ] 3ª pessoa durante técnicas que erguem o braço: a corrente acompanha o braço; incomoda?
+- [ ] Ícones novos na barra e na mochila, ao lado do Grimório; o Emblema sem o brilho de encantamento
+- [ ] No Switch 2: os dois aparecem e se movem
+
 ## 0.15.58: dano contínuo não empurra
 - [ ] Maldição num inimigo: ele perde vida e fica lento, mas não é jogado para trás. O Bruxo ainda se defende bem?
 - [ ] Alfinetes do Boneco das Mágoas, lodo do sapo, Frasco de Ácido, elo do Bardo e brasas do Meteoro: também sem empurrão

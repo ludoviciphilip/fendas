@@ -22,6 +22,7 @@ import "./test/sim_pergaminho";
 import "./test/sim_folhas";
 import "./test/sim_conversas";
 import "./test/sim_diario";
+import "./test/sim_diario3d";
 import "./test/sim_pistas";
 import "./test/sim_feixes";
 import "./test/sim_sonhos";
