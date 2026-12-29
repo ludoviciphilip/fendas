@@ -94,4 +94,12 @@ Opções contadas da esquerda para a direita em `docs/concept/foices/`.
   jogador estiver. Enquanto isso ele está desarmado: não ataca nem usa técnica, mas anda e esquiva. Trocar de item, morrer, sair ou mudar
   de dimensão nunca perde nem duplica a arma. O item não sai do inventário: só some da mão, no visual.
 - Ceifadora do Inverno (`fendas:ceifa_inverno`) passa de alabarda a foice, com a Última Nevasca igual e o mesmo escalonamento.
-- Técnicas próprias das duas lendárias: ainda não. Primeiro o Luis aprova as ideias. Onde achar as foices no mundo: idem.
+
+### Lendárias: aprovado pelo Luis (29/12), "Gostei das duas!"
+Fazer depois que a família da foice estiver junta e testada.
+- **Colheita de Estrelas, "Última Colheita":** cada inimigo atingido fica com uma estrela presa nele; no fim o jogador puxa a foice e
+  todas voltam de uma vez para o aro, ferindo quem estiver no caminho.
+- **Foice do Sineiro, "Três Badaladas":** bate a foice no chão três vezes, cada badalada abre uma onda maior; a terceira desequilibra.
+  Quem levar um golpe no meio perde o resto.
+- **Onde achar:** a do Sineiro numa missão, a das Estrelas como prêmio de masmorra. Nenhuma à venda. Detalhes da missão não vão para
+  mensagens, commits nem wiki: ele prefere descobrir jogando.
