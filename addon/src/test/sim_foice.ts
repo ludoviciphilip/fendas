@@ -134,6 +134,7 @@ async function run() {
       // ---- combo inteiro ----
       {
         const [e] = await monta([[0, 2.8]]);
+        let longe = 0; // puxado, o alvo não pode ganhar um soco de graça que jogue o jogador para trás
         const atos: string[] = [], danos: number[] = [], vezes: number[] = [];
         for (let i = 0; i < 3; i++) {
           health(e)!.resetToMaxValue();
@@ -145,7 +146,9 @@ async function run() {
           atos.push((lastAct.get(p.id) ?? "").replace("_hit", ""));
           danos.push(v);
           vezes.push(levou.get(e.id) ?? 0);
+          longe = Math.max(longe, distXZ(p.location, casa));
         }
+        check("puxão: não entrega o jogador ao soco do inimigo", longe < 0.6, `jogador saiu ${longe.toFixed(2)} do lugar`);
         check("combo: três golpes próprios, o último é o giro", atos.join() === "fc_c1,fc_c2,fc_fin", atos.join(" > "));
         check("combo: cada golpe acerta uma vez", vezes.every((n) => n === 1) && danos.every((v) => v > 1), `${vezes.join()}; dano ${fmt(danos)}`);
         check("combo: o final bate mais", danos[2] > danos[0] * 1.3, fmt(danos));
@@ -202,7 +205,7 @@ async function run() {
         const t = system.runInterval(() => e.isValid && (perto = Math.min(perto, distXZ(e.location, p.location))), 1);
         await golpe([e], 26);
         system.clearRun(t);
-        check("puxão: quem já está perto não entra no jogador", perto >= PARA_A - 0.15 && e.location.z > p.location.z, `mais perto ${perto.toFixed(2)}`);
+        check("puxão: quem já está perto não entra no jogador", perto >= 1.1 && e.location.z > p.location.z, `mais perto ${perto.toFixed(2)}`);
       }
       {
         // o puxão sozinho, para medir o limite sem o resto do golpe
@@ -220,7 +223,7 @@ async function run() {
         }
         log("[simfoice] trilha do puxão", trilha.join(" "));
         // o menor valor, não o último: entre um puxão e outro o inimigo anda por conta própria
-        check("puxão: repetido, para perto de 1 bloco e nunca passa", menor >= PARA_A - 0.15 && menor < PARA_A + 0.2 && e.location.z > p.location.z, menor.toFixed(2));
+        check("puxão: repetido, para na ponta da lâmina e nunca passa", menor >= PARA_A - 0.15 && menor < PARA_A + 0.2 && e.location.z > p.location.z, menor.toFixed(2));
       }
       const fileira = (dz: number, y: number, tipo: string) => {
         for (let x = -3; x <= 3; x++) dim.getBlock({ x: X + x, y, z: Math.floor(casa.z) + dz })?.setType(tipo);
