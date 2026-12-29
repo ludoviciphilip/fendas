@@ -11,6 +11,7 @@ import { PROPRIAS, SKILLS } from "../build/memory";
 import { weaponKind } from "../build/scaling";
 import { hurtHooks } from "../combat/combat";
 import { actNow, playAct } from "../combat/anim";
+import { faixaDaTecnica } from "../combat/rastro_largo";
 import { mao } from "../combat/golpes";
 import { speedTrail } from "../combat/trails";
 import { flash } from "../core/light";
@@ -151,7 +152,7 @@ def({
     });
     depois(p, 50, () => {
       muros.delete(p.id);
-      vfx(dim, "corte_aco", em(p.location, dir.x, 1, dir.z), dir, { rola: 90, tam: 1.3 });
+      faixaDaTecnica(p, "arte_muralha") || vfx(dim, "corte_aco", em(p.location, dir.x, 1, dir.z), dir, { rola: 90, tam: 1.3 });
       vfx(dim, "onda_terra", up(chao(dim, em(p.location, dir.x * 2.4, 0, dir.z * 2.4)), 0.06), dir, { tam: 1.3 });
       fx(dim, "fendas:shards", em(p.location, dir.x * 2, 0.4, dir.z * 2), { color: PEDRA, count: 26, speed: 8, size: 0.17 });
       sound(dim, "mace.heavy_smash_ground", p.location, 0.9, 0.9);
@@ -219,7 +220,7 @@ def({
     sound(dim, "item.trident.throw", p.location, 0.8, 0.6);
     depois(p, 11, () => {
       const { dir, alvo } = rumo(p);
-      vfx(dim, "corte_aco", em(p.location, dir.x * 0.5, 1.1, dir.z * 0.5), dir, { rola: -8, tam: 1.45 });
+      faixaDaTecnica(p, "arte_rebatida") || vfx(dim, "corte_aco", em(p.location, dir.x * 0.5, 1.1, dir.z * 0.5), dir, { rola: -8, tam: 1.45 });
       const L = leque(p, dir, 4.6, 0.5).sort((a, b) => (a.id === alvo?.id ? -9 : distXZ(a.location, p.location)) - (b.id === alvo?.id ? -9 : distXZ(b.location, p.location))).slice(0, 3);
       if (!L.length) return;
       flash(dim, em(p.location, dir.x * 2, 1.2, dir.z * 2), 12, 3);
@@ -255,7 +256,7 @@ def({
       const { dir, alvo } = rumo(p);
       const perto = alvo && living(alvo) && distXZ(alvo.location, p.location) < 4.6;
       const c = chao(dim, perto ? { ...alvo.location } : em(p.location, dir.x * 2.6, 0, dir.z * 2.6));
-      vfx(dim, "corte_aco", em(p.location, dir.x * 0.6, 1.3, dir.z * 0.6), dir, { rola: 90, tam: 1.3 });
+      faixaDaTecnica(p, "arte_enterro") || vfx(dim, "corte_aco", em(p.location, dir.x * 0.6, 1.3, dir.z * 0.6), dir, { rola: 90, tam: 1.3 });
       vfx(dim, "onda_terra", up(c, 0.06), dir, { tam: 1.2 });
       for (let i = 0; i < 4; i++) vfx(dim, "fenda_terra", up(chao(dim, roda(c, i * 1.57 + 0.4, 1.5)), 0.03), roda({ x: 0, y: 0, z: 0 }, i * 1.57 + 0.4, 1), { tam: 0.9 });
       fx(dim, "fendas:shards", up(c, 0.4), { color: TERRA, count: 36, speed: 8, size: 0.2 });
