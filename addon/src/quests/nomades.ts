@@ -4,7 +4,7 @@
 // O registro é do MUNDO (worldSet), não do jogador: quem estava junto participa da mesma história.
 import { BlockPermutation, Dimension, Entity, ItemStack, Player, Vector3, system, world } from "@minecraft/server";
 import { getData, markDirty, worldGet, worldSet } from "../core/data";
-import { distXZ, fx, isOverworld, log, msg, rand, sound } from "../core/util";
+import { distXZ, foraDeCena, fx, isOverworld, log, msg, rand, sound } from "../core/util";
 import { addXp } from "../combat/state";
 import { killHooks, spawnMob } from "../realm/mobs";
 import { RACES, RACE_BY_ID } from "../races/defs";
@@ -364,6 +364,7 @@ function repoe(n: Nomade, at: Vector3) {
 }
 /** guia discreto: só o assunto, a distância e o rumo */
 function guia(p: Player) {
+  if (foraDeCena.has(p.id)) return;
   let melhor: { d: number; t: string } | undefined;
   for (const n of nomades()) {
     if (!n.donos.includes(p.id) || (n.estado !== "busca" && n.estado !== "volta")) continue;

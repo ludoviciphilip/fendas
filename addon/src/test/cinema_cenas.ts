@@ -255,6 +255,9 @@ async function conjura(c: Ctx, cada = 50) {
 }
 const cameraMago = (c: Ctx) => fixa([[-4.5, 2.2, -8, 0, 1.4, 2], [-3.2, 1.8, -6.8, 0, 1.3, 4], [-2.2, 2.6, -6, 0, 1.2, 6]], c);
 
+/** pelo lado: por trás, o corpo de quem conjura tapava o gelo e a água */
+const cameraMagoLado = (c: Ctx) => fixa([[-5.5, 2.2, -7.5, 0, 1.4, 2], [-5.2, 2, -6.8, 0.2, 1.3, 3], [-5, 2.1, -6, 0.5, 1.2, 4]], c);
+
 // ---------------- chefes ----------------
 /** dois guerreiros de frente para o chefe, que luta com as funções dele */
 async function guerreiros(c: Ctx, z = -3) {
@@ -327,7 +330,7 @@ export const CENAS = (): Cena[] => [
     prazo: 2600,
     atores: 1,
     async monta(c) {
-      hora(ENTARDECER - 600);
+      hora(DIA + 3000);
       await vista(c, ["castelo_ruinas"]);
     },
     // começa rente ao chão, atrás da muralha (−z), e sobe até aparecerem pátio e torres
@@ -488,6 +491,7 @@ export const CENAS = (): Cena[] => [
   },
   {
     id: "tecnica_katana",
+    fov: 50,
     seg: 6,
     atores: 4,
     async monta(c) {
@@ -501,7 +505,7 @@ export const CENAS = (): Cena[] => [
       c.v.heroi = s;
       c.v.alvos = [[-0.8, 1], [0.8, 2.5], [0, 4]].map(([x, z]) => c.mob("bandido_raso", c.em(x, 0, z), { lento: true, hpmul: 2 }));
     },
-    camera: (c) => fixa([[-6, 1.4, -2, 0, 1.1, 0], [-5, 1.1, 0, 0, 1.1, 0.8], [-4.2, 1, 2, 0, 1.1, 1.2]], c),
+    camera: (c) => fixa([[-8, 1.7, 0.5, 0, 1.1, 0.5], [-8, 1.5, 1.8, 0, 1.1, 1.8], [-7.6, 1.4, 3, 0, 1.1, 3]], c),
     async acao(c) {
       const s = c.v.heroi as SimulatedPlayer;
       const p = jogador(s);
@@ -560,7 +564,7 @@ export const CENAS = (): Cena[] => [
     seg: 6,
     atores: 6,
     monta: (c) => magia(c, "neve", { id: "lanca_gelo" }),
-    camera: cameraMago,
+    camera: cameraMagoLado,
     fov: 52,
     acao: (c) => conjura(c, 32),
   },
@@ -569,17 +573,17 @@ export const CENAS = (): Cena[] => [
     seg: 6,
     atores: 6,
     monta: (c) => magia(c, "selva", { id: "mare" }),
-    camera: cameraMago,
+    camera: cameraMagoLado,
     fov: 52,
     acao: (c) => conjura(c, 60),
   },
   {
     id: "magia_lua",
-    fov: 65,
+    fov: 52,
     seg: 7,
     atores: 6,
-    monta: (c) => magia(c, "coven", { id: "lua_viuva", conjunto: "viuva_lua", t: NOITE, lua: true }),
-    camera: (c) => fixa([[-3, 0.8, -8, -0.5, 1.8, -2], [-2, 0.7, -9, 0, 4, 1], [0.5, 0.6, -10, 0, 6, 3]], c),
+    monta: (c) => magia(c, "coven", { id: "lua_viuva", conjunto: "viuva_lua", t: CREPUSCULO, lua: true }),
+    camera: (c) => fixa([[-4.5, 1, -8.5, -0.8, 1.8, -3], [-3, 0.9, -9, -0.6, 2.4, -2], [-0.5, 0.8, -9.5, -0.4, 3, -1]], c),
     acao: (c) => conjura(c, 200),
   },
   {
@@ -611,6 +615,7 @@ export const CENAS = (): Cena[] => [
   },
   {
     id: "vassouras",
+    fov: 50,
     seg: 8,
     atores: 3,
     async monta(c) {
@@ -631,7 +636,7 @@ export const CENAS = (): Cena[] => [
         c.v.bruxas.push({ p, e, x, z, y: [1.5, 0.6, 0.9][i] });
       }
     },
-    camera: (c) => fixa([[-17, 1, -11, -12, 2, 0], [-4, 2.2, -10, -1, 2, 0], [8, 3.2, -9, 12, 2.4, 0]], c),
+    camera: (c) => fixa([[-19, 1, -11, -15.5, 1.8, 0], [-5, 2, -10.5, -2.5, 1.8, 0], [8, 2.8, -10, 10.5, 1.9, 0]], c),
     async acao(c) {
       const t0 = system.currentTick,
         total = c.rapido ? 40 : 160;
@@ -655,6 +660,8 @@ export const CENAS = (): Cena[] => [
       await palco(c, "campo");
       const s = await heroi(c, 0, 0, { sexo: "f", cabelo: "chanel", cor: "vinho", conjunto: "mago_viajante" });
       const p = jogador(s);
+      // sem chapéu: a aba atravessava o Trinco
+      p.getComponent("minecraft:equippable")!.setEquipment(EquipmentSlot.Head, undefined);
       conquista(p, "passaro");
       if (!chamar(p, "passaro")) throw new Error("o Trinco não veio");
       c.atores++;
@@ -662,7 +669,7 @@ export const CENAS = (): Cena[] => [
       c.v.alvo = c.mob("bandido_raso", c.em(5, 0, -1), { lento: true, hpmul: 8 });
     },
     // close no ombro, abrindo quando ele sai
-    camera: (c) => fixa([[0.9, 1.75, -1.5, 0.15, 1.55, 0], [0.5, 1.7, -1.7, 0.2, 1.55, 0], [-0.8, 2.2, -4, 1.6, 1.9, -0.4]], c),
+    camera: (c) => fixa([[-1.5, 1.8, -2, -0.3, 1.65, 0], [-1.2, 1.75, -2.2, -0.25, 1.65, 0], [-1.6, 2.2, -4.5, 1.2, 1.8, -0.4]], c),
     async acao(c) {
       await c.espera(c.rapido ? 10 : 60);
       // ferir alguém é o que o faz levantar voo
@@ -792,7 +799,7 @@ export const CENAS = (): Cena[] => [
     seg: 9,
     atores: 3,
     async monta(c) {
-      hora(CREPUSCULO);
+      hora(12300);
       await palco(c, "biblioteca", 22);
       await guerreiros(c);
       const s = { key: "cine_reitor", center: { ...c.O } };

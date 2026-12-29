@@ -7,7 +7,7 @@
 import { entregaDoLugar } from "../magia/artefatos_dados";
 import { Dimension, Entity, ItemStack, Player, Vector3, system, world } from "@minecraft/server";
 import { getData, markDirty } from "../core/data";
-import { distXZ, isOverworld, log, msg, rand } from "../core/util";
+import { distXZ, foraDeCena, isOverworld, log, msg, rand } from "../core/util";
 import { addXp } from "../combat/state";
 import { MOBS, killHooks, spawnMob } from "../realm/mobs";
 import { nearbySites } from "../world/placement";
@@ -320,6 +320,7 @@ export function startChains() {
 }
 
 function bar(p: Player, t: string) {
+  if (foraDeCena.has(p.id)) return;
   try {
     p.onScreenDisplay.setActionBar(t);
   } catch {}
