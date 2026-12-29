@@ -490,6 +490,33 @@
   },
   "fendas_borra": {
    "textures": "textures/items/borra"
+  },
+  "fendas_foice_madeira": {
+   "textures": "textures/items/foice_madeira"
+  },
+  "fendas_foice_pedra": {
+   "textures": "textures/items/foice_pedra"
+  },
+  "fendas_foice_cobre": {
+   "textures": "textures/items/foice_cobre"
+  },
+  "fendas_foice_ferro": {
+   "textures": "textures/items/foice_ferro"
+  },
+  "fendas_foice_ouro": {
+   "textures": "textures/items/foice_ouro"
+  },
+  "fendas_foice_diamante": {
+   "textures": "textures/items/foice_diamante"
+  },
+  "fendas_foice_netherite": {
+   "textures": "textures/items/foice_netherite"
+  },
+  "fendas_colheita_estrelas": {
+   "textures": "textures/items/colheita_estrelas"
+  },
+  "fendas_ultimo_sineiro": {
+   "textures": "textures/items/ultimo_sineiro"
   }
  }
 }

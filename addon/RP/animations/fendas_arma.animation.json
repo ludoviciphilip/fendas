@@ -568,6 +568,24 @@
      "scale": "v.puxa > 0.02 ? 1.0 : 0.0"
     }
    }
+  },
+  "animation.fendas_arma.foice_90": {
+   "loop": true,
+   "bones": {
+    "mao": {
+     "position": [
+      1.53,
+      4.76,
+      3.55
+     ],
+     "rotation": [
+      -34.74,
+      52.9,
+      -156.1
+     ],
+     "scale": 0.9
+    }
+   }
   }
  }
 }

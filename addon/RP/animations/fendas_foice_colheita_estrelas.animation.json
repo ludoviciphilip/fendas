@@ -1,0 +1,22 @@
+{
+ "format_version": "1.8.0",
+ "animations": {
+  "animation.fendas_foice.colheita_estrelas": {
+   "loop": true,
+   "bones": {
+    "estrela": {
+     "position": [
+      0,
+      "math.sin(query.life_time * 100.0) * 0.4",
+      0
+     ],
+     "rotation": [
+      "math.sin(query.life_time * 55.0) * 9.0",
+      0,
+      0
+     ]
+    }
+   }
+  }
+ }
+}
