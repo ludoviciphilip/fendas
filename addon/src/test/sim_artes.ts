@@ -13,6 +13,7 @@ import { TIROS } from "../combat/tiro_dados";
 import { dealDamage, health, log } from "../core/util";
 import { withArea } from "../realm/arquipelago";
 import { spawnMob } from "../realm/mobs";
+import { targetPoint } from "../classes/abilities";
 import { TEST_ZONE_X, TEST_ZONE_Z } from "./testzone";
 
 const wait = (t: number) => new Promise<void>((r) => system.runTimeout(() => r(), t));
@@ -163,7 +164,19 @@ async function run() {
           await wait(1);
           max = Math.max(max, dim.getEntities({ families: ["fendas_vfx"] }).length);
         }
-        const dano = antes - (e.isValid ? (health(e)?.currentValue ?? 0) : 0);
+        let dano = antes - (e.isValid ? (health(e)?.currentValue ?? 0) : 0);
+        // as flechas da chuva caem em pontos sorteados: às vezes nenhuma pega um alvo sozinho. Repete, e anota onde a mira estava
+        for (let v = 0; id === "chuva_flechas" && dano <= 0 && v < 2; v++) {
+          const c = targetPoint(q, 28);
+          log("[simartes] chuva sem acerto: a mira estava a", Math.hypot(c.x - e.location.x, c.z - e.location.z).toFixed(2), "do alvo");
+          s.lookAtEntity(e);
+          await wait(6);
+          r.cd.clear();
+          Object.assign(r, { exhaustedUntil: 0, livreEm: 0, st: maxSt(dd) });
+          castSelected(q);
+          await wait(62);
+          dano = antes - (health(e)?.currentValue ?? 0);
+        }
         const d1 = e.isValid ? Math.hypot(e.location.x - q.location.x, e.location.z - q.location.z) : 0;
         caras.push(`${id} ${dano.toFixed(1)}`);
         if (id === "lamina_vendaval") check("vendaval: os três cortes somam, sem exagero", dano > 7 && dano < 12, dano.toFixed(1));
@@ -260,7 +273,7 @@ async function run() {
         Object.assign(da.attr, antes);
         const ruins: string[] = [];
         let tipo = "";
-        const nomes: Record<string, string> = { melee: "qualquer", sword: "espada", axe: "machado", dagger: "adaga", halberd: "alabarda", mace: "maça", katana: "katana", shortsword: "curta", hatchet: "machadinha", gauntlet: "luvas", greatsword: "espadona", spear: "lança", trident: "tridente", gun: "fogo" };
+        const nomes: Record<string, string> = { melee: "qualquer", sword: "espada", axe: "machado", dagger: "adaga", halberd: "alabarda", mace: "maça", katana: "katana", shortsword: "curta", hatchet: "machadinha", gauntlet: "luvas", greatsword: "espadona", spear: "lança", trident: "tridente", scythe: "foice", gun: "fogo" };
         for (const [id, arma] of [...KIT_CINZAS].sort((a, b) => SKILLS[a[0]].weapon!.localeCompare(SKILLS[b[0]].weapon!))) {
           if (SKILLS[id].weapon !== tipo) {
             tipo = SKILLS[id].weapon!;

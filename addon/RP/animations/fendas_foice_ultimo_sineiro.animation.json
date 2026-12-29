@@ -1,0 +1,17 @@
+{
+ "format_version": "1.8.0",
+ "animations": {
+  "animation.fendas_foice.ultimo_sineiro": {
+   "loop": true,
+   "bones": {
+    "sino": {
+     "rotation": [
+      "math.sin(query.life_time * 130.0) * 7.0 + math.sin(query.life_time * 47.0) * 3.0",
+      0,
+      "math.sin(query.life_time * 90.0) * 3.0"
+     ]
+    }
+   }
+  }
+ }
+}

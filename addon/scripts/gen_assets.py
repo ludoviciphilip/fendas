@@ -7,7 +7,7 @@ from PIL import Image, ImageDraw
 
 ROOT = Path(__file__).resolve().parent.parent
 BP, RP = ROOT / "BP", ROOT / "RP"
-VERSION = [0, 16, 1]
+VERSION = [0, 16, 2]
 MIN_ENGINE = [1, 26, 70]
 
 uf = ROOT / "scripts" / "uuids.json"
@@ -132,11 +132,14 @@ MATERIAIS = {
     "netherite": ("Netherite", 9, 2032, {"item": "minecraft:netherite_ingot"}),
 }
 for _m, (_nome, _dano, _dur, _ing) in MATERIAIS.items():
-    for _arma, _n, _d in (("adaga", "Adaga", -2), ("alabarda", "Alabarda", 1), ("maca", "Maça", 1), ("katana", "Katana", 0), ("espadona", "Espadona", 2), ("espada_curta", "Espada Curta", -1), ("machadinha", "Machadinha", -1), ("luvas", "Luvas", -2)):
+    for _arma, _n, _d in (("adaga", "Adaga", -2), ("alabarda", "Alabarda", 1), ("maca", "Maça", 1), ("katana", "Katana", 0), ("espadona", "Espadona", 2), ("espada_curta", "Espada Curta", -1), ("machadinha", "Machadinha", -1), ("luvas", "Luvas", -2), ("foice", "Foice", 1)):
         _tags = ["minecraft:is_sword"] + (["minecraft:transformable_items"] if _m == "diamante" else [])
         _rep = {"items": [_ing["item"] if "item" in _ing else {"tags": f"q.any_tag('{_ing['tag']}')"}], "repair_amount": round(_dur / 4)}
         ITEMS[f"{_arma}_{_m}"] = (f"{_n} de {_nome}", 1, {**WEAPON(_dano + _d, "sword", _dur), "minecraft:rarity": "common", "minecraft:repairable": {"repair_items": [_rep]},
                                                           "minecraft:tags": {"tags": _tags}})
+# 0.16.2: foices lendárias, com a raridade e a durabilidade da Ceifadora do Inverno. Sem baú, loja nem receita até o Luis aprovar o lugar delas
+for _id, _nome in (("colheita_estrelas", "Colheita de Estrelas"), ("ultimo_sineiro", "Foice do Sineiro")):
+    ITEMS[_id] = (_nome, 1, {**WEAPON(10, "sword", 1500), "minecraft:rarity": "epic"})
 # arcos e armas de fogo (0.13.30): quem dispara é o script (src/combat/distancia.ts)
 def DISPARA(slot, dur, usa=None, raro="common"):
     return {"minecraft:durability": {"max_durability": dur}, "minecraft:enchantable": {"slot": slot, "value": 10}, "minecraft:rarity": raro,
@@ -232,7 +235,7 @@ def receita_arma(rid, padrao, ing):
         "key": {"M": ing, "S": {"item": "minecraft:stick"}}, "unlock": [{"item": "minecraft:stick"}], "result": {"item": f"fendas:{rid}", "count": 1}}})
 
 for _m, (_nome, _dano, _dur, _ing) in MATERIAIS.items():
-    for _arma, _padrao in (("adaga", [" M", "S "]), ("alabarda", ["MM ", "MSM", " S "]), ("maca", ["MMM", "MSM", " S "]), ("katana", ["  M", " M ", "S  "]), ("espadona", ["MMM", "MMM", " S "]), ("espada_curta", ["M ", "MS"]), ("machadinha", ["MM", "S "]), ("luvas", ["M M", "S S"])):
+    for _arma, _padrao in (("adaga", [" M", "S "]), ("alabarda", ["MM ", "MSM", " S "]), ("maca", ["MMM", "MSM", " S "]), ("katana", ["  M", " M ", "S  "]), ("espadona", ["MMM", "MMM", " S "]), ("espada_curta", ["M ", "MS"]), ("machadinha", ["MM", "S "]), ("luvas", ["M M", "S S"]), ("foice", ["MMM", "  S", "  S"])):
         if _m != "netherite":
             receita_arma(f"{_arma}_{_m}", _padrao, _ing)
             continue

@@ -123,6 +123,7 @@ export const FONTE: Record<string, Fonte> = {
   veneno_antigo: { destino: "masmorra", molde: "nenhum", tarefa: "Abrir o baú do salão depois do chefe: Cripta Afundada.", pista: "O que foi enterrado junto não era ouro.", sorteio: true, tema: "cripta_afundada" },
   moinho_aco: { destino: "acampamento", molde: "nenhum", tarefa: "Abrir o primeiro baú de um acampamento de bandidos; o que vem combina com a arma na mão.", pista: "Bandido guarda o que tomou de quem sabia lutar.", sorteio: true },
   estandarte: { destino: "forte", molde: "nenhum", tarefa: "Abrir o primeiro baú de um forte de bandidos.", pista: "O forte coleciona lâminas com nome.", sorteio: true },
+  foice_lancada: { destino: "castelo", molde: "nenhum", tarefa: "Abrir o primeiro baú do Castelo em Ruínas.", pista: "A guarda do rei deixou os manuais para trás.", sorteio: true },
   ceifa_reunida: { destino: "castelo", molde: "nenhum", tarefa: "Abrir o primeiro baú do Castelo em Ruínas.", pista: "A guarda do rei deixou os manuais para trás.", sorteio: true },
   martelo_juizo: { destino: "abadia", molde: "imitar", tarefa: "Copiar o golpe do Mestre da Abadia.", pista: "O sino toca baixo onde a água subiu. Quem vigia lá ainda ensina.", sorteio: true },
   pele_ferro: { destino: "acampamento", molde: "nenhum", tarefa: "Abrir o primeiro baú de um acampamento de bandidos; o que vem combina com a arma na mão.", pista: "Bandido guarda o que tomou de quem sabia lutar.", sorteio: true },

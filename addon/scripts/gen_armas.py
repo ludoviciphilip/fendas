@@ -590,6 +590,7 @@ POSE1 = {
     "selo": ((6.8, 20.6, 13.5), (-.12, .96, .24), (1, 0, .18), 1, 1.0),          # o medalhão erguido no canto, de face
     "cajado_alto": ((10.4, 14.6, 17), (-.14, .95, .28), (.9, 0, -.42), 1, .78),  # os com cabeça grande: de frente, no alto à direita
     "pingente": ((8.2, 25.6, 16), (-.06, 1, .06), (.9, 0, -.36), 1, .9),          # a mão no meio, o pingente caindo abaixo
+    "foice": ((11.8, 12.4, 14.5), (.1, .71, .69), (.55, 0, .84), -1, .9),        # lâmina larga: cabo aberto para a direita, fora da mira
 }
 
 
@@ -677,6 +678,8 @@ import bardos; bardos.liga(globals())
 import cajados_gesto; cajados_gesto.liga(globals())
 # 0.15.55: os frascos da Alquimia em caixas (art/armas/frascos.py): atlas, poses e gestos próprios, fora de ARMAS
 import frascos; frascos.liga(globals())
+# 0.16.2: as foices (art/armas/foices.py): camadas traçadas do desenho, osso próprio na estrela e no sininho
+import foices; foices.liga(globals())
 
 
 if __name__ == "__main__":

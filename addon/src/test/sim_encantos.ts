@@ -78,8 +78,19 @@ async function run() {
         let dano = 0;
         const o = world.afterEvents.entityHurt.subscribe((ev) => void (ev.hurtEntity.id === e.id && !dano && ev.damageSource.cause === EntityDamageCause.entityAttack && (dano = ev.damage)));
         vistas.length = 0;
+        // o devastador às vezes arremessa o jogador antes do golpe: põe os dois de volta no lugar
+        for (let v = 0; v < 6 && (Math.abs(q.location.y - Y) > 0.1 || Math.hypot(q.location.x - X - 0.5, q.location.z - Z + 3.5) > 0.3); v++) {
+          q.clearVelocity();
+          q.teleport({ x: X + 0.5, y: Y, z: Z - 3.5 });
+          s.lookAtLocation({ x: X + 0.5, y: Y + 1.2, z: Z + 6 });
+          await wait(2);
+        }
         s.attack();
-        await wait(forte ? 30 : 20);
+        for (let i = 0; i < (forte ? 30 : 20); i++) {
+          // de frente até o golpe chegar: a aranha às vezes se vira, e o golpe pelas costas dá uma vez e meia o dano
+          if (e.isValid && !dano) e.setRotation({ x: 0, y: 180 });
+          await wait(1);
+        }
         world.afterEvents.entityHurt.unsubscribe(o);
         s.isSneaking = false;
         if (e.isValid) e.remove();

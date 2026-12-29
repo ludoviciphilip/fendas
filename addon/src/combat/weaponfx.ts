@@ -13,6 +13,7 @@ import { actNow, noAr, playHold } from "./anim";
 import { TIROS, mirando } from "./tiro_dados";
 import { lockTarget } from "./lockon";
 import { ASSINATURA } from "./assinatura";
+import { semFoice } from "./foice_base";
 import { getCameraMode } from "../core/camera";
 import { Estilo, encantosDe, startEncantos, visual } from "./encantos";
 import { tipoDaMao } from "./combat";
@@ -22,7 +23,7 @@ import { setWeaponLight } from "../core/light";
 /** óleo passado na arma (magia/preparos_efeitos.ts): o brilho na cor dele, pela mesma camada dos encantamentos */
 export const auraDoOleo: { f?: (p: Player, item: ItemStack | undefined) => Estilo | undefined } = {};
 
-export const PFX: Record<string, string> = { sword: "s", dagger: "d", halberd: "h", axe: "a", mace: "m", katana: "k", greatsword: "gs", shortsword: "ss", hatchet: "hx", gauntlet: "gl", spear: "sp", trident: "tr", fists: "f", bow: "ar", gun: "g" };
+export const PFX: Record<string, string> = { sword: "s", dagger: "d", halberd: "h", axe: "a", mace: "m", katana: "k", greatsword: "gs", shortsword: "ss", hatchet: "hx", gauntlet: "gl", spear: "sp", trident: "tr", scythe: "fc", fists: "f", bow: "ar", gun: "g" };
 
 // ---------------- estilos de encantamento ----------------
 // os desenhos (aura, corte e impacto) ficam em encantos.ts; aqui só a cor e a luz
@@ -66,7 +67,9 @@ export function naMedida(s: number[], item: string | undefined): number[] {
   const m = MEDIDA[item ?? ""];
   if (!m) return s;
   const o = [0, 1, 2].map((i) => s[i] + s[6 + i] * m.sobe);
-  return [...o, ...[0, 1, 2].map((i) => o[i] + (s[3 + i] - s[i]) * m.k)];
+  // a ponta da foice curva para o lado do fio: os clipes dela trazem essa direção em s[9..11]
+  const fio = (m.frente && s.length > 11 && m.frente) || 0;
+  return [...o, ...[0, 1, 2].map((i) => o[i] + (s[3 + i] - s[i]) * m.k + (fio ? s[9 + i] * fio : 0))];
 }
 /** cabo/ponta atuais da lâmina, conforme o golpe em curso ou a postura */
 function bladeNow(p: Player, hold: string): number[] | undefined {
@@ -110,7 +113,7 @@ function wantedHold(p: Player, fam: string | undefined): string {
   const pf = PFX[fam];
   if (r.carga >= 4) return `${pf}_charge`; // só cresce em armas com golpe carregado
   if (fam === "fists") return fight ? "hold_f_guard" : "none";
-  return fight ? `hold_${pf}_guard` : ["sword", "axe", "dagger", "halberd", "spear", "mace", "katana", "greatsword", "trident", "shortsword", "hatchet", "gauntlet"].includes(fam) ? `hold_${pf}_descanso` : "none"; // os outros tipos ganham a sua junto com o moveset
+  return fight ? `hold_${pf}_guard` : ["sword", "axe", "dagger", "halberd", "spear", "mace", "katana", "greatsword", "trident", "shortsword", "hatchet", "gauntlet", "scythe"].includes(fam) ? `hold_${pf}_descanso` : "none"; // os outros tipos ganham a sua junto com o moveset
 }
 function familyOf(item: ItemStack | undefined): string | undefined {
   const k = weaponKind(item);
@@ -175,7 +178,7 @@ export function startWeaponFx() {
       const ass = ASSINATURA[main?.typeId ?? ""];
       const mudada = tipoDaMao.f?.(p);
       const estilo = mudada ? DA_MUDADA[mudada] : !fam || fam === "fists" ? undefined : auraDoOleo.f?.(p, main) ?? (ass ? undefined : encantosDe(main)[0]?.estilo);
-      camada(p, AURA, visual.ligado ? valorDaAura(estilo, main?.typeId) : 0);
+      camada(p, AURA, visual.ligado && !semFoice(p) ? valorDaAura(estilo, main?.typeId) : 0);
       // a arma especial mantém o efeito próprio, em partículas
       if (!ass || mudada || t % 6 !== 0) continue;
       const a = actNow.get(p.id);

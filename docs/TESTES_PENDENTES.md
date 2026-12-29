@@ -3,6 +3,16 @@
 Lista única do que só o Luis consegue confirmar jogando (visual, controle, som, ritmo). Sem spoilers.
 Servidor de teste: `192.168.100.100`, porta `19142` (o IP pode mudar; conferir antes). Marcar com [x] e anotar o que ele disse.
 
+## 0.16.2: foice
+- [ ] Foice de ferro em 1ª pessoa: a lâmina cruza a tela, o golpe se vê bem e a mira não fica tapada. Depois na câmera de Ação.
+- [ ] Combo inteiro, pesado, carregado, corrida e esquiva. Sente o peso? Está lenta demais?
+- [ ] Puxão: o inimigo vem um pouco, sem tranco, sem atravessar você nem parede. O final joga para o lado. Chefe não se move.
+- [ ] Grupo: três ou mais inimigos de uma vez. Está forte demais?
+- [ ] Foice Lançada: some da mão, voa com o modelo certo, gira, volta. Trocar de item, morrer e sair do servidor no meio: a foice continua no inventário.
+- [ ] Colheita de Estrelas e Foice do Sineiro na mão: brilho à noite, estrela e sininho balançando, tamanho.
+- [ ] Ceifadora do Inverno como foice, com a Última Nevasca.
+- [ ] Ícones no inventário e receitas das sete foices comuns.
+
 ## 0.16.1: impacto, parte 2
 - [ ] Empurrão de volta em todas as armas: comum perto de 1 bloco, final e pesado bem mais; o combo ainda alcança? Chefe não sai do lugar.
 - [ ] Rastro largo no golpe final e no carregado de cada arma: segue a lâmina, sai na hora certa, dá para ver o inimigo através dele.

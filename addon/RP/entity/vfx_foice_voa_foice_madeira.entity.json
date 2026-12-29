@@ -1,0 +1,29 @@
+{
+ "format_version": "1.10.0",
+ "minecraft:client_entity": {
+  "description": {
+   "identifier": "fendas:vfx_foice_voa_foice_madeira",
+   "materials": {
+    "default": "entity_alphatest"
+   },
+   "textures": {
+    "default": "textures/entity/armas/foice_madeira"
+   },
+   "geometry": {
+    "default": "geometry.fendas.vfx_foice_voa_foice_madeira"
+   },
+   "animations": {
+    "vive": "animation.fendas.vfx_foice_voa_foice_madeira"
+   },
+   "scripts": {
+    "scale": "query.property('fendas:tam')",
+    "animate": [
+     "vive"
+    ]
+   },
+   "render_controllers": [
+    "controller.render.fendas_foice_voa"
+   ]
+  }
+ }
+}

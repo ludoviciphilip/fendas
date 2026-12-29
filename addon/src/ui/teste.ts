@@ -465,7 +465,7 @@ const LUGAR_DE_LICAO: [string, Destino[]][] = [
 ];
 const ARMA_DE_TESTE: Record<string, string> = {
   sword: "minecraft:iron_sword", melee: "minecraft:iron_sword", axe: "minecraft:iron_axe", mace: "minecraft:mace", spear: "minecraft:iron_spear", bow: "minecraft:bow",
-  trident: "minecraft:trident", dagger: "fendas:adaga_ferro", katana: "fendas:katana_ferro", greatsword: "fendas:espadona_ferro", shortsword: "fendas:espada_curta_ferro", hatchet: "fendas:machadinha_ferro", gauntlet: "fendas:luvas_ferro",
+  trident: "minecraft:trident", dagger: "fendas:adaga_ferro", katana: "fendas:katana_ferro", greatsword: "fendas:espadona_ferro", scythe: "fendas:ceifa_inverno", shortsword: "fendas:espada_curta_ferro", hatchet: "fendas:machadinha_ferro", gauntlet: "fendas:luvas_ferro",
 };
 const CATALISADOR: Record<string, string> = { milagre: "fendas:selo_sagrado", cancao: "fendas:violino_tempestade" };
 

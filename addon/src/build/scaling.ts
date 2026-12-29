@@ -42,6 +42,7 @@ export const WEAPON_SCALING: Record<string, { name: string; sc: Scaling }> = {
   hatchet: { name: "Machadinha", sc: { for: "C", des: "C" } },
   gauntlet: { name: "Luvas", sc: { for: "C", des: "C" } },
   halberd: { name: "Alabarda", sc: { for: "B", des: "D" } },
+  scythe: { name: "Foice", sc: { for: "B", des: "C" } },
   mace: { name: "Maça", sc: { for: "A" } },
   spear: { name: "Lança", sc: { des: "B", for: "D" } },
   trident: { name: "Tridente", sc: { des: "C", fe: "D" } },
@@ -62,6 +63,9 @@ export const CUSTOM_WEAPONS: Record<string, { kind: string; name: string; sc: Sc
   "fendas:noctambula": { kind: "katana", name: "Noctâmbula", sc: { int: "B", des: "C" } },
   "fendas:epitafio": { kind: "greatsword", name: "Epitáfio", sc: { for: "S" } },
   "fendas:sol_morto": { kind: "greatsword", name: "Sol Morto", sc: { for: "A", fe: "E" } },
+  // 0.16.2: foices lendárias (em GUARDADAS até terem lugar no mundo)
+  "fendas:colheita_estrelas": { kind: "scythe", name: "Colheita de Estrelas", sc: { des: "B", int: "C" } },
+  "fendas:ultimo_sineiro": { kind: "scythe", name: "Foice do Sineiro", sc: { for: "B", fe: "C" } },
   // 0.13.34: arsenal
   // 0.13.48
   "fendas:rei_partido": { kind: "shortsword", name: "Rei Partido", sc: { des: "B", int: "C" } },
@@ -70,7 +74,7 @@ export const CUSTOM_WEAPONS: Record<string, { kind: string; name: string; sc: Sc
   "fendas:rosa_negra": { kind: "sword", name: "Rosa Negra", sc: { for: "C", fe: "B" } },
   "fendas:goela_fornalha": { kind: "axe", name: "Goela da Fornalha", sc: { for: "A", fe: "D" } },
   "fendas:estilhaco": { kind: "dagger", name: "Estilhaço do Espelho", sc: { des: "B", int: "C" } },
-  "fendas:ceifa_inverno": { kind: "halberd", name: "Ceifadora do Inverno", sc: { for: "B", int: "C" } },
+  "fendas:ceifa_inverno": { kind: "scythe", name: "Ceifadora do Inverno", sc: { for: "B", int: "C" } },
   "fendas:punho_colosso": { kind: "mace", name: "Punho do Colosso", sc: { for: "S" } },
   "fendas:espinha_dragao": { kind: "spear", name: "Espinha do Dragão", sc: { des: "B", for: "C" } },
   "fendas:coral_abissal": { kind: "trident", name: "Coral Abissal", sc: { des: "C", fe: "B" } },
@@ -85,6 +89,8 @@ export const CUSTOM_WEAPONS: Record<string, { kind: string; name: string; sc: Sc
   "fendas:rifle_bobina": { kind: "gun", name: "Rifle de Bobina", sc: { int: "B", des: "D" } },
   "fendas:repetidor": { kind: "gun", name: "Repetidor a Vapor", sc: { int: "D", des: "C" } },
 };
+/** registradas, mas ainda sem lugar no mundo: nenhum baú, chefe ou loja as entrega (o Luis aprova onde) */
+export const GUARDADAS = new Set(["fendas:colheita_estrelas", "fendas:ultimo_sineiro"]);
 export function weaponKind(item: ItemStack | undefined): string {
   const id = item?.typeId ?? "";
   if (!item) return "fists";
@@ -97,6 +103,7 @@ export function weaponKind(item: ItemStack | undefined): string {
   if (id.startsWith("fendas:espadona_")) return "greatsword";
   if (id.startsWith("fendas:maca_")) return "mace";
   if (id.startsWith("fendas:alabarda_")) return "halberd";
+  if (id.startsWith("fendas:foice_")) return "scythe";
   if (id.includes("_sword") || id.includes("fendas:lamina")) return "sword";
   if (id.endsWith("_axe")) return "axe";
   if (id === "minecraft:mace") return "mace";

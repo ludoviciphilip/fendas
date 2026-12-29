@@ -31,8 +31,8 @@ const FORMAS: Record<Forma, { c: number; l: number; n: number }> = {
   furo: { c: 0.34, l: 0.24, n: 2 },
   racha: { c: 0.28, l: 0.28, n: 1 },
 };
-const FAMILIA: Record<string, Forma> = { s: "risco", k: "risco", d: "risco", ss: "risco", a: "fenda", hx: "fenda", h: "fenda", gs: "fenda", m: "estrela", sp: "furo", tr: "furo", gl: "racha" };
-const PESADAS = /^(a|h|m|gs)$/;
+const FAMILIA: Record<string, Forma> = { s: "risco", k: "risco", d: "risco", ss: "risco", a: "fenda", hx: "fenda", h: "fenda", gs: "fenda", fc: "fenda", m: "estrela", sp: "furo", tr: "furo", gl: "racha" };
+const PESADAS = /^(a|h|m|gs|fc)$/;
 
 /** blocos que deixam ver (e riscar) a face do vizinho */
 const LIVRE = /^minecraft:(air|light_block(_\d+)?|short_grass|tall_grass|fern|large_fern|deadbush|short_dry_grass|tall_dry_grass|dandelion|poppy|blue_orchid|allium|azure_bluet|\w+_tulip|oxeye_daisy|cornflower|lily_of_the_valley)$|^fendas:luz_/;

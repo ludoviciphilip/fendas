@@ -71,6 +71,8 @@ export const ACTS = [
   "toca_violino", "toca_tambores", "toca_sinos", "toca_harpa", "forte_violino", "forte_tambores", "forte_sinos", "forte_harpa",
   // Diário e Emblema em 3D (scripts/gen_andarilho.py): só sinal para o modelo na mão, sem clipe de corpo
   "di_abre", "di_fecha", "em_usa",
+  // foice (0.16.2)
+  "fc_c1", "fc_c2", "fc_fin", "fc_heavy", "fc_run", "fc_dodge", "fc_charge", "fc_charged", "fc_lanca", "fc_pega",
 ] as const;
 export type ActName = (typeof ACTS)[number];
 const ACT_INDEX: Record<string, number> = Object.fromEntries(ACTS.map((a, i) => [a, i]));
@@ -84,6 +86,7 @@ export const FAM_PREFIX: Record<string, string> = {
   mace: "m",
   katana: "k",
   greatsword: "gs",
+  scythe: "fc",
   shortsword: "ss",
   hatchet: "hx",
   gauntlet: "gl",

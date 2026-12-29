@@ -35,6 +35,8 @@ const ESPECTRO: RGBA = [0.45, 0.95, 0.9, 1];
 const COROA: RGBA = [1, 0.78, 0.36, 1];
 const RUNA: RGBA = [0.2, 0.85, 1, 1];
 const CIANO: RGBA = [0.45, 0.95, 1, 1];
+const ESTRELA: RGBA = [1, 0.96, 0.72, 1];
+const BRONZE: RGBA = [0.86, 0.6, 0.28, 1];
 const VIOLETA: RGBA = [0.65, 0.35, 1, 1];
 const em = (o: Vector3, x: number, y: number, z: number): Vector3 => ({ x: o.x + x, y: o.y + y, z: o.z + z });
 
@@ -194,6 +196,27 @@ export const ASSINATURA: Record<string, Assinatura> = {
       system.runTimeout(() => p.isValid && void vfx(d, "risco_espelho", em(chao, 0, 1.1, 0), f, { rola: -40, tam: 0.8 }), 3);
       fx(d, "fendas:shards", em(chao, 0, 1, 0), { color: ESPELHO, count: 9, speed: 5, size: 0.1 });
       sound(d, "random.glass", chao, 0.6, 1.4);
+    },
+  },
+  // foices lendárias (0.16.2): só a cor e o brilho no golpe; as técnicas próprias esperam o Luis
+  "fendas:colheita_estrelas": {
+    fio: "fio_ceu", corte: "corte_ceu", cor: ESTRELA, luz: 7,
+    aura: (draw, pos) => Math.random() < 0.5 && draw("fendas:twinkle", pos, { color: ESTRELA, count: 1, size: 0.06, speed: 0.2, life: 0.9 }),
+    grande: (p, act, chao) => {
+      const d = p.dimension, f = frente(p);
+      vfx(d, "onda", em(act.endsWith("_charged") ? p.location : chao, 0, 0.06, 0), f, { tam: act.endsWith("_charged") ? 1.1 : 0.65 });
+      fx(d, "fendas:twinkle", em(chao, 0, 1.1, 0), { color: ESTRELA, count: 14, size: 0.14, life: 0.9, radius: 1.4 });
+      sound(d, "random.orb", chao, 0.5, 0.6);
+    },
+  },
+  "fendas:ultimo_sineiro": {
+    fio: "fio_coroa", corte: "corte_coroa", cor: BRONZE, luz: 3,
+    aura: (draw, pos) => Math.random() < 0.3 && draw("fendas:mote", pos, { color: BRONZE, count: 1, size: 0.05, speed: 0.2, life: 0.8 }),
+    grande: (p, act, chao) => {
+      const d = p.dimension, f = frente(p);
+      vfx(d, "onda", em(act.endsWith("_charged") ? p.location : chao, 0, 0.06, 0), f, { tam: act.endsWith("_charged") ? 1.1 : 0.65 });
+      fx(d, "fendas:ring", em(chao, 0, 0.1, 0), { color: BRONZE, radius: 2, count: 28 });
+      sound(d, "block.bell.hit", chao, 0.9, 0.6);
     },
   },
   "fendas:ceifa_inverno": {

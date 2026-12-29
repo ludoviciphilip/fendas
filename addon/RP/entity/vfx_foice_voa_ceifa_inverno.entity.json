@@ -1,0 +1,32 @@
+{
+ "format_version": "1.10.0",
+ "minecraft:client_entity": {
+  "description": {
+   "identifier": "fendas:vfx_foice_voa_ceifa_inverno",
+   "materials": {
+    "default": "entity_alphatest",
+    "glow": "entity_emissive_alpha"
+   },
+   "textures": {
+    "default": "textures/entity/armas/ceifa_inverno",
+    "glow": "textures/entity/armas/ceifa_inverno_glow"
+   },
+   "geometry": {
+    "default": "geometry.fendas.vfx_foice_voa_ceifa_inverno"
+   },
+   "animations": {
+    "vive": "animation.fendas.vfx_foice_voa_ceifa_inverno"
+   },
+   "scripts": {
+    "scale": "query.property('fendas:tam')",
+    "animate": [
+     "vive"
+    ]
+   },
+   "render_controllers": [
+    "controller.render.fendas_foice_voa",
+    "controller.render.fendas_foice_voa_glow"
+   ]
+  }
+ }
+}
