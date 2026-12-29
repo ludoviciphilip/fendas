@@ -1,0 +1,64 @@
+{
+  "format_version": "1.26.0",
+  "minecraft:entity": {
+    "description": {
+      "identifier": "fendas:espantalho",
+      "is_spawnable": false,
+      "is_summonable": true,
+      "is_experimental": false
+    },
+    "components": {
+      "minecraft:health": {
+        "value": 30,
+        "max": 30
+      },
+      "minecraft:collision_box": {
+        "width": 0.6,
+        "height": 2.0
+      },
+      "minecraft:physics": {},
+      "minecraft:knockback_resistance": {
+        "value": 1.0
+      },
+      "minecraft:pushable": {
+        "is_pushable": false,
+        "is_pushable_by_piston": false
+      },
+      "minecraft:fire_immune": {},
+      "minecraft:nameable": {
+        "allow_name_tag_renaming": false,
+        "always_show": false
+      },
+      "minecraft:loot": {
+        "table": "loot_tables/empty.json"
+      },
+      "minecraft:type_family": {
+        "family": [
+          "fendas_companheiro",
+          "fendas_espantalho"
+        ]
+      },
+      "minecraft:timer": {
+        "looping": false,
+        "time": 8,
+        "time_down_event": {
+          "event": "fendas:some"
+        }
+      }
+    },
+    "component_groups": {
+      "fendas:some": {
+        "minecraft:instant_despawn": {}
+      }
+    },
+    "events": {
+      "fendas:some": {
+        "add": {
+          "component_groups": [
+            "fendas:some"
+          ]
+        }
+      }
+    }
+  }
+}

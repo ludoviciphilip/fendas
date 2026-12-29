@@ -9,11 +9,13 @@ A ordem é proposta; o Luis pode trocar.
 | 0.16.1 | Impacto, parte 2: rastro largo no golpe final e nas técnicas, alvo que cede, número de dano (desligado por padrão) | aprovada pelo Luis em 29/12 ("o knockback ficou ótimo!") |
 | 0.16.2 | Foice como tipo próprio; arma lançada que gira no alvo e volta | testes finais, publicação autorizada |
 | 0.16.3 | Chuva de Flechas: duas flechas sempre no inimigo mirado, mesmo dano médio (pedido do Luis) | pronta para testar |
-| 0.16.4 | Escudos, parry e armas que ocupam as duas mãos | desenho para aprovar |
-| 0.16.5 | Armas à distância e gancho de escalada | desenho para aprovar |
-| 0.16.6 | Famílias de inimigos | desenho para aprovar |
-| 0.16.7 | Chefe que muda de rosto na troca de fase; ajuste geral de chefes | |
-| 0.16.8 | Propósito e equilíbrio de todas as origens (depois dos escudos) | |
+| 0.16.4 | Técnicas das foices lendárias: Última Colheita e Três Badaladas | em andamento |
+| 0.16.5 | Cinco Cinzas próprias da foice | em andamento |
+| 0.16.6 | Escudos, parry e armas que ocupam as duas mãos | desenho para aprovar |
+| 0.16.7 | Armas à distância e gancho de escalada | desenho para aprovar |
+| 0.16.8 | Famílias de inimigos | desenho para aprovar |
+| 0.16.9 | Chefe que muda de rosto na troca de fase; ajuste geral de chefes | |
+| 0.16.10 | Propósito e equilíbrio de todas as origens (depois dos escudos) | |
 
 **Fora da 0.16 (Luis, 29/12):** o portal do Arquipélago e os serviços do Santuário no Overworld vão para a versão do próprio
 Arquipélago. "nem faz sentido mexermos no arquipélago agora, já que ele vai ganhar um update próprio".
@@ -109,3 +111,28 @@ Fazer depois que a família da foice estiver junta e testada.
   Quem levar um golpe no meio perde o resto.
 - **Onde achar:** a do Sineiro numa missão, a das Estrelas como prêmio de masmorra. Nenhuma à venda. Detalhes da missão não vão para
   mensagens, commits nem wiki: ele prefere descobrir jogando.
+
+## 0.16.4 e 0.16.5: contrato das técnicas da foice
+
+Regras comuns
+- Dano, custo e recarga medidos contra as técnicas de peso parecido. A foice já domina grupos: técnica nova não pode aumentar isso.
+- O jogo ignora golpe igual ou menor dentro de 10 ticks e aceita um só maior no meio: batidas seguidas se conferem uma a uma no servidor.
+- Chefe nunca é arrastado, preso nem atraído. Nada altera bloco. Tudo o que fica no mundo some sozinho, ao sair, morrer ou reiniciar.
+- Efeito legível de noite, sem esconder inimigo, e versão própria em 1ª pessoa com a mira livre.
+- Texto simples, sem ticks, fórmulas nem inglês. Efeito bom vale para jogadores aliados; efeito ruim respeita a regra de PvP.
+
+### Lendárias (0.16.4), aprovadas em 29/12
+- **Última Colheita** (`ultima_colheita`, Colheita de Estrelas, dano arcano): ceifa larga; cada atingido fica com uma estrela presa nele. No
+  fim o jogador puxa a foice e todas voltam de uma vez para o aro, ferindo quem estiver no caminho de cada uma.
+- **Três Badaladas** (`tres_badaladas`, Foice do Sineiro, dano sagrado): bate o cabo no chão três vezes, cada badalada abre uma onda maior que
+  a anterior; a terceira desequilibra. Levar um golpe no meio perde o resto. Som de sino grave, de verdade, um tom abaixo a cada vez.
+- A Colheita entra entre as armas da Clériga Corrompida. A do Sineiro virá de uma missão própria, ainda por fazer: até lá segue guardada.
+
+### Cinzas da foice (0.16.5), aprovadas em 29/12: "Pode seguir com as cinco sss! Adorei a Hora Marcada"
+- **Lua Minguante** (`lua_minguante`): três cortes no mesmo inimigo, cada um mais fechado e mais forte; o último dói mais. Não acerta os outros.
+- **Hora Marcada** (`hora_marcada`): marca um inimigo por 6 s. No fim, uma foice de sombra cai sobre ele e devolve parte de todo o dano que o
+  GRUPO causou nele nesse tempo, com teto. É a preferida do Luis: merece o melhor efeito. A marca não pode esconder o rosto nem o aviso do chefe.
+- **Espantalho** (`espantalho`): crava um espantalho que os inimigos comuns atacam por uns 5 s. Chefe e mini-chefe ignoram.
+- **Sulco** (`sulco`): corre arrastando a lâmina; o rastro no chão fica aberto alguns segundos e fere quem pisar. Só visual, nenhum bloco muda.
+- **Última Safra** (`ultima_safra`): por 12 s, cada inimigo que morre perto cura um pouco o jogador e os aliados, até um limite.
+- Conquistadas explorando, sem venda. Os lugares NÃO vão para mensagens nem para a wiki: o Luis quer descobrir jogando.

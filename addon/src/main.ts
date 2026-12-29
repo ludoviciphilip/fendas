@@ -53,6 +53,8 @@ import { VARINHAS, makeVarinha } from "./magia/varinhas_dados";
 import "./classes/espadona";
 import "./classes/curtas";
 import "./classes/foice";
+import "./classes/foice_lendarias"; // 0.16.4: Última Colheita e Três Badaladas
+import "./classes/foice_cinzas";
 import "./classes/luvas";
 import "./magia/fatuo";
 import "./magia/sapo";
@@ -640,6 +642,11 @@ export const KIT_CINZAS: [string, string][] = [
   ["veu_fumaca", "fendas:adaga_ferro"],
   ["veneno_antigo", "fendas:adaga_ferro"],
   ["foice_lancada", "fendas:ceifa_inverno"],
+  ["lua_minguante", "fendas:foice_ferro"],
+  ["hora_marcada", "fendas:foice_diamante"],
+  ["espantalho", "fendas:foice_ferro"],
+  ["sulco", "fendas:foice_ferro"],
+  ["ultima_safra", "fendas:foice_ferro"],
   ["moinho_aco", "fendas:alabarda_ferro"],
   ["estandarte", "fendas:alabarda_ferro"],
   ["ceifa_reunida", "fendas:alabarda_ferro"],
@@ -696,6 +703,7 @@ export function kitArsenal(p: Player) {
   // foices (0.16.2): o item entra no jogo com o modelo; até lá, a falta dele não derruba o resto do kit
   for (const id of ["fendas:foice_ferro", "fendas:foice_diamante", "fendas:colheita_estrelas", "fendas:ultimo_sineiro"]) {
     try {
+      if (Object.values(PROPRIAS).some((x) => x.item === id)) continue; // as lendárias já vieram com as próprias
       const resto = inv.addItem(new ItemStack(id, 1));
       if (resto) p.dimension.spawnItem(resto, p.location);
     } catch (e) {

@@ -1,0 +1,49 @@
+{
+ "format_version": "1.10.0",
+ "minecraft:client_entity": {
+  "description": {
+   "identifier": "fendas:vfx_fz_sulco",
+   "materials": {
+    "default": "entity_emissive_alpha"
+   },
+   "textures": {
+    "q0": "textures/entity/vfx/fz_sulco_0",
+    "q1": "textures/entity/vfx/fz_sulco_1",
+    "q2": "textures/entity/vfx/fz_sulco_2",
+    "q3": "textures/entity/vfx/fz_sulco_3",
+    "q4": "textures/entity/vfx/fz_sulco_4",
+    "q5": "textures/entity/vfx/fz_sulco_5",
+    "q6": "textures/entity/vfx/fz_sulco_6",
+    "q7": "textures/entity/vfx/fz_sulco_7",
+    "q8": "textures/entity/vfx/fz_sulco_8",
+    "q9": "textures/entity/vfx/fz_sulco_9",
+    "q10": "textures/entity/vfx/fz_sulco_10",
+    "q11": "textures/entity/vfx/fz_sulco_11",
+    "q12": "textures/entity/vfx/fz_sulco_12",
+    "q13": "textures/entity/vfx/fz_sulco_13",
+    "q14": "textures/entity/vfx/fz_sulco_14",
+    "q15": "textures/entity/vfx/fz_sulco_15",
+    "q16": "textures/entity/vfx/fz_sulco_16",
+    "q17": "textures/entity/vfx/fz_sulco_17",
+    "q18": "textures/entity/vfx/fz_sulco_18",
+    "q19": "textures/entity/vfx/fz_sulco_19",
+    "q20": "textures/entity/vfx/fz_sulco_20"
+   },
+   "geometry": {
+    "default": "geometry.fendas.vfx_fz_sulco"
+   },
+   "animations": {
+    "vive": "animation.fendas.vfx_fz_sulco"
+   },
+   "scripts": {
+    "scale": "query.property('fendas:tam')",
+    "animate": [
+     "vive"
+    ]
+   },
+   "render_controllers": [
+    "controller.render.fendas_vfx_fz_sulco"
+   ]
+  }
+ }
+}

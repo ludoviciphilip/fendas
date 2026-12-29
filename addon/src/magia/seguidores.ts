@@ -19,6 +19,8 @@ const vivos = new Set<string>();
 
 /** companheiros que os inimigos podem escolher como alvo: lobo, vigia e servo de ossos */
 export const iscas = new Map<string, Entity>();
+/** inimigo comum -> o Espantalho que o chamou (classes/foice_cinzas.ts): vale mais que o jogador, a qualquer distância do chamado */
+export const chamarizes = new Map<string, Entity>();
 /** preenchido por world/enemies.ts, que não pode ser importado daqui */
 export const ganchosInimigo: {
   /** o inimigo está golpeando um destes */
