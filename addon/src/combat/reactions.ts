@@ -10,8 +10,11 @@ import { weaponKind } from "../build/scaling";
 import { weaponStyle } from "./weaponfx";
 import { flash } from "../core/light";
 import { clarao, startClarao } from "./clarao";
+import { cede, startCede } from "./cede";
 
 const stagUntil = new Map<string, number>();
+/** para o teste: os últimos recuos antigos (react) tocados */
+export const reactTeste = { tocadas: [] as { alvo: string; kind: string }[] };
 export function react(e: Entity, kind: "flinch" | "heavy" | "stagger") {
   try {
     if (!e.isValid || e.typeId === "minecraft:player") return;
@@ -19,6 +22,8 @@ export function react(e: Entity, kind: "flinch" | "heavy" | "stagger") {
     if (kind !== "stagger" && (stagUntil.get(e.id) ?? 0) > t) return; // não corta o cambaleio
     if (kind === "stagger") stagUntil.set(e.id, t + 28);
     e.playAnimation(`animation.fendas.react_${kind}`, { controller: "fendas_react", blendOutTime: 0.12, stopExpression: "query.any_animation_finished" });
+    reactTeste.tocadas.push({ alvo: e.id, kind });
+    if (reactTeste.tocadas.length > 40) reactTeste.tocadas.shift();
   } catch {}
 }
 
@@ -41,6 +46,7 @@ export function impactFx(attacker: Player, target: Entity, color: RGBA, big: boo
 
 export function startReactions() {
   startClarao();
+  startCede();
   world.afterEvents.entityHurt.subscribe((ev) => {
     const src = ev.damageSource.damagingEntity;
     const tgt = ev.hurtEntity;
@@ -48,7 +54,8 @@ export function startReactions() {
     const melee = ev.damageSource.cause === EntityDamageCause.entityAttack;
     const r = getRT(src);
     const big = (melee && now() < r.heavyUntil) || ev.damage >= 9;
-    react(tgt, big ? "heavy" : "flinch");
+    // o corpo cede pelo lado do golpe (cede.ts); cambaleando, ou sem clipe próprio, fica o recuo de sempre
+    if ((stagUntil.get(tgt.id) ?? 0) > now() || !cede(src, tgt, ev.damageSource.cause, big)) react(tgt, big ? "heavy" : "flinch");
     clarao(src, tgt, ev.damageSource.cause, ev.damage, big);
     if (!melee) return;
     // lança, tridente e punhos ainda acertam no clique: sem parada, mas com o som e o tremor do acerto
