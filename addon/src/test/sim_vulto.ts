@@ -1,7 +1,7 @@
 /** Vulto na esquiva (combat/vulto.ts). scriptevent fendas:simvulto (SÓ no mundo de teste) */
 import { Entity, system } from "@minecraft/server";
 import { toggleLock, lockTarget } from "../combat/lockon";
-import { tryAirDash, tryDash, tryDodge } from "../combat/combat";
+import { tryAirDash, tryDash, tryDodge, visualEsquiva } from "../combat/combat";
 import { getRT, maxSt } from "../combat/state";
 import { VULTO } from "../combat/vulto";
 import { getData } from "../core/data";
@@ -135,6 +135,26 @@ async function run() {
       const com = await medida(true);
       check("desligado não cria", sem.vultos === 0 && com.vultos === 1, `${sem.vultos} ${com.vultos}`);
       check("custo e janela iguais com e sem", sem.custo > 0 && Math.abs(sem.custo - com.custo) < 0.01 && sem.janela === com.janela, `${JSON.stringify(sem)} ${JSON.stringify(com)}`);
+
+      // ---- efeitos antigos da esquiva: só saem quando o vulto nasce de fato ----
+      const marca = async (prepara: () => void, desfaz: () => void) => {
+        await pronto();
+        prepara();
+        await wait(2);
+        visualEsquiva.vulto = true; // sobra de outra esquiva não pode valer para esta
+        tryDodge(p);
+        const m = visualEsquiva.vulto;
+        desfaz();
+        return m;
+      };
+      const marcas = {
+        normal: await marca(() => {}, () => {}),
+        desligado: await marca(() => (VULTO.ligado = false), () => (VULTO.ligado = true)),
+        invisivel: await marca(() => p.addEffect("invisibility", 100, { showParticles: false }), () => p.removeEffect("invisibility")),
+        transformado: await marca(() => void transforma(p, { id: "teste_vulto", nome: "Teste", visual: 1, dura: 200 }), () => encerraForma(p, "vontade")),
+        classica: await marca(() => camera("vanilla"), () => camera("acao")),
+      };
+      check("efeitos antigos só saem com vulto", marcas.normal && !marcas.desligado && !marcas.invisivel && !marcas.transformado && !marcas.classica, JSON.stringify(marcas));
 
       // ---- câmera clássica: para trás não nasce na frente da tela ----
       camera("vanilla");

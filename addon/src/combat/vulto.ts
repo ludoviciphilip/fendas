@@ -8,7 +8,7 @@ import { getData } from "../core/data";
 import { log } from "../core/util";
 import { RACES } from "../races/defs";
 import { formaDe } from "../races/formas";
-import { aoEsquivar, aoInvestir } from "./combat";
+import { aoEsquivar, aoInvestir, visualEsquiva } from "./combat";
 
 /** `escondeNaFrente`: na câmera clássica (que pode ser 1ª pessoa) a esquiva para trás não deixa vulto na frente da tela */
 export const VULTO = { ligado: true, escondeNaFrente: true };
@@ -75,7 +75,7 @@ export function deixaVulto(p: Player): Entity | undefined {
 
 aoEsquivar.push((p) => {
   if (VULTO.escondeNaFrente && ficaNaFrente(p)) return;
-  deixaVulto(p);
+  if (deixaVulto(p)) visualEsquiva.vulto = true;
 });
 aoInvestir.push((p) => void deixaVulto(p)); // a investida vai para a frente: o vulto fica para trás
 world.afterEvents.playerLeave.subscribe((ev) => void vivos.delete(ev.playerId));

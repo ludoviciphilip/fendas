@@ -5,7 +5,7 @@ cria é src/combat/vulto.ts. Entidade própria, e não um efeito do gen_vfx, por
 escolhido por propriedade, e o gen_vfx só conhece uma malha por entidade. Chamado no build.sh.
 
 Pixels sempre cheios ou vazios (entity_emissive_alpha): camada misturada esconderia neve e partículas atrás."""
-import hashlib, json, math, os, sys, warnings
+import colorsys, hashlib, json, math, os, sys, warnings
 from pathlib import Path
 import numpy as np
 from PIL import Image
@@ -18,7 +18,7 @@ sys.path[:0] = [str(RAIZ.parent / "art/armaduras"), str(RAIZ.parent / "art/corpo
 warnings.filterwarnings("ignore", category=DeprecationWarning)
 import base  # noqa: E402
 
-# índice = fendas:povo (0 = sem povo; os outros são o ID permanente do povo). Três tons: fundo, meio, borda
+# índice = fendas:povo (0 = sem povo; os outros são o ID permanente do povo). Três tons: sombra, meio, luz
 CORES = [
     ("nenhum", "2b3a55", "8aa3c9", "f2f8ff"),     # branco azulado
     ("herdeiro", "3b2a0e", "a9741c", "ffd873"),   # ouro de estrada
@@ -31,7 +31,9 @@ CORES = [
 TAMS = [0.88, 0.92, 0.94, 0.96, 1.0, 1.06]        # as alturas do corpo (art/corpo): escolhidas pelo script no nascimento
 QUADROS = 8                                        # um por tick
 EIXO = {"east": 0, "west": 0, "up": 1, "down": 1, "north": 2, "south": 2}
-# por quadro: densidade do miolo, borda inteira ou em xadrez, quanto já se soltou (0..1)
+SATURA = .85                                       # meio e luz um pouco mais apagados, para conviver com o cenário
+COTA_LUZ, COTA_MEIO = .11, .19                     # fração dos pixels cheios de cada quadro; o resto é sombra
+# por quadro: densidade do miolo, contorno e luz inteiros ou em xadrez, quanto já se soltou (0..1)
 ETAPAS = [(.75, True, .00), (.50, True, .00), (.50, True, .12), (.50, True, .24),
           (.50, True, .36), (.25, True, .47), (.25, False, .60), (.50, False, .78)]
 
@@ -84,6 +86,8 @@ def pecas(povo):
         de, ate, giro, pivo = e[0], e[1], e[3] if len(e) > 3 else None, e[4] if len(e) > 4 else None
         if abs(ate[2] - de[2]) < .5 and abs(ate[0] - de[0]) <= 1.01 and abs(ate[1] - de[1]) <= 1.2:
             continue   # argolas: miudeza que vira pixel solto
+        if abs(ate[2] - de[2]) < .5 and ate[0] - de[0] >= 7.9:
+            continue   # a máscara lisa sobre o rosto: o contorno dela emoldurava a cara
         L.append(caixa("head", de, ate, giro, pivo))
     nome = CORES[povo][0]
     if nome in ("mudapele", "forjado"):   # cauda e cupins; ombreiras
@@ -142,6 +146,40 @@ def na_asa(c, p):
     return abs(p[1] - (c["de"][1] + c["ate"][1]) / 2) <= meia
 
 
+def notas(c, i, f, u, v, W, H, grade, cheio, junta):
+    """(nota de luz, nota de meio) do pixel; 0 = nunca. A luz vem do alto e marca a peça do povo; o meio só o contorno de fora"""
+    fora = [(du, dv) for du, dv in ((-1, 0), (1, 0), (0, -1), (0, 1))
+            if not ((u + du, v + dv) in grade and cheio[(u + du, v + dv)])]
+    beira = any(not junta(u, v, du, dv) for du, dv in fora)
+    anel = min(u, v, W - 1 - u, H - 1 - v)
+    if i >= len(HUMANO):   # a peça que identifica o povo: o alto e o contorno dela primeiro, o miolo no tom médio
+        if c["osso"] == "head" and c["ate"][2] <= -3.5:
+            return 0, 0    # sobre o rosto (testeira, focinho): na sombra, para não riscar a cara
+        alto = f == "up" or (f in ("north", "south") and v == 0)
+        return (3.0 + (.8 if alto else 0) + (.4 if beira else 0) + .001 * grade[(u, v)][1], 1.0) if beira or alto else (0, 0 if c["asa"] else .5)
+    osso = c["osso"]
+    if osso == "head":
+        if f == "up":      # calota de luz no alto, de trás para a frente; as duas fileiras do lado do rosto ficam fora (v alto = frente)
+            if v < H - 2:
+                return 4.0 - .12 * v - .06 * abs(u - (W - 1) / 2), 1.5 if anel == 0 else 0
+            return 0, 1.5 if anel == 0 and v < H - 1 else 0
+        if f == "south" and v < 2:
+            return 2.0 - .9 * v, 1.5 if v == 0 else 0
+        return 0, 0
+    if f == "up" and osso.endswith("Arm"):   # topo do ombro, da borda de fora para dentro
+        de_fora = u if osso == "leftArm" else W - 1 - u
+        return (3.6 - .3 * de_fora if anel == 0 else 1.2), 1.5
+    if f in ("north", "south") and osso.endswith(("Arm", "Leg")):
+        x = grade[(u, v)][0]
+        dist = x - c["de"][0] if osso.startswith("right") else c["ate"][0] - x
+        if dist < 1 and beira:
+            # o dorso do braço erguido (o direito) pega luz na metade de cima
+            return (2.5 - .1 * v if osso == "rightArm" and f == "south" and v < H * .6 else 0), 1.0 + (.5 if osso.endswith("Arm") else 0)
+        if osso == "rightArm" and f == "south" and dist < 2 and v < H * .6:
+            return 1.4 - .05 * v, 0
+    return 0, 0
+
+
 def desenha(povo):
     """geometria e os quadros de um povo"""
     L = pecas(povo)
@@ -175,56 +213,58 @@ def desenha(povo):
             grade = {(u, v): np.array(base.mundo(f, u, v, W, H, c["de"], c["ate"]), float) for u in range(W) for v in range(H)}
             cheio = {k: (not c["asa"]) or na_asa(c, p) for k, p in grade.items()}
 
-            def borda(u, v):
-                for du, dv in ((-1, 0), (1, 0), (0, -1), (0, 1)):
-                    k = (u + du, v + dv)
-                    if k in grade and cheio[k]:
-                        continue
-                    # passo para fora da face: se cai dentro de outra caixa, é junta e não contorno
-                    pu = np.array(base.mundo(f, u + du, v + dv, W, H, c["de"], c["ate"]), float)
-                    passo = pu - grade[(u, v)]
-                    n = np.linalg.norm(passo)
-                    q = M @ (grade[(u, v)] + passo / (n or 1) * 1.1) + T
-                    if not dentro(q, i, .3):
-                        return True
-                return False
+            def junta(u, v, du, dv):
+                """passo para fora da face a partir da borda: cai dentro de outra caixa, então é emenda e não contorno"""
+                passo = np.array(base.mundo(f, u + du, v + dv, W, H, c["de"], c["ate"]), float) - grade[(u, v)]
+                return dentro(M @ (grade[(u, v)] + passo / (np.linalg.norm(passo) or 1) * 1.1) + T, i, .3)
 
-            bordas = {k: borda(*k) for k in grade if cheio[k]}
-            for (u, v), eh in bordas.items():
-                p = M @ grade[(u, v)] + T
+            for (u, v), pl in grade.items():
+                if not cheio[(u, v)]:
+                    continue
+                p = M @ pl + T
                 if dentro(p, i, .05):
                     continue   # face escondida: apareceria pelos furos como risco
-                perto = any(bordas.get((u + du, v + dv)) for du, dv in ((-1, 0), (1, 0), (0, -1), (0, 1)))
-                # o claro fica na frente e nas costas; laterais e topo levam o tom do meio, senão cada caixa vira uma grade
-                nivel = (2 if f in ("north", "south") or min(W, H) <= 2 else 1) if eh else 1 if perto and f in ("north", "south") else 0
+                luz, meio = notas(c, i, f, u, v, W, H, grade, cheio, junta)
                 # xadrez pela posição na caixa, igual nas duas faces opostas: os furos se alinham e dá para ver através
-                a, b = [int(math.floor(grade[(u, v)][k] - c["de"][k])) for k in range(3) if k != EIXO[f]]
-                texels.append((x0 + u, y0 + v, p, nivel, a, b))
+                a, b = [int(math.floor(pl[k] - c["de"][k])) for k in range(3) if k != EIXO[f]]
+                texels.append((x0 + u, y0 + v, p, luz, meio, a, b))
 
     ys = [t[2][1] for t in texels]
     ymin, ymax = min(ys), max(ys)
-    tons = [tuple(int(h[k:k + 2], 16) for k in (0, 2, 4)) + (255,) for h in CORES[povo][1:]]
+    def cor(h, satura=1.0):
+        r, g, b = (int(h[k:k + 2], 16) / 255 for k in (0, 2, 4))
+        hu, sa, va = colorsys.rgb_to_hsv(r, g, b)
+        return tuple(round(n * 255) for n in colorsys.hsv_to_rgb(hu, sa * satura, va)) + (255,)
+
+    sombra, meio_, luz_ = CORES[povo][1:]
+    tons = [cor(sombra), cor(meio_, SATURA), cor(luz_, SATURA)]
     quadros = []
     for k, (miolo, borda_cheia, solto) in enumerate(ETAPAS):
         im = Image.new("RGBA", lado)
-        for x, y, p, nivel, u, v in texels:
+        vivos = []   # (x, y, nota de luz, nota de meio, no xadrez do miolo)
+        for x, y, p, luz, meio, u, v in texels:
             # solta-se de baixo para cima, em pedaços de 3 px: os pés vão primeiro, a cabeça e os ombros por último
             fica = .55 * (p[1] - ymin) / (ymax - ymin) + .45 * ruido(povo, *(int(math.floor(n / 3)) for n in p))
             if fica < solto:
                 continue
-            xadrez = (u + v) % 2 == 0
-            if nivel == 2:
-                if not borda_cheia and not xadrez:
-                    continue
-            elif miolo >= .75:
-                if u % 2 == 1 and v % 2 == 1:
-                    continue
+            if miolo >= .75:
+                xadrez = not (u % 2 == 1 and v % 2 == 1)
             elif miolo >= .5:
-                if not xadrez:
-                    continue
-            elif not (u % 2 == 0 and v % 2 == 0):
-                continue
-            im.putpixel((x, y), tons[nivel])
+                xadrez = (u + v) % 2 == 0
+            else:
+                xadrez = u % 2 == 0 and v % 2 == 0
+            linha = (luz or meio) and (borda_cheia or (u + v) % 2 == 0)
+            if xadrez or linha:
+                vivos.append((x, y, luz, meio, xadrez))
+        total = len(vivos)
+        for _ in range(4):   # a cota é sobre o que de fato sai: contorno sem tom fora do xadrez não sai
+            claros = set(sorted((n for n in range(len(vivos)) if vivos[n][2]), key=lambda n: (-vivos[n][2], n))[:round(COTA_LUZ * total)])
+            medios = set(sorted((n for n in range(len(vivos)) if vivos[n][3] and n not in claros), key=lambda n: (-vivos[n][3], n))[:round(COTA_MEIO * total)])
+            total = sum(1 for n in range(len(vivos)) if n in claros or n in medios or vivos[n][4])
+        for n, (x, y, _, _, xadrez) in enumerate(vivos):
+            nivel = 2 if n in claros else 1 if n in medios else 0
+            if nivel or xadrez:   # o que só estava de pé por ser contorno e ficou sem tom volta ao xadrez
+                im.putpixel((x, y), tons[nivel])
         cx, cy = onde[("cheio",)]
         for dx in range(2):
             for dy in range(2):
