@@ -31,6 +31,8 @@ import { INGREDIENTES } from "../magia/alquimia_dados";
 import { kitPreparos } from "../magia/preparos_efeitos";
 import { GRIMORIO, makePage } from "../magia/grimorio";
 import { PAGINAS } from "../magia/grimorio_paginas";
+import { CLARAO } from "../combat/clarao";
+import { VULTO } from "../combat/vulto";
 import { previa, telas } from "./conquistas";
 import { PECAS, mostraBrilho, recolheBrilho } from "./brilho_compara";
 import { Modo, NOME_MODO, RAINHA, limpa, lua, rainhaTeste } from "../magia/rainha_lua";
@@ -527,6 +529,17 @@ const menuBrilho = (p: Player) =>
     ["Tirar e dizer o que era cada letra", () => recolheBrilho(p)],
   ]);
 
+/** 0.16.0: cada efeito novo do impacto liga e desliga na hora, para comparar com o de antes; vale para todos no servidor */
+const IMPACTO_NOVO: [string, { ligado: boolean }][] = [
+  ["Clarão branco no alvo", CLARAO],
+  ["Vulto na esquiva", VULTO],
+];
+const menuImpacto = (p: Player): unknown =>
+  escolhe(p, "Comparar impacto", "Toque para ligar ou desligar. Vale para todos no servidor, até ele reiniciar.", IMPACTO_NOVO.map(([nome, o]): Opcao => [`${nome}: ${o.ligado ? "ligado" : "desligado"}`, () => {
+    o.ligado = !o.ligado;
+    return menuImpacto(p);
+  }]));
+
 const NOME_LUGAR: Record<string, string> = { castelo: "Castelo", forte: "Forte", acampamento: "Acampamento", cripta_neve: "Cripta da neve", cripta_afundada: "Cripta afundada" };
 const MODOS_LUZ: [ModoLuz, string, string][] = [
   ["antes", "Como era antes", "a de antes"],
@@ -674,6 +687,7 @@ export function menuTeste(p: Player) {
     : "O que mudar o seu personagem guarda como ele está antes.";
   return escolhe(p, "Testes", guardado, [
     ["Grimório e páginas", () => menuGrimorio(p)],
+    ["Comparar impacto (0.16)", () => menuImpacto(p)],
     ["Comparar brilho", () => menuBrilho(p)],
     ["Comparar luz do lugar", () => menuLuz(p)],
     ["Provação", () => provacoes(p)],
