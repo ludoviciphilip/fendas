@@ -59,6 +59,8 @@ RIGS = {
     "alcateia_sombra": {"t": "chest", "h": (0, 15, 4), "presos": ["legFR", "legFL"]},
     "urso_musgo": {"t": "chest", "presos": ["legFR", "legFL"]},
     "devorador_selva": {"cab": "mouth"},
+    "experimento": {"t": "tanque", "k": 0.6},  # a figura fica presa ao vidro: o tanque balança inteiro
+    "reitor": {"t": "tronco", "cab": "cabeca"},  # o homem cede; o trono não
     "sem_volta_chifrudo": {"t": "chest"},
     "sem_volta_espreitador": {"t": "chest"},
     "sem_volta_fera": {"presos": ["legFR", "legFL", "legBR", "legBL"]},
