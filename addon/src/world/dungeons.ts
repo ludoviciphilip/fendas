@@ -28,7 +28,7 @@ import { saiEmPergaminho } from "../magia/onde_aprende";
 import { cinzasPara, listaDoLugar, pergaminhosPara, premioDoBau, premioDoChefe, premioSupremo } from "../magia/supremas";
 import { CONQUISTA, type Tema } from "../build/fontes";
 import { primeiraVez } from "../quests/concede";
-import { CUSTOM_WEAPONS } from "../build/scaling";
+import { CUSTOM_WEAPONS, GUARDADAS } from "../build/scaling";
 import { entregaDoLugar, premioDoArtefato } from "../magia/artefatos_dados";
 import { premioDaVarinha } from "../magia/varinhas_dados";
 import { buildLayout } from "./estruturas";
@@ -256,7 +256,7 @@ export function especialDe(kind: string, ganhas: string[], R: { next(): number }
 export function randomRareReward(R: ReturnType<typeof rng>, p?: Player): ItemStack {
   const roll = R.next();
   if (roll < 0.35) {
-    const ids = Object.keys(CUSTOM_WEAPONS).filter((id) => !propriaDe(id)); // as especiais têm lugar próprio
+    const ids = Object.keys(CUSTOM_WEAPONS).filter((id) => !propriaDe(id) && !GUARDADAS.has(id)); // as especiais têm lugar próprio
     return new ItemStack(R.pick(ids), 1);
   } else if (roll < 0.7) {
     const artIds = CONQUISTA.ligada ? cinzasPara(p) : Object.keys(SKILLS).filter((id) => SKILLS[id].art);

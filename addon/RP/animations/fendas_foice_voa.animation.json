@@ -1,0 +1,154 @@
+{
+ "format_version": "1.8.0",
+ "animations": {
+  "animation.fendas.vfx_foice_voa_foice_madeira": {
+   "loop": true,
+   "animation_length": 10,
+   "bones": {
+    "gira": {
+     "rotation": [
+      0,
+      "query.life_time * 1440.0",
+      0
+     ]
+    }
+   }
+  },
+  "animation.fendas.vfx_foice_voa_foice_pedra": {
+   "loop": true,
+   "animation_length": 10,
+   "bones": {
+    "gira": {
+     "rotation": [
+      0,
+      "query.life_time * 1440.0",
+      0
+     ]
+    }
+   }
+  },
+  "animation.fendas.vfx_foice_voa_foice_cobre": {
+   "loop": true,
+   "animation_length": 10,
+   "bones": {
+    "gira": {
+     "rotation": [
+      0,
+      "query.life_time * 1440.0",
+      0
+     ]
+    }
+   }
+  },
+  "animation.fendas.vfx_foice_voa_foice_ferro": {
+   "loop": true,
+   "animation_length": 10,
+   "bones": {
+    "gira": {
+     "rotation": [
+      0,
+      "query.life_time * 1440.0",
+      0
+     ]
+    }
+   }
+  },
+  "animation.fendas.vfx_foice_voa_foice_ouro": {
+   "loop": true,
+   "animation_length": 10,
+   "bones": {
+    "gira": {
+     "rotation": [
+      0,
+      "query.life_time * 1440.0",
+      0
+     ]
+    }
+   }
+  },
+  "animation.fendas.vfx_foice_voa_foice_diamante": {
+   "loop": true,
+   "animation_length": 10,
+   "bones": {
+    "gira": {
+     "rotation": [
+      0,
+      "query.life_time * 1440.0",
+      0
+     ]
+    }
+   }
+  },
+  "animation.fendas.vfx_foice_voa_foice_netherite": {
+   "loop": true,
+   "animation_length": 10,
+   "bones": {
+    "gira": {
+     "rotation": [
+      0,
+      "query.life_time * 1440.0",
+      0
+     ]
+    }
+   }
+  },
+  "animation.fendas.vfx_foice_voa_colheita_estrelas": {
+   "loop": true,
+   "animation_length": 10,
+   "bones": {
+    "gira": {
+     "rotation": [
+      0,
+      "query.life_time * 1440.0",
+      0
+     ]
+    },
+    "estrela": {
+     "position": [
+      0,
+      "math.sin(query.life_time * 100.0) * 0.4",
+      0
+     ],
+     "rotation": [
+      "math.sin(query.life_time * 55.0) * 9.0",
+      0,
+      0
+     ]
+    }
+   }
+  },
+  "animation.fendas.vfx_foice_voa_ultimo_sineiro": {
+   "loop": true,
+   "animation_length": 10,
+   "bones": {
+    "gira": {
+     "rotation": [
+      0,
+      "query.life_time * 1440.0",
+      0
+     ]
+    },
+    "sino": {
+     "rotation": [
+      "math.sin(query.life_time * 130.0) * 7.0 + math.sin(query.life_time * 47.0) * 3.0",
+      0,
+      "math.sin(query.life_time * 90.0) * 3.0"
+     ]
+    }
+   }
+  },
+  "animation.fendas.vfx_foice_voa_ceifa_inverno": {
+   "loop": true,
+   "animation_length": 10,
+   "bones": {
+    "gira": {
+     "rotation": [
+      0,
+      "query.life_time * 1440.0",
+      0
+     ]
+    }
+   }
+  }
+ }
+}

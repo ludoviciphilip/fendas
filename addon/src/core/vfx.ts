@@ -4,9 +4,12 @@
  */
 import { Dimension, Entity, Vector3, system } from "@minecraft/server";
 import { log } from "./util";
+import { FOICES, VOA_DURA } from "../combat/foice_base";
 import { VFX_DURA, VFX_VOO } from "./vfx_dados";
 
 export type Vfx = keyof typeof VFX_DURA;
+/** as foices arremessadas saem do gen_foice_voa.py, não do gen_vfx.py */
+const DURA: Record<string, number> = { ...VFX_DURA, ...Object.fromEntries(FOICES.map((n) => [`foice_voa_${n}`, VOA_DURA])) };
 const LIMITE = 80; // ao mesmo tempo, no servidor todo
 let vivos = 0;
 let avisou = false;
@@ -36,7 +39,7 @@ export function vfx(dim: Dimension, qual: Vfx, pos: Vector3, dir: Vector3, o: { 
       } catch {} // chunk descarregado: o timer da entidade cuida
     };
     soltar.set(e.id, sai);
-    system.runTimeout(sai, VFX_DURA[qual] + 2);
+    system.runTimeout(sai, DURA[qual] + 2);
     return e;
   } catch (e) {
     if (!avisou && !String(e).includes("nload")) log("efeito em entidade falhou", qual, String(e));

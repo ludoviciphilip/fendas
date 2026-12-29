@@ -9,6 +9,8 @@ SEGURA = -18.0  # animation.player.holding
 _EL, _AZ = math.radians(26), 0.0  # inclinação para cima e para fora
 LAMINA = np.array([-math.cos(_EL) * math.sin(_AZ), math.sin(_EL), -math.cos(_EL) * math.cos(_AZ)])
 CABO, PONTA = 2.5, 17.0  # px a partir do punho
+# para onde a lâmina curva da foice sai do cabo (o fio dos golpes)
+FIO = np.array([0.0, -math.cos(_EL), -math.sin(_EL)])
 ADIANTA = 0.02  # o golpe padrão começa junto com o nosso clipe
 
 

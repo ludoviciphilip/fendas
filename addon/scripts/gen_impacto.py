@@ -23,6 +23,7 @@ PARADA = {  # 0.13.13: +1 a +2 ticks; o Luis achou a primeira versão um pouco c
     "hx_c1": 3, "hx_c2": 3, "hx_c3": 3, "hx_fin": 5, "hx_heavy": 6, "hx_run": 4, "hx_dodge": 3, "hx_charged": 7,
     "gl_c1": 2, "gl_c2": 3, "gl_c3": 3, "gl_fin": 6, "gl_heavy": 7, "gl_run": 4, "gl_dodge": 3, "gl_charged": 8,
     "tr_c1": 3, "tr_c2": 3, "tr_c3": 4, "tr_fin": 6, "tr_heavy": 7, "tr_run": 5, "tr_dodge": 3, "tr_charged": 7,
+    "fc_c1": 5, "fc_c2": 5, "fc_fin": 8, "fc_heavy": 8, "fc_run": 6, "fc_dodge": 4, "fc_charged": 10,
     "m_c1": 6, "m_c2": 6, "m_fin": 9, "m_heavy": 10, "m_run": 7, "m_dodge": 5, "m_charged": 11,
 }
 IMPACTO = {k: int(v) for k, v in re.findall(r"(\w+): (\d+)", re.search(r"IMPACTO: Record<string, number> = \{(.*?)\};", (HERE.parent / "src/combat/golpes.ts").read_text(), re.S)[1])}

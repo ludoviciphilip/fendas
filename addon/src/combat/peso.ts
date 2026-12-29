@@ -11,6 +11,7 @@ import { playAct } from "./anim";
 import { PARADA } from "./blade_paths";
 import { socoNaCamera } from "./camera_acao";
 import { HitKind, hitFeel } from "./feel";
+import { arrasta, leveza } from "./puxao";
 import { getRT } from "./state";
 
 /** ticks do clique até o próximo golpe poder sair: o peso da arma na mão */
@@ -26,11 +27,12 @@ export const RITMO: Record<string, number> = {
   hx_c1: 9, hx_c2: 9, hx_c3: 10, hx_fin: 15, hx_heavy: 16, hx_run: 12, hx_dodge: 9, hx_charged: 16,
   gl_c1: 6, gl_c2: 6, gl_c3: 8, gl_fin: 14, gl_heavy: 17, gl_run: 11, gl_dodge: 8, gl_charged: 17,
   tr_c1: 11, tr_c2: 11, tr_c3: 13, tr_fin: 18, tr_heavy: 20, tr_run: 14, tr_dodge: 11, tr_charged: 19,
+  fc_c1: 16, fc_c2: 16, fc_fin: 24, fc_heavy: 24, fc_run: 18, fc_dodge: 14, fc_charged: 28,
   m_c1: 14, m_c2: 14, m_fin: 20, m_heavy: 23, m_run: 17, m_dodge: 12, m_charged: 24,
 };
 /** 0.16.1: o golpe comum empurrava 0,3 bloco e o Luis sentiu falta (29/12); agora perto do que o jogo dá, e mais nos fortes */
 const EMPURRA: Record<string, number> = { c1: 0.55, c2: 0.6, c3: 0.75, dodge: 0.7, run: 1, fin: 1.15, heavy: 1.3, charged: 1.45 };
-const DA_ARMA: Record<string, number> = { s: 1, sp: 0.95, d: 0.7, k: 0.9, h: 1.3, a: 1.2, m: 1.45, gs: 1.6, ss: 0.85, hx: 1.05, gl: 1.15, tr: 1.15 };
+const DA_ARMA: Record<string, number> = { s: 1, sp: 0.95, d: 0.7, k: 0.9, h: 1.3, a: 1.2, m: 1.45, gs: 1.6, ss: 0.85, hx: 1.05, gl: 1.15, tr: 1.15, fc: 1.35 };
 const TIPO: Record<string, HitKind> = { c1: "light", c2: "light", c3: "combo", dodge: "combo", run: "combo", fin: "finisher", heavy: "heavy", charged: "heavy" };
 const partes = (act: string) => act.split("_") as [string, string];
 
@@ -42,15 +44,6 @@ export function somDoCorte(p: Player, act: string) {
   const [arma, g] = partes(act);
   const forte = TIPO[g] === "heavy" || TIPO[g] === "finisher";
   sound(p.dimension, "game.player.attack.nodamage", p.location, forte ? 0.8 : 0.55, (forte ? 0.7 : 0.95) / (DA_ARMA[arma] ?? 1));
-}
-
-/** resistência ao empurrão: chefes não saem do lugar */
-function leveza(e: Entity): number {
-  try {
-    if (e.matches({ families: ["fendas_boss"] }) || e.matches({ families: ["boss"] })) return 0;
-    if (e.matches({ families: ["fendas_miniboss"] })) return 0.3;
-  } catch {}
-  return 1;
 }
 
 /** a lâmina acertou `alvo` com o golpe `act` */
@@ -69,6 +62,13 @@ export function acertou(p: Player, alvo: Entity, act: string) {
   hitFeel(p, TIPO[g] ?? "light", DA_ARMA[arma] ?? 1);
   socoNaCamera(p, 0.03 * ticks);
   if (!alive(alvo)) return;
+  // a foice é a exceção do empurrão: puxa, e só o golpe final joga, para o lado do corte (puxao.ts)
+  if (arma === "fc") {
+    try {
+      alvo.addEffect("slowness", ticks + 1, { amplifier: 9, showParticles: false });
+    } catch {}
+    return arrasta(p, alvo, act, ticks);
+  }
   const k = leveza(alvo);
   if (!k) return;
   const dir = norm(sub(alvo.location, p.location));

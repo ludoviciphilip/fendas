@@ -13,6 +13,7 @@ import build_player_hastes as has
 import build_player_distancia as dst
 import build_player_curtas as cur
 import build_player_machado as mac  # troca solve e GUARD do módulo da espada; aqui ficam guardados os dois
+import build_player_foice  # noqa: F401  põe a postura "fc" em has.POSTURAS
 
 ADDON = Path(os.environ["FENDAS_ADDON_ROOT"]) if os.environ.get("FENDAS_ADDON_ROOT") else AQUI.parent
 VELHA = {k: _GUARD[k] for k in ("rightArm", "rightItem", "leftArm", "body")}
