@@ -136,7 +136,8 @@ def efeitos(V):
             d.line(fora, fill=255, width=2)
             d.line([(5, 44), (10, 32), (19, 22), (30, 17), (43, 15)], fill=int(255 * .66), width=2)
             d.polygon([(48, 3), (58, 9), (50, 15)], fill=int(255 * .62))
-            d.ellipse([39, 7, 49, 17], fill=int(255 * .85))
+            d.polygon([(40, 6), (49, 5), (50, 15), (42, 17)], fill=int(255 * .5))
+            d.line([(41, 10), (50, 9)], fill=int(255 * .85), width=1)
             c = calor(im)
             rng = np.random.default_rng(seed)
             if rastro:  # fiapos para cima: vem caindo
@@ -284,8 +285,8 @@ def efeitos(V):
                 if not 0 < u < 1:
                     continue
                 y = T - 4 - u * (T - 10) * alt
-                d.line([(x - 2, y), (x + 2, y)], fill=int(255 * .8), width=1)
-                d.line([(x, y - 2), (x, y + 2)], fill=int(255 * .8), width=1)
+                d.line([(x - 3, y), (x + 3, y)], fill=int(255 * .8), width=2)
+                d.line([(x, y - 3), (x, y + 3)], fill=int(255 * .8), width=2)
                 d.point((int(x), int(y)), fill=255)
             q.append(pinta(borda(calor(im)), TRIGO))
         return q + [vazio(T)]
@@ -306,7 +307,7 @@ def efeitos(V):
             quadros=foice_de_sombra(), tam=(64, 96), dura=28,
             bones=[RAIZ, {"name": "cai", "parent": "raiz", "pivot": [0, 26, 0]}, pe("a", 34, 51, 64, 96, 0, (0, 1, 0), pai="cai")],
             anim={"cai": {
-                "position": [0, "query.life_time < 0.45 ? 54.0 - query.life_time * 4.0 : (query.life_time < 0.7 ? 52.2 - (query.life_time - 0.45) * 204.0 : 1.2)", 0],
+                "position": [0, "query.life_time < 0.45 ? 54.0 - query.life_time * 4.0 : (query.life_time < 0.7 ? 52.2 - (query.life_time - 0.45) * 232.8 : -6.0)", 0],
                 "rotation": [0, 0, "query.life_time < 0.45 ? -48.0 - query.life_time * 30.0 : (query.life_time < 0.7 ? -61.5 + (query.life_time - 0.45) * 376.0 : 32.5)"],
                 "scale": "math.lerp(0.5, 1.0, math.min(1.0, query.life_time * 3.0))"}}),
         "fz_hora_rasgo": dict(quadros=rasgo(), tam=(24, 64), dura=11,

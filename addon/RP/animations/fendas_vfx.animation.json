@@ -26132,7 +26132,7 @@
     "cai": {
      "position": [
       0,
-      "query.life_time < 0.45 ? 54.0 - query.life_time * 4.0 : (query.life_time < 0.7 ? 52.2 - (query.life_time - 0.45) * 204.0 : 1.2)",
+      "query.life_time < 0.45 ? 54.0 - query.life_time * 4.0 : (query.life_time < 0.7 ? 52.2 - (query.life_time - 0.45) * 232.8 : -6.0)",
       0
      ],
      "rotation": [

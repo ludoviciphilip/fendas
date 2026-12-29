@@ -109,13 +109,13 @@ def rasgado(a, face, rng):
 def rosto(a, face, rng):
     if face != "north":
         return
-    escuro, fio = (24, 16, 10), (206, 180, 120)
-    for cx in (2, 6):                                                        # olhos costurados em X
-        for d in (-1, 0, 1):
-            a[3 + d, cx + d - (1 if cx == 6 else 0) + (1 if cx == 2 else 0) - 1, :3] = escuro
-            a[3 + d, cx - d - (1 if cx == 6 else 0) + (1 if cx == 2 else 0) - 1, :3] = escuro
-    for x in range(1, 8):                                                    # boca em pontos
-        a[6 + (x % 2), x, :3] = escuro
+    escuro, fio, brasa = (22, 14, 8), (206, 180, 120), (150, 92, 36)
+    for x0 in (1, 6):                                                        # dois buracos fundos no saco
+        a[2:4, x0:x0 + 2, :3] = escuro
+    a[3, 2, :3] = brasa
+    a[6, 2:7, :3] = escuro                                                   # boca costurada
+    for x in (2, 4, 6):
+        a[5:8, x, :3] = escuro
     a[0, :, :3] = fio
 
 
@@ -158,13 +158,15 @@ def ossos():
             cubo((4.4, 27, -3), (1.6, 5, 6), "palha", rasgado),
         ]},
         # a foice velha, pendurada no braço: cabo torto, lâmina enferrujada com o fio gasto
-        {"name": "foice", "parent": "corpo", "pivot": [11, 21, -2], "rotation": [0, 0, 8], "cubes": [
-            cubo((10.6, 3, -2.4), (1.4, 30, 1.4), "madeira"),
-            cubo((10.2, 31.5, -2.6), (2.2, 2.4, 1.8), "ferrugem"),
-            cubo((4, 32.6, -2.2), (7, 2.2, 0.8), "ferro"),
-            cubo((-1, 31.2, -2.2), (6, 2, 0.8), "ferrugem", pivo=(5, 33, -2), giro=(0, 0, 8)),
-            cubo((-4.5, 28.6, -2.2), (5, 1.6, 0.8), "ferro", pivo=(0, 30, -2), giro=(0, 0, 30)),
-            cubo((-5.8, 26.4, -2.2), (2.6, 1, 0.8), "ferrugem", pivo=(-3.5, 27.5, -2), giro=(0, 0, 55)),
+        {"name": "foice", "parent": "corpo", "pivot": [12, 21, -2], "rotation": [0, 0, -5], "cubes": [
+            cubo((11.6, 3, -2.4), (1.4, 33, 1.4), "madeira"),
+            cubo((11.2, 34.5, -2.6), (2.2, 2.4, 1.8), "ferrugem"),
+            # lâmina em degraus que se sobrepõem: nada solto
+            cubo((13, 35.2, -2.2), (6, 2.2, 0.8), "ferro"),
+            cubo((18, 34, -2.3), (4, 2.4, 0.8), "ferrugem"),
+            cubo((21, 32, -2.2), (2.8, 2.8, 0.8), "ferro"),
+            cubo((22.6, 29.6, -2.3), (1.8, 3, 0.8), "ferrugem"),
+            cubo((23.4, 27.4, -2.2), (1, 2.8, 0.8), "ferro"),
         ]},
     ]
 
@@ -173,7 +175,7 @@ def main():
     bones = ossos()
     w(RP / f"models/entity/fendas_{NOME}.geo.json", {"format_version": "1.12.0", "minecraft:geometry": [{"description": {
         "identifier": f"geometry.fendas.{NOME}", "texture_width": TW, "texture_height": TH,
-        "visible_bounds_width": 3, "visible_bounds_height": 3.5, "visible_bounds_offset": [0, 1.4, 0]}, "bones": bones}]})
+        "visible_bounds_width": 4, "visible_bounds_height": 3.5, "visible_bounds_offset": [0, 1.4, 0]}, "bones": bones}]})
     (RP / "textures/entity").mkdir(parents=True, exist_ok=True)
     Image.fromarray(ATLAS.im).save(RP / f"textures/entity/{NOME}.png")
     w(RP / f"animations/{NOME}.animation.json", {"format_version": "1.8.0", "animations": {f"animation.fendas.{NOME}.vive": {

@@ -163,7 +163,7 @@ function cai(id: string) {
   const q = { ...e.location };
   const dim = e.dimension;
   foiceCinzasTeste.quedas.push({ alvo: id, soma: m.soma, dano: d, teto: m.teto });
-  vfx(dim, "fz_hora_onda", up(q, 0.08), dir, { tam: d > 0 ? 1.1 : 0.6 });
+  vfx(dim, "fz_hora_onda", up(q, 0.08), dir, { tam: d > 0 ? 0.45 : 0.3 });
   sound(dim, "block.bell.hit", q, 1.6, 0.5);
   if (d <= 0) {
     sound(dim, "random.fizz", q, 0.4, 0.6);
@@ -206,7 +206,7 @@ function passoDaHora(id: string) {
       if (m.idade % 20 === 0) sound(e.dimension, "block.bell.hit", e.location, 0.25, 1.9);
     }
     if (resta === 14) {
-      m.foice = vfx(e.dimension, "fz_sombra_foice", e.location, dir, { tam: Math.max(0.8, Math.min(1.8, altura(e) / 2)) });
+      m.foice = vfx(e.dimension, "fz_sombra_foice", e.location, dir, { tam: Math.max(0.9, Math.min(1.8, altura(e) / 1.7)) });
       sound(e.dimension, "item.trident.return", e.location, 0.9, 0.5);
     }
     if (resta <= 0) cai(id);
@@ -389,7 +389,7 @@ def({
       const s: Espantalho = { ent, dim: dim.id, dono: p.id, idade: 0, run: 0, chama: new Map() };
       espantalhos.set(p.id, s);
       iscas.set(ent.id, ent);
-      vfx(dim, "onda_terra", up(q, 0.06), dir, { tam: 0.5 });
+      vfx(dim, "onda_terra", up(q, 0.06), dir, { tam: 0.3 });
       sound(dim, "dig.gravel", q, 1, 0.7);
       sound(dim, "block.hay.place", q, 1, 0.7);
       fx(dim, "fendas:shards", up(q, 0.3), { color: PALHA, count: 14, speed: 2.5, size: 0.09 });
@@ -594,7 +594,7 @@ def({
       const s: Safra = { dono: p, dim: dim.id, idade: 0, run: 0, curado: new Map() };
       safras.set(p.id, s);
       s.ent = vfx(dim, "fz_safra_aura", up(p.location, 0.05), { x: 0, y: 0, z: 1 }, { tam: 1 });
-      vfx(dim, "fz_safra_onda", up(p.location, 0.08), { x: 0, y: 0, z: 1 }, { tam: 1 });
+      vfx(dim, "fz_safra_onda", up(p.location, 0.08), { x: 0, y: 0, z: 1 }, { tam: 0.6 });
       sound(dim, "block.bell.hit", p.location, 1, 0.6);
       sound(dim, "block.sweet_berry_bush.pick", p.location, 1, 0.6);
       flash(dim, up(p.location, 1.4), 11, 6);
