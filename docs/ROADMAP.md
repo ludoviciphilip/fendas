@@ -117,12 +117,17 @@ dos artefatos) espera a volta.
 
 **Portal (Luis, 29/12):** sai da 0.16 e vai junto do Arquipélago Vivo. Vale sobre o que está escrito acima.
 
-**Povos refeitos (pedido do Luis, 29/12; número e ordem PROPOSTOS, falta ele confirmar: 0.17, antes da Tecnologia):** rever outros
+**Povos refeitos (pedido do Luis, 29/12; 0.17 confirmada por ele, logo depois do Combate e antes da Tecnologia; as versões seguintes andam um número):** rever outros
 povos além dos Ventanos, "especialmente nas habilidades, talvez parte nos modelos", porque o grupo joga sempre com os corpos do
 Fendas. "o Feérico ficou meio sem graça", "eram só humanos com asa"; Ventano, "humanos com roupas diferentes". Mudapele e
 Forjado "estão muito legais": são a régua, porque os poderes deles mudam o corpo (cinco formas no Mudapele, quatro no Forjado).
 Feérico, Ventano, Shadar-kai e Herdeiro não têm nenhum poder que mude o corpo. O corpo novo do Ventano já foi escolhido
 ("Feitos de vento"). NPC e jogador do mesmo povo mudam juntos.
+**Feérico (Luis, 29/12):** escolheu a opção do MEIO de `docs/concept/povos17/feerico_opcoes_1.jpg` e `feerico_costas_1.jpg`,
+"Mariposa da noite": pele aveludada verde-prata, antenas de pluma, olhos enormes, gola de pelo, asas em manto com uma lua em cada.
+A opção da ESQUERDA (povo de pétalas) "tb n é ruim, mas acho que seria outra raça": guardar como ideia de povo novo.
+A resolver: deixa de ter penteado (compensar com antenas, cores e desenhos de asa); asa em manto contra capa de armadura; roupa e
+armadura sobre a gola; tamanho de 0,88 a 0,96 mantido. Próximo passo, na 0.17: folha de todos os lados e os cinco poderes no corpo.
 
 **Ideias do vídeo da foice de Voxelia (Luis, 28/12: aprovadas para a 0.16; número de dano desligado por padrão).** Só a ideia de movimento, sem
 copiar arte (youtube.com/watch?v=utixoj1oMmc): alvo pisca em branco por um instante no impacto; no golpe final e na técnica, rastro
