@@ -11,7 +11,7 @@ A ordem é proposta; o Luis pode trocar.
 | 0.16.3 | Chuva de Flechas: duas flechas sempre no inimigo mirado, mesmo dano médio (pedido do Luis); conserto da foice piscando; foice mais lenta, com puxão maior | no servidor de teste desde 29/12, 17:27 |
 | 0.16.4 | Técnicas das foices lendárias: Última Colheita e Três Badaladas | subiu junto com a 0.16.5 |
 | 0.16.5 | Cinco Cinzas próprias da foice | no servidor de teste desde 29/12, 18:25 |
-| 0.16.6 | Escudos, parry e armas que ocupam as duas mãos | desenho para aprovar |
+| 0.16.6 | Escudos, parry, armas que ocupam as duas mãos e postura rebalanceada | regras aprovadas em 29/12; desenhos para escolher |
 | 0.16.7 | Armas à distância e gancho de escalada | desenho para aprovar |
 | 0.16.8 | Famílias de inimigos | desenho para aprovar |
 | 0.16.9 | Chefe que muda de rosto na troca de fase; ajuste geral de chefes | |
@@ -136,3 +136,23 @@ Regras comuns
 - **Sulco** (`sulco`): corre arrastando a lâmina; o rastro no chão fica aberto alguns segundos e fere quem pisar. Só visual, nenhum bloco muda.
 - **Última Safra** (`ultima_safra`): por 12 s, cada inimigo que morre perto cura um pouco o jogador e os aliados, até um limite.
 - Conquistadas explorando, sem venda. Os lugares NÃO vão para mensagens nem para a wiki: o Luis quer descobrir jogando.
+
+## 0.16.6: escudos, parry, duas mãos e postura (regras aprovadas pelo Luis em 29/12)
+- **Escudo:** mão esquerda, agachar levanta, protege só a frente. Cada golpe segurado gasta stamina; sem stamina, a guarda quebra.
+  Broquel (defesa fraca, parry mais fácil), cavaleiro (equilíbrio), torre (quase tudo, até magia; sem parry, anda mais devagar).
+- **Parry:** erguer logo antes do golpe. Errou o tempo, vira defesa comum. Comum fica aberto a um contra-ataque forte; chefe perde muita
+  postura e só abre depois de vários. Golpe gigante, ataque no chão e explosão: só esquiva.
+- **Golpe de resposta:** escudo erguido, atacar logo depois de defender solta um pesado mais rápido.
+- **Duas mãos:** espadona, foice, alabarda e arco desligam o que está na mão esquerda (escudo, artefato, cajado, selo). O item não sai do
+  lugar. As de corpo a corpo quebram mais postura. A maça continua de uma mão, para o Paladino.
+- **Dois escudos especiais**, prêmios de exploração.
+- **A medir antes de programar:** como o escudo do próprio jogo age antes do nosso evento de dano.
+
+### Postura, como está hoje (lido no código em 29/12, falta medir em sim)
+- Comuns do Fendas aguentam de 30 a 220, a maioria entre 50 e 80; monstro do jogo sem valor próprio, 100. Recupera 10 por segundo.
+- Quebrou, volta a zero na hora e sem resistência: dá para quebrar de novo em seguida.
+- Golpe pesado tira 35 mais 2 por ponto de Força: com 20 de Força são 75, e um só quebra a maioria dos comuns.
+- Artefato tira 8 por tiro e 38 no ataque forte. As magias elementais do Feiticeiro quase não tiram postura direta.
+- Todo acerto de 9 de dano ou mais toca o recuo forte (`react heavy`), que parece quebra de postura sem ser.
+- **Proposta:** pesado cresce menos com a Força; artefato pela metade; cada quebra seguida exige mais, e volta ao normal depois de um tempo;
+  recuo forte só em golpe pesado, técnica ou magia forte; parry e armas de duas mãos viram os melhores meios de quebrar.
