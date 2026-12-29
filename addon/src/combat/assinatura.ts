@@ -8,6 +8,7 @@ import { RGBA, basisFromYaw, fx, log, norm, sound } from "../core/util";
 import { Vfx, vfx } from "../core/vfx";
 import { BLADE } from "./blade_paths";
 import { corteDe } from "./encantos";
+import { faixaDoGolpe } from "./rastro_largo";
 import type { Draw } from "./weaponfx";
 
 interface Assinatura {
@@ -312,6 +313,7 @@ export function cortaOAr(p: Player, act: string, item: string | undefined, impac
     return;
   }
   if (act.startsWith("f_") || (!a && !grande && !enc)) return;
+  if (faixaDoGolpe(p, act)) return; // final e carregado: o rastro largo toma o lugar do corte
   const c = BLADE[act];
   const k = impacto - 1;
   if (!c || k < 2 || k >= c.length) return;

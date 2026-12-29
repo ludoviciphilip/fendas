@@ -9,6 +9,7 @@ import { leque, rajada, salta } from "./cinzas2";
 import { SKILLS } from "../build/memory";
 import { addPostureExt, getMarks, hurtHooks, vidaExtra } from "../combat/combat";
 import { playAct } from "../combat/anim";
+import { faixaDaTecnica } from "../combat/rastro_largo";
 import { tiroTeste } from "../combat/distancia";
 import { mao } from "../combat/golpes";
 import { aimDir, lockTarget } from "../combat/lockon";
@@ -554,7 +555,7 @@ def({
     });
     depois(p, 18, () => {
       const { dir } = rumo(p);
-      vfx(dim, "corte_aco", em(p.location, dir.x * 0.9, 1, dir.z * 0.9), dir, { rola: -6, tam: 1.8 });
+      faixaDaTecnica(p, "arte_ceifa") || vfx(dim, "corte_aco", em(p.location, dir.x * 0.9, 1, dir.z * 0.9), dir, { rola: -6, tam: 1.8 });
       vfx(dim, "onda_aco", up(p.location, 0.06), dir, { tam: 1 });
       sound(dim, "item.trident.throw", p.location, 1, 0.6);
       for (const e of leque(p, dir, 4.8, -0.1)) if (fere(p, e, d, 28)) jorro(e, ACO, 18);
