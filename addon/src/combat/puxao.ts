@@ -1,6 +1,6 @@
 /**
  * Puxão da foice (0.16.2), a exceção dentro do empurrão de peso.ts. O alvo comum vem um pouco na direção de quem golpeou e
- * para perto de 1 bloco: nunca passa pelo jogador nem entra nele. Anda em passos curtos, e cada passo confere parede no
+ * para a quase 2 blocos: nunca passa pelo jogador nem entra nele. Anda em passos curtos, e cada passo confere parede no
  * caminho e chão embaixo, para não arrastar ninguém através de parede nem para dentro de buraco.
  * O golpe final não puxa: joga para o lado do corte (a lâmina termina à esquerda).
  */
@@ -13,8 +13,11 @@ import { podeMover } from "./pvp";
 export const PUXA: Record<string, number> = { c1: 1.7, c2: 1.9, dodge: 1.7, run: 1.9, heavy: 3.2, charged: 2.8 };
 /** até quantos blocos além do alcance do golpe a foice puxa (sem ferir) */
 export const ALEM = 2;
-/** distância (entre os centros, no plano) em que o puxão para */
-export const PARA_A = 1.1;
+/**
+ * distância (entre os centros, no plano) em que o puxão para. A 1,1 o inimigo chegava ao alcance do próprio soco, revidava na
+ * hora e jogava o jogador 2 blocos para trás (medido em 29/12); a 1,8 ele fica na ponta da lâmina.
+ */
+export const PARA_A = 1.8;
 const PASSO = 0.5;
 /** força do golpe final, para o lado do corte */
 const JOGA = 1.25;
