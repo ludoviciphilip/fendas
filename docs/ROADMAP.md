@@ -115,6 +115,15 @@ reage 0.18): vale esta ordem.
 teste, só com testes aprovados e servidor vazio. O que depende de escolha dele (desenhos do pássaro, do traje de mago e
 dos artefatos) espera a volta.
 
+**Portal (Luis, 29/12):** sai da 0.16 e vai junto do Arquipélago Vivo. Vale sobre o que está escrito acima.
+
+**Povos refeitos (pedido do Luis, 29/12; número e ordem PROPOSTOS, falta ele confirmar: 0.17, antes da Tecnologia):** rever outros
+povos além dos Ventanos, "especialmente nas habilidades, talvez parte nos modelos", porque o grupo joga sempre com os corpos do
+Fendas. "o Feérico ficou meio sem graça", "eram só humanos com asa"; Ventano, "humanos com roupas diferentes". Mudapele e
+Forjado "estão muito legais": são a régua, porque os poderes deles mudam o corpo (cinco formas no Mudapele, quatro no Forjado).
+Feérico, Ventano, Shadar-kai e Herdeiro não têm nenhum poder que mude o corpo. O corpo novo do Ventano já foi escolhido
+("Feitos de vento"). NPC e jogador do mesmo povo mudam juntos.
+
 **Ideias do vídeo da foice de Voxelia (Luis, 28/12: aprovadas para a 0.16; número de dano desligado por padrão).** Só a ideia de movimento, sem
 copiar arte (youtube.com/watch?v=utixoj1oMmc): alvo pisca em branco por um instante no impacto; no golpe final e na técnica, rastro
 largo em degraus, do branco à cor da arma, que fica no ar e se desfaz (golpe comum segue com a linha fina que o Luis escolheu);

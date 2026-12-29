@@ -13,7 +13,9 @@ A ordem é proposta; o Luis pode trocar.
 | 0.16.5 | Famílias de inimigos | desenho para aprovar |
 | 0.16.6 | Chefe que muda de rosto na troca de fase; ajuste geral de chefes | |
 | 0.16.7 | Propósito e equilíbrio de todas as origens (depois dos escudos) | |
-| 0.16.8 | Serviços do Santuário no Overworld e portal do Arquipélago | |
+
+**Fora da 0.16 (Luis, 29/12):** o portal do Arquipélago e os serviços do Santuário no Overworld vão para a versão do próprio
+Arquipélago. "nem faz sentido mexermos no arquipélago agora, já que ele vai ganhar um update próprio".
 
 ## 0.16.0: contrato das três peças
 
