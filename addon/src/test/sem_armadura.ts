@@ -4,12 +4,12 @@ import { system, world } from "@minecraft/server";
 world.afterEvents.entitySpawn.subscribe(({ entity }) => {
   try {
     if (entity.typeId !== "minecraft:husk") return;
-    const tira = () => {
+    // só bonecos com a marca de teste: o servidor onde o Luis joga usa este mesmo pacote, e lá os husks ficam como são.
+    // a marca é posta logo depois do nascimento, no mesmo tick
+    system.run(() => {
       try {
-        if (entity.isValid) for (const k of ["head", "chest", "legs", "feet"]) entity.runCommand(`replaceitem entity @s slot.armor.${k} 0 air`);
+        if (entity.isValid && entity.hasTag("fendas_teste")) for (const k of ["head", "chest", "legs", "feet"]) entity.runCommand(`replaceitem entity @s slot.armor.${k} 0 air`);
       } catch {}
-    };
-    tira();
-    system.run(tira);
+    });
   } catch {}
 });
