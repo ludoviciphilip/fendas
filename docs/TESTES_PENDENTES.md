@@ -3,6 +3,12 @@
 Lista única do que só o Luis consegue confirmar jogando (visual, controle, som, ritmo). Sem spoilers.
 Servidor de teste: `192.168.100.100`, porta `19142` (o IP pode mudar; conferir antes). Marcar com [x] e anotar o que ele disse.
 
+## 0.16.1: impacto, parte 2
+- [ ] O inimigo entorta para longe do golpe, conforme o lado; pouco no comum, muito no forte. Testar humanoide, urso, voador e chefe.
+- [ ] Chefe: só um solavanco, sem esconder o aviso do ataque.
+- [ ] Opções, "Número de dano": começa desligado; ligado, só quem ligou vê, e só o próprio dano. Tamanho bom no PC e no Switch 2?
+- [ ] Número alinhado olhando de lados diferentes; crítico pelas costas em dourado; veneno e golpes rápidos juntam em um só.
+
 ## 0.16.0: impacto, parte 1
 `/fendas:teste`, "Comparar impacto (0.16)", liga e desliga cada efeito na hora.
 - [ ] Clarão branco: o inimigo pisca em branco ao apanhar? Se NADA piscar, avisar (há um plano B).

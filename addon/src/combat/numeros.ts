@@ -19,7 +19,7 @@ const VIDA = 15; // ticks (0,75 s)
 const BRANCO = { red: 0.9, green: 0.9, blue: 0.88 };
 const DOURADO = { red: 1, green: 0.76, blue: 0.18 };
 /** meia altura da partícula em blocos; o golpe forte sai 40% maior */
-const TAMANHO = 0.16;
+const TAMANHO = 0.125;
 
 /** para o teste: o que foi mandado, porque partícula não se lê no servidor */
 export const numerosTeste = { enviados: [] as { dono: string; alvo: string; valor: number; critico: boolean; forte: boolean; particulas: number; pos: Vector3; t: number }[] };
@@ -60,7 +60,7 @@ function manda(s: Soma) {
   z /= l;
   const lado = n % 2 ? 1 : -1;
   // conta a meia largura do próprio número, para ele não cair em cima do alvo; a altura muda a cada dois
-  const fora = s.meio + digitos.length * 0.1 * (s.forte ? 1.4 : 1);
+  const fora = s.meio + digitos.length * 0.08 * (s.forte ? 1.4 : 1);
   const pos = { x: s.onde.x - z * lado * fora + x * 0.35, y: s.onde.y + 0.38 * (((n - 1) >> 1) % 2) - 0.1, z: s.onde.z + x * lado * fora + z * 0.35 };
   const m = new MolangVariableMap();
   m.setColorRGB("variable.color", s.critico ? DOURADO : BRANCO);
