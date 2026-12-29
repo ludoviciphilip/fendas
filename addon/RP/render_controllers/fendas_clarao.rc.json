@@ -1,0 +1,28 @@
+{
+  "format_version": "1.8.0",
+  "render_controllers": {
+    "controller.render.fendas_clarao_default": {
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Texture.default"
+      ],
+      "overlay_color": {
+        "r": "((v.fendas_clarao ?? 0.0) > 0.0 && q.time_stamp - (v.fendas_clarao_ts ?? 0.0) < 4.0) ? 1.0 : (this)",
+        "g": "((v.fendas_clarao ?? 0.0) > 0.0 && q.time_stamp - (v.fendas_clarao_ts ?? 0.0) < 4.0) ? 1.0 : (this)",
+        "b": "((v.fendas_clarao ?? 0.0) > 0.0 && q.time_stamp - (v.fendas_clarao_ts ?? 0.0) < 4.0) ? 1.0 : (this)",
+        "a": "((v.fendas_clarao ?? 0.0) > 0.0 && q.time_stamp - (v.fendas_clarao_ts ?? 0.0) < 4.0) ? v.fendas_clarao * 0.75 : (this)"
+      },
+      "is_hurt_color": {
+        "r": "((v.fendas_clarao ?? 0.0) > 0.0 && q.time_stamp - (v.fendas_clarao_ts ?? 0.0) < 4.0) ? 1.0 : (this)",
+        "g": "((v.fendas_clarao ?? 0.0) > 0.0 && q.time_stamp - (v.fendas_clarao_ts ?? 0.0) < 4.0) ? 1.0 : (this)",
+        "b": "((v.fendas_clarao ?? 0.0) > 0.0 && q.time_stamp - (v.fendas_clarao_ts ?? 0.0) < 4.0) ? 1.0 : (this)",
+        "a": "((v.fendas_clarao ?? 0.0) > 0.0 && q.time_stamp - (v.fendas_clarao_ts ?? 0.0) < 4.0) ? v.fendas_clarao * 0.75 : (this)"
+      }
+    }
+  }
+}

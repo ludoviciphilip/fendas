@@ -1,0 +1,19 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.fendas.clarao_fraco": {
+      "animation_length": 0.15,
+      "timeline": {
+        "0.0": "v.fendas_clarao = 0.55; v.fendas_clarao_ts = q.time_stamp;",
+        "0.1": "v.fendas_clarao = 0.0;"
+      }
+    },
+    "animation.fendas.clarao_forte": {
+      "animation_length": 0.15,
+      "timeline": {
+        "0.0": "v.fendas_clarao = 1.0; v.fendas_clarao_ts = q.time_stamp;",
+        "0.1": "v.fendas_clarao = 0.0;"
+      }
+    }
+  }
+}

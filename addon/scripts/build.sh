@@ -11,6 +11,7 @@ cd "$(dirname "$0")/.."
 /usr/bin/python3 scripts/bb_player_anims.py >/dev/null
 /usr/bin/python3 scripts/gen_blade_paths.py >/dev/null
 /usr/bin/python3 scripts/gen_vfx.py >/dev/null
+/usr/bin/python3 scripts/gen_vulto.py >/dev/null  # 0.16.0: o vulto da esquiva (entidade própria)
 /usr/bin/python3 scripts/gen_lua_ceu.py >/dev/null  # lua vermelha do céu (textura e partículas)
 /usr/bin/python3 scripts/gen_abadia_luz.py >/dev/null  # 0.15.29: feixes, reflexo e sino da Abadia
 /usr/bin/python3 scripts/gen_casas_luz.py >/dev/null  # janelas, caldeirão e reflexos das casas de bruxa
@@ -75,6 +76,7 @@ npx esbuild src/main.ts --bundle --format=esm --target=es2022 \
 /usr/bin/python3 scripts/gen_lua.py >/dev/null  # 0.15.15: a Lua da Viúva no jogador (depois do gen_artefatos)
 /usr/bin/python3 scripts/gen_oleo.py >/dev/null  # 0.15.56: passar óleo em 3ª pessoa (depois de todos que mexem no jogador)
 /usr/bin/python3 scripts/brilho.py >/dev/null  # por último: acende o passe emissivo por cima do que os geradores e o bb_import gravaram
+/usr/bin/python3 scripts/gen_clarao.py  # 0.16.0: clarão no alvo (depois de tudo que grava render controllers); confere no fim
 /usr/bin/python3 scripts/confere_clipes.py  # formato que o cliente aceita; recusa é calada
 /usr/bin/python3 - <<'PY'
 import io, zipfile, pathlib

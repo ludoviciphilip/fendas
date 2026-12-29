@@ -72,6 +72,7 @@ import "./magia/vida";
 import "./magia/ilusao";
 import "./magia/transmutacao";
 import "./magia/adivinhacao";
+import "./combat/vulto";
 import { startNecromancia } from "./magia/necromancia";
 import { dispara, startDistancia } from "./combat/distancia";
 import { TIROS } from "./combat/tiro_dados";
