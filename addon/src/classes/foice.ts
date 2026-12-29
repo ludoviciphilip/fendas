@@ -10,7 +10,7 @@ import { rumo } from "./golpe_util";
 import { SKILLS } from "../build/memory";
 import { playAct } from "../combat/anim";
 import { addPostureExt, cliqueHooks } from "../combat/combat";
-import { foiceFora } from "../combat/foice_base";
+import { FOICES, foiceFora } from "../combat/foice_base";
 import { aimDir } from "../combat/lockon";
 import { getRT } from "../combat/state";
 import { flash } from "../core/light";
@@ -37,13 +37,10 @@ const ESCONDE = `playanimation @s animation.fendas.fc_vazia none 0 "query.anim_t
 const MOSTRA = `playanimation @s animation.fendas.clear none 0 "query.any_animation_finished" fendas_foice`;
 const REPOE = 8;
 
-/** a aparência que voa, por arma; uma arma nova sem desenho próprio usa o de ferro */
+/** a aparência que voa é o modelo da própria arma; uma foice ainda sem modelo voa como a de ferro */
 export function aparencia(item: string): Vfx {
-  if (item === "fendas:ceifa_inverno") return "foice_voa_ceifa" as Vfx;
-  if (item === "fendas:colheita_estrelas") return "foice_voa_estrelas" as Vfx;
-  if (item === "fendas:ultimo_sineiro") return "foice_voa_sineiro" as Vfx;
-  const m = /_(madeira|pedra|cobre|ferro|ouro|diamante|netherite)$/.exec(item)?.[1];
-  return `foice_voa_${m ?? "ferro"}` as Vfx;
+  const n = item.slice(item.indexOf(":") + 1);
+  return `foice_voa_${FOICES.includes(n) ? n : "foice_ferro"}` as Vfx;
 }
 
 interface Voo {

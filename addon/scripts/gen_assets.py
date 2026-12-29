@@ -139,7 +139,7 @@ for _m, (_nome, _dano, _dur, _ing) in MATERIAIS.items():
                                                           "minecraft:tags": {"tags": _tags}})
 # 0.16.2: foices lendárias, com a raridade e a durabilidade da Ceifadora do Inverno. Sem baú, loja nem receita até o Luis aprovar o lugar delas
 for _id, _nome in (("colheita_estrelas", "Colheita de Estrelas"), ("ultimo_sineiro", "Foice do Sineiro")):
-    ITEMS[_id] = (_nome, 1, {**WEAPON(11, "sword", 1500), "minecraft:rarity": "epic"})
+    ITEMS[_id] = (_nome, 1, {**WEAPON(10, "sword", 1500), "minecraft:rarity": "epic"})
 # arcos e armas de fogo (0.13.30): quem dispara é o script (src/combat/distancia.ts)
 def DISPARA(slot, dur, usa=None, raro="common"):
     return {"minecraft:durability": {"max_durability": dur}, "minecraft:enchantable": {"slot": slot, "value": 10}, "minecraft:rarity": raro,

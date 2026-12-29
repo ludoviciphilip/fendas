@@ -93,13 +93,13 @@ export const TIPOS: Record<string, TipoArma> = {
   scythe: {
     alcance: 4.2,
     procura: true,
-    area: 0.8,
+    area: 1,
     abertura: 80,
     colado: 1.7,
     especiais: {
-      correndo: { act: "fc_run", mult: 1.35, postura: 34, custo: 28, alcance: 4.6, avanco: 0.6, abertura: 75, area: 0.7 },
-      esquiva: { act: "fc_dodge", mult: 1.15, postura: 24, custo: 17, alcance: 4, avanco: 0.2, abertura: 85, area: 0.7 },
-      carregado: { act: "fc_charged", mult: 2.3, postura: 80, custo: 50, alcance: 4.2, avanco: 0.15, abertura: 180, area: 0.8 },
+      correndo: { act: "fc_run", mult: 1.35, postura: 34, custo: 28, alcance: 4.6, avanco: 0.6, abertura: 75, area: 1 },
+      esquiva: { act: "fc_dodge", mult: 1.15, postura: 24, custo: 17, alcance: 4, avanco: 0.2, abertura: 85, area: 1 },
+      carregado: { act: "fc_charged", mult: 2.3, postura: 80, custo: 50, alcance: 4.2, avanco: 0.15, abertura: 180, area: 1 },
     },
   },
   halberd: {

@@ -3,16 +3,17 @@ import { Entity, EquipmentSlot, GameMode, ItemStack, Player, system, world } fro
 import { spawnSimulatedPlayer } from "@minecraft/server-gametest";
 import { capTeste } from "../boss/capitao";
 import { castSelected } from "../classes/abilities";
-import { VOO, foiceTeste } from "../classes/foice";
+import { VOO, aparencia, foiceTeste } from "../classes/foice";
 import { canUse, engrave } from "../build/memory";
 import { weaponKind } from "../build/scaling";
 import { lastAct } from "../combat/anim";
 import { tryDodge } from "../combat/combat";
-import { semFoice } from "../combat/foice_base";
+import { FOICES, semFoice } from "../combat/foice_base";
 import { PARA_A, arrasta } from "../combat/puxao";
 import { getRT, maxSt, setClass } from "../combat/state";
 import { getData } from "../core/data";
 import { distXZ, health, log } from "../core/util";
+import { apaga, vfx } from "../core/vfx";
 import { withArea } from "../realm/arquipelago";
 import { spawnMob } from "../realm/mobs";
 import { TEST_ZONE_X, TEST_ZONE_Z } from "./testzone";
@@ -161,7 +162,21 @@ async function run() {
       {
         const L = await monta([[0, 2.8], [1.7, 2.4], [-1.7, 2.4]]);
         const v = await golpe(L);
-        check("o arco pega vários, e o da mira leva mais", v.every((x) => x > 1) && v[1] < v[0] && v[2] < v[0], fmt(v));
+        check("o arco pega vários por inteiro: em grupo, cada um leva quase o mesmo", v.every((x) => x > 1) && v[1] > v[0] * 0.85 && v[2] > v[0] * 0.85, fmt(v));
+        const soma = v.reduce((a, b) => a + b, 0);
+        check("dano em grupo: três alvos rendem perto de três vezes um", soma > v[0] * 2.6, `${soma.toFixed(1)} contra ${v[0].toFixed(1)}`);
+      }
+      // ---- aparência de voo ----
+      {
+        const ids = [...FOICES.map((n) => `fendas:${n}`)];
+        const tipos = ids.map((id) => aparencia(id));
+        const nascem = tipos.every((t) => {
+          const e = vfx(dim, t, { x: casa.x, y: Y + 6, z: casa.z }, { x: 0, y: 0, z: 1 });
+          const ok = e?.typeId === `fendas:vfx_${t}`;
+          apaga(e);
+          return ok;
+        });
+        check("cada foice tem a própria aparência voando", new Set(tipos).size === ids.length && ids.length === 10 && nascem, tipos.join());
       }
       // ---- puxão ----
       {
@@ -240,7 +255,7 @@ async function run() {
         zera();
         castSelected(p);
       };
-      const voando = () => dim.getEntities({ type: "fendas:vfx_foice_voa_ceifa" }).length;
+      const voando = () => dim.getEntities({ type: "fendas:vfx_foice_voa_ceifa_inverno" }).length;
       {
         const L = await monta([[0, 6], [1.6, 6.5], [-1.6, 5.8]]);
         for (const e of L) health(e)!.resetToMaxValue();

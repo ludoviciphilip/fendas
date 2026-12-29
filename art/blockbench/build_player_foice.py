@@ -149,39 +149,164 @@ def voltas(nomes):
 
 
 # ---------------- 1ª pessoa ----------------
-# Para o dono, o golpe é outro desenho, feito para a mira: corpo, quadril e pernas parados, e o braço leva a foice num arco
-# pela parte de BAIXO da tela. Tempo (s) -> (x, y da posição do braço; giro x; giro y). Zero = a arma parada.
-# x negativo leva para a esquerda, y negativo para baixo.
-_DIR = (4, 1, 0, -12)        # enrolado à direita
-_PASSA = (-6, -12, 8, 4)     # cruzando por baixo da mira
-_ESQ = (-13, -10, 10, 10)    # fim do arco, à esquerda
-Z = (0, 0, 0, 0)
-_VOLTA = (3, -13, 6, -6)      # volta por baixo: primeiro vai para a direita, só depois sobe
+# Para o dono, o golpe é outro desenho: a lâmina entra por um lado, cruza a tela por baixo e pelo meio e sai pelo outro,
+# com o fio à frente. Cada chave diz ONDE NA TELA fica o alto do cabo (tela de 480x270, mira em 240,135) e para onde a arma
+# aponta; o giro e a posição do braço saem da conta (a mesma do confere_1a_pessoa). Corpo, quadril e pernas parados.
+# (tempo, x, y, distância, inclinação do cabo na tela em graus [+ = cabeça para a direita], quanto aponta para a frente, fio)
+# fio: 1 = virado para a esquerda do cabo (corte da direita para a esquerda), -1 = para a direita
+import math
+
+import numpy as np
+
+import confere_1a_pessoa as fp
+from gen_impacto import IMPACTO, PARADA
+
+# a foice parada em 1ª pessoa (pose "foice" do gen_armas): punho, cabo e fio no referencial da câmera
+_G0 = np.array([12.852, -10.224, 17.084])
+_H0 = np.array([0.0905, 0.6422, 0.624])
+_E0 = np.array([-0.6956, -0.3446, 0.4555])
+_CABO = 25.5 * np.linalg.norm(_H0)                # do punho ao alto do cabo
+_MA = fp.R(fp.BRACO_ROT)                          # o braço da pose de mão do jogo
+_PIV = np.array([-5.0, 22, 0])
+_TA = _PIV - _MA @ _PIV + np.array(fp.BRACO_POS, float)
+_PUNHO = _MA.T @ (_G0 + fp.CAM - _TA)             # o punho no referencial do braço
+_K = fp.FOCO * fp.H
+
+Z = None                                          # a arma parada
 ARCO_1P = {
-    "fc_c1": [(0, Z), (.22, _DIR), (.39, _PASSA), (.52, _ESQ), (.66, _ESQ), (.78, _VOLTA), (.90, Z)],
-    "fc_c2": [(0, _ESQ), (.20, _ESQ), (.40, _PASSA), (.54, _DIR), (.68, _DIR), (.92, Z)],
-    "fc_fin": [(0, Z), (.22, _DIR), (.40, _PASSA), (.48, _ESQ), (.54, (4, -12, 8, -8)), (.65, _PASSA), (.75, _ESQ), (1.00, _ESQ), (1.18, _VOLTA), (1.36, Z)],
-    "fc_heavy": [(0, Z), (.40, (5, 4, -8, -10)), (.57, (-3, -11, 14, 0)), (.68, (-3, -15, 16, 0)), (1.04, (4, -10, 4, -6)), (1.38, Z)],
-    "fc_run": [(0, _DIR), (.20, _DIR), (.37, _PASSA), (.50, _ESQ), (.72, _ESQ), (.90, _VOLTA), (1.06, Z)],
-    "fc_dodge": [(0, _DIR), (.12, _DIR), (.22, _PASSA), (.34, _ESQ), (.50, _ESQ), (.64, _VOLTA), (.76, Z)],
-    "fc_charged": [(0, _DIR), (.14, _DIR), (.30, _PASSA), (.38, _ESQ), (.46, (3, -14, 8, -8)), (.54, _PASSA), (.62, _ESQ), (.70, _PASSA), (.82, _ESQ), (1.14, _ESQ), (1.36, _VOLTA), (1.58, Z)],
-    "fc_lanca": [(0, Z), (.24, (5, 4, -6, -12)), (.33, (-2, -9, 10, 0)), (.50, (-2, -12, 10, 0)), (.80, Z)],
-    "fc_pega": [(0, (-2, -9, 8, 0)), (.14, (4, -3, 0, -8)), (.50, Z)],
+    # 1: da direita para a esquerda
+    "fc_c1": [(0, Z), (.20, 478, 92, 23, 34, .34, 1), (.29, 405, 132, 22, 12, .42, 1), (.35, 298, 164, 21, -18, .46, 1),
+              (.41, 160, 154, 21, -24, .44, 1), (.50, 20, 156, 22, -36, .40, 1), (.60, -90, 191, 23, -70, .38, 1),
+              (.74, 150, 420, 22, -30, .40, 1), (.90, Z)],
+    # 2: a volta, da esquerda para a direita
+    "fc_c2": [(0, Z), (.10, 110, 400, 22, -45, .40, -1), (.19, -10, 181, 22, -42, .40, -1), (.26, 90, 160, 21, -24, .44, -1),
+              (.31, 205, 154, 21, 0, .46, -1), (.38, 330, 144, 21, 22, .44, -1), (.46, 450, 136, 22, 42, .40, -1),
+              (.58, 580, 161, 23, 58, .38, -1), (.74, 420, 390, 22, 30, .40, -1), (.92, Z)],
+    # final: a ceifada grande, mais perto, de um canto ao outro
+    "fc_fin": [(0, Z), (.22, 470, 100, 23, 30, .34, 1), (.40, 520, 130, 23, 48, .32, 1), (.50, 440, 126, 21, 22, .40, 1),
+               (.60, 285, 158, 19, -18, .46, 1), (.68, 140, 164, 19, -26, .46, 1), (.78, -20, 166, 20, -42, .42, 1),
+               (.96, -110, 240, 22, -72, .40, 1), (1.14, 170, 420, 22, -30, .40, 1), (1.36, Z)],
+    # pesado: sobe à direita, desce em gancho pelo meio e puxa para baixo
+    "fc_heavy": [(0, Z), (.22, 420, 60, 24, 18, .30, 1), (.38, 390, 6, 24, 4, .34, 1), (.44, 325, 40, 22, -28, .46, 1),
+                 (.50, 322, 112, 21, -58, .50, 1), (.60, 322, 184, 20, -68, .48, 1), (.78, 345, 236, 19, -52, .42, 1),
+                 (1.00, 430, 300, 20, -20, .40, 1), (1.38, Z)],
+    # correndo: arco baixo e comprido
+    "fc_run": [(0, Z), (.18, 500, 112, 23, 40, .34, 1), (.28, 430, 126, 21, 16, .42, 1), (.35, 290, 160, 20, -20, .46, 1),
+               (.42, 130, 164, 20, -28, .44, 1), (.52, -30, 168, 21, -42, .40, 1), (.66, -100, 230, 22, -72, .38, 1),
+               (.86, 170, 420, 22, -30, .40, 1), (1.06, Z)],
+    # contra-ataque: meia ceifada rápida
+    "fc_dodge": [(0, Z), (.10, 470, 120, 22, 28, .38, 1), (.15, 410, 121, 21, 10, .42, 1), (.20, 298, 164, 21, -18, .46, 1),
+                 (.27, 140, 158, 21, -26, .44, 1), (.36, -30, 166, 22, -42, .40, 1), (.50, -80, 240, 23, -70, .38, 1),
+                 (.62, 170, 410, 22, -30, .40, 1), (.76, Z)],
+    # carregando: a foice enrolada à direita, à vista
+    "fc_charge": [(0, 462, 116, 23, 38, .34, 1), (1.0, 474, 108, 23, 42, .34, 1), (2.0, 462, 116, 23, 38, .34, 1)],
+    # carregado: vai e volta, duas ceifadas rasteiras
+    "fc_charged": [(0, 462, 116, 23, 38, .34, 1), (.20, 505, 135, 22, 44, .36, 1), (.38, 430, 136, 20, 18, .44, 1),
+                   (.45, 290, 162, 19, -18, .46, 1), (.53, 120, 166, 19, -28, .44, 1), (.64, -70, 172, 21, -44, .40, 1),
+                   (.72, -60, 164, 21, -50, .40, -1), (.80, 95, 162, 20, -22, .44, -1), (.87, 235, 158, 20, 4, .46, -1),
+                   (.96, 390, 146, 20, 30, .44, -1), (1.10, 580, 156, 22, 55, .38, -1), (1.34, 420, 390, 22, 30, .40, -1), (1.58, Z)],
+    # arremesso e pegada
+    "fc_lanca": [(0, Z), (.16, 470, 80, 23, 36, .30, 1), (.24, 488, 74, 23, 40, .30, 1), (.33, 320, 172, 22, -16, .55, 1),
+                 (.50, 250, 300, 22, -30, .55, 1), (.80, Z)],
+    "fc_pega": [(0, 330, 190, 22, -10, .55, 1), (.14, 400, 170, 22, 14, .45, 1), (.50, Z)],
 }
 
 
-def _linha(pts, t):
-    if t <= pts[0][0]:
-        return pts[0][1]
-    for (a, va), (b_, vb) in zip(pts, pts[1:]):
-        if a <= t <= b_:
-            k = (t - a) / ((b_ - a) or 1)
-            return tuple(x + (y - x) * k for x, y in zip(va, vb))
-    return pts[-1][1]
+def _quat(B):
+    w = math.sqrt(max(0, 1 + B[0, 0] + B[1, 1] + B[2, 2])) / 2
+    x = math.sqrt(max(0, 1 + B[0, 0] - B[1, 1] - B[2, 2])) / 2
+    y = math.sqrt(max(0, 1 - B[0, 0] + B[1, 1] - B[2, 2])) / 2
+    z = math.sqrt(max(0, 1 - B[0, 0] - B[1, 1] + B[2, 2])) / 2
+    return np.array([w, math.copysign(x, B[2, 1] - B[1, 2]), math.copysign(y, B[0, 2] - B[2, 0]), math.copysign(z, B[1, 0] - B[0, 1])])
+
+
+def _matriz(q):
+    w, x, y, z = q / np.linalg.norm(q)
+    return np.array([[1 - 2 * (y * y + z * z), 2 * (x * y - z * w), 2 * (x * z + y * w)],
+                     [2 * (x * y + z * w), 1 - 2 * (x * x + z * z), 2 * (y * z - x * w)],
+                     [2 * (x * z - y * w), 2 * (y * z + x * w), 1 - 2 * (x * x + y * y)]])
+
+
+def _base(h, e):
+    h = h / np.linalg.norm(h)
+    e = e - h * (e @ h)
+    e = e / np.linalg.norm(e)
+    return np.column_stack([h, e, np.cross(h, e)])
+
+
+_B0 = _base(_H0, _E0)
+_REPOUSO = (_G0 + _H0 / np.linalg.norm(_H0) * _CABO, _quat(np.eye(3)))
+
+
+def _chave(k):
+    """chave -> (alto do cabo na câmera, giro a partir da arma parada)"""
+    if k[1] is Z:
+        return _REPOUSO
+    _, sx, sy, d, ang, frente, fio = k
+    alto = np.array([(sx - fp.W / 2) * d / _K, (fp.H / 2 - sy) * d / _K, d])
+    s, c = math.sin(math.radians(ang)), math.cos(math.radians(ang))
+    r = math.sqrt(1 - frente * frente)
+    h = np.array([s * r, c * r, frente])
+    e = np.array([-c, s, 0]) * fio
+    return alto, _quat(_base(h, e) @ _B0.T)
+
+
+def _pose(chaves, t):
+    """(alto do cabo, giro) no instante t: curva suave pelas chaves"""
+    ts = [k[0] for k in chaves]
+    P = [_chave(k) for k in chaves]
+    i = max(0, min(len(ts) - 2, sum(1 for x in ts[1:-1] if x <= t)))
+    f = max(0.0, min(1.0, (t - ts[i]) / ((ts[i + 1] - ts[i]) or 1)))
+    (a, qa), (b_, qb) = P[i], P[i + 1]
+    d = ts[i + 1] - ts[i]
+
+    def tang(j):
+        a_, c_ = max(0, j - 1), min(len(ts) - 1, j + 1)
+        return (P[c_][0] - P[a_][0]) / ((ts[c_] - ts[a_]) or 1) if 0 < j < len(ts) - 1 else np.zeros(3)
+    f2, f3 = f * f, f * f * f
+    alto = (2 * f3 - 3 * f2 + 1) * a + (f3 - 2 * f2 + f) * d * tang(i) + (-2 * f3 + 3 * f2) * b_ + (f3 - f2) * d * tang(i + 1)
+    if qa @ qb < 0:
+        qb = -qb
+    q = qa * (1 - f) + qb * f
+    return alto, q / np.linalg.norm(q)
+
+
+def _braco(alto, q, antes):
+    """rotação e posição a somar ao braço; dos dois jeitos de escrever o giro, o mais perto do quadro anterior"""
+    D = _matriz(q)
+    h = D @ _H0 / np.linalg.norm(_H0)
+    M = D @ _MA
+    T = alto - h * _CABO + fp.CAM - M @ _PUNHO
+    pos = T - _PIV + M @ _PIV - np.array(fp.BRACO_POS, float)
+    ry = math.asin(max(-1, min(1, -M[2, 0])))
+    rx, rz = math.atan2(M[2, 1], M[2, 2]), math.atan2(M[1, 0], M[0, 0])
+    opcoes = []
+    for a, b_, c in ((rx, ry, rz), (rx + math.pi, math.pi - ry, rz + math.pi)):
+        rot = np.array([-math.degrees(a), math.degrees(b_), -math.degrees(c)]) - np.array(fp.BRACO_ROT, float)
+        rot += 360 * np.round((antes - rot) / 360)
+        opcoes.append(rot)
+    rot = min(opcoes, key=lambda r: np.abs(r - antes).sum())
+    return rot, pos
+
+
+def quadros_1p(golpe, tempos):
+    """{tempo do clipe: (rotação, posição)} do braço em 1ª pessoa, na ordem, para o giro não saltar"""
+    out, antes = {}, np.zeros(3)
+    for t in tempos:
+        rot, pos = _braco(*_pose(ARCO_1P[golpe], t), antes)
+        antes = rot
+        out[t] = (rot, pos)
+    return out
+
+
+def _no_golpe(golpe, s):
+    """o clipe `_hit` começa no impacto, fica parado PARADA ticks e termina o corte (gen_impacto.cria)"""
+    ti, H = IMPACTO[golpe] / 20, PARADA[golpe] / 20
+    return ti if s <= H else ti + (s - H) * .92
 
 
 def primeira_pessoa(A):
-    """A = animações do arquivo final: cada canal dos golpes vira 'em 1ª pessoa ? o arco de baixo : o movimento do corpo'"""
+    """A = animações do arquivo final: cada canal dos golpes vira 'em 1ª pessoa ? o arco da tela : o movimento do corpo'"""
     for chave, anim in A.items():
         nome = chave.split(".")[-1]
         golpe = nome.replace("_hit", "")
@@ -189,25 +314,29 @@ def primeira_pessoa(A):
             continue
         ossos = anim["bones"]
         giro = ossos["rightArm"]["rotation"]
-        # o arco de baixo tem os instantes dele: o braço ganha quadros a cada 0,04 s, com o movimento de 3ª pessoa igual
         L = max(map(float, giro))
-        ts = sorted({float(t) for t in giro} | {round(i * .04, 3) for i in range(int(L / .04) + 1)} | {t for t, _ in ARCO_1P[golpe] if t <= L})
-        ossos["rightArm"]["rotation"] = {str(float(t)): {"post": [round(float(x), 2) for x in ae.track(giro, t)], "lerp_mode": "linear"} for t in ts}
-        ossos["rightArm"]["position"] = {str(float(t)): [0.0, 0.0, 0.0] for t in ts}
+        # o arco tem os instantes dele: o braço ganha quadros a cada 0,025 s, com o movimento de 3ª pessoa igual
+        ts = sorted({float(t) for t in giro} | {round(i * .025, 3) for i in range(int(L / .025) + 1)})
+        tres = ossos["rightArm"].get("position")
+        ossos["rightArm"]["rotation"] = {str(t): {"post": [round(float(x), 2) for x in ae.track(giro, t)], "lerp_mode": "linear"} for t in ts}
+        ossos["rightArm"]["position"] = {str(t): [round(float(x), 2) for x in ae.track(tres, t)] if tres else [0.0, 0.0, 0.0] for t in ts}
+        fim = ARCO_1P[golpe][-1][0]
+        fonte = [min(fim, _no_golpe(golpe, t) if nome.endswith("_hit") else t) for t in ts]
+        q = quadros_1p(golpe, sorted(set(fonte)))
         for osso, canais in ossos.items():
             for canal, trilha in canais.items():
                 # as pernas ficam em números: não aparecem em 1ª pessoa, e gen_armaduras.py as lê para a versão de vestido
                 if canal == "scale" or osso in ("rightLeg", "leftLeg") or not isinstance(trilha, dict):
                     continue
-                for t, q in trilha.items():
-                    x, y, rx, ry = _linha(ARCO_1P[golpe], float(t))
-                    fp = [0.0, 0.0, 0.0]
+                for t, v_ in trilha.items():
+                    vista = [0.0, 0.0, 0.0]
                     if osso == "rightArm":
-                        fp = [round(x, 2), round(y, 2), 0.0] if canal == "position" else [round(rx, 2), round(ry, 2), 0.0]
+                        rot, pos = q[min(q, key=lambda x: abs(x - (min(fim, _no_golpe(golpe, float(t))) if nome.endswith("_hit") else min(fim, float(t)))))]
+                        vista = [round(float(x), 2) for x in (rot if canal == "rotation" else pos)]
 
-                    def troca(v, fp=fp):
-                        return [f"v.is_first_person ? {a} : ({float(b_)})" for a, b_ in zip(fp, v)]
-                    trilha[t] = {k: troca(w) if k in ("pre", "post") else w for k, w in q.items()} if isinstance(q, dict) else troca(q)
+                    def troca(v, vista=vista):
+                        return [f"v.is_first_person ? {a} : ({float(b_)})" for a, b_ in zip(vista, v)]
+                    trilha[t] = {k: troca(w) if k in ("pre", "post") else w for k, w in v_.items()} if isinstance(v_, dict) else troca(v_)
 
 
 def main():

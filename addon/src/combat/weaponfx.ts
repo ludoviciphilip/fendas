@@ -13,7 +13,7 @@ import { actNow, noAr, playHold } from "./anim";
 import { TIROS, mirando } from "./tiro_dados";
 import { lockTarget } from "./lockon";
 import { ASSINATURA } from "./assinatura";
-import { MOLDE_DA_MEDIDA, ehFoice, semFoice } from "./foice_base";
+import { semFoice } from "./foice_base";
 import { getCameraMode } from "../core/camera";
 import { Estilo, encantosDe, startEncantos, visual } from "./encantos";
 import { tipoDaMao } from "./combat";
@@ -64,10 +64,12 @@ export function relToWorld(p: Player, r: number[], o: number, yaw = p.getRotatio
 }
 /** ajusta cabo e ponta ao modelo da arma na mão (gen_armas.py); as outras usam a medida padrão */
 export function naMedida(s: number[], item: string | undefined): number[] {
-  const m = MEDIDA[item ?? ""] ?? (ehFoice(item) ? MEDIDA[MOLDE_DA_MEDIDA] : undefined);
+  const m = MEDIDA[item ?? ""];
   if (!m) return s;
   const o = [0, 1, 2].map((i) => s[i] + s[6 + i] * m.sobe);
-  return [...o, ...[0, 1, 2].map((i) => o[i] + (s[3 + i] - s[i]) * m.k)];
+  // a ponta da foice curva para o lado do fio: os clipes dela trazem essa direção em s[9..11]
+  const fio = (m.frente && s.length > 11 && m.frente) || 0;
+  return [...o, ...[0, 1, 2].map((i) => o[i] + (s[3 + i] - s[i]) * m.k + (fio ? s[9 + i] * fio : 0))];
 }
 /** cabo/ponta atuais da lâmina, conforme o golpe em curso ou a postura */
 function bladeNow(p: Player, hold: string): number[] | undefined {
