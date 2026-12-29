@@ -199,10 +199,16 @@ async function run() {
       {
         // o puxão sozinho, para medir o limite sem o resto do golpe
         const [e] = await monta([[0, 5]]);
+        const trilha: string[] = [];
         for (let i = 0; i < 6; i++) {
           arrasta(p, e, "fc_heavy", 1);
-          await wait(10);
+          for (let k = 0; k < 10; k++) {
+            await wait(1);
+            trilha.push(distXZ(e.location, p.location).toFixed(2));
+          }
+          trilha.push("|");
         }
+        log("[simfoice] trilha do puxão", trilha.join(" "));
         const fim = distXZ(e.location, p.location);
         check("puxão: repetido, para perto de 1 bloco e nunca passa", fim >= PARA_A - 0.15 && fim < PARA_A + 0.45 && e.location.z > p.location.z, fim.toFixed(2));
       }
@@ -264,6 +270,16 @@ async function run() {
         const h0 = L.map(vida);
         const n0 = quantas();
         const vez = foiceTeste.soltos.length;
+        const batidas: string[] = [];
+        const t0 = system.currentTick;
+        const ve = world.afterEvents.entityHurt.subscribe((ev) => void (ev.hurtEntity.id === L[0].id && batidas.push(`t${system.currentTick - t0}:${ev.damage.toFixed(2)}`)));
+        let antesDela = vida(L[0]);
+        const quedas: string[] = [];
+        const olha = system.runInterval(() => {
+          const v = vida(L[0]);
+          if (v !== antesDela) quedas.push(`t${system.currentTick - t0}:${((antesDela - v) * mul(L[0])).toFixed(1)}`);
+          antesDela = v;
+        }, 1);
         lancar();
         check("lançada: sai da mão e o jogador fica desarmado", semFoice(p) && foiceTeste.voos.has(p.id) && lastAct.get(p.id) === "fc_lanca");
         await wait(VOO.preparo + 2);
@@ -288,13 +304,21 @@ async function run() {
         tryDodge(p);
         check("lançada: esquiva normal", lastAct.get(p.id) === "dodge", `${lastAct.get(p.id)}`);
         await solta();
+        world.afterEvents.entityHurt.unsubscribe(ve);
+        system.clearRun(olha);
+        log("[simfoice] batidas", batidas.join(" "), "| vida perdida", quedas.join(" "));
         const foi = L.map((e, i) => (h0[i] - vida(e)) * mul(e));
         check("lançada: o giro fere em volta", foi.every((x) => x > 1), fmt(foi));
         check("lançada: 4 a 5 acertos no alvo do giro", (levou.get(L[0].id) ?? 0) >= 4 && (levou.get(L[0].id) ?? 0) <= 6, String(levou.get(L[0].id) ?? 0));
         check("lançada: volta para a mão", !semFoice(p) && foiceTeste.soltos.length > vez && foiceTeste.soltos[foiceTeste.soltos.length - 1] === "voltou" && voando() === 0 && quantas() === n0, foiceTeste.soltos.join());
-        zera();
+        log("[simfoice] depois da volta, o jogador está a", distXZ(p.location, casa).toFixed(2), "de casa");
+        for (const e of L) if (e.isValid) e.remove();
+        p.teleport(casa); // a esquiva o tirou do lugar
+        await wait(3);
         const x = cria(0, 2.5);
+        s.lookAtLocation({ x: casa.x, y: Y + 1.5, z: casa.z + 8 });
         await wait(12);
+        zera();
         const [v] = await golpe([x], 20);
         check("lançada: depois ataca de novo", v > 1, v.toFixed(1));
       }
