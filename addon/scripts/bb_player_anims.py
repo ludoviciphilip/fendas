@@ -98,7 +98,8 @@ NO_CALM = {"ss_c1", "ss_c2", "ss_c3", "ss_fin", "ss_heavy", "ss_run", "ss_dodge"
            "arte_saque", "arte_flores", "arte_fluxo", "arte_rubra", "arte_embainha", "arte_desvia", "k_arte", "gs_c1", "gs_c2", "gs_fin", "gs_heavy", "gs_run", "gs_dodge", "gs_charge", "gs_charged", "arte_muralha", "arte_rebatida", "arte_enterro", "arte_teimosia", "arte_horizonte", "arte_ariete", "gs_tumulo", "gs_eclipse", "s_rosa", "a_bafo", "d_reflexo", "h_nevasca", "m_gigante", "sp_dragao", "t_abismo", "g_tocata",
            "ar_solta", "arte_estelar", "arte_recuo", "arte_olho", "g_tiro", "g_recarga", "p_tiro", "p_recarga", "ar_puxa", "b_tiro", "o_tiro",
            "sp_c1", "sp_c2", "sp_c3", "sp_fin", "sp_heavy", "m_c1", "m_fin", "m_heavy",
-           "fc_c1", "fc_c2", "fc_fin", "fc_heavy", "fc_run", "fc_dodge", "fc_charge", "fc_charged", "fc_lanca", "fc_pega"}
+           "fc_c1", "fc_c2", "fc_fin", "fc_heavy", "fc_run", "fc_dodge", "fc_charge", "fc_charged", "fc_lanca", "fc_pega",
+           "fc_hora", "fc_finca", "fc_sulco", "fc_safra"}
 
 
 def _calm_track(tr, k):

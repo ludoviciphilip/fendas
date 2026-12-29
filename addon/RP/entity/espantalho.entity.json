@@ -1,0 +1,28 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "fendas:espantalho",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/espantalho"
+      },
+      "geometry": {
+        "default": "geometry.fendas.espantalho"
+      },
+      "animations": {
+        "vive": "animation.fendas.espantalho.vive"
+      },
+      "scripts": {
+        "animate": [
+          "vive"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.fendas_espantalho"
+      ]
+    }
+  }
+}

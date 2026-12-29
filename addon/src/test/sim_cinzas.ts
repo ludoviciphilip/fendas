@@ -274,7 +274,7 @@ async function run() {
       }
       const conta: Record<string, number> = {};
       for (const m of Object.values(SKILLS)) if (m.weapon) conta[m.weapon] = (conta[m.weapon] ?? 0) + 1;
-      check("toda arma tem pelo menos cinco técnicas próprias", ["sword", "axe", "dagger", "halberd", "mace", "katana", "greatsword", "spear", "trident", "gun", "bow"].every((k) => conta[k] >= 5), JSON.stringify(conta));
+      check("toda arma tem pelo menos cinco técnicas próprias", ["sword", "axe", "dagger", "halberd", "mace", "katana", "greatsword", "spear", "trident", "gun", "bow", "scythe"].every((k) => conta[k] >= 5), JSON.stringify(conta));
       await wait(5);
       void EntityDamageCause;
       limpa();

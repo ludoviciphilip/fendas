@@ -70,6 +70,7 @@ import "./test/sim_pressagio";
 import "./test/sim_katana";
 import "./test/sim_espadona";
 import "./test/sim_foice";
+import "./test/sim_foice_cinzas";
 import "./test/sim_chuva";
 import "./test/sim_armaduras";
 import "./test/sim_trajes";

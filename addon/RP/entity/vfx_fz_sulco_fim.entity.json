@@ -1,0 +1,37 @@
+{
+ "format_version": "1.10.0",
+ "minecraft:client_entity": {
+  "description": {
+   "identifier": "fendas:vfx_fz_sulco_fim",
+   "materials": {
+    "default": "entity_emissive_alpha"
+   },
+   "textures": {
+    "q0": "textures/entity/vfx/fz_sulco_fim_0",
+    "q1": "textures/entity/vfx/fz_sulco_fim_1",
+    "q2": "textures/entity/vfx/fz_sulco_fim_2",
+    "q3": "textures/entity/vfx/fz_sulco_fim_3",
+    "q4": "textures/entity/vfx/fz_sulco_fim_4",
+    "q5": "textures/entity/vfx/fz_sulco_fim_5",
+    "q6": "textures/entity/vfx/fz_sulco_fim_6",
+    "q7": "textures/entity/vfx/fz_sulco_fim_7",
+    "q8": "textures/entity/vfx/fz_sulco_fim_8"
+   },
+   "geometry": {
+    "default": "geometry.fendas.vfx_fz_sulco_fim"
+   },
+   "animations": {
+    "vive": "animation.fendas.vfx_fz_sulco_fim"
+   },
+   "scripts": {
+    "scale": "query.property('fendas:tam')",
+    "animate": [
+     "vive"
+    ]
+   },
+   "render_controllers": [
+    "controller.render.fendas_vfx_fz_sulco_fim"
+   ]
+  }
+ }
+}

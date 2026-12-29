@@ -53,6 +53,7 @@ import { VARINHAS, makeVarinha } from "./magia/varinhas_dados";
 import "./classes/espadona";
 import "./classes/curtas";
 import "./classes/foice";
+import "./classes/foice_cinzas";
 import "./classes/luvas";
 import "./magia/fatuo";
 import "./magia/sapo";
@@ -640,6 +641,11 @@ export const KIT_CINZAS: [string, string][] = [
   ["veu_fumaca", "fendas:adaga_ferro"],
   ["veneno_antigo", "fendas:adaga_ferro"],
   ["foice_lancada", "fendas:ceifa_inverno"],
+  ["lua_minguante", "fendas:foice_ferro"],
+  ["hora_marcada", "fendas:foice_diamante"],
+  ["espantalho", "fendas:foice_ferro"],
+  ["sulco", "fendas:foice_ferro"],
+  ["ultima_safra", "fendas:foice_ferro"],
   ["moinho_aco", "fendas:alabarda_ferro"],
   ["estandarte", "fendas:alabarda_ferro"],
   ["ceifa_reunida", "fendas:alabarda_ferro"],
