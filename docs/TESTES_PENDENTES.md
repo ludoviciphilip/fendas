@@ -4,6 +4,9 @@ Lista única do que só o Luis consegue confirmar jogando (visual, controle, som
 Servidor de teste: `192.168.100.100`, porta `19142` (o IP pode mudar; conferir antes). Marcar com [x] e anotar o que ele disse.
 
 ## 0.16.1: impacto, parte 2
+- [ ] Rastro largo no golpe final e no carregado de cada arma: segue a lâmina, sai na hora certa, dá para ver o inimigo através dele.
+- [ ] Rastro: cor da arma especial e do encantamento; brilho à noite; em 1ª pessoa não cobre a mira. Carregamento no Switch 2.
+- [ ] Rastro nas técnicas Rebatida, Enterro, Muralha, Rasteira e Ceifa Reunida.
 - [ ] O inimigo entorta para longe do golpe, conforme o lado; pouco no comum, muito no forte. Testar humanoide, urso, voador e chefe.
 - [ ] Chefe: só um solavanco, sem esconder o aviso do ataque.
 - [ ] Opções, "Número de dano": começa desligado; ligado, só quem ligou vê, e só o próprio dano. Tamanho bom no PC e no Switch 2?

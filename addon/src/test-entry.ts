@@ -28,6 +28,7 @@ import "./test/sim_vulto";
 import "./test/sim_marcas";
 import "./test/sim_cede";
 import "./test/sim_numeros";
+import "./test/sim_rastro_largo";
 import "./test/sim_pistas";
 import "./test/sim_feixes";
 import "./test/sim_sonhos";
