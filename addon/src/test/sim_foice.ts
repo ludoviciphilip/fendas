@@ -78,14 +78,16 @@ async function run() {
       const limpa = () => {
         for (const e of dim.getEntities({ tags: ["fendas_teste"], location: casa, maxDistance: 60 })) e.remove();
       };
-      const mul = (e: Entity) => Number(e.getDynamicProperty("fendas:hpmul") ?? 1);
+      const muls = new Map<string, number>(); // lido ao nascer: depois de morto não dá mais para perguntar
+      const mul = (e: Entity) => muls.get(e.id) ?? 1;
       const vida = (e: Entity) => (e.isValid ? (health(e)?.currentValue ?? 0) : 0);
       const parado = (e: Entity) => {
         e.addEffect("slowness", 4000, { amplifier: 10, showParticles: false });
         e.addEffect("weakness", 4000, { amplifier: 10, showParticles: false });
       };
       const cria = (x: number, z: number, kind = "sentinela") => {
-        const e = spawnMob(dim, kind, { x: casa.x + x, y: Y, z: casa.z + z }, { tag: "fendas_teste" })!;
+        const e = spawnMob(dim, kind, { x: casa.x + x, y: Y, z: casa.z + z }, { tag: "fendas_teste", ...(kind === "sentinela" ? { hpmul: 25 } : {}) })!; // aguenta o combo inteiro de quem tem 20 em tudo
+        muls.set(e.id, Number(e.getDynamicProperty("fendas:hpmul") ?? 1));
         parado(e);
         return e;
       };
