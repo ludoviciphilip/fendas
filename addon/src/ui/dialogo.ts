@@ -137,7 +137,7 @@ async function mostra(p: Player, titulo: string, corpo: string, respostas: strin
   const f = new ActionFormData().title(titulo).body(semPct(corpo));
   for (const r of respostas) f.button(semPct(r));
   try {
-    const res = await abreForm(p, f);
+    const res = await abreForm(p, f, "conversa");
     return res.canceled || res.selection === undefined ? -1 : res.selection;
   } catch (e) {
     log("conversa interrompida", String(e));

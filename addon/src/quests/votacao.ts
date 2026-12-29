@@ -111,7 +111,7 @@ export function montaTela(pergunta: string, corpo: string, op: Opcao[], sel: num
 async function mostra(p: Player, t: ReturnType<typeof montaTela>): Promise<number | undefined> {
   const f = new ActionFormData().title(t.titulo).body(t.corpo);
   for (const [txt, ic] of t.botoes) ic ? f.button(txt, ic) : f.button(txt);
-  const r = await abreForm(p, f);
+  const r = await abreForm(p, f, "votação");
   return r.canceled ? undefined : r.selection;
 }
 const PAUSA = 20 * 10;

@@ -69,7 +69,7 @@ export class Janela {
       const txt = (!padrao && n === this.focado ? FOCO + "§r" : "") + cor(t);
       i ? f.button(txt, i) : f.button(txt);
     });
-    const r = await abreForm(p, f);
+    const r = await abreForm(p, f, semCor(this.titulo));
     return { canceled: r.canceled, selection: r.selection, ocupado: r.cancelationReason === "UserBusy" };
   }
 }

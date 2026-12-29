@@ -38,7 +38,7 @@ export async function escolhe(p: Player, tipo: "povo" | "origem", inicial: numbe
     poe([t.voltar]);
     t.dados.forEach((l, n) => poe(l, virou && n === t.pagina));
     virou = false;
-    const r = await abreForm(p, f);
+    const r = await abreForm(p, f, "escolha");
     if (!p.isValid || r.canceled || r.selection === undefined || r.selection === t.linhas.length + 1) return -1;
     if (r.selection === t.linhas.length) return i;
     if (r.selection < t.linhas.length) i = r.selection;

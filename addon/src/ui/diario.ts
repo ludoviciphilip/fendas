@@ -258,7 +258,7 @@ export async function diario(p: Player, eu: () => Aba): Promise<void> {
     const id = a[aba].estrelas[sel].id;
     let r;
     try {
-      r = await abreForm(p, f);
+      r = await abreForm(p, f, "diário");
     } catch (e) {
       return log("diário interrompido", String(e));
     }
