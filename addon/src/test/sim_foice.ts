@@ -200,17 +200,19 @@ async function run() {
         // o puxão sozinho, para medir o limite sem o resto do golpe
         const [e] = await monta([[0, 5]]);
         const trilha: string[] = [];
+        let menor = 99;
         for (let i = 0; i < 6; i++) {
           arrasta(p, e, "fc_heavy", 1);
           for (let k = 0; k < 10; k++) {
             await wait(1);
+            menor = Math.min(menor, distXZ(e.location, p.location));
             trilha.push(distXZ(e.location, p.location).toFixed(2));
           }
           trilha.push("|");
         }
         log("[simfoice] trilha do puxão", trilha.join(" "));
-        const fim = distXZ(e.location, p.location);
-        check("puxão: repetido, para perto de 1 bloco e nunca passa", fim >= PARA_A - 0.15 && fim < PARA_A + 0.45 && e.location.z > p.location.z, fim.toFixed(2));
+        // o menor valor, não o último: entre um puxão e outro o inimigo anda por conta própria
+        check("puxão: repetido, para perto de 1 bloco e nunca passa", menor >= PARA_A - 0.15 && menor < PARA_A + 0.2 && e.location.z > p.location.z, menor.toFixed(2));
       }
       const fileira = (dz: number, y: number, tipo: string) => {
         for (let x = -3; x <= 3; x++) dim.getBlock({ x: X + x, y, z: Math.floor(casa.z) + dz })?.setType(tipo);

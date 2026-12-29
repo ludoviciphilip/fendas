@@ -157,6 +157,7 @@ function gira(v: Voo) {
   v.desde = v.idade;
   sound(v.p.dimension, "item.trident.riptide_1", v.pos, 0.5, 1.6);
   flash(v.p.dimension, v.pos, 9, 6);
+  giro(v); // a primeira batida é já na chegada: no passo seguinte a conta estaria em 1, e as outras cairiam fora de compasso
 }
 
 function ida(v: Voo) {
