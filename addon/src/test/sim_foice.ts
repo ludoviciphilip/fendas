@@ -190,6 +190,13 @@ async function run() {
         check("puxão: os dois vêm na direção do jogador", depois.every((x, i) => x < antes[i] - 0.3 && x >= PARA_A - 0.15), `${fmt(antes)} > ${fmt(depois)}`);
       }
       {
+        const [e] = await monta([[0, 5.7]]);
+        const d0 = distXZ(e.location, p.location);
+        const [v] = await golpe([e], 14);
+        const d1 = distXZ(e.location, p.location);
+        check("puxão: traz quem está além da lâmina, sem ferir", v === 0 && d1 < d0 - 0.9 && d1 > PARA_A, `${d0.toFixed(2)} > ${d1.toFixed(2)}, dano ${v.toFixed(1)}`);
+      }
+      {
         const [e] = await monta([[0, 1.25]]);
         let perto = 99;
         const t = system.runInterval(() => e.isValid && (perto = Math.min(perto, distXZ(e.location, p.location))), 1);

@@ -27,7 +27,7 @@ export const RITMO: Record<string, number> = {
   hx_c1: 9, hx_c2: 9, hx_c3: 10, hx_fin: 15, hx_heavy: 16, hx_run: 12, hx_dodge: 9, hx_charged: 16,
   gl_c1: 6, gl_c2: 6, gl_c3: 8, gl_fin: 14, gl_heavy: 17, gl_run: 11, gl_dodge: 8, gl_charged: 17,
   tr_c1: 11, tr_c2: 11, tr_c3: 13, tr_fin: 18, tr_heavy: 20, tr_run: 14, tr_dodge: 11, tr_charged: 19,
-  fc_c1: 16, fc_c2: 16, fc_fin: 24, fc_heavy: 24, fc_run: 18, fc_dodge: 14, fc_charged: 28,
+  fc_c1: 19, fc_c2: 19, fc_fin: 28, fc_heavy: 28, fc_run: 21, fc_dodge: 16, fc_charged: 32,
   m_c1: 14, m_c2: 14, m_fin: 20, m_heavy: 23, m_run: 17, m_dodge: 12, m_charged: 24,
 };
 /** 0.16.1: o golpe comum empurrava 0,3 bloco e o Luis sentiu falta (29/12); agora perto do que o jogo dá, e mais nos fortes */

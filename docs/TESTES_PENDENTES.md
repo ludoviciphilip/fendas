@@ -8,6 +8,7 @@ Servidor de teste: `192.168.100.100`, porta `19142` (o IP pode mudar; conferir a
 - [ ] Mirar um inimigo sozinho e usar várias vezes: nunca erra tudo. Continua bonita e com cara de chuva?
 
 ## 0.16.2: foice
+- [ ] Puxão novo (0.16.3): dá para sentir? Traz quem está um pouco longe? Contra grupo, ainda forte demais?
 - [ ] Foice de ferro em 1ª pessoa: a lâmina cruza a tela, o golpe se vê bem e a mira não fica tapada. Depois na câmera de Ação.
 - [ ] Combo inteiro, pesado, carregado, corrida e esquiva. Sente o peso? Está lenta demais?
 - [ ] Puxão: o inimigo vem um pouco, sem tranco, sem atravessar você nem parede. O final joga para o lado. Chefe não se move.

@@ -97,6 +97,10 @@ Opções contadas da esquerda para a direita em `docs/concept/foices/`.
   de dimensão nunca perde nem duplica a arma. O item não sai do inventário: só some da mão, no visual.
 - Ceifadora do Inverno (`fendas:ceifa_inverno`) passa de alabarda a foice, com a Última Nevasca igual e o mesmo escalonamento.
 
+**Retorno do Luis (29/12, 0.16.2):** peso bom; Última Nevasca "ficou linda"; puxão "suave e talvez até demais, mal dá pra sentir", e exigia
+estar perto; "bem quebrada contra grupos", pediu mais pesada, lenta e com mais gasto. Na 0.16.3: 17% mais lenta no combo, custo por golpe
+acima do da espadona, puxão pelo dobro da distância e até 2 blocos além da lâmina, sem ferir. O dano por golpe não mudou.
+
 ### Lendárias: aprovado pelo Luis (29/12), "Gostei das duas!"
 Fazer depois que a família da foice estiver junta e testada.
 - **Colheita de Estrelas, "Última Colheita":** cada inimigo atingido fica com uma estrela presa nele; no fim o jogador puxa a foice e
