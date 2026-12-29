@@ -314,6 +314,12 @@ for _n, _L in {"s_rosa": 2.30, "a_bafo": 2.45, "d_reflexo": 1.75, "h_nevasca": 2
 for _n, _L in {'gs_c1': 1.04, 'gs_c2': 1.06, 'gs_fin': 1.5, 'gs_heavy': 1.52, 'gs_run': 1.14, 'gs_dodge': 0.84, 'gs_charged': 1.66, 'arte_muralha': 2.95, 'arte_rebatida': 1.42, 'arte_enterro': 1.6, 'arte_teimosia': 1.35, 'arte_horizonte': 2.35, 'arte_ariete': 1.6, 'gs_tumulo': 2.4, 'gs_eclipse': 2.95}.items():
     MOVES[_n] = (_L, MOVES["s_c1"][1])
 HOLDS["gs_charge"] = HOLDS["s_charge"]
+# foice (0.16.2): art/blockbench/player_anims_foice.bbmodel
+for _n, _L in {'fc_c1': .90, 'fc_c2': .92, 'fc_fin': 1.36, 'fc_heavy': 1.38, 'fc_run': 1.06, 'fc_dodge': .76, 'fc_charged': 1.58, 'fc_lanca': .80, 'fc_pega': .50}.items():
+    MOVES[_n] = (_L, MOVES["s_c1"][1])
+HOLDS["fc_charge"] = HOLDS["s_charge"]
+# Foice Lançada: a mão fica vazia no desenho (o item continua no inventário). classes/foice.ts repõe enquanto ela voa
+HOLDS["fc_vazia"] = {"rightItem": {"scale": [0.0, 0.0, 0.0]}}
 # espada curta, machadinha, luvas e tridente (0.13.48): art/blockbench/player_anims_{curtas,cinzas6,luvas,cinzas7,tridente,unicas48}.bbmodel
 for _n, _L in {'ss_c1': 0.6, 'ss_c2': 0.6, 'ss_c3': 0.66, 'ss_fin': 0.96, 'ss_heavy': 1.0, 'ss_run': 0.8, 'ss_dodge': 0.6, 'ss_charged': 1.0, 'hx_c1': 0.66, 'hx_c2': 0.66, 'hx_c3': 0.7, 'hx_fin': 1.04, 'hx_heavy': 1.06, 'hx_run': 0.84, 'hx_dodge': 0.62, 'hx_charged': 1.06, 'arte_pomo': 0.9, 'arte_vaivem': 1.4, 'arte_duelo': 1.0, 'arte_tesoura': 1.1, 'arte_legua': 1.2, 'arte_arremesso': 1.3, 'arte_lenha': 1.5, 'arte_rasteira': 1.0, 'arte_ricochete': 1.0, 'arte_crava': 1.4, 'gl_c1': 0.5, 'gl_c2': 0.52, 'gl_c3': 0.6, 'gl_fin': 0.96, 'gl_heavy': 1.1, 'gl_run': 0.8, 'gl_dodge': 0.56, 'gl_charged': 1.1, 'arte_rajada': 1.7, 'arte_uppercut': 1.1, 'arte_tremor': 1.3, 'arte_agarra': 1.6, 'arte_ossos': 1.2, 'gl_pistao': 1.8, 'tr_c1': 0.8, 'tr_c2': 0.8, 'tr_c3': 0.9, 'tr_fin': 1.24, 'tr_heavy': 1.3, 'tr_run': 0.96, 'tr_dodge': 0.74, 'tr_charged': 1.2, 'ss_partido': 1.9, 'hx_revoada': 1.8}.items():
     MOVES[_n] = (_L, MOVES["s_c1"][1])

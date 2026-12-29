@@ -1,3 +1,4 @@
+import "./classes/abilities"; // primeiro de todos: por outro caminho, magia/passivas carrega antes de combat/combat e o mod não liga
 import { defineBotaoMira, medeAtaque } from "./combat/lockon";
 import { mostraEncantos } from "./combat/encantos";
 import { startSustento } from "./core/sustento";
@@ -51,6 +52,7 @@ import "./magia/varinhas";
 import { VARINHAS, makeVarinha } from "./magia/varinhas_dados";
 import "./classes/espadona";
 import "./classes/curtas";
+import "./classes/foice";
 import "./classes/luvas";
 import "./magia/fatuo";
 import "./magia/sapo";
@@ -330,7 +332,7 @@ system.beforeEvents.startup.subscribe((ev) => {
   cr.registerCommand(
     {
       name: "fendas:arsenal",
-      description: "Entrega todas as armas especiais, katanas e espadonas (admin, teste)",
+      description: "Entrega todas as armas especiais, katanas, espadonas e foices (admin, teste)",
       permissionLevel: CommandPermissionLevel.GameDirectors,
       cheatsRequired: false,
     },
@@ -637,6 +639,7 @@ export const KIT_CINZAS: [string, string][] = [
   ["leque_punhais", "fendas:adaga_ferro"],
   ["veu_fumaca", "fendas:adaga_ferro"],
   ["veneno_antigo", "fendas:adaga_ferro"],
+  ["foice_lancada", "fendas:ceifa_inverno"],
   ["moinho_aco", "fendas:alabarda_ferro"],
   ["estandarte", "fendas:alabarda_ferro"],
   ["ceifa_reunida", "fendas:alabarda_ferro"],
@@ -690,6 +693,15 @@ export function kitArsenal(p: Player) {
     const resto = inv.addItem(new ItemStack(id, n));
     if (resto) p.dimension.spawnItem(resto, p.location);
   }
+  // foices (0.16.2): o item entra no jogo com o modelo; até lá, a falta dele não derruba o resto do kit
+  for (const id of ["fendas:foice_ferro", "fendas:foice_diamante", "fendas:colheita_estrelas", "fendas:ultimo_sineiro"]) {
+    try {
+      const resto = inv.addItem(new ItemStack(id, 1));
+      if (resto) p.dimension.spawnItem(resto, p.location);
+    } catch (e) {
+      log("arsenal: foice ainda sem item", id, String(e));
+    }
+  }
   daVassouras(p);
   for (const it of [new ItemStack("fendas:cajado_aprendiz", 1), ...VARINHAS.map((v) => makeVarinha(v.id)), ...ARTEFATOS.map((a) => makeArtefato(a.id))]) {
     const resto = it && inv.addItem(it);
@@ -713,7 +725,7 @@ export function kitTiro(p: Player) {
   for (const [id, n] of [["minecraft:arrow", 64], ["fendas:bala_chumbo", 64], ["fendas:celula_raio", 32]] as [string, number][]) guarda(new ItemStack(id, n));
   msg(p, "§eArcos, armas de fogo e munição entregues. Agachar + usar solta a Cinza do arco.");
 }
-const KIT_TIPOS: Record<string, string> = { espada: "sword", machado: "axe", adaga: "dagger", alabarda: "halberd", maca: "mace", lanca: "spear", katana: "katana", espadona: "greatsword", curta: "shortsword", machadinha: "hatchet", luvas: "gauntlet", tridente: "trident", fogo: "gun", qualquer: "melee" };
+const KIT_TIPOS: Record<string, string> = { espada: "sword", machado: "axe", adaga: "dagger", alabarda: "halberd", maca: "mace", lanca: "spear", katana: "katana", espadona: "greatsword", foice: "scythe", curta: "shortsword", machadinha: "hatchet", luvas: "gauntlet", tridente: "trident", fogo: "gun", qualquer: "melee" };
 /** um tipo de arma por vez: todas juntas não cabem no inventário */
 export function kitCinzas(p: Player, tipo = "") {
   const t = tipo.toLowerCase().normalize("NFD").replace(/[^a-z]/g, "");

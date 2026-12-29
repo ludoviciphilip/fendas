@@ -27,6 +27,7 @@ import {
   semEmpurrao,
 } from "../core/util";
 import { custoPossivel, getRT, maxMp, maxSt, spendMp, spendSt, total, naVassoura } from "../combat/state";
+import { semFoice } from "../combat/foice_base";
 import { addPostureExt, aoEsquivar, getMarks, hurtHooks } from "../combat/combat";
 import { playAct as anim } from "../combat/anim";
 import { launch } from "../combat/projectiles";
@@ -1371,6 +1372,7 @@ export const potencia = P;
 export function castSelected(p: Player) {
   const hs = handSet(p);
   if (!hs || naVassoura(p)) return;
+  if (semFoice(p)) return void p.onScreenDisplay.setActionBar("§7A foice ainda não voltou.");
   // transformado, o Emblema volta à forma de gente (o intervalo evita que o mesmo clique entre e saia)
   const forma = formaDe(p);
   if (forma) {

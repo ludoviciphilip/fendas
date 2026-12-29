@@ -68,6 +68,7 @@ import "./test/sim_nivel";
 import "./test/sim_pressagio";
 import "./test/sim_katana";
 import "./test/sim_espadona";
+import "./test/sim_foice";
 import "./test/sim_armaduras";
 import "./test/sim_trajes";
 import "./test/sim_sustento";

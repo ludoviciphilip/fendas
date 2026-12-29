@@ -102,6 +102,7 @@ export const SKILLS: Record<string, SkillMeta> = {
   leque_punhais: { school: "tecnica", req: { des: 12 }, weapon: "dagger", base: 2.6, art: true },
   veu_fumaca: { school: "tecnica", req: { des: 14 }, weapon: "dagger", base: 0, art: true },
   veneno_antigo: { school: "tecnica", req: { des: 12 }, weapon: "dagger", base: 10, art: true },
+  foice_lancada: { school: "tecnica", req: { for: 14, des: 10 }, weapon: "scythe", base: 6, art: true },
   moinho_aco: { school: "tecnica", req: { for: 14 }, weapon: "halberd", base: 1.8, art: true },
   estandarte: { school: "tecnica", req: { for: 12 }, weapon: "halberd", base: 0, art: true },
   ceifa_reunida: { school: "tecnica", req: { for: 14, des: 10 }, weapon: "halberd", base: 10, art: true },
@@ -276,8 +277,8 @@ export const ORIGIN_KIT: Record<string, string[]> = {
 };
 /** quantos de cada; o que não está aqui vem um */
 const KIT_QUANTOS: Record<string, number> = { "minecraft:arrow": 32, "fendas:pocao_cura_1": 3, "fendas:pocao_mana": 3, "fendas:pocao_folego": 2 };
-export const WEAPON_NAMES: Record<string, string> = { shortsword: "espada curta", hatchet: "machadinha", gauntlet: "luvas", bow: "arco ou besta", gun: "arma de fogo", fists: "mãos vazias", melee: "arma corpo a corpo", sword: "espada", axe: "machado", dagger: "adaga", halberd: "alabarda", mace: "maça", katana: "katana", greatsword: "espadona", spear: "lança", trident: "tridente" };
-const MELEE = ["sword", "axe", "dagger", "halberd", "mace", "katana", "greatsword", "spear", "trident", "shortsword", "hatchet", "gauntlet"];
+export const WEAPON_NAMES: Record<string, string> = { shortsword: "espada curta", hatchet: "machadinha", gauntlet: "luvas", bow: "arco ou besta", gun: "arma de fogo", fists: "mãos vazias", melee: "arma corpo a corpo", sword: "espada", axe: "machado", dagger: "adaga", halberd: "alabarda", mace: "maça", katana: "katana", greatsword: "espadona", spear: "lança", trident: "tridente", scythe: "foice" };
+const MELEE = ["sword", "axe", "dagger", "halberd", "mace", "katana", "greatsword", "spear", "trident", "shortsword", "hatchet", "gauntlet", "scythe"];
 export const weaponOk = (need: string | undefined, kind: string) => !need || (need === "melee" ? MELEE.includes(kind) : need === kind);
 
 export const MEM_LEVELS = [10, 20, 30, 40];
@@ -358,6 +359,8 @@ export function canUse(p: Player, id: string): { why: string; power: number } {
   if (miss.length) return { why: `§cRequisitos: ${miss.join(", ")}`, power: 1 };
   if (m.school === "tecnica") {
     const wk = mainhand(p)?.typeId === "fendas:emblema" ? "fists" : weaponKind(mainhand(p));
+    // a Ceifadora do Inverno era alabarda: a Cinza gravada nela fica, só não sai
+    if (wk === "scythe" && m.weapon === "halberd" && weaponArt(mainhand(p)) === id) return { why: "§7Essa Cinza é de alabarda, e esta arma agora é uma foice. Agache e use para trocar de técnica.", power: 1 };
     if (!weaponOk(m.weapon, wk)) return { why: `§7Precisa de ${WEAPON_NAMES[m.weapon!] ?? m.weapon} na mão.`, power: 1 };
     return { why: "", power: 1 };
   }
