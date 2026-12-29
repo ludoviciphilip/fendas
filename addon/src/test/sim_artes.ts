@@ -169,7 +169,15 @@ async function run() {
         if (id === "chuva_flechas") {
           const vezes: number[] = [];
           for (let v = 0; v < 6; v++) {
+            if (!e.isValid) {
+              vezes.push(-1);
+              break;
+            }
             health(e)!.resetToMaxValue();
+            // as flechas empurram: sem voltar ao lugar, o alvo anda a cada chuva até cair da plataforma
+            e.clearVelocity();
+            e.teleport({ x: X + 0.5, y: Y, z: Z - 6.5 + d });
+            await wait(2);
             s.lookAtEntity(e);
             await wait(12);
             r.cd.clear();
@@ -177,11 +185,16 @@ async function run() {
             let n = 0;
             const o = world.afterEvents.entityHurt.subscribe((ev) => void (ev.hurtEntity.id === e.id && n++));
             const c = targetPoint(q, 28);
+            const de0 = { ...e.location };
+            let fim = de0;
             castSelected(q);
-            await wait(62);
+            for (let i = 0; i < 62; i++) {
+              await wait(1);
+              if (e.isValid) fim = { ...e.location };
+            }
+            log("[simartes] chuva", v + 1, "acertos", n, "mira a", Math.hypot(c.x - de0.x, c.z - de0.z).toFixed(2), "alvo andou", Math.hypot(fim.x - de0.x, fim.z - de0.z).toFixed(2), "altura", (fim.y - Y).toFixed(1), e.isValid ? "" : "SUMIU");
             world.afterEvents.entityHurt.unsubscribe(o);
             vezes.push(n);
-            if (n < 2) log("[simartes] chuva fraca: mira a", Math.hypot(c.x - e.location.x, c.z - e.location.z).toFixed(2), "do alvo");
           }
           check("chuva: pelo menos duas flechas no mirado, sempre", vezes.every((n) => n >= 2 && n <= 4), vezes.join(" "));
         }
