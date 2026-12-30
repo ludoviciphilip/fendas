@@ -15,7 +15,7 @@ A ordem é proposta; o Luis pode trocar.
 | 0.16.7 | Escudos, parry, armas que ocupam as duas mãos e postura rebalanceada | aprovada em 21/21 testes; no servidor de teste |
 | 0.16.8 | Consertos: escudos na mão, Guardião da Tormenta de lado, marca da mira dobrada | no servidor de teste desde 30/12, 01:59 |
 | 0.16.9 | Armas à distância, em estilo steampunk | no servidor de teste desde 30/12, 03:17 |
-| 0.16.10 | Famílias de inimigos | desenhos escolhidos em 30/12; em andamento |
+| 0.16.10 | Famílias de inimigos | pronta, 24 de 24 testes; aguarda o ok para publicar |
 | 0.16.11 | Chefe que muda de rosto na troca de fase; ajuste geral de chefes | |
 | 0.16.12 | Propósito e equilíbrio de todas as origens (depois dos escudos) | |
 
@@ -208,3 +208,5 @@ Desenhos em `docs/concept/familias/escolhido_*.png`. Primeiro os cinco que compl
 
 **Neve** (aprovada): andarilho, lanterneiro, carregador da porta e líder do sino. **Costa** (aprovada, pele pálida e azulada, mais coral e
 cracas, para não lembrar o Afogado do jogo): marujo, arpoador, casco e capitão.
+
+**A corrigir depois:** o Zangão Celestial leva dano de queda ao mergulhar (0,7 por tombo); defeito antigo, achado na bateria da 0.16.10.

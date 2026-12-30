@@ -3,6 +3,14 @@
 Lista única do que só o Luis consegue confirmar jogando (visual, controle, som, ritmo). Sem spoilers.
 Servidor de teste: `192.168.100.197`, porta `19142` (o IP pode mudar; conferir antes). Marcar com [x] e anotar o que ele disse.
 
+## 0.16.10: famílias de inimigos
+- [ ] Os 13 em jogo, de dia e de noite: tamanho, cores, brilho dos olhos e passos sem deslizar (`/fendas:invocar`).
+- [ ] Guardas: dá para ver quando o Manto, o Casulo, o Carregador e o Casco fecham e abrem? O pano do Manto estica sem falha?
+- [ ] Depois de quebrar a guarda, o tempo exposto (pouco mais de 1 s) é suficiente?
+- [ ] Onda do sino do Guia: saltar ou sair dela. Âncora do Capitão: andar de lado, e o puxão não mexe a câmera.
+- [ ] Tiros saem do bico, da besta, da colher, da lanterna e da mão do Arpoador. A poça do Abutre se vê à noite.
+- [ ] Bandos: procissão à noite na neve, tripulação de dia na costa e no mangue. A dificuldade em grupo de 3 está justa?
+
 ## 0.16.9: armas à distância
 - [ ] As cinco armas novas em 1ª e 3ª pessoa: mira livre, mãos no lugar, partes que giram (`/fendas:arsenal`).
 - [ ] Soltar no ponto e recarga com ritmo: o aviso chega a tempo? Também no controle.
