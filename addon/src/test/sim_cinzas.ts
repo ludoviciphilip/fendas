@@ -175,7 +175,10 @@ async function run() {
         const e = (await usa("veu_fumaca", G, [[0, 3]], 10)).L[0];
         check("dagger veu_fumaca: some e deixa o inimigo lento", !!p.getEffect("invisibility") && cinzas4Teste.veu.has(p.id));
         const bate = async () => {
-          await wait(14);
+          await wait(13);
+          // de frente: com o jogador invisível o boneco às vezes se vira, e pelas costas o golpe vale 1,5
+          e.teleport(e.location, { facingLocation: p.location });
+          await wait(1);
           health(e)!.resetToMaxValue();
           const h0 = health(e)!.currentValue;
           dealDamage(e, 3, p, "entityAttack");
