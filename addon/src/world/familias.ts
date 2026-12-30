@@ -427,6 +427,20 @@ export function varre(e: Entity, move: Golpe, m: Marca) {
   }
 }
 
+// ---------------- porta do Carregador ----------------
+/** meio da borda da frente da porta caída, em blocos à frente do corpo (medido no modelo, clipe attack aos .18 s) */
+export const PORTA_FRENTE = 1.89;
+/** a porta bate no chão: gelo rachando da borda para a frente, lascas e neve. Só desenho e som: o dano é o do golpe. */
+export function bateaPorta(e: Entity) {
+  const dim = e.dimension;
+  const giro = (e.getRotation().y * Math.PI) / 180;
+  const d = { x: -Math.sin(giro), y: 0, z: Math.cos(giro) };
+  const borda = chao(dim, aoLado(e.location, d, PORTA_FRENTE, 0, 0));
+  desenha(e, "fm_porta", borda, { dir: d });
+  sound(dim, "mob.zombie.woodbreak", borda, 1, 0.55);
+  sound(dim, "random.glass", borda, 0.8, 0.6);
+}
+
 // ---------------- limpeza ----------------
 function tira(tipo: Perigo["tipo"] | undefined, id: string) {
   const fora = perigos.filter((p) => p.id === id && (!tipo || p.tipo === tipo));

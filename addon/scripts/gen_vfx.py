@@ -4740,6 +4740,99 @@ def folha(p):
     S.crop((0, 0, S.width, y)).save(p)
 
 
+# ================ PORTA DO CARREGADOR (fm_porta, 0.16.11): o chão racha em gelo onde a porta bate ================
+# Origem = meio da borda da frente da porta caída (1,89 bloco à frente dele, medido no modelo); frente = -Z; 16 px = 1 bloco.
+# A porta mede 22,7 px de largura e cobre 24 px para trás da origem. As rachaduras vão até 25,6 px: 3,5 blocos do corpo,
+# o alcance do golpe. Lascas sobem até 0,8 bloco (12,8 px). A rachadura some dos ramos para o centro até 1,2 s.
+FM_PORTA_RAMOS = (
+    ((-10, 0), (-13, -6), (-11.5, -11), (-16, -16), (-17.5, -21.5)),
+    ((-3, 0), (-1, -7), (-4, -13), (-2.5, -19), (-5, -25)),
+    ((4, 0), (7, -5), (5.5, -12), (9, -18), (8, -23.5)),
+    ((10, 0), (15, -3.5), (16, -9), (20.5, -12)),
+)
+FM_PORTA_GALHOS = ((1, 2, (1.5, -16.5)), (2, 1, (11.5, -7.5)))   # (ramo, nó, ponta)
+
+
+def fm_porta():
+    m, B = ART.Modelo(), {}
+    DUR, ABRE, SOME = 1.2, .22, .6
+    trechos = []                                                # (p, q, distância do centro em p, em q)
+    nos = []
+    for ramo in FM_PORTA_RAMOS:
+        d = [0.0]
+        for p, q in zip(ramo, ramo[1:]):
+            d.append(d[-1] + math.dist(p, q))
+            trechos.append((p, q, d[-2], d[-1]))
+        nos.append(d)
+    for r, k, q in FM_PORTA_GALHOS:
+        p = FM_PORTA_RAMOS[r][k]
+        trechos.append((p, q, nos[r][k], nos[r][k] + math.dist(p, q)))
+    maior = max(t[3] for t in trechos)
+
+    def ate(t):
+        """até onde (distância do centro) a rachadura existe no instante t"""
+        return min(maior * t / ABRE, maior * max(0.0, 1 - max(0.0, t - SOME) / (DUR - SOME)))
+
+    for i, (p, q, d0, d1) in enumerate(trechos):
+        L = d1 - d0
+        o = m.osso(f"r{i}", pivo=(p[0], 0, p[1]), giro=ART.direcao_para_giro((q[0] - p[0], 0, q[1] - p[1])))
+        larg = max(.9, 2.6 * (1 - d0 / maior))
+        alto = .24 + .05 * (i % 3)
+        meio = (p[0], alto / 2 + .05, p[1] - L / 2 - .2)
+        m.cx(o, meio, (larg, alto, L + .5), _fm_grao("1f5a8a", "2a6f98", "174670", semente=80 + i, bloco=1))
+        m.cx(o, (meio[0], alto + .1, meio[2]), (larg * .4, .14, L + .3), _fm_g("1c5288"))
+
+        def escala(u, d0=d0, L=L):
+            k = max(0.0, min(1.0, (ate(u * DUR) - d0) / L))
+            return [1, 1, k] if k > 0 else [0, 0, 0]
+        B[o] = {"scale": _fm_chaves(DUR, 24, escala)}
+        # o fio claro anda só na ponta que avança
+        h = m.osso(f"h{i}", pivo=(p[0], 0, p[1]), giro=ART.direcao_para_giro((q[0] - p[0], 0, q[1] - p[1])))
+        f = m.osso(f"f{i}", pai=h, pivo=(p[0], 0, p[1]))
+        m.cx(f, (p[0], alto + .3, p[1] - .2), (max(.7, larg * .55), .3, 2.2), _fm_g("cdeffa"))
+
+        def anda(u, d0=d0, L=L):
+            return (0, 0, -L * max(0.0, min(1.0, (maior * u * DUR / ABRE - d0) / L)))
+
+        def aceso(u, d0=d0, d1=d1):
+            d = maior * u * DUR / ABRE
+            return [1, 1, 1] if d0 < d <= d1 + maior * .12 else [0, 0, 0]
+        B[f] = {"position": _fm_chaves(DUR, 24, anda), "scale": _fm_chaves(DUR, 24, aceso)}
+
+    # lascas de gelo e neve baixa: para a frente pela borda, para os lados pelas quinas e beiradas
+    rng = np.random.default_rng(1611)
+    gelo = _fm_grao("9fdcf0", "d8f4ff", "4f9cc4", "2a6f98", semente=90, bloco=1)
+    neve = _fm_grao("e4f0f6", "f4fafc", "c4d8e4", semente=91, bloco=1)
+    saidas = [((x, 0), (x * 2.2 + rng.uniform(-10, 10), -26)) for x in np.linspace(-10, 10, 9)]
+    saidas += [((s * 11, z), (s * 20, -6 + z * .2 + rng.uniform(-5, 5))) for s in (1, -1) for z in (1, 8, 15, 21)]
+    for n, ((x, z), rumo) in enumerate(saidas * 2):
+        flocos = n >= len(saidas)
+        v = np.array(rumo, float) / np.linalg.norm(rumo)
+        alcance = rng.uniform(5, 10) if flocos else rng.uniform(7, 15)
+        alto = rng.uniform(1.0, 2.8) if flocos else rng.uniform(4.5, 9.4)
+        lado = rng.uniform(1.8, 3.0) if flocos else rng.uniform(1.2, 2.4)
+        dura = rng.uniform(.45, .7)
+        o = m.osso(f"l{n}", pivo=(x, lado / 2, z))
+        m.cx(o, (x, lado / 2 + .3, z), (lado, lado * (.45 if flocos else .7), lado * (1.0 if flocos else 1.3)), neve if flocos else gelo)
+
+        def voa(u, v=v, alcance=alcance, alto=alto, dura=dura):
+            k = min(1.0, u * DUR / dura)
+            r = alcance * (1 - (1 - k) ** 1.8)
+            return (v[0] * r, alto * 4 * k * (1 - k), v[1] * r)
+
+        def some(u, dura=dura):
+            k = u * DUR / dura
+            return [0, 0, 0] if k >= 1 or u <= 0 else [1 - max(0.0, k - .65) / .35] * 3
+        B[o] = {"position": _fm_chaves(DUR, 24, voa), "scale": _fm_chaves(DUR, 24, some)}
+        if not flocos:
+            B[o]["rotation"] = _fm_chaves(DUR, 24, lambda u, s=(1 if n % 2 else -1), dura=dura: (s * 320 * min(1.0, u * DUR / dura), 0, 0))
+    return _fm_forma(m, B, solto=True)
+
+
+EFEITOS["fm_porta"] = _fm_3d(fm_porta, 24, 128)
+# ================ FIM: porta do Carregador (fm_porta) ================
+
+
 if __name__ == "__main__":
     import sys
     SO = sys.argv[2:]
