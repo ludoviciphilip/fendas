@@ -115,7 +115,7 @@ BONE = pal("6b6151", "998d74", "c3b797", "ded4b6")
 BEAK = pal("4a3f33", "71644f", "9d8e70", "c3b797")
 PANTS = pal("2b2c1f", "43432f", "5a583a", "747049")
 ROPE = pal("3d3222", "5f4f34", "83704a", "a8936a")
-PAPO = pal("100709", "220d12", "38141a", "57222a")
+PAPO = pal("0b0507", "180a0d", "291015", "441b22")
 VEIN, VEIN_HI = hexc("641519"), hexc("a82628")
 CLAW = pal("2e2822", "544a3c", "8a7d63", "b9ac8c")
 DARK = pal("070505", "100b0b", "181111")
@@ -464,7 +464,8 @@ def wpos(m, bone, local_pivot=None):
 def ik(m, pose, upper, lower, end, target, pole, prev):
     """2 ossos: `end` é o ponto final em repouso (no espaço do osso de baixo)."""
     up, lo = m.bones[upper], m.bones[lower]
-    S = m.point(pose, up["parent"], up["pivot"])
+    off = pose.get(upper, {}).get("p", (0, 0, 0))
+    S = m.point(pose, up["parent"], [a + b for a, b in zip(up["pivot"], off)])
     L1, L2 = math.dist(up["pivot"], lo["pivot"]), math.dist(lo["pivot"], end)
     v = [t - s for t, s in zip(target, S)]
     n = unit(v)
@@ -758,12 +759,12 @@ def abutre():
     bx(m, "jaw", "goela", -.9, .9, 29.6, 30.5, -5.2, -3.0, flat(PAPO, 2, 2))
 
     # ---- papo: volume redondo em degraus
-    bx(m, "papo", "papo", -2.7, 2.7, 23.5, 28.0, -5.5, -.9, papo_mat(0))
+    bx(m, "papo", "papo", -2.4, 2.4, 23.5, 28.0, -5.5, -.9, papo_mat(0))
     bx(m, "papo", "papo_frente", -1.9, 1.9, 24.1, 27.3, -6.3, -5.4, papo_mat(1))
     bx(m, "papo", "papo_baixo", -1.8, 1.8, 22.8, 23.6, -4.9, -1.6, papo_mat(2))
     bx(m, "papo", "papo_alto", -1.9, 1.9, 27.8, 28.8, -4.8, -1.0, flat(PAPO, 3, 2))
     for side, s in SIDES:
-        bx(m, "papo", f"papo_{side}", 2.6 * s, 3.5 * s, 24.2, 27.2, -4.8, -1.7, papo_mat(0 if s > 0 else 2))
+        bx(m, "papo", f"papo_{side}", 2.3 * s, 3.4 * s, 24.4, 27.0, -4.7, -1.7, papo_mat(0 if s > 0 else 2))
 
     resize(m, ("head", "jaw"), m.bones["head"]["pivot"], 1.12, (0, -.5, -1.0))
     resize(m, ("papo",), m.bones["papo"]["pivot"], 1.17, (0, .3, -.8))
@@ -844,6 +845,11 @@ def abutre():
 
 
 def abutre_clips(m):
+    m.bones["head"]["tip"] = [0, m.bones["head"]["pivot"][1] - 2.0, m.bones["head"]["pivot"][2] - 7.5]
+    for side, s in SIDES:
+        a, f, h = (side + n for n in ("Arm", "Forearm", "Hand"))
+        m.bones[a]["tip"], m.bones[f]["tip"] = m.bones[f]["pivot"], m.bones[h]["pivot"]
+        m.bones[h]["tip"] = [q - (4.0 if i == 1 else 0) for i, q in enumerate(m.bones[h]["pivot"])]
     base = dict(by=0.0, bz=0.0, bx=0.0, byaw=0.0, broll=0.0, hips=0.0, chest=0.0, cyaw=0.0, neck=0.0, head=0.0,
                 hyaw=0.0, hroll=0.0, jaw=0.0, papo=1.0, papoz=0.0, neckz=0.0,
                 armR=(0.0, 0.0, 0.0), armL=(0.0, 0.0, 0.0), foreR=(0.0, 0.0), foreL=(0.0, 0.0), hand=0.0,
@@ -879,12 +885,47 @@ def abutre_clips(m):
                     "leftLeg": (40, 0, -8), "leftShin": (-96, 0, 0), "leftFoot": (34, 0, 0)}
             for b, v in limp.items():
                 pose[b]["r"] = list(lerp(pose[b]["r"], v, min(1, k * 1.3)))
+        if p["tip"]:
+            flat_legs = {"Leg": (-6, 0, 9), "Shin": (-6, 0, 0), "Foot": (-96, 0, 0)}
+            g = min(1, p["tip"] / -74) ** 2
+            for side, sx in SIDES:
+                for part, v in flat_legs.items():
+                    b = side + part
+                    pose[b]["r"] = list(lerp(pose[b]["r"], (v[0], v[1], v[2] * sx), g))
         pose["root"]["r"] = [p["tip"], 0, 0]
         pose["root"]["p"][2] = -p["tip"] * -.17
-        low = min_y(m, pose, lambda c: not c["bone"].endswith(("Wing", "Tip", "Hand", "Forearm")) and c["bone"] not in
-                    ("mantle", "mantleLow"))
+        g = min(1, p["tip"] / -74) ** 2
+        loose = ("Wing", "Tip") + (("Arm", "Forearm", "Hand", "head", "jaw", "papo") if g > .3 else ())
+        low = min_y(m, pose, lambda c: not c["bone"].endswith(loose) and c["bone"] not in ("mantle", "mantleLow"))
         if k or low < -.02:
             pose["root"]["p"][1] = -low if k >= .5 else max(0, -low)
+        if g:
+            old = list(pose["head"].get("r", (0, 0, 0)))
+            before = [x + y for x, y in zip(prev.get("head", {}).get("r", (0, 0, 0)), m.bones["head"]["rest"])]
+            drop = m.point(pose, "head", m.bones["head"]["pivot"])[1] - 2.6
+            m.aim(pose, "head", (.55, -min(.8, drop / 9.0), -.62), before, up=(0, 1, 0))
+            pose["head"]["r"] = list(lerp(old, unwrap(pose["head"]["r"], old), g))
+            for side, sx in SIDES:
+                a, f, h = (side + n for n in ("Arm", "Forearm", "Hand"))
+                drop = m.point(pose, a, m.bones[a]["pivot"])[1] - 1.4
+                for bone, way in ((a, (.62 * sx, -min(.75, drop / 8.0), .40)), (f, (.50 * sx, -.12, -.60)),
+                                  (h, (.15 * sx, -.02, -1.0))):
+                    old = list(pose.get(bone, {}).get("r", (0, 0, 0)))
+                    before = [x + y for x, y in zip(prev.get(bone, {}).get("r", (0, 0, 0)), m.bones[bone]["rest"])]
+                    m.aim(pose, bone, way, before, up=(0, 1, 0) if bone == h else None)
+                    pose[bone]["r"] = list(lerp(old, unwrap(pose[bone]["r"], old), g))
+                # penas das asas deitadas no chão: -Y local aponta para fora, +Z local para cima
+                for bone, out in ((side + "Wing", (.55 * sx, 0, .83)), (side + "Tip", (.90 * sx, 0, .44))):
+                    y = unit([-q for q in out])
+                    z = [0, 1, 0]
+                    x = [y[1] * z[2] - y[2] * z[1], y[2] * z[0] - y[0] * z[2], y[0] * z[1] - y[1] * z[0]]
+                    M, _t = m.world(pose)[m.bones[bone]["parent"]]
+                    R = mmul(mt(M), [[x[i], y[i], z[i]] for i in range(3)])
+                    old = list(pose.get(bone, {}).get("r", (0, 0, 0)))
+                    rest = m.bones[bone]["rest"]
+                    before = [a + b for a, b in zip(prev.get(bone, {}).get("r", (0, 0, 0)), rest)]
+                    new_r = [a - b for a, b in zip(to_euler(R, before), rest)]
+                    pose[bone] = {"r": list(lerp(old, unwrap(new_r, old), g))}
         return pose
 
     def idle(a):
@@ -1245,11 +1286,11 @@ def catapulta_clips(m):
     drawn = {**gather, "cyaw": -34, "byaw": -14, "hyaw": 40, "handR": (24.0, 33.0, 4.0), "chest": 6, "by": -2.2,
              "lever": 6}
     mid = dict(by=-4.0, bz=-3.0, chest=-18, cyaw=4, byaw=2, head=8, hyaw=-4, handR=(2.0, 14.0, -28.0),
-               poleR=(1, 0, .4), handL=(14.0, 8.0, -4.0), poleL=(1, .3, .6), wristR=-50, lever=-34, ember=1.0,
+               poleR=(1, 0, .4), handL=(14.0, 8.0, -4.0), poleL=(1, .3, .6), wristR=-50, lever=5, ember=1.0,
                footR=(1.4, 0, -4.6, 0), footL=(1.4, 0, 2.6, 0))
     past = dict(by=-4.4, bz=-3.0, chest=-20, cyaw=32, byaw=10, head=8, hyaw=-30, handR=(-13.0, 11.0, -21.0),
-                poleR=(1, .2, .2), handL=(14.0, 9.0, 0.0), poleL=(1, .3, .6), wristR=-30, lever=-70, ember=1.0,
-                flame=.6, footR=(1.4, 0, -4.6, 0), footL=(1.4, 0, 2.6, 0))
+                poleR=(1, .2, .2), handL=(14.0, 9.0, 0.0), poleL=(1, .3, .6), wristR=-30, lever=-14, ember=1.0,
+                flame=1.3, footR=(1.4, 0, -4.6, 0), footL=(1.4, 0, 2.6, 0))
     flinch = dict(by=-1.4, bz=2.4, chest=15, cyaw=-10, head=14, hroll=14, handR=(12.8, 11.0, -4.0),
                   handL=(12.0, 8.0, -6.0), lever=-22, flame=.6, ember=.94)
 
@@ -1267,7 +1308,7 @@ def catapulta_clips(m):
     swk = [k(0, "", i0), k(.34, "", gather), k(.55, "out", drawn), k(.7, "", {**drawn, "handR": (24.0, 34.0, 5.0)})]
     sak = [k(0, "", {**drawn, "handR": (24.0, 34.0, 5.0)}), k(.1, "lin", {**drawn, "handR": (24.0, 22.0, -8.0),
                                                                         "cyaw": -16, "byaw": -6, "bz": -1.0}),
-           k(.2, "in", mid), k(.275, "out", past), k(.325, "", {**past, "lever": -92, "ember": .4, "flame": .2}),
+           k(.2, "in", mid), k(.275, "out", past), k(.325, "", {**past, "lever": -56, "ember": .8, "flame": .5}),
            k(.4, "", spent)]
     hk = [k(0, "", i0), k(.075, "out", flinch), k(.15, "lin", flinch), k(.35, "", i0)]
     down = dict(by=-9.0, bz=-1.0, hips=-22, chest=-30, head=-6, hroll=22, handR=(15.0, 3.4, -13.0),
