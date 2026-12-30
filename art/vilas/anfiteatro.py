@@ -40,50 +40,120 @@ ASSENTO_V = 15              # o ator espera sentado, de costas para a face do pa
 APAGADA = "polished_blackstone"
 ACESAS = {"riso": "fendas:mascara_riso", "choro": "fendas:mascara_choro", "furia": "fendas:mascara_furia"}
 
-# 9 x 12: F = face, E = beirada (recuada, dá o volume), R = relevo (um bloco à frente), N = ponta do nariz (dois),
-# G = vão que acende
+# 13 x 17, decalcadas do alvo (recorte endireitado e reduzido) e corrigidas célula a célula.
+# 1ª matriz, material: C face (calcita), D sombra (andesito polido), K rachadura (tufo), B miolo da boca (preto),
+#                      G vão que acende (olhos, sulcos de lágrima, contorno da boca)
+# 2ª matriz, profundidade: blocos à frente da parede (0 a 4)
+MATERIAL = {"C": "calcite", "D": "polished_andesite", "K": "tuff", "B": "black_concrete"}
 DESENHO = {
-    "riso": (".EEFFFEE.",
-             "EFRFFFRFE",
-             "FRFRFRFRF",
-             "EFGFRFGFE",
-             "EGFGRGFGE",
-             "EFFFRFFFE",
-             "EGRFNFRGE",
-             "EGGFFFGGE",
-             ".GGGGGGG.",
-             ".EGGGGGE.",
-             "..EFFFE..",
-             "...EEE..."),
-    "choro": (".EEFFFEE.",
-              "EFFRFRFFE",
-              "FFRFFFRFF",
-              "ERFFRFFRE",
-              "EFGGRGGFE",
-              "EGGGRGGGE",
-              "EFGFNFGFE",
-              "EFGFFFGFE",
-              ".GFGGGFG.",
-              ".EGFFFGE.",
-              "..FFFFF..",
-              "...EEE..."),
-    "furia": (".EEFGFEE.",
-              "ERFFGFFRE",
-              "FRRFGFRRF",
-              "EGGRFRGGE",
-              "EFGGRGGFE",
-              "EFFFRFFFE",
-              "ERFRNRFRE",
-              "EFGGGGGFE",
-              ".GFGFGFG.",
-              ".GGGGGGG.",
-              "..GFFFG..",
-              "...EEE..."),
+    "riso": (
+        ("..CCCCCKCCC..",
+         ".CCCCCCKCCCC.",
+         ".CCCCCKCCCCC.",
+         ".CCCCCCCCCCC.",
+         "CCCCCCCCCCCCC",
+         "CCDDDCCCDDDCC",
+         "CCGGGCCCGGGCC",
+         "CCGCGCCCGCGCC",
+         "CCCCCCCCCCCCC",
+         ".CDDCCCCCDDC.",
+         ".GGCCDDDCCGG.",
+         "..GGGGGGGGG..",
+         "..CGBBBBBGC..",
+         "...CGGGGGC...",
+         "...CCCCCCC...",
+         "....CCCCC....",
+         "....CDDDC...."),
+        ("..000000000..",
+         ".01111111110.",
+         ".01111111110.",
+         ".01111111110.",
+         "0111111111110",
+         "0122212122210",
+         "0100012100010",
+         "0110102010110",
+         "0111113111110",
+         ".12212421221.",
+         ".00111111100.",
+         "..000000000..",
+         "..100000001..",
+         "...1000001...",
+         "...0111110...",
+         "....01210....",
+         "....00000....")),
+    "choro": (
+        ("..CCCKCCCCC..",
+         ".CCCKCCCCCCC.",
+         ".CCCCCCCCCCC.",
+         ".CCCCCCCCCCC.",
+         "CCCCDCCCDCCCC",
+         "CCDDCCCCCDDCC",
+         "CDCGGCCCGGCDC",
+         "CCGGCCCCCGGCC",
+         "CCCCCCCCCCCCC",
+         ".CGCCCCCCCGC.",
+         ".CGCCDDDCCGC.",
+         "..GCCGGGCCG..",
+         "..CCGBBBGCC..",
+         "...CGCCCGC...",
+         "...CCCCCCC...",
+         "....CCCCC....",
+         "....CDDDC...."),
+        ("..000000000..",
+         ".01111111110.",
+         ".01111111110.",
+         ".01121112110.",
+         "0122112112210",
+         "0211112111120",
+         "0110012100110",
+         "0100113110010",
+         "0111113111110",
+         ".10112321101.",
+         ".10111111101.",
+         "..011000110..",
+         "..110000011..",
+         "...1011101...",
+         "...0111110...",
+         "....01210....",
+         "....00000....")),
+    "furia": (
+        ("..CCCCKCCCC..",
+         ".CCCCCKCCCCC.",
+         ".CCCCCCKCCCC.",
+         ".CCCCCCCCCCC.",
+         "CDDCCCCCCCDDC",
+         "CCCDDCCCDDCCC",
+         "CCGGGDCDGGGCC",
+         "CCCCGCCCGCCCC",
+         "CCCCCCCCCCCCC",
+         ".CDDCCCCCDDC.",
+         ".CCCGGGGGCCC.",
+         "..CGCBCBCGC..",
+         "..CGBBBBBGC..",
+         "...GGGGGGG...",
+         "...GCCCCCG...",
+         "....CCCCC....",
+         "....CDDDC...."),
+        ("..000000000..",
+         ".01111111110.",
+         ".01111111110.",
+         ".22111111122.",
+         "0112212122110",
+         "0111123211110",
+         "0100012100010",
+         "0111013101110",
+         "0111113111110",
+         ".12212421221.",
+         ".11100000111.",
+         "..101010101..",
+         "..100000001..",
+         "...0000000...",
+         "...0111110...",
+         "....01210....",
+         "....00000....")),
 }
 # (nome, u do meio, altura da fileira de baixo acima do chão)
-MASCARAS = (("riso", -11, 8), ("choro", 0, 10), ("furia", 11, 8))
-# rachaduras finas: (coluna, fileira a contar de cima)
-RACHAS = {"riso": ((7, 0), (6, 1), (6, 2), (7, 5)), "choro": ((2, 0), (2, 1), (3, 2), (5, 6)), "furia": ((6, 0), (6, 1), (5, 2), (2, 5), (1, 6))}
+MASCARAS = (("riso", -14, 6), ("choro", 0, 8), ("furia", 14, 6))
 
 
 def ruido(a, b, s, k=0):
@@ -177,14 +247,12 @@ def nivel(u, v):
         return h
     if v < 0:
         # o corredor de entrada abre em V: as três máscaras se veem desde o arco
-        h = min(h, 3 + max(0, abs(u) - 4))
+        h = min(h, 3 + max(0, abs(u) - 6) * 2 // 3)
     dente = ruido(u, v, 2.2, 61)
     for a0, a1 in BRECHAS:
         dentro = min(a - a0, a1 - a) + (dente - .5) * 12
         if dentro > 0:
             h = min(h, max(3, cheio - 1 - int(dentro / 2.5) - (dente > .6)))
-    if v > 9:
-        h = min(h, cheio - (v - 9) // 3 - (dente > .55))
     return max(3, h)
 
 
@@ -243,13 +311,20 @@ def degraus_abaixo(u, v, i):
             if zona(u + du, v + dv) == "chao" or math.hypot(u + du, v + dv) < R_ARQ + 2 * i]
 
 
+# um tom por RAIO: anéis pares e ímpares diferem pouco (menos de 10% em valor) e nada no topo foge disso
+TONS = (("polished_andesite", "polished_andesite_stairs", "polished_andesite_slab"),
+        ("stone_bricks", "stone_brick_stairs", "stone_brick_slab"))
+
+
 def arquibancada(m):
-    """anéis concêntricos: a quina de cada degrau é um tom mais escuro (escada ou laje), o assento é claro e um só"""
+    """anéis concêntricos: cada anel tem o topo inteiro de um tom; a quina é escada ou laje do MESMO tom, virada para o
+    centro. O espelho escuro é só a sombra da face do degrau, que de cima não aparece."""
     for u in range(-C, C + 1):
         for v in range(-C, C + 1):
             z = zona(u, v)
             if z == "arquibancada":
                 h, i = nivel(u, v), anel(u, v)
+                cheio, escada, laje = TONS[i % 2]
                 for y in range(1, h):
                     m.set(u, G + y, v, pedra_de(u, y, v))
                 m.set(u, G, v, "stone")
@@ -258,31 +333,34 @@ def arquibancada(m):
                 if h < 2 + i and not (v < 0 and abs(u) < 10):    # desabado
                     m.set(u, G + h, v, "mossy_cobblestone" if patch(u, v, 3, 31) > .52 else "cobblestone")
                 elif i == 0:                        # a mureta em volta do piso
-                    m.set(u, G + h, v, "polished_deepslate" if quina else "polished_andesite")
+                    m.set(u, G + h, v, cheio)
                 elif na_radial(u, v):
                     if quina:
-                        m.set(u, G + h, v, "stone_brick_stairs", weirdo_direction=alto_de(u, v), upside_down_bit=False)
+                        m.set(u, G + h, v, escada, weirdo_direction=alto_de(u, v), upside_down_bit=False)
                     else:
-                        m.set(u, G + h, v, "stone_bricks")
+                        m.set(u, G + h, v, cheio)
                         if i < ANEIS - 1:           # meio degrau
-                            m.set(u, G + h + 1, v, "stone_brick_slab", **{"minecraft:vertical_half": "bottom"})
+                            m.set(u, G + h + 1, v, laje, **{"minecraft:vertical_half": "bottom"})
                 elif quina:                         # escada com o lado alto para fora
                     du, dv = quina[0]
                     lado = (0 if du > 0 else 1) if du else (3 if dv > 0 else 2)
                     if any(a for a, _ in quina) and any(b for _, b in quina):
                         lado = alto_de(u, v)
-                    m.set(u, G + h, v, "polished_deepslate_stairs", weirdo_direction=lado, upside_down_bit=False)
+                    m.set(u, G + h, v, escada, weirdo_direction=lado, upside_down_bit=False)
                 elif diagonal:                      # quina da curva: meia laje
-                    m.set(u, G + h, v, "polished_deepslate_slab", **{"minecraft:vertical_half": "bottom"})
+                    m.set(u, G + h, v, laje, **{"minecraft:vertical_half": "bottom"})
                 else:
-                    m.set(u, G + h, v, "polished_andesite")
+                    m.set(u, G + h, v, cheio)
             elif z == "divisa":
                 k = ruido(u, v, 2.4, 71)
                 h = max(6, 3 + anel(u, v)) + (1 if k > .6 else 0)
-                if abs(u) in (19, 20) and v >= 16:
+                ombreira = abs(u) in (19, 20) and v >= 16
+                if ombreira:
                     h = 13 + (v - 16) + (1 if k > .5 else 0)          # ombreiras que sobem até o muro
                 for y in range(0, h + 1):
                     m.set(u, G + y, v, pedra_de(u, y, v))
+                if not ombreira:                    # o anel continua por cima da parede até encostar no palco
+                    m.set(u, G + h, v, TONS[anel(u, v) % 2][0])
                 if k > .62:
                     m.set(u, G + h + 1, v, "stone_brick_wall")
 
@@ -449,44 +527,35 @@ def nicho(m):
 
 
 def mascaras(m):
-    """três blocos de volume: beirada na parede (v 19), face um à frente, relevo dois, ponta do nariz três"""
+    """a profundidade 0 fica na face do muro (v 19); cada ponto de fundura avança um bloco para o centro"""
     for nome, cu, base in MASCARAS:
-        linhas = DESENHO[nome]
+        linhas, fundura = DESENHO[nome]
         acende = []
         for i, linha in enumerate(linhas):
             y = G + base + len(linhas) - 1 - i
             for col, ch in enumerate(linha):
                 if ch == ".":
                     continue
-                u = cu - 4 + col
-                if ch == "E":
-                    m.set(u, y, 19, "diorite")
-                    continue
+                u, d = cu - 6 + col, int(fundura[i][col])
+                for v in range(15, 19 - d):                 # nada na frente da peça
+                    m.set(u, y, v, "air")
                 if ch == "G":
                     m.set(u, y, 19, APAGADA)
-                    for v in (16, 17, 18):
-                        m.set(u, y, v, "air")
                     acende.append((u, y, 19))
                     continue
-                pedra = "tuff" if (col, i) in RACHAS[nome] else "diorite" if col in (0, 8) else "calcite"
-                m.set(u, y, 19, "calcite")
-                m.set(u, y, 18, pedra)
-                if ch in "RN":
-                    m.set(u, y, 17, pedra)
-                if ch == "N":
-                    m.set(u, y, 16, "calcite")
+                for v in range(19 - d, 20):
+                    m.set(u, y, v, MATERIAL[ch])
         m.mascaras[nome] = sorted(acende)
 
 
 def panos(m):
-    """estandartes vinho entre as máscaras, com a barra rasgada"""
-    for u0, fundo in ((-18, (8, 6)), (-6, (7, 9)), (5, (9, 6)), (17, (6, 8))):
+    """estandartes vinho por baixo das bochechas, onde as máscaras afinam"""
+    for u0, fundo, topo in ((-19, (7, 6), 12), (-7, (6, 8), 15), (6, (8, 6), 15), (18, (6, 8), 12)):
         for k, u in enumerate((u0, u0 + 1)):
-            for y in range(fundo[k], 18):
+            for y in range(fundo[k], topo + 1):
                 if y == fundo[k] + 2 and ruido(u, y, 1.0, 91) > .55:
                     continue
-                m.set(u, G + y, PALCO_V, "red_nether_brick" if y < fundo[k] + 2 or y == 17 else "nether_wart_block")
-            m.set(u, G + 18, PALCO_V, "dark_oak_log", pillar_axis="x")
+                m.set(u, G + y, PALCO_V, "red_nether_brick" if y < fundo[k] + 2 or y == topo else "nether_wart_block")
 
 
 BRASEIROS = (-102, -80, -58, -36, -16, 16, 36, 58, 80, 102)     # graus, na mureta
@@ -507,7 +576,7 @@ def luzeiros(m):
                 m.set(u, G + 2, v, "chiseled_tuff_bricks")
                 braseiro(m, u, G + 3, v)
                 break
-    for u in (-16, -5, 5, 16):              # postes junto do muro
+    for u in (-18, -7, 7, 18):              # postes nos vãos, entre as máscaras
         for y in (4, 5):
             m.set(u, G + y, 18, "stone_brick_wall")
         m.set(u, G + 6, 18, "lantern", hanging=False)
@@ -573,7 +642,7 @@ def ruina(m):
             if zona(u, v) != "arquibancada":
                 continue
             h, i = nivel(u, v), anel(u, v)
-            if h >= 2 + i or i < 1:
+            if h >= 2 + i or i < 1 or (v < 0 and abs(u) < 14):
                 continue
             k = patch(u, v, 3.4, 53)
             if k > .6:
@@ -596,7 +665,7 @@ def ruina(m):
 
 
 def na_mascara(u, y, folga=0):
-    return any(abs(u - cu) <= 4 + folga and base - folga <= y < base + len(DESENHO[n]) + folga for n, cu, base in MASCARAS)
+    return any(abs(u - cu) <= 6 + folga and base - folga <= y < base + len(DESENHO[n][0]) + folga for n, cu, base in MASCARAS)
 
 
 def heras(m):
@@ -658,8 +727,8 @@ def mundo():
     palco(m)
     muro(m)
     nicho(m)
-    mascaras(m)
     panos(m)
+    mascaras(m)
     luzeiros(m)
     entrada(m)
     ruina(m)
@@ -864,7 +933,7 @@ def acende_o_chao(m):
     # as máscaras apagadas também precisam ser lidas de noite
     m.luzes.append((0, G + 4, ASSENTO_V - 2, 1))        # o ator sentado: luz quente de frente e de cima
     espalha(op, [((0, G + 4, ASSENTO_V - 2), 13)], luz)
-    for u in (-11, 0, 11):
+    for u in (-14, 0, 14):
         m.luzes.append((u, G + 14, 13, 0))
         espalha(op, [((u, G + 14, 13), 13)], luz)
     for alvo, minimo, fontes_y in ((piso, 7, (3, 4)), (todas, 1, (0, 1, 2))):
@@ -965,9 +1034,9 @@ def checar(m):
     diz("célula da obra sem luz nenhuma (nasceria monstro)", sorted(p for p in todas if m.luz.get(p, 0) < 1))
     for nome, lista in m.mascaras.items():
         ys = [G + base for n, _, base in MASCARAS if n == nome][0]
-        alt = len(DESENHO[nome])
-        print(f"máscara {nome}: {len(DESENHO[nome][0])} x {alt}, de {ys - G} a {ys - G + alt - 1} acima do chão, {len(lista)} blocos que acendem")
-        diz(f"máscara {nome}: vão tapado", [p for p in lista if not all(m.vazio(p[0], p[1], v) for v in (16, 17, 18))])
+        alt = len(DESENHO[nome][0])
+        print(f"máscara {nome}: {len(DESENHO[nome][0][0])} x {alt}, de {ys - G} a {ys - G + alt - 1} acima do chão, {len(lista)} blocos que acendem")
+        diz(f"máscara {nome}: vão tapado", [p for p in lista if not all(m.vazio(p[0], p[1], v) for v in (15, 16, 17, 18))])
     fora = [p for p in g if math.hypot(C - p[0], p[2] - C) > PLANO]
     diz("blocos além do raio plano", fora)
     n = len({(x, z) for x, y, z in cheios if y > G + 1 and math.hypot(x - C, z - C) <= RAIO})
