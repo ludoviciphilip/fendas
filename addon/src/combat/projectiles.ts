@@ -35,12 +35,16 @@ function ritmo(p: Proj): number {
   return f;
 }
 
+/** quem quer saber que um tiro saiu (a guarda dos protetores) */
+export const aoLancar: ((p: Proj) => void)[] = [];
+
 export function launch(p: Proj) {
   p.age = 0;
   p.hitSet = new Set();
   const rapido = fatorProjetil(p.owner);
   if (rapido !== 1) (p.vel = mul(p.vel, rapido)), (p.ttl /= rapido); // chega antes, à mesma distância
   list.push(p);
+  for (const f of aoLancar) f(p);
 }
 
 function findTarget(p: Proj): Entity | undefined {

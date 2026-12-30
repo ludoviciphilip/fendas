@@ -8,9 +8,11 @@ import { ALTURA_MOD } from "./alturas";
 /** [de, até] em fração da altura do desenho. Quem tem chifre, coroa ou arma passando da cabeça usa uma faixa mais baixa */
 const PADRAO: [number, number] = [0.72, 1.02];
 const FAIXAS: [string, [number, number]][] = [
-  ["bandido_raso bandido_arqueiro arqueiro_partido cultista_iniciado fanatico_adaga desbotado_lamina desbotado_pranteadora atirador_quartzo quebra_jura_trapaceiro carcereiro_corrente carcereiro_escudo oco_sentinela servo_ossos sentinela sentinela_marmore andarilho", PADRAO],
+  ["bandido_raso bandido_arqueiro arqueiro_partido cultista_iniciado fanatico_adaga desbotado_lamina desbotado_pranteadora atirador_quartzo quebra_jura_trapaceiro carcereiro_corrente carcereiro_escudo oco_sentinela servo_ossos sentinela sentinela_marmore andarilho desbotado_manto quebra_jura_casulo carcereiro_besteiro procissao_andarilho procissao_carregador mare_marujo mare_arpoador mare_casco", PADRAO],
   ["desbotado_lanceiro quebra_jura_arqueiro quebra_jura_enredadeira", [0.6, 0.86]],
-  ["capitao_bandido carcereiro_diretor cleriga_corrompida rei_sitiado sem_volta_chifrudo", [0.62, 0.88]],
+  ["capitao_bandido carcereiro_diretor cleriga_corrompida rei_sitiado sem_volta_chifrudo procissao_guia procissao_lanterneiro mare_capitao", [0.62, 0.88]],
+  // curvado (abutre) e braço da funda por cima (catapulta)
+  ["sem_volta_abutre oco_catapulta", [0.6, 0.9]],
 ];
 const MOD: Record<string, [number, number]> = {};
 for (const [ids, f] of FAIXAS) for (const id of ids.split(" ")) MOD["fendas:" + id] = f;
@@ -27,6 +29,10 @@ const JOGO: Record<string, number> = Object.fromEntries(
   ).flatMap(([ids, h]) => ids.map((id) => ["minecraft:" + id, h]))
 );
 
+/** famílias da 0.16.10: a altura do contrato, até o gen_alturas.py medir o modelo (o que ele medir vale mais) */
+const CONTRATO: Record<string, number> = Object.fromEntries(
+  Object.entries({ desbotado_manto: 2.3, sem_volta_abutre: 2, quebra_jura_casulo: 2.3, carcereiro_besteiro: 2, oco_catapulta: 2.2, procissao_andarilho: 1.9, procissao_lanterneiro: 2, procissao_carregador: 2.3, procissao_guia: 2.5, mare_marujo: 1.9, mare_arpoador: 2, mare_casco: 2.3, mare_capitao: 2.5 }).map(([k, v]) => ["fendas:" + k, v]),
+);
 /** faixa da cabeça em blocos acima dos pés e meia largura dela; undefined = sem cabeça clara */
 export function cabecaDe(e: Entity): { de: number; ate: number; meia: number } | undefined {
   try {
@@ -37,7 +43,7 @@ export function cabecaDe(e: Entity): { de: number; ate: number; meia: number } |
       const f = MOD[id] ?? (id in SEM_ALTURA ? PADRAO : undefined);
       if (!f) return undefined;
       faixa = f;
-      alto = SEM_ALTURA[id] ?? ALTURA_MOD[id];
+      alto = SEM_ALTURA[id] ?? ALTURA_MOD[id] ?? CONTRATO[id];
     }
     if (!alto) return undefined;
     if (e.getComponent("minecraft:is_baby")) alto *= 0.5;

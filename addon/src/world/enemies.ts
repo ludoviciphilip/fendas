@@ -29,6 +29,7 @@ import { lutaCapitao, morreCapitao, orfaoDoCapitao } from "../boss/capitao";
 import { lutaCleriga, morreCleriga } from "../boss/cleriga";
 import { lutaGuardiao, morreGuardiao } from "../boss/guardiao";
 import { lutaDevorador, morreDevorador } from "../boss/devorador";
+import { getMarks } from "../combat/combat";
 import { basisFromYaw, isOverworld, COL, RGBA, alive, dealDamage, distXZ, fx, living, log, msg, now, particle, playersNear, rand, ring, showTitle, sound, sub, zonasSemSpawn } from "../core/util";
 import { defendeu, golpe } from "../combat/guarda_dados";
 import { launch } from "../combat/projectiles";
@@ -40,10 +41,12 @@ import { allVillages } from "./villages";
 import { DISSIDENTES } from "./dissidentes_dados";
 import { MANTO, freios } from "../magia/freios";
 import { chamarizes, ganchosInimigo, iscas, provocados } from "../magia/seguidores";
+import { Marca, ancora, atira, lancaBrasa, limpaDe, linhaLivre, marcaVez, ondaSino, prepara, startFamilias, temVez, varre, vooDe } from "./familias";
+import { baixaGuarda, esqueceGuarda, passoGuarda, startGuardaInimigos, tentaGuarda } from "./guarda_inimigos";
 
 const T = (s: number) => Math.round(s * 20); // segundos -> ticks
 
-type MoveKind = "melee" | "ranged" | "aoe" | "pull";
+type MoveKind = "melee" | "ranged" | "aoe" | "pull" | "arco" | "varre" | "onda" | "linha";
 interface Move {
   acaoWindup: number;
   acaoAttack: number;
@@ -62,6 +65,8 @@ interface Move {
   minPhase?: number; // só disponível a partir dessa fase (fendas:fase)
   cd: number; // cooldown pós-recovery até poder agir de novo
   color: RGBA;
+  /** não começa com o alvo a menos disto */
+  min?: number;
 }
 interface EnemyAI {
   aggro: number;
@@ -311,6 +316,9 @@ const ENEMY_AI: Record<string, EnemyAI> = {
   },
 };
 
+// 0.16.10: nas famílias o dano sai no impacto do contrato; a janela de dano do jogo engole o segundo de dois golpes colados
+const JANELA = 10;
+const impactosDe = (s: number[]) => s.map(T).reduce<number[]>((L, t) => L.concat(L.length ? Math.max(t, L[L.length - 1] + JANELA) : t), []);
 // v0.11.20: dissidentes (um golpe cada, mesmos valores de acao: 1 windup, 2 attack, 3 recovery, 4 hit, 5 death)
 for (const [id, d] of Object.entries(DISSIDENTES))
   ENEMY_AI[id] = {
@@ -318,7 +326,7 @@ for (const [id, d] of Object.entries(DISSIDENTES))
     hitAcao: 4,
     deathAcao: 5,
     paciente: true,
-    moves: [{ acaoWindup: 1, acaoAttack: 2, acaoRecovery: 3, windup: T(d.windup), attack: T(d.attack), recovery: T(d.recovery), kind: d.kind, range: d.range, radius: d.radius || undefined, dmg: d.dmg, cd: T(d.vida >= 50 ? 0.9 : 0.5), color: COL[d.cor] }],
+    moves: [{ acaoWindup: 1, acaoAttack: 2, acaoRecovery: 3, windup: T(d.windup), attack: T(d.attack), recovery: T(d.recovery), kind: d.kind, range: d.range, radius: d.radius || undefined, dmg: d.dmg, cd: T(d.vida >= 50 ? 0.9 : 0.5), color: COL[d.cor], impactos: d.impactos && impactosDe(d.impactos), min: d.tiro?.min }],
     investida: d.investida && {
       min: d.investida.min, max: d.investida.max, vel: d.investida.vel,
       start: T(d.investida.start), dura: T(d.investida.dura), cd: T(d.investida.cd), hit: T(d.investida.hit), impacto: T(d.investida.impacto),
@@ -330,10 +338,22 @@ for (const [id, d] of Object.entries(DISSIDENTES))
     const q = d.segundo;
     ENEMY_AI[id].moves.push({ acaoWindup: 9, acaoAttack: 10, acaoRecovery: 3, windup: T(q.windup), attack: T(q.attack), recovery: T(d.recovery * 0.7), impactos: q.impactos.map(T), kind: "melee", range: q.range, dmg: q.dmg, cd: T(0.6), color: COL[d.cor] });
   }
+for (const [id, d] of Object.entries(DISSIDENTES))
+  if (d.especial) {
+    const q = d.especial;
+    ENEMY_AI[id].moves.push({ acaoWindup: 14, acaoAttack: 15, acaoRecovery: 16, windup: T(q.windup), attack: T(q.attack), recovery: T(q.recovery), impactos: [T(q.impacto)], kind: q.kind, min: q.min || undefined, range: q.range, radius: q.radius || undefined, dmg: q.dmg, cd: T(1.2), color: COL[d.cor] });
+  }
+/** até onde o golpe alcança quando é armado: o que voa ou corre em linha vale o alcance, o resto o raio */
+const alcanceDe = (m: Move) => (m.kind === "arco" || m.kind === "linha" ? m.range : Math.min(m.range, m.radius ?? m.range));
+/** testes (fendas:simfamilias): só um golpe de um inimigo, pelo índice na tabela; `pausa` termina o golpe em curso e não começa outro */
+export const iaTeste = { so: new Map<string, number>(), pausa: new Set<string>() };
 
 // ---------------- estado por inimigo (em memória, como marks em combat.ts) ----------------
 interface AiState {
-  stage: "idle" | "windup" | "attack" | "recovery" | "preparo" | "corrida" | "golpe" | "mergulho";
+  stage: "idle" | "windup" | "attack" | "recovery" | "preparo" | "corrida" | "golpe" | "mergulho" | "guarda";
+  /** famílias: aviso e rumo do golpe em curso, e o último golpe (líder não repete em seguida) */
+  marca?: Marca;
+  ultimo?: number;
   investeEm: number;
   until: number;
   cooldownUntil: number;
@@ -365,7 +385,8 @@ ganchos.preparo = (e) => {
   if (s.mergulho) return "mergulho";
   if (s.stage === "preparo" || s.stage === "corrida") return "investida";
   if (s.stage !== "windup") return undefined;
-  return ai.moves.filter((m) => (m.minPhase ?? 0) <= getPhase(e))[s.moveIdx]?.kind;
+  const k = ai.moves.filter((m) => (m.minPhase ?? 0) <= getPhase(e))[s.moveIdx]?.kind;
+  return k === "arco" || k === "linha" ? "ranged" : k === "varre" ? "melee" : k === "onda" ? "aoe" : k;
 };
 
 function setAcao(e: Entity, v: number) {
@@ -383,9 +404,9 @@ function pulsaAcao(e: Entity, v: number, ticks: number) {
   }, ticks);
 }
 /** o dano sai no meio do golpe, quando a arma chega, e não no primeiro quadro */
-function golpeia(e: Entity, move: Move, atraso: number, alvo?: string) {
+function golpeia(e: Entity, move: Move, atraso: number, alvo?: string, marca?: Marca) {
   system.runTimeout(() => {
-    if (living(e)) applyHit(e, move, alvo);
+    if (living(e)) applyHit(e, move, alvo, marca);
   }, Math.max(1, atraso));
 }
 function avanca(e: Entity, forca: number, aggro: number, isca?: string) {
@@ -450,7 +471,7 @@ function nearestTarget(dim: Dimension, loc: Vector3, r: number, quem: Entity): P
 const ISCA_PERTO = 5;
 /** chefes e lutas próprias querem sempre o jogador */
 const miraCompanheiro = (ai: EnemyAI) => !ai.luta && !ai.boss && !ai.miniboss;
-const alcanceIsca = (ai: EnemyAI) => Math.max(...ai.moves.map((m) => (m.kind === "ranged" ? m.range : Math.min(ISCA_PERTO, ai.paciente ? Math.min(m.range, m.radius ?? m.range) - 0.2 : m.range))));
+const alcanceIsca = (ai: EnemyAI) => Math.max(...ai.moves.map((m) => (m.kind === "ranged" || m.kind === "arco" || m.kind === "linha" ? m.range : Math.min(ISCA_PERTO, ai.paciente ? Math.min(m.range, m.radius ?? m.range) - 0.2 : m.range))));
 const iscaViva = (id: string | undefined, e: Entity) => {
   const i = id ? iscas.get(id) : undefined;
   return i && alive(i) && living(i) && i.dimension.id === e.dimension.id ? i : undefined;
@@ -625,12 +646,22 @@ function mergulha(e: Entity, st: AiState, t: number, ai: EnemyAI): boolean {
   return true;
 }
 
-function applyHit(e: Entity, move: Move, alvoId?: string) {
+function applyHit(e: Entity, move: Move, alvoId?: string, marca?: Marca) {
   const dim = e.dimension;
   try {
     // o companheiro escolhido no preparo leva o golpe se ainda estiver ao alcance; senão vale o jogador mais perto
     const isca = iscaViva(alvoId, e);
     const mira = () => (isca && distXZ(isca.location, e.location) <= move.range + 0.5 ? isca : nearestTarget(dim, e.location, move.range, e));
+    const d = DISSIDENTES[e.typeId.slice(7)];
+    // famílias: tiro visível, brasa, onda, âncora e varrida (world/familias.ts)
+    if (move.kind === "onda") return ondaSino(e, move);
+    if (move.kind === "linha") return marca && ancora(e, move, marca);
+    if (move.kind === "varre") return marca && varre(e, move, marca);
+    if (d?.tiro && move.kind === "arco") return marca && lancaBrasa(e, d, move, marca);
+    if (d?.tiro && move.kind === "ranged") {
+      const t = mira();
+      return t && atira(e, d, move, t);
+    }
     if (move.kind === "melee") {
       const t = mira();
       if (t && dealDamage(t, move.dmg, e, "entityAttack")) {
@@ -774,6 +805,7 @@ function aiTick(e: Entity, kind: string, ai: EnemyAI) {
   // o golpe que já vinha se perde junto: quem está com medo ou atrás de uma miragem recomeça do zero
   if (!ai.miniboss && !ai.boss && !st.mergulho && freios.distraido?.(e)) {
     if (st.stage !== "idle") {
+      baixaGuarda(e);
       st.stage = "idle";
       setAcao(e, 0);
     }
@@ -783,13 +815,39 @@ function aiTick(e: Entity, kind: string, ai: EnemyAI) {
     if (t % 40 === 0) miniBossHud(e);
   }
   const moves = ai.moves.filter((m) => (m.minPhase ?? 0) <= phase);
+  const fam = DISSIDENTES[kind]?.familia ? DISSIDENTES[kind] : undefined;
+  if (st.stage === "guarda") {
+    const g = passoGuarda(e, nearestTarget(e.dimension, e.location, ai.aggro, e));
+    if (g === "fim") {
+      st.stage = "idle";
+      st.cooldownUntil = t + 8;
+      setAcao(e, 0);
+    } else if (g === "quebrada") {
+      st.stage = "recovery"; // exposto até se levantar
+      st.moveIdx = 0;
+      st.until = getMarks(e).stunUntil;
+      setAcao(e, 3);
+      e.setDynamicProperty("fendas:vulneravel", true);
+    }
+    return;
+  }
   if (st.stage === "idle") {
-    if (t < st.cooldownUntil) return;
     const target = alvoDe(e, ai, ai.aggro);
-    if (!target) return;
+    if (target && fam?.tiro && !mudo) {
+      // atirador: com alcance e linha livre fica no lugar; longe ou sem linha a IA do jogo o traz; colado, ele se afasta
+      const d = distXZ(target.location, e.location);
+      if (d >= 6 && d <= moves[0].range - 1 && linhaLivre(e, target)) e.addEffect("slowness", 10, { amplifier: 9, showParticles: false });
+    }
+    if (t < st.cooldownUntil || !target || iaTeste.pausa.has(e.id)) return;
+    if (fam?.guarda && !mudo && tentaGuarda(e, target)) {
+      st.stage = "guarda";
+      return;
+    }
     const companheiro = iscas.has(target.id);
-    const usaveis = mudo ? moves.slice(0, 1) : moves;
-    const candidates = usaveis.filter((m) => distXZ(target.location, e.location) <= (ai.paciente ? Math.min(m.range, m.radius ?? m.range) - 0.2 : m.range + (companheiro ? 0 : 2))); // paciente: só começa de onde o golpe alcança
+    const so = iaTeste.so.get(e.id);
+    const usaveis = so !== undefined ? moves.slice(so, so + 1) : mudo ? moves.slice(0, 1) : moves;
+    const dist = distXZ(target.location, e.location);
+    const candidates = usaveis.filter((m) => dist >= (m.min ?? 0) && dist <= (ai.paciente ? alcanceDe(m) - 0.2 : m.range + (companheiro ? 0 : 2))); // paciente: só começa de onde o golpe alcança
     if (ai.paira && !freios.preso?.(e)) {
       const d = distXZ(target.location, e.location);
       const alto = Math.abs(e.location.y - target.location.y) > 1.2;
@@ -809,14 +867,28 @@ function aiTick(e: Entity, kind: string, ai: EnemyAI) {
       }
       return; // senão, continua se aproximando
     }
-    const pool = candidates.length ? candidates : usaveis;
+    let pool = candidates.length ? candidates : usaveis;
+    if (fam && pool.length > 1) pool = pool.filter((m) => moves.indexOf(m) !== st.ultimo);
     const move = pool[rand.int(0, pool.length - 1)];
-    st.moveIdx = moves.indexOf(move);
+    st.marca = undefined;
+    if (fam?.tiro && (move.kind === "ranged" || move.kind === "arco")) {
+      // tiro só com linha livre, e nunca chegando junto do tiro de outro no mesmo alvo
+      const chega = t + move.windup + (move.impactos?.[0] ?? 0) + vooDe(fam.tiro, dist);
+      if ((move.kind === "ranged" && !linhaLivre(e, target)) || !temVez(target.id, e.id, chega)) return;
+      marcaVez(target.id, e.id, chega);
+    }
+    st.moveIdx = st.ultimo = moves.indexOf(move);
     st.targetId = target.id;
     st.stage = "windup";
     st.until = t + move.windup;
     setAcao(e, move.acaoWindup);
+    // atirador no golpe de perto: sem isto a IA do jogo foge no meio do preparo e ele nunca acerta
+    if (fam?.tiro && move.kind === "melee") e.addEffect("slowness", move.windup + move.attack, { amplifier: 9, showParticles: false });
     telegraph(e, move.color, ai.miniboss || ai.boss);
+    if (fam && (move.kind === "arco" || move.kind === "onda" || move.kind === "linha" || move.kind === "varre")) {
+      st.marca = prepara(e, move, target, move.windup + (move.impactos?.[0] ?? 0) + 4);
+      return;
+    }
     // a IA do jogo continuaria virada para o jogador: o golpe num companheiro tem de se ver indo nele
     if (companheiro) encara(e, move.windup + move.attack, () => iscaViva(target.id, e));
     else if (move.kind === "ranged") encara(e, move.windup + move.attack, () => nearestTarget(e.dimension, e.location, move.range + 4, e));
@@ -873,7 +945,7 @@ function aiTick(e: Entity, kind: string, ai: EnemyAI) {
     st.stage = "attack";
     st.until = t + move.attack;
     setAcao(e, move.acaoAttack);
-    for (const i of move.impactos ?? [Math.round(move.attack * 0.4)]) golpeia(e, move, i, st.targetId);
+    for (const i of move.impactos ?? [Math.round(move.attack * 0.4)]) golpeia(e, move, i, st.targetId, st.marca);
     if (move.avanca) avanca(e, move.avanca, ai.aggro, st.targetId);
     const lamina = LAMINAS[kind]?.[move.acaoAttack];
     if (lamina) rastroLamina(e, lamina);
@@ -915,6 +987,8 @@ function kindOf(e: Entity): string | undefined {
 }
 
 export function startEnemyAi() {
+  startFamilias();
+  startGuardaInimigos();
   system.runInterval(() => {
     // v0.11: a mesma IA de telegrafia roda também no Arquipélago — bestiário próprio de lá
     // (gralha_tempestade, harpia_penhasco, ... ver ENEMY_AI acima) reaproveita este loop
@@ -966,6 +1040,8 @@ export function startEnemyAi() {
       const kind = kindOf(e);
       states.delete(e.id);
       bossAnnounced.delete(e.id);
+      limpaDe(e.id);
+      esqueceGuarda(e.id);
       if (!kind) return;
       if (kind === "rei_sitiado") morreRei(e);
       if (kind === "capitao_bandido") morreCapitao(e);
@@ -1067,14 +1143,27 @@ interface Bando {
   comuns: string[];
   /** no máximo um por bando */
   forte: string;
+  /** 0.16.10: no máximo um de cada por bando */
+  protetor?: string;
+  atirador?: string;
+  /** pedaços de bioma que não valem */
+  menos?: string[];
+  /** só em chão seco, fora do mar e dos rios */
+  emTerra?: boolean;
 }
 export const BANDOS: Record<string, Bando> = {
-  desbotados: { biomas: ["dark_forest", "roofed", "swamp", "pale", "forest", "plains"], quando: "noite", comuns: ["desbotado_lamina", "desbotado_lanceiro"], forte: "desbotado_pranteadora" },
-  sem_volta: { biomas: ["taiga", "jungle", "savanna", "forest", "grove"], quando: "noite", comuns: ["sem_volta_fera", "sem_volta_espreitador"], forte: "sem_volta_chifrudo" },
-  quebra_juras: { biomas: ["flower", "birch", "cherry", "meadow", "lush", "forest"], quando: "sempre", comuns: ["quebra_jura_trapaceiro", "quebra_jura_arqueiro"], forte: "quebra_jura_enredadeira" },
-  carcereiros: { biomas: ["hills", "mountain", "peaks", "slopes", "windswept", "savanna", "plateau"], quando: "dia", comuns: ["carcereiro_corrente", "carcereiro_escudo"], forte: "carcereiro_diretor" },
-  ocos: { biomas: ["desert", "mesa", "badlands", "stony", "gravelly", "plains"], quando: "dia", comuns: ["oco_sentinela", "oco_rastejante"], forte: "oco_colosso" },
+  desbotados: { biomas: ["dark_forest", "roofed", "swamp", "pale", "forest", "plains"], quando: "noite", comuns: ["desbotado_lamina", "desbotado_lanceiro"], forte: "desbotado_pranteadora", protetor: "desbotado_manto" },
+  sem_volta: { biomas: ["taiga", "jungle", "savanna", "forest", "grove"], quando: "noite", comuns: ["sem_volta_fera", "sem_volta_espreitador"], forte: "sem_volta_chifrudo", atirador: "sem_volta_abutre" },
+  quebra_juras: { biomas: ["flower", "birch", "cherry", "meadow", "lush", "forest"], quando: "sempre", comuns: ["quebra_jura_trapaceiro", "quebra_jura_arqueiro"], forte: "quebra_jura_enredadeira", protetor: "quebra_jura_casulo" },
+  carcereiros: { biomas: ["hills", "mountain", "peaks", "slopes", "windswept", "savanna", "plateau"], quando: "dia", comuns: ["carcereiro_corrente", "carcereiro_escudo"], forte: "carcereiro_diretor", atirador: "carcereiro_besteiro" },
+  ocos: { biomas: ["desert", "mesa", "badlands", "stony", "gravelly", "plains"], quando: "dia", comuns: ["oco_sentinela", "oco_rastejante"], forte: "oco_colosso", atirador: "oco_catapulta" },
+  // 0.16.10: a procissão anda de noite (as lanternas se veem de longe e na neve não há culto); a maré sobe de dia à praia e ao
+  // mangue, onde o grupo passa e a noite já é dos Desbotados no pântano
+  procissao: { biomas: ["snowy", "frozen", "ice", "grove", "jagged", "cold_taiga", "cold_beach"], quando: "noite", comuns: ["procissao_andarilho"], forte: "procissao_guia", protetor: "procissao_carregador", atirador: "procissao_lanterneiro" },
+  mare: { biomas: ["beach", "stone_beach", "stony_shore", "mangrove"], menos: ["cold_beach"], quando: "dia", comuns: ["mare_marujo"], forte: "mare_capitao", protetor: "mare_casco", atirador: "mare_arpoador", emTerra: true },
 };
+/** chance de cada papel novo entrar num bando */
+const CHANCE_PAPEL = 0.5;
 const BANDO_CHANCE = 0.025; // ~1 a cada 3-4 min em bioma com bando
 const BANDO_CAP = 3;
 
@@ -1082,24 +1171,52 @@ const BANDO_CAP = 3;
 export function bandosPara(biome: string, night: boolean): string[] {
   return Object.keys(BANDOS).filter((k) => {
     const b = BANDOS[k];
-    return (b.quando === "sempre" || (b.quando === "noite") === night) && b.biomas.some((q) => biome.includes(q)) && b.comuns.every((q) => q in DISSIDENTES);
+    return (b.quando === "sempre" || (b.quando === "noite") === night) && b.biomas.some((q) => biome.includes(q)) && !b.menos?.some((q) => biome.includes(q)) && b.comuns.every((q) => q in DISSIDENTES);
   });
+}
+/** chão seco: nem água no lugar dos pés, nem planta d'água por cima do fundo */
+const MOLHADO = /water|kelp|seagrass|bubble|lily/;
+function seco(dim: Dimension, p: Vector3): boolean {
+  try {
+    const bioma = dim.getBiome(p).id;
+    if (bioma.includes("ocean") || bioma.includes("river")) return false;
+    for (const dy of [0, -1]) {
+      const b = dim.getBlock({ x: Math.floor(p.x), y: Math.floor(p.y) + dy, z: Math.floor(p.z) });
+      if (!b || b.isLiquid || MOLHADO.test(b.typeId) || (dy && b.isAir)) return false;
+    }
+    return true;
+  } catch {
+    return false;
+  }
 }
 /** 2 a 3 inimigos; em 1 de cada 4 bandos, um deles é o forte */
 export function spawnBando(dim: Dimension, id: string, spot: Vector3, tag = "fendas_patrol"): Entity[] {
   const b = BANDOS[id];
   const n = rand.int(2, 3);
   const forte = b.forte in DISSIDENTES && rand.chance(b.forte === "oco_colosso" ? CHANCE_COLOSSO : CHANCE_FORTE) && !countNearbyOfKinds(dim, spot, 128, FORTES);
+  // o forte, depois os papéis, e o resto comum: sempre sobra ao menos um comum
+  const quem = forte ? [b.forte] : [];
+  const papeis = [b.protetor, b.atirador].filter((k): k is string => !!k && k in DISSIDENTES && rand.chance(CHANCE_PAPEL));
+  if (papeis.length > 1 && rand.chance(0.5)) papeis.reverse();
+  quem.push(...papeis.slice(0, n - 1 - quem.length));
+  while (quem.length < n) quem.push(b.comuns[rand.int(0, b.comuns.length - 1)]);
   const out: Entity[] = [];
   for (let i = 0; i < n; i++) {
-    const a = (Math.PI * 2 * i) / n;
-    const x = spot.x + Math.cos(a) * 2, z = spot.z + Math.sin(a) * 2;
-    let y = spot.y;
-    try {
-      const top = dim.getTopmostBlock({ x, z });
-      if (top && Math.abs(top.y + 1 - spot.y) <= 3) y = top.y + 1;
-    } catch {}
-    const e = spawnMob(dim, i === 0 && forte ? b.forte : b.comuns[rand.int(0, b.comuns.length - 1)], { x, y, z }, { tag });
+    let a = (Math.PI * 2 * i) / n;
+    let x = spot.x, z = spot.z, y = spot.y, achou = false;
+    // em terra: gira em volta do ponto até achar lugar seco
+    for (let k = 0; k < (b.emTerra ? 8 : 1) && !achou; k++, a += Math.PI / 4) {
+      x = spot.x + Math.cos(a) * 2;
+      z = spot.z + Math.sin(a) * 2;
+      y = spot.y;
+      try {
+        const top = dim.getTopmostBlock({ x, z });
+        if (top && Math.abs(top.y + 1 - spot.y) <= 3) y = top.y + 1;
+      } catch {}
+      achou = !b.emTerra || seco(dim, { x, y, z });
+    }
+    if (!achou) continue;
+    const e = spawnMob(dim, quem[i], { x, y, z }, { tag });
     if (e) out.push(e);
   }
   return out;
@@ -1176,8 +1293,8 @@ function spawnTick() {
     const bandos = bandosPara(biome, night);
     if (!acompanha && bandos.length && Math.random() < BANDO_CHANCE && countNearbyOfKinds(dim, loc, 56, Object.keys(DISSIDENTES)) < BANDO_CAP) {
       const spot = pickSpawnSpot(dim, loc);
-      if (spot) {
-        const id = bandos[rand.int(0, bandos.length - 1)];
+      const id = bandos[rand.int(0, bandos.length - 1)];
+      if (spot && (!BANDOS[id].emTerra || seco(dim, spot))) {
         log(`bando ${id}: ${spawnBando(dim, id, spot).length} @ ${Math.round(spot.x)} ${Math.round(spot.z)} (${biome})`);
       }
     }

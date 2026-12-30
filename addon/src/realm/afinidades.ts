@@ -4,6 +4,7 @@
  */
 import { Entity, EntityDamageCause, ItemStack, Player, system } from "@minecraft/server";
 import { getData, markDirty } from "../core/data";
+import { DISSIDENTES } from "../world/dissidentes_dados";
 import { RGBA, fx, living, now, sound } from "../core/util";
 
 export type Tipo = "fisico" | "distancia" | "sagrado" | "trevas" | "fogo" | "gelo" | "tempestade" | "arcano";
@@ -80,6 +81,23 @@ export const AFINIDADES: Record<string, Afin> = {
   rei_sitiado: a(["sagrado", "tempestade"], ["fisico", "trevas"]),
   zefira: a(["trevas", "distancia"], ["tempestade", "sagrado"]),
 };
+/** 0.16.10: as famílias seguem o povo de cada uma; só entram com o modelo */
+const FAMILIAS_AFIN: Record<string, Afin> = {
+  desbotado_manto: a(["sagrado"], ["trevas"]),
+  sem_volta_abutre: a(["fogo"], ["gelo"]),
+  quebra_jura_casulo: a(["fogo", "trevas"], ["arcano"]),
+  carcereiro_besteiro: a(["distancia"], ["sagrado"]),
+  oco_catapulta: a(["tempestade"], ["fogo"]),
+  procissao_andarilho: a(["fogo"], ["gelo"]),
+  procissao_lanterneiro: a(["fogo"], ["gelo"]),
+  procissao_carregador: a(["fogo"], ["gelo", "fisico"]),
+  procissao_guia: a(["fogo", "sagrado"], ["gelo"]),
+  mare_marujo: a(["tempestade"], ["gelo"]),
+  mare_arpoador: a(["tempestade"], ["gelo"]),
+  mare_casco: a(["tempestade"], ["gelo", "fisico"]),
+  mare_capitao: a(["tempestade", "sagrado"], ["gelo"]),
+};
+for (const [k, v] of Object.entries(FAMILIAS_AFIN)) if (k in DISSIDENTES) AFINIDADES[k] = v;
 const MORTO_VIVO = a(["sagrado", "fogo"], ["trevas"]);
 const NADA = a([], []);
 export function chaveDe(e: Entity): string {
