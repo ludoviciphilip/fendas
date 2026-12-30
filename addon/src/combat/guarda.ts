@@ -14,7 +14,7 @@ import { addPostureExt, aparar, ehChefePostura } from "./combat";
 import { TIPOS, Especial } from "./golpes";
 import { pesado } from "./postura_regras";
 import { exhausted, getRT, maxMp, total } from "./state";
-import { CONTRA, ESCUDOS, Escudo, EstadoEscudo, GUARDA, LUA, PORTAO, escudoDeTeste, golpeAtual, guardaGancho, guardas, marcaDoGolpe } from "./guarda_dados";
+import { CONTRA, ESCUDOS, Escudo, EstadoEscudo, GUARDA, LUA, PORTAO, golpeAtual, guardaGancho, guardas, marcaDoGolpe } from "./guarda_dados";
 import { esqueceModelo, modelo, repousa } from "./guarda_modelo";
 
 const DEFENDE = new Set<string>([
@@ -50,7 +50,7 @@ export function estadoDe(p: Player): EstadoEscudo {
 export function escudoDe(p: Player): { item: ItemStack; dados: Escudo } | undefined {
   const item = maoEsquerda(p);
   if (!item) return undefined;
-  const dados = ESCUDOS[item.typeId === "minecraft:shield" ? (escudoDeTeste.get(p.id) ?? item.typeId) : item.typeId];
+  const dados = ESCUDOS[item.typeId];
   return dados && { item, dados };
 }
 
@@ -169,14 +169,6 @@ function seguraNoLugar(p: Player) {
   system.run(para);
   system.runTimeout(para, 2);
 }
-/** o escudo do jogo ainda defende sozinho quem agacha: descanso do item, para o caso de o jogo respeitar (a sonda mede) */
-function calaEscudoDoJogo(p: Player, ticks: number) {
-  for (const c of ["shield", "minecraft:shield"])
-    try {
-      p.startItemCooldown(c, ticks);
-    } catch {}
-}
-
 function quebraGuarda(p: Player, e: EstadoEscudo) {
   e.erguido = false;
   e.baixouEm = now();
@@ -186,7 +178,6 @@ function quebraGuarda(p: Player, e: EstadoEscudo) {
   e.respostaAte = 0;
   depois(p, () => {
     p.addEffect("slowness", GUARDA.quebrada, { amplifier: 3, showParticles: false });
-    calaEscudoDoJogo(p, GUARDA.quebrada);
     modelo(p, "quebra");
     fx(p.dimension, "fendas:shards", up(p.location, 1.2), { color: COL.vento, count: 16, speed: 4, radius: 0.3 });
     sound(p.dimension, "random.break", p.location, 0.9, 0.7);
@@ -296,39 +287,25 @@ function defende(ev: EntityHurtBeforeEvent) {
 }
 
 /**
- * Caso o escudo do próprio jogo anule o golpe antes do nosso evento: o desgaste dele sobe sem o mod ter visto nada. Vale como
- * golpe defendido (stamina, resposta e parry). Golpe fraco demais para gastar o escudo passa despercebido.
+ * O escudo do jogo, com o jogador agachado, engole todo golpe de frente ANTES do beforeEvents.entityHurt, de graça e sem limite, e nem
+ * informa o próprio desgaste (medido em 29/12). Não há como dar regra a ele: em qualquer das mãos vira um Broquel, com nome e encantos.
  */
-function peloJogo(p: Player, e: EstadoEscudo) {
-  const esc = e.erguido ? escudoDe(p) : undefined;
-  if (!esc || esc.item.typeId !== "minecraft:shield") return;
-  const agora = gastoDe(esc.item);
-  const antes = e.gasto;
-  e.gasto = agora;
-  if (antes < 0 || agora <= antes || now() - e.defendeuEm <= 2) return;
-  const perto = enemiesNear(p.dimension, p.location, 5, p)
-    .filter((q) => naFrente(p, q.location))
-    .sort((a, b) => distXZ(a.location, p.location) - distXZ(b.location, p.location))[0];
-  const dano = Math.max(1, agora - antes - 1);
-  const aparou = now() - e.ergueuEm < e.janela;
-  const r = getRT(p);
-  e.defendeuEm = now();
-  e.respostaAte = now() + GUARDA.resposta;
-  if (aparou) {
-    e.aparou = true;
-    e.erros = 0;
-    e.parries++;
-    r.st = Math.max(0, r.st - GUARDA.custoParry);
-    r.lastSpend = now();
-    if (perto && perto.typeId !== "minecraft:player") {
-      if (!ehChefePostura(perto)) e.contra = { alvo: perto.id, ate: now() + CONTRA.dura };
-      aparar(perto);
-    }
-  } else {
-    e.bloqueios++;
-    cobra(p, e, Math.max(GUARDA.custoMin, dano * esc.dados.custo));
+function trocaEscudoDoJogo(p: Player) {
+  const eq = p.getComponent("minecraft:equippable");
+  if (!eq) return;
+  for (const mao of [EquipmentSlot.Offhand, EquipmentSlot.Mainhand]) {
+    const velho = eq.getEquipment(mao);
+    if (velho?.typeId !== "minecraft:shield") continue;
+    const novo = new ItemStack("fendas:escudo_broquel", 1);
+    if (velho.nameTag) novo.nameTag = velho.nameTag;
+    novo.keepOnDeath = velho.keepOnDeath;
+    for (const x of velho.getComponent("minecraft:enchantable")?.getEnchantments() ?? [])
+      try {
+        novo.getComponent("minecraft:enchantable")?.addEnchantment(x);
+      } catch {}
+    eq.setEquipment(mao, novo);
+    p.onScreenDisplay.setActionBar("§7Seu escudo virou um §fBroquel§7. Agache para erguer.");
   }
-  if (e.erguido) modelo(p, aparou ? "parry" : "segura");
 }
 
 // ------------------------------------------------------------------ atacar
@@ -375,14 +352,13 @@ function soltou(p: Player, alvo: Entity): number {
 function passo() {
   for (const p of world.getAllPlayers()) {
     try {
+      if (!parados.has(p.id)) trocaEscudoDoJogo(p);
       const e = atualiza(p);
-      peloJogo(p, e);
       const t = now();
       const esc = e.erguido ? escudoDe(p) : undefined;
       if (esc?.dados.peso && t % 2 === 0) p.addEffect("slowness", 6, { amplifier: esc.dados.peso - 1, showParticles: false });
       const off = maoEsquerdaReal(p);
       if (off && !parados.has(p.id) && ehDaMaoEsquerda(off.typeId) && ocupaAsDuas(mainhand(p))) {
-        if (off.typeId === "minecraft:shield" && t % 20 === 0) calaEscudoDoJogo(p, 25);
         if (!avisados.has(p.id)) {
           avisados.add(p.id);
           p.onScreenDisplay.setActionBar("§7Arma de duas mãos: o que está na mão esquerda fica parado até trocar de arma.");
@@ -396,7 +372,6 @@ function passo() {
 
 function esquece(id: string) {
   guardas.delete(id);
-  escudoDeTeste.delete(id);
   esqueceModelo(id);
 }
 

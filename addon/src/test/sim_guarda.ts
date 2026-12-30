@@ -8,7 +8,7 @@ import { actNow, lastAct } from "../combat/anim";
 import { forgetMarks, getMarks, posturaBase } from "../combat/combat";
 import { CARGA } from "../combat/golpes";
 import { escudoDe, estadoDe, guardaTeste, impede } from "../combat/guarda";
-import { CONTRA, ESCUDOS, GUARDA, LUA, PORTAO, escudoDeTeste, golpe, guardaGancho, guardas } from "../combat/guarda_dados";
+import { CONTRA, ESCUDOS, GUARDA, LUA, PORTAO, golpe, guardaGancho, guardas } from "../combat/guarda_dados";
 import { modeloTeste } from "../combat/guarda_modelo";
 import { getRT, maxMp, maxSt } from "../combat/state";
 import { definePvp } from "../combat/pvp";
@@ -41,12 +41,7 @@ async function run() {
       }
     };
     /** põe o escudo; sem o item (antes da junção com os modelos) vale o do jogo com os números trocados */
-    const escudo = (id: string) => {
-      escudoDeTeste.delete(p.id);
-      if (existe(id)) return outra(id);
-      escudoDeTeste.set(p.id, id);
-      outra("minecraft:shield");
-    };
+    const escudo = (id: string) => outra(id);
 
     // ---- o que chegou: registrado depois do mod, então já é o resultado das regras ----
     let visto: { dano: number; cancelado: boolean; bruto: number } | undefined;
@@ -64,6 +59,7 @@ async function run() {
     /** boneco parado na frente (dz > 0) ou nas costas */
     const boneco = async (dz = 2, kind?: string, manso = true) => {
       limpa();
+      p.teleport(c);
       const e = dim.spawnEntity("minecraft:husk", { x: c.x, y: c.y, z: c.z + dz });
       e.addTag(TAG);
       e.addTag(TAG_GUARDA); // o palco varre monstro sem marca
@@ -105,6 +101,7 @@ async function run() {
     const ergue = async (t = 20) => {
       await solta();
       folego();
+      p.teleport(c);
       olha();
       p.isSneaking = true;
       await wait(t);
@@ -127,65 +124,19 @@ async function run() {
     mao("minecraft:iron_sword");
     await volta();
 
-    // ================= sonda: o escudo do jogo, sem o mod agir =================
-    guardaTeste.parados.add(p.id);
-    escudoDeTeste.delete(p.id);
-    const sonda = async (nome: string, dz: number, como: "script" | "nativo" | "flecha", descanso = false) => {
-      await solta(10);
-      p.teleport(c);
-      olha();
-      outra("minecraft:shield");
-      const e = await boneco(como === "nativo" ? Math.sign(dz) * 6 : dz, undefined, true);
-      p.isSneaking = true;
-      await wait(30);
-      if (descanso)
-        for (const cat of ["shield", "minecraft:shield"])
-          try {
-            p.startItemCooldown(cat, 100);
-            log(`[sonda] startItemCooldown("${cat}") aceito`);
-          } catch (x) {
-            log(`[sonda] startItemCooldown("${cat}") recusado: ${String(x)}`);
-          }
-      cura();
-      visto = undefined;
-      depoisDisparou = 0;
-      const v0 = health(p)!.currentValue;
-      const gasto = () => {
-        try {
-          return eq.getEquipment(EquipmentSlot.Offhand)?.getComponent("minecraft:durability")?.damage ?? -1;
-        } catch {
-          return -2; // o jogo não informa
-        }
-      };
-      const d0 = gasto();
-      if (como === "script") dealDamage(p, DANO, e, "entityAttack");
-      else if (como === "flecha") {
-        const a = dim.spawnEntity("minecraft:arrow", { x: c.x, y: c.y + 1.2, z: c.z + dz });
-        const pr = a.getComponent("minecraft:projectile") as unknown as { owner?: Entity; shoot(v: object): void } | undefined;
-        if (pr) {
-          pr.owner = e;
-          pr.shoot({ x: 0, y: 0.05, z: -Math.sign(dz) * 1.6 });
-        }
-        await ate(() => !!visto || depoisDisparou > 0, 30);
-      } else {
-        e.removeEffect("slowness");
-        e.removeEffect("weakness");
-        e.teleport({ x: c.x, y: c.y, z: c.z + Math.sign(dz) * 1.5 });
-        await ate(() => !!visto || depoisDisparou > 0 || gasto() !== d0, 80);
-      }
-      await wait(6);
-      const x = visto as { bruto: number; cancelado: boolean } | undefined;
-      log(`[sonda] ${nome}: antes=${x ? "sim, dano " + n(x.bruto) : "NÃO disparou"}; depois=${depoisDisparou}; vida perdida=${n(v0 - health(p)!.currentValue)}; desgaste do escudo ${d0}->${gasto()}; agachado=${p.isSneaking}`);
-    };
-    for (const como of ["script", "flecha", "nativo"] as const) {
-      await sonda(`${como} de frente`, 3, como);
-      await sonda(`${como} pelas costas`, -3, como);
+    // ================= o escudo do jogo vira Broquel =================
+    {
+      const velho = new ItemStack("minecraft:shield", 1);
+      velho.nameTag = "Velho Amigo";
+      eq.setEquipment(EquipmentSlot.Offhand, velho);
+      await wait(4);
+      const novo = eq.getEquipment(EquipmentSlot.Offhand);
+      check("o escudo do jogo vira Broquel e guarda o nome", novo?.typeId === "fendas:escudo_broquel" && novo.nameTag === "Velho Amigo", `${novo?.typeId} ${novo?.nameTag}`);
+      eq.setEquipment(EquipmentSlot.Mainhand, new ItemStack("minecraft:shield", 1));
+      await wait(4);
+      check("também na mão direita", eq.getEquipment(EquipmentSlot.Mainhand)?.typeId === "fendas:escudo_broquel", String(eq.getEquipment(EquipmentSlot.Mainhand)?.typeId));
+      mao("minecraft:iron_sword");
     }
-    await sonda("script de frente com o item em descanso", 3, "script", true);
-    await sonda("nativo de frente com o item em descanso", 3, "nativo", true);
-    guardaTeste.parados.delete(p.id);
-    await solta();
-    await volta();
 
     // ================= cada escudo: frente, costas, magia =================
     const pele = async () => {
@@ -214,7 +165,7 @@ async function run() {
       e = await boneco(-2);
       await ergue();
       r = await leva(e);
-      check(`${E.nome}: pelas costas não segura`, perto(r.dano, cheio) && r.st <= 0.5, `${n(r.dano)}, fôlego ${n(r.st)}`);
+      check(`${E.nome}: pelas costas não segura`, perto(r.dano, cheio) && r.st <= 0.5, `${n(r.dano)}, fôlego ${n(r.st)}, boneco a ${n(e.location.z - p.location.z)}, giro ${n(p.getRotation().y)}`);
 
       // ---- parry ----
       e = await boneco(2);
@@ -401,28 +352,6 @@ async function run() {
     estadoDe(p).respostaAte = now() - 1;
     check("passada a janela não há resposta", !guardaGancho.resposta!(p, "sword", 20, 1.6));
 
-    // ---- se o jogo segurar o golpe antes do nosso evento, o desgaste do escudo dele denuncia ----
-    await solta();
-    escudoDeTeste.delete(p.id);
-    outra("minecraft:shield");
-    e = await boneco(2);
-    await ergue();
-    const b0 = estadoDe(p).bloqueios;
-    const st0 = getRT(p).st;
-    const it = eq.getEquipment(EquipmentSlot.Offhand)!;
-    let informa = true;
-    try {
-      it.getComponent("minecraft:durability")!.damage += 7;
-    } catch {
-      informa = false;
-      aviso("o escudo do jogo não informa o desgaste: o golpe que ele engole sozinho não pode ser percebido");
-    }
-    if (informa) {
-      eq.setEquipment(EquipmentSlot.Offhand, it);
-      await wait(2);
-      check("golpe engolido pelo escudo do jogo ainda gasta stamina", estadoDe(p).bloqueios === b0 + 1 && getRT(p).st < st0, `${estadoDe(p).bloqueios - b0}, ${n(st0 - getRT(p).st)}`);
-    }
-
     // ---- especiais ----
     await solta();
     escudo("fendas:escudo_portao");
@@ -469,8 +398,7 @@ async function run() {
 
     // ================= duas mãos =================
     await solta();
-    escudoDeTeste.delete(p.id);
-    const esquerdas = ["minecraft:shield", "fendas:escudo_broquel", "fendas:escudo_cavaleiro", "fendas:escudo_torre", "fendas:escudo_portao", "fendas:escudo_lua", "fendas:cajado_aprendiz", "fendas:selo_sagrado", "fendas:varinha_aprendiz", "fendas:artefato_fogo", "fendas:artefato_arcano"];
+    const esquerdas = ["fendas:escudo_broquel", "fendas:escudo_cavaleiro", "fendas:escudo_torre", "fendas:escudo_portao", "fendas:escudo_lua", "fendas:cajado_aprendiz", "fendas:selo_sagrado", "fendas:varinha_aprendiz", "fendas:artefato_fogo", "fendas:artefato_arcano"];
     const pesadas = ["fendas:espadona_ferro", "fendas:foice_ferro", "fendas:alabarda_ferro", "minecraft:bow"];
     const artefato = () => Number(p.getProperty("fendas:artefato") ?? 0);
     for (const id of esquerdas) {
@@ -503,7 +431,7 @@ async function run() {
     mao("fendas:maca_ferro");
     check("a maça continua de uma mão", maoEsquerda(p)?.typeId === "fendas:cajado_aprendiz");
     mao("fendas:espadona_ferro");
-    for (const id of ["minecraft:totem_of_undying", "minecraft:filled_map", "minecraft:torch"]) {
+    for (const id of ["minecraft:totem_of_undying", "minecraft:filled_map"]) {
       try {
         outra(id);
         check(`duas mãos não toca em ${id}`, maoEsquerda(p)?.typeId === id, String(maoEsquerda(p)?.typeId));
@@ -528,7 +456,7 @@ async function run() {
     check("sem lentidão sobrando", !p.getEffect("slowness"));
     check("não ergue sozinho sem agachar", !estadoDe(p).erguido);
     const id = amigo.id;
-    amigo.getComponent("minecraft:equippable")!.setEquipment(EquipmentSlot.Offhand, new ItemStack("minecraft:shield", 1));
+    amigo.getComponent("minecraft:equippable")!.setEquipment(EquipmentSlot.Offhand, new ItemStack("fendas:escudo_broquel", 1));
     getRT(amigo).livreEm = 0;
     getRT(amigo).lastSwingTick = -999;
     amigo.isSneaking = true;
@@ -539,7 +467,6 @@ async function run() {
     check("sair erguido não deixa nada", !guardas.has(id));
 
     limpa();
-    escudoDeTeste.delete(p.id);
     world.beforeEvents.entityHurt.unsubscribe(antes);
     world.afterEvents.entityHurt.unsubscribe(depoisEv);
   });

@@ -21,7 +21,6 @@ export interface Escudo {
 }
 export const ESCUDOS: Record<string, Escudo> = {
   "fendas:escudo_broquel": { nome: "Broquel", fis: 0.4, mag: 0.15, custo: 2.2, parry: 9, peso: 0 },
-  "minecraft:shield": { nome: "Escudo", fis: 0.6, mag: 0.25, custo: 1.9, parry: 7, peso: 0 },
   "fendas:escudo_cavaleiro": { nome: "Escudo de Cavaleiro", fis: 0.75, mag: 0.35, custo: 1.7, parry: 6, peso: 0 },
   "fendas:escudo_torre": { nome: "Escudo de Torre", fis: 0.95, mag: 0.7, custo: 1.2, parry: 0, peso: 2 },
   "fendas:escudo_portao": { nome: "Portão do Carcereiro", fis: 0.85, mag: 0.5, custo: 1.5, parry: 6, peso: 0, especial: "portao" },
@@ -144,8 +143,6 @@ export const guardaErguida = (p: Player) => !!guardas.get(p.id)?.erguido;
 export const defendeu = (p: Entity) => guardas.get(p.id)?.defendeuEm === now();
 /** o escudo mexeu no canal da postura da arma: combat/weaponfx.ts precisa tocar a dela de novo */
 export const posturaPerdida = new Set<string>();
-/** só para as sims: o escudo do jogo passa a valer como o escudo dado */
-export const escudoDeTeste = new Map<string, string>();
 
 /** preenchidos por combat/guarda.ts */
 export const guardaGancho: {

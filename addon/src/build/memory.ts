@@ -272,7 +272,7 @@ export const ORIGIN_EXTRA: Record<string, string[]> = {
 };
 /** kit da origem (até 4, que é o que a tela mostra): arma ou catalisador, apoio e poções */
 export const ORIGIN_KIT: Record<string, string[]> = {
-  guerreiro: ["minecraft:iron_sword", "minecraft:shield", "fendas:pocao_cura_1", "fendas:pocao_folego"],
+  guerreiro: ["minecraft:iron_sword", "fendas:escudo_cavaleiro", "fendas:pocao_cura_1", "fendas:pocao_folego"],
   mago: ["fendas:cajado_aprendiz", "fendas:artefato_arcano", "fendas:pocao_cura_1", "fendas:pocao_mana"],
   paladino: ["fendas:maca_ferro", "fendas:selo_sagrado", "fendas:pocao_cura_1", "fendas:pocao_mana"],
   arqueiro: ["fendas:arco_curto", "minecraft:arrow", "fendas:adaga_ferro", "fendas:pocao_cura_1"],
