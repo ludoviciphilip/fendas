@@ -108,7 +108,7 @@ const VOA: Record<Projetil, { qual: "bala" | "raio" | "estilha" | "virote"; tam:
   raio: { qual: "raio", tam: 1 },
   estilha: { qual: "estilha", tam: 1 },
   virote: { qual: "virote", tam: 1 },
-  virote_besta: { qual: "virote", tam: 0.55 },
+  virote_besta: { qual: "virote", tam: 0.7 },
   arpao: { qual: "virote", tam: 0.8 },
 };
 /** projétil visível; devolve em quantos ticks ele chega */

@@ -68,6 +68,8 @@ async function run() {
         const out: string[] = [];
         for (const id of Object.keys(TIROS)) {
           const T = TIROS[id];
+          // o arpão puxa e a granada demora: os dois são medidos na simdistancia2
+          if (T.modo === "arpao" || T.modo === "morteiro") continue;
           const e = await novo(T.cone ? -6.5 : -2);
           await poe(id);
           olha(e);
@@ -78,7 +80,8 @@ async function run() {
             dano = await mede(e, () => soltaFlecha(p, id, 1), 14);
           } else {
             tiroTeste.carga.set(tiroTeste.k(p, id), T.pente!);
-            dano = await mede(e, () => dispara(p, id), 3);
+            // o virote da besta é mais lento que a bala
+            dano = await mede(e, () => dispara(p, id), T.virote ? 8 : 3);
           }
           out.push(`${T.nome} ${dano.toFixed(1)}`);
           if (at === 3) check(`${T.nome}: acerta`, dano > T.dano * 0.4, dano.toFixed(1));
