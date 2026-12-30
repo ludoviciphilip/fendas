@@ -305,18 +305,97 @@ RACHA = ((0, 6), (1, 6), (2, 7), (3, 7), (4, 8), (5, 8), (6, 7), (0, 7), (13, 4)
 BRASA = ((2, 6), (3, 8), (13, 5), (15, 15), (1, 14))
 
 
+# riso e choro: oval de porcelana. CONTORNO = (linha inicial, linha final, meia largura em px de 9), de cima para baixo;
+# a largura máxima pega os olhos e o queixo afina em quatro degraus, sem peça solta.
+CONTORNO = ((0, 2, 5), (2, 4, 7), (4, 6, 8), (6, 15, 9), (15, 18, 8), (18, 21, 7), (21, 24, 5), (24, 26, 3))
+PORC = hx("e4d8c6", "fbf4e6", "ffffff")  # branco quente: sombra, base, luz
+SOBRANCELHA = hexc("4a3a36")
+
+
+def meia_largura(lin):
+    return next(w for a, b, w in CONTORNO if a <= lin < b)
+
+
+def mapa_oval(qual):
+    """26 linhas x 18 colunas (coluna 0 = +X). s/b/l = tons da louça; o resto como nos outros mapas."""
+    g = [["b"] * 18 for _ in range(26)]
+
+    def par(ch, lin, *cols):
+        for c in cols:
+            g[lin][c] = g[lin][17 - c] = ch
+
+    for lin in (1, 2, 3):
+        par("l", lin, 6, 7, 8)
+    par("l", 2, 4, 5)
+    par("l", 3, 5)
+    for lin in range(14, 26):  # só a borda de baixo escurece, seguindo o contorno
+        par("s", lin, 9 - meia_largura(lin))
+    par("s", 25, 6, 7, 8)
+    for lin in range(8, 15):  # dorso do nariz claro e sombra de um lado só
+        par("l", lin, 8)
+        if lin > 8:
+            g[lin][10] = "s"
+    g[15][9] = g[15][10] = "s"
+    if qual == "riso":
+        par("B", 5, 3, 4, 5)  # sobrancelha fina em arco
+        par("B", 6, 2, 6)
+        par("k", 8, 3, 4, 5)  # meia-lua sorrindo: a pálpebra de baixo sobe no meio
+        par("k", 9, 2, 6)
+        par("E", 9, 3, 4, 5)
+        par("k", 10, 1, 4)
+        par("E", 10, 2, 3, 5, 6)
+        par("k", 11, 2, 6)
+        par("l", 12, 2, 3, 4)  # maçã do rosto
+        par("l", 13, 2, 3)
+        par("s", 14, 2, 3, 4)
+        par("k", 16, 2)  # lábio fino fechado, cantos erguidos
+        par("k", 17, 3)
+        par("k", 18, 4, 5)
+        par("k", 19, 6, 7, 8)
+        par("s", 20, 6, 7, 8)
+        par("l", 23, 7, 8)
+    else:
+        par("B", 5, 6, 7)  # ponta de dentro mais alta
+        par("B", 6, 4, 5)
+        par("B", 7, 2, 3)
+        # olhos e lágrimas: os mesmos pixels de antes
+        for lin, meia in ((9, "kkkkk"), (10, "kEEEee"), (11, "kaAaa"), (12, "aAa"), (13, "aAa"), (14, "aA"), (15, "aa"),
+                          (16, "aA"), (17, "a")):
+            ini = {9: 3, 10: 2, 11: 3, 12: 4, 13: 3, 14: 3, 15: 3, 16: 3, 17: 4}[lin]
+            for i, ch in enumerate(meia[:8 - ini]):
+                par(ch, lin, ini + i)
+        par("a", 18, 4)
+        par("k", 19, 7, 8)  # boca em arco para baixo
+        par("k", 20, 5, 6, 7, 8)
+        par("k", 21, 4, 5)
+        par("k", 22, 3, 4)
+        par("k", 23, 3)
+        par("s", 22, 7, 8)
+    return ["".join(x) for x in g]
+
+
 def louca(qual):
     mapa, tons, brilho = {"riso": (RISO, BRANCO, BRILHO_RISO), "choro": (CHORO, GELO, BRILHO_CHORO),
                           "furia": (FURIA, RUBRO, BRILHO_FURIA)}[qual]
 
+    oval = mapa_oval(qual) if qual != "furia" else None
+
     def em(col, lin):
         col, lin = max(0, min(17, col)), max(0, min(25, lin))
+        if oval:
+            c = oval[lin][col]
+            if c in "sbl":
+                t = PORC if qual == "riso" else GELO[1:]
+                return t["sbl".index(c)]
+            if c == "B":
+                return SOBRANCELHA if qual == "riso" else hexc("34406a")
         if qual == "furia":
             if (col, lin) in BRASA:
                 return (BRILHO_FURIA[0], True)
             if (col, lin) in RACHA:
                 return RUBRO[0]
-        c = mapa[lin][col if col < 9 else 17 - col]
+        if not oval:
+            c = mapa[lin][col if col < 9 else 17 - col]
         if c == "k":
             return BOCA
         if c == "E":
@@ -334,10 +413,14 @@ def louca(qual):
     return em
 
 
+def name_nariz(x0, x1):
+    return x1 - x0 < .8
+
+
 def mascara(qual, x0, x1, y0, y1, relevo=0):
     """cada caixa da máscara lê o mesmo desenho pela posição no mundo; o relevo só muda a luz."""
     em = louca(qual)
-    tons = {"riso": BRANCO, "choro": GELO, "furia": RUBRO}[qual]
+    tons = {"riso": [PORC[0], PORC[0], PORC[1], PORC[2]], "choro": GELO, "furia": RUBRO}[qual]
 
     def p(f, u, v, W, H):
         lin = int((48.4 - (y1 - (v + .5) / H * (y1 - y0))) * 3)
@@ -350,6 +433,8 @@ def mascara(qual, x0, x1, y0, y1, relevo=0):
             return tons[-1]
         if f == "down":
             return tons[0]
+        if qual != "furia" and name_nariz(x0, x1) and f == "west":
+            return tons[0]  # o nariz tem sombra de um lado só
         return tons[2]  # lados no mesmo tom: o relevo não vira contorno de caveira
     return p
 
@@ -555,22 +640,17 @@ def modelo():
 
         def cx(nome, x0, x1, y0, y1, z0, z1):
             m.B(b, f"{nome}_{qual}", x0, x1, y0, y1, z0, z1, mascara(qual, x0, x1, y0, y1), ppu=3)
-        cx("face", -3.0, 3.0, 42.4, 47.0, -2.65, -1.65)
-        cx("testa", -2.4, 2.4, 47.0, 48.4, -2.55, -1.6)
-        cx("queixo", -2.4, 2.4, 40.9, 42.4, -2.6, -1.65)
-        cx("mento", -1.4, 1.4, 39.8, 40.9, -2.66, -1.8)
-        cx("nariz", -.5, .5, 43.0, 45.4, -3.45, -2.65)
-        if qual == "riso":
-            cx("sobr_d", .5, 2.7, 46.0, 46.7, -3.0, -2.65)
-            cx("sobr_e", -2.7, -.5, 46.0, 46.7, -3.0, -2.65)
-            cx("maca_d", 1.4, 2.8, 43.0, 44.4, -3.0, -2.65)
-            cx("maca_e", -2.8, -1.4, 43.0, 44.4, -3.0, -2.65)
-        elif qual == "choro":
-            cx("sobr_d", .4, 1.6, 46.4, 47.1, -3.05, -2.65)
-            cx("sobr_e", -1.6, -.4, 46.4, 47.1, -3.05, -2.65)
-            cx("sobr_fd", 1.6, 2.8, 45.8, 46.5, -3.05, -2.65)
-            cx("sobr_fe", -2.8, -1.6, 45.8, 46.5, -3.05, -2.65)
+        if qual != "furia":
+            for i, (l0, l1, meia) in enumerate(CONTORNO):
+                frente = -2.65 if 4 <= l0 < 18 else -2.5
+                cx(f"face_{i}", -meia / 3, meia / 3, 48.4 - l1 / 3, 48.4 - l0 / 3, frente, -1.65)
+            cx("nariz", -1 / 3, 1 / 3, 48.4 - 15 / 3, 48.4 - 8 / 3, -3.15, -2.65)
         else:
+            cx("face", -3.0, 3.0, 42.4, 47.0, -2.65, -1.65)
+            cx("testa", -2.4, 2.4, 47.0, 48.4, -2.55, -1.6)
+            cx("queixo", -2.4, 2.4, 40.9, 42.4, -2.6, -1.65)
+            cx("mento", -1.4, 1.4, 39.8, 40.9, -2.66, -1.8)
+            cx("nariz", -.5, .5, 43.0, 45.4, -3.45, -2.65)
             m.B(b, "halo_furia", -3.45, 3.45, 40.3, 48.8, -1.9, -1.7, halo, ppu=3)
             cx("sobr_d", .3, 1.6, 45.7, 46.6, -3.2, -2.65)
             cx("sobr_e", -1.6, -.3, 45.7, 46.6, -3.2, -2.65)
