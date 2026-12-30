@@ -246,11 +246,14 @@ function avanco(C: Corpo, alvo: Player) {
 }
 
 // ------------------------------------------------------------------ fúria / choro: as máscaras
+/** ida e volta das máscaras, em passos: de 0,50 a 1,40 s do clipe */
+const VOO = 18;
 /** as duas máscaras da cintura vão e voltam; uma na pessoa, outra aberta para um lado */
 function mascaras(C: Corpo, alvo: Player): number {
+  // o clipe solta em 0,50 s (some da cintura) e as máscaras voltam à cintura entre 1,3 e 1,5 s: o voo cabe aí
   const SOLTA = 16,
     TRAVA = 10,
-    V = 0.8;
+    idas = VOO / 2;
   const tom = TOM[C.fase];
   aviso("arremesso");
   mira(C, alvo, TRAVA);
@@ -258,9 +261,9 @@ function mascaras(C: Corpo, alvo: Player): number {
   clarao(C, ponta(C, "cintura"), 0.8);
   em(C, SOLTA - IMPACTO.arremesso, () => toca(C, ACAO.arremesso));
   const d0 = living(alvo) ? distXZ(C.e.location, alvo.location) : 8;
-  const idas = Math.ceil(Math.min(18, d0 + 5) / V);
+  const V = Math.min(18, d0 + 5) / idas;
   em(C, TRAVA, () => {
-    const de = ponta(C, "cintura");
+    const de = ponta(C, "mao_e");
     const mira3 = living(alvo) ? up(alvo.location, 1) : add(de, mul(C.dir, 8));
     const lado = rand.next() < 0.5 ? 1 : -1;
     const reto = sub(mira3, de);
@@ -302,8 +305,8 @@ function mascaras(C: Corpo, alvo: Player): number {
 }
 /** o trecho a->b passa pelo corpo (dos pés à cabeça) de quem está em `p` */
 function encosta(a: Vector3, b: Vector3, p: Vector3): boolean {
-  for (let i = 0; i <= 4; i++) {
-    const q = add(a, mul(sub(b, a), i / 4));
+  for (let i = 0; i <= 6; i++) {
+    const q = add(a, mul(sub(b, a), i / 6));
     const dy = q.y - p.y;
     if (Math.hypot(q.x - p.x, q.z - p.z) <= 0.85 && dy >= -0.3 && dy <= 2.1) return true;
   }
@@ -529,7 +532,7 @@ export const GOLPES: Record<string, Golpe> = {
     },
   },
   // ---------------- choro e fúria ----------------
-  arremesso: { dura: 66, aviso: 16, longe: 18, minimo: 4, peso: 4, recarga: 110, brecha: 16, faz: mascaras },
+  arremesso: { dura: 16 + VOO + 4, aviso: 16, longe: 18, minimo: 4, peso: 4, recarga: 110, brecha: 16, faz: mascaras },
   // ---------------- fúria: você mantém a calma? ----------------
   /** três golpes avançando; o terceiro demora mais */
   tres: {
