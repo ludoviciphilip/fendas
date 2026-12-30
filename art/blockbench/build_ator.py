@@ -28,14 +28,17 @@ TAU = math.tau
 
 CLIPES = ("idle_riso", "idle_choro", "idle_furia", "move_riso", "move_choro", "move_furia", "espera", "intro", "duplo",
           "finta_prep", "finta_corte", "estocada", "mesura", "resposta", "arrasto", "lagrimas", "poca", "tres",
-          "mergulho", "arremesso", "grito", "troca_choro", "troca_furia", "abalo", "morte", "hit")
+          "mergulho", "arremesso", "grito", "troca_choro", "troca_furia", "abalo", "morte", "hit",
+          "estocada_furia", "arremesso_furia")
 DURA = dict(idle_riso=3.0, idle_choro=3.2, idle_furia=1.6, move_riso=1.0, move_choro=1.6, move_furia=.8, intro=4.0,
             duplo=1.8, finta_prep=.8, finta_corte=1.0, estocada=1.6, mesura=1.0, resposta=1.2, arrasto=2.0,
             lagrimas=2.0, poca=2.2, tres=2.4, mergulho=2.4, arremesso=1.5, grito=2.0, troca_choro=3.0,
-            troca_furia=3.0, abalo=2.6, morte=4.0, hit=.3, espera=3.0)
+            troca_furia=3.0, abalo=2.6, morte=4.0, hit=.3, espera=3.0,
+            estocada_furia=1.6, arremesso_furia=1.5)
 IMPACTOS = dict(duplo=(.75, 1.25), finta_corte=(.25,), estocada=(.85,), resposta=(.4,), arrasto=(.95,),
                 lagrimas=(1.0,), poca=(1.1,), tres=(.55, 1.05, 1.65), mergulho=(1.45,), arremesso=(.5,),
-                grito=(.95,), troca_choro=(1.6,), troca_furia=(1.6,))
+                grito=(.95,), troca_choro=(1.6,), troca_furia=(1.6,),
+                estocada_furia=(.85,), arremesso_furia=(.5,))
 LACOS = CLIPES[:7]
 ASSENTO = 8.0  # altura do assento na espera e no começo da intro (0,5 bloco)
 SEGURA = ("finta_prep", "mesura", "morte")
@@ -351,6 +354,17 @@ def mascara(qual, x0, x1, y0, y1, relevo=0):
     return p
 
 
+def halo(f, u, v, W, H):
+    """só a moldura aparece em volta da máscara; dentes irregulares, sem virar quadro liso."""
+    if f != "north":
+        return None
+    borda = min(u, W - 1 - u, v, H - 1 - v)
+    d = (1, 2, 0, 1, 2, 1, 0, 2, 1)[(u + v * 3) % 9]
+    if borda > 2 or borda >= d + 1 or v > H - 6:
+        return None
+    return (BRILHO_FURIA[1 if borda == 1 else 0], True)
+
+
 def mascarinha(triste):
     mapa = ("bbbbbb", "bbbbbb", "bkbbkb", "bbbbbb", "bbssbb", "bbbbbb",
             "kbbbbk" if not triste else "bbkkbb", "bkkkkb" if not triste else "bkbbkb", "bbbbbb")
@@ -555,6 +569,7 @@ def modelo():
             cx("sobr_fd", 1.6, 2.8, 45.8, 46.5, -3.05, -2.65)
             cx("sobr_fe", -2.8, -1.6, 45.8, 46.5, -3.05, -2.65)
         else:
+            m.B(b, "halo_furia", -3.45, 3.45, 40.3, 48.8, -1.9, -1.7, halo, ppu=3)
             cx("sobr_d", .3, 1.6, 45.7, 46.6, -3.2, -2.65)
             cx("sobr_e", -1.6, -.3, 45.7, 46.6, -3.2, -2.65)
             cx("sobr_fd", 1.6, 2.9, 46.3, 47.2, -3.2, -2.65)
@@ -899,7 +914,7 @@ def q_resposta(t):
                     (.7, dict(RESP_CORTA, md=[14.0, 30.0, -3.0], ld=[.95, -.2, .2], le=[.2, 0, -1])),
                     (1.2, RISO_Q, "io")], t)
     # o giro inteiro: meia volta até o impacto, o resto depois; sai pelo lado da lâmina
-    giro = [(0, 0), (.26, 24), (.4, -150), (.55, -300), (.72, -360), (1.2, -360)]
+    giro = [(0, 0), (.15, 24), (.4, -300), (.55, -348), (.7, -360), (1.2, -360)]
     for (t0, a), (t1, b) in zip(giro, giro[1:]):
         if t0 - 1e-9 <= t <= t1 + 1e-9:
             q["rr"] = [0, a + (b - a) * (t - t0) / (t1 - t0), 0]
@@ -910,7 +925,7 @@ def q_resposta(t):
 # arrasto: tudo para um lado só, rente ao chão
 ARRASTO_ARMA = dict(
     h=[2.6, -8.6, .6], hr=[0, -18, 0], t=[-18, -12, -10], c=[-12, -16, -10], hd=[20, 26, -4],
-    md=[17.6, 18.4, 2.0], pd=[.1, .3, 1], ld=[.95, -.3, .1], le=[.3, .95, 0], me=[-3.0, 17.0, -11.6], pe=[-1, .3, 0],
+    md=[17.6, 18.4, 2.0], pd=[.1, .3, 1], ld=[.95, -.3, .1], le=[.3, .95, 0], me=[-3.0, 17.6, -14.2], pe=[-1, .3, 0],
     fd=[6.6, 0, 2.0], fe=[-3.0, 0, -3.0], fyd=-30.0, fye=10.0, kd=[.8, 0, -1], ke=[-.5, 0, -1])
 ARRASTO_BATE = dict(
     h=[0, -10.0, -2.0], hr=[0, 4, 0], t=[-26, 4, 0], c=[-20, 6, 0], hd=[36, -6, 0],
@@ -924,7 +939,7 @@ def q_arrasto(t):
                 hr=[0, -8, 0], c=[-18, -8, -5], me=[-9.0, 19.0, -10.0], hd=[30, 8, 0])
     segue = dict(ARRASTO_BATE, md=[-9.6, 22.0, -15.6], pd=[.6, -.2, -.8], ld=[-.96, -.24, -.1], le=[-.1, .1, 1],
                  hr=[0, 18, 0], c=[-20, 24, 2], hd=[34, -26, 0], me=[-16.0, 22.0, 6.0])
-    return tk(CHORO_Q, [(0, {}), (.45, ARRASTO_ARMA, "io"), (.72, carrega), (.84, meio, "in"), (.95, ARRASTO_BATE, "lin"),
+    return tk(CHORO_Q, [(0, {}), (.24, dict(CHORO_Q, me=[-11.0, 19.0, -13.4])), (.36, dict(ARRASTO_ARMA, me=[-6.0, 18.4, -15.2])), (.45, ARRASTO_ARMA, "io"), (.72, carrega), (.84, meio, "in"), (.95, ARRASTO_BATE, "lin"),
                         (1.1, segue, "out"), (1.45, segue),
                         (1.74, dict(CHORO_Q, md=[7.6, 27.0, -18.0], ld=[-.5, -.6, -.62], le=[-.7, .72, 0])), (2.0, CHORO_Q, "io")], t)
 
@@ -969,7 +984,8 @@ def q_poca(t):
     meio = dict(POCA_BATE, md=[14.0, 28.0, -13.0], me=[-14.0, 28.0, -13.0], h=[0, -6.0, .6], c=[-16, 0, 0], t=[-14, 0, 0],
                 ld=[.9, -.3, -.3], hd=[24, 0, 0])
     q = tk(CHORO_Q, [(0, {}), (.3, sai, "io"), (.66, POCA_ARMA, "out"), (.9, topo, "io"), (1.0, meio, "in"),
-                     (1.1, POCA_BATE, "lin"), (1.55, dict(POCA_BATE, h=[0, -13.0, 1.0])), (2.2, CHORO_Q, "io")], t)
+                     (1.1, POCA_BATE, "lin"), (1.55, dict(POCA_BATE, h=[0, -13.0, 1.0])), (1.85, dict(CHORO_Q, me=[-13.6, 17.0, -11.0])),
+                     (2.2, CHORO_Q, "io")], t)
     return q
 
 
@@ -1064,6 +1080,21 @@ def q_arremesso(t, fase="choro"):
                      (.64, cai, "out"), (.9, cai), (1.22, dict(base, me=[-9.0, 27.0, -17.0], pe=[-1, -.2, .1])), (1.5, base, "io")], t)
 
 
+def abre_asas(q, t, dura):
+    """a mão da lâmina recua por onde a asa está: a asa recolhe para trás e baixa durante o golpe."""
+    k = min(1.0, 2.2 * math.sin(math.pi * min(1.0, t / dura)))
+    q.update(asa=q["asa"] * (1 - k) + 34.0 * k, sobe=q["sobe"] * (1 - k) - 20.0 * k)
+    return q
+
+
+def q_estocada_furia(t):
+    return abre_asas(q_estocada(t, "furia"), t, DURA["estocada_furia"])
+
+
+def q_arremesso_furia(t):
+    return abre_asas(q_arremesso(t, "furia"), t, DURA["arremesso_furia"])
+
+
 # ---------------------------------------------------------------- trocas, abalo, morte, hit
 def q_troca_choro(t):
     leva = dict(RISO_Q, hd=[-6, 0, 0], c=[-4, 0, 0], me=[-7.6, 37.4, -9.0], pe=[-1, -.8, 0], mre=[150, 0, -20],
@@ -1074,7 +1105,7 @@ def q_troca_choro(t):
     poe = dict(CHORO_Q, h=[0, -2.0, .8], t=[-10, 0, 0], c=[-10, 0, 0], hd=[12, 0, -5], me=[-7.4, 37.0, -10.4],
                pe=[-1, -.8, 0], mre=[150, 0, -20])
     q = tk(RISO_Q, [(0, {}), (.55, leva, "io"), (.72, leva), (1.0, tira, "out"), (1.18, olha), (1.34, pega, "io"),
-                    (1.6, poe, "io"), (1.9, dict(poe, hd=[20, 0, -9], c=[-16, 0, 0], h=[0, -3.0, 1.2])), (3.0, CHORO_Q, "io")], t)
+                    (1.6, poe, "io"), (1.9, dict(poe, hd=[20, 0, -9], c=[-16, 0, 0], h=[0, -3.0, 1.2])), (2.5, dict(CHORO_Q, me=[-12.6, 22.0, -10.0])), (3.0, CHORO_Q, "io")], t)
     q["_troca"] = "choro"
     return q
 
@@ -1175,8 +1206,13 @@ def pose_de(m, q, prev, nome, t):
         mr = euler(q["mr" + k])
         K.set_rot(m, pose, f"{side}Hand", mr, prev)
         if k == "d":
-            quer = K.orient((0, -1, 0), (1, 0, 0), unit(mv(mt(CM), q["ld"])), unit(mv(mt(CM), q["le"])))
-            K.set_rot(m, pose, "lamina", mmul(mt(mmul(Ml, mr)), quer), prev)
+            ld = list(unit(q["ld"]))
+            for _ in range(40):
+                quer = K.orient((0, -1, 0), (1, 0, 0), unit(mv(mt(CM), ld)), unit(mv(mt(CM), q["le"])))
+                K.set_rot(m, pose, "lamina", mmul(mt(mmul(Ml, mr)), quer), prev)
+                if K.low_of(m, pose, lambda c: c["bone"] == "lamina") >= -.3:
+                    break
+                ld = list(unit([ld[0], ld[1] + .05, ld[2]]))
     # ------------------------------------------------ casaco fechado: segue as pernas, cai, não fura o chão
     w = m.world({k: v for k, v in pose.items() if k != "root"})
     frente, tras = {}, {}
@@ -1310,7 +1346,7 @@ def assenta(m, pose, bone, filho=None, piso=0.0):
 def especiais(m, q, pose, prev, nome, t):
     """máscaras que saem da cara, reservas arremessadas e peças que as trocas escondem."""
     nada = [.001, .001, .001]
-    if nome == "arremesso":
+    if nome.startswith("arremesso"):
         w = m.world(pose)
         HM, _ = w["leftHand"]
         mao = K.xform(w["leftHand"], (-MAO[0], MAO[1], MAO[2]))
@@ -1393,7 +1429,7 @@ FASE = dict(espera="riso", idle_riso="riso", idle_choro="choro", idle_furia="fur
             move_furia="furia", intro="riso", duplo="riso", finta_prep="riso", finta_corte="riso", estocada="riso",
             mesura="riso", resposta="riso", arrasto="choro", lagrimas="choro", poca="choro", tres="furia",
             mergulho="furia", arremesso="choro", grito="furia", troca_choro="riso", troca_furia="choro", abalo="riso",
-            morte="furia", hit="riso")
+            morte="furia", hit="riso", estocada_furia="furia", arremesso_furia="furia")
 
 
 def assar(m, nome):
