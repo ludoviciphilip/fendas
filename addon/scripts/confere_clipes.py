@@ -16,6 +16,7 @@ for f in sorted((RP / "animations").glob("*.json")):
                     if t in ("pre", "post", "lerp_mode"): continue
                     if "." not in t: maus.append(f"{f.name}: {nome} {osso}.{canal}: instante {t!r} sem ponto")
                     if isinstance(q, dict) and ("pre" in q) != ("post" in q) and q.get("lerp_mode") != "catmullrom": maus.append(f"{f.name}: {nome} {osso}.{canal} em {t}: linear sem pre ou sem post")
+                    if isinstance(q, dict) and "is_first_person" in json.dumps(q): maus.append(f"{f.name}: {nome} {osso}.{canal} em {t}: fórmula fora de lista simples (assa_formulas.py)")
                     if not isinstance(q, (list, dict)): maus.append(f"{f.name}: {nome} {osso}.{canal} em {t}: valor solto {q!r}")
 if maus: sys.exit(f"clipes: {len(maus)} quadros que o cliente recusa\n " + "\n ".join(maus[:12]))
 print("clipes ok")
