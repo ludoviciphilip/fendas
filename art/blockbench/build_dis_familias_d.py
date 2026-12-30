@@ -1231,6 +1231,10 @@ def anim_arpoador(m):
 # ================================================================ 3. CASCO
 HULL_C = (-11.6, 17.8, -2.6)
 HULL_ROT = (0, 30, 11)   # virado um pouco para fora, alto do casco para o lado esquerdo
+# braço esquerdo atrás das tábuas (parâmetro "back"; 0 na guarda e no impacto):
+HULL_FWD = 5.0       # o casco vai para a frente só em profundidade (a silhueta de frente não muda)
+GRIP_BACK = 6.0      # pega da mão esquerda atrás das tábuas
+POLE_BACK = (-0.8, -0.5, 1.0)  # cotovelo para trás
 
 
 def hull_point(local):
@@ -1344,7 +1348,7 @@ def build_casco():
 
 
 def casco_rest(m):
-    return dict(BASE, **hand_rest(m), cx=HULL_C[0], cy=HULL_C[1], cz=HULL_C[2], crx=HULL_ROT[0], cry=HULL_ROT[1], crz=HULL_ROT[2],
+    return dict(BASE, **hand_rest(m), cx=HULL_C[0], cy=HULL_C[1], cz=HULL_C[2] - HULL_FWD, back=1, rfix=HULL_FWD, crx=HULL_ROT[0], cry=HULL_ROT[1], crz=HULL_ROT[2],
                 lhold=1, rhold=0)
 
 
@@ -1367,15 +1371,18 @@ def casco_pose(m):
         # mãos na alça (atrás do casco)
         rootM = m.world(pose)["root"]
         hands = {}
-        for side, s, t, off in (("left", -1, "l", (1.0, .5, 3.0)), ("right", 1, "r", (4.4, .0, 6.4))):
+        back = P["back"]
+        for side, s, t, off in (("left", -1, "l", (1.0, .5, 3.0 + (GRIP_BACK - 3.0) * back)), ("right", 1, "r", (4.4, .0, 6.4))):
             own = [P[f"{t}h{a}"] for a in "xyz"]
             W = add(C, mv(Rw, off))
+            if side == "right":
+                W = add(W, (0, 0, P["rfix"]))  # o preparo não muda
             W = add(mv(rootM[0], W), rootM[1])
             grip = inv_point(m, pose, "body", W)
             hands[side] = lerp(own, grip, P[f"{t}hold"])
-        away = min(1.0, math.dist(C, HULL_C) / 6 + abs(P["cry"] - HULL_ROT[1]) / 40)
+        away = max(back, min(1.0, math.dist(C, HULL_C) / 6 + abs(P["cry"] - HULL_ROT[1]) / 40))
         arm_pose(m, pose, P, hands, {"right": ((.3, -1.0, .5), min(1, P["rhold"] * 2)),
-                                     "left": ((-.8, -.7, .5), min(1, P["lhold"]) * away)})
+                                     "left": (lerp((-.8, -.7, .5), POLE_BACK, back), min(1, P["lhold"]) * away)})
         for i, n in enumerate(("alga_a", "alga_b", "alga_c")):
             a = math.sin(TAU * P["t"] + i * 2.1)
             # as algas pendem na vertical mesmo com o casco inclinado
@@ -1409,22 +1416,22 @@ def anim_casco(m):
 
     w0 = idle(0)
     # preparo: agarra o casco com as duas mãos e o puxa para trás, ao lado, agachado e torcido
-    pull = dict(cx=-13.5, cy=20.0, cz=1.0, crx=-6, cry=58, crz=16, rhold=1, by=38, bx=-6, hy=-34, crouch=3.6,
+    pull = dict(cx=-13.5, cy=20.0, cz=1.0 - HULL_FWD, crx=-6, cry=58, crz=16, rhold=1, by=38, bx=-6, hy=-34, crouch=3.6,
                 rfz=-4.0, lfz=4.6, splay=6, amp=10, t=.3, rpx=2.0, rpy=-1.5, rpz=-.5)
-    loaded = dict(pull, cx=-14.0, cz=2.4, by=44, crouch=4.2, cry=64, hx=6)
+    loaded = dict(pull, cx=-14.0, cz=2.4 - HULL_FWD, by=44, crouch=4.2, cry=64, hx=6)
     windup = track(R, [(0, {}, "lin"), (.45, pull, "io"), (.9, loaded, "io")])
-    shove = dict(cx=-1.6, cy=19.6, cz=-19.0, crx=-8, cry=0, crz=2, rhold=1, by=-10, bx=-18, hy=8, hx=14, crouch=3.4, adv=4.6,
+    shove = dict(back=0, rfix=0, cx=-1.6, cy=19.6, cz=-19.0, crx=-8, cry=0, crz=2, rhold=1, by=-10, bx=-18, hy=8, hx=14, crouch=3.4, adv=4.6,
                  rfz=3.4, lfz=-2.0, splay=6, amp=16, t=.6)
     mid = dict(shove, cx=-9.0, cz=-10.0, cry=32, by=14, bx=-10, adv=2.0)
     settle = dict(shove, cz=-18.2, bx=-16, amp=10, t=.9)
     atk = track(R, [(0, loaded, "lin"), (.09, mid, "in"), (.18, shove, "lin"), (.26, dict(shove, t=.75), "lin"), (.35, settle, "out")])
     # recuperação: o casco cai torto ao lado, ele fica aberto
-    open_ = dict(cx=-15.6, cy=15.0, cz=-8.0, crx=-20, cry=20, crz=26, rhold=0, lhold=1, by=-14, bx=-22, hx=18, hy=10, crouch=4.0, adv=2.6,
+    open_ = dict(cx=-15.6, cy=15.0, cz=-11.0, crx=-20, cry=20, crz=26, rhold=0, lhold=1, by=-14, bx=-22, hx=18, hy=10, crouch=4.0, adv=2.6,
                  rfz=2.6, lfz=-1.4, splay=6, amp=8, t=.2, **H("r", 8.0, 10.0, -7.0, 2.0, -.3, 1.0))
     rec = track(R, [(0, settle, "lin"), (.24, open_, "out"), (.52, dict(open_, bx=-25, hx=22, t=.5), "io"), (.9, {}, "io")])
-    guard = dict(cx=-.6, cy=18.0, cz=-13.0, crx=0, cry=0, crz=0, rhold=1, by=0, bx=-13, hx=4, crouch=3.6,
+    guard = dict(back=0, rfix=0, cx=-.6, cy=18.0, cz=-13.0, crx=0, cry=0, crz=0, rhold=1, by=0, bx=-13, hx=4, crouch=3.6,
                  rfz=3.0, lfz=-3.0, splay=7, rpx=3.0, rpy=-1.0, rpz=.5, lpx=-3.0, lpy=-1.0, lpz=.5)
-    gmid = dict(guard, cx=-8.0, cy=20.6, cz=-10.0, cry=24, crz=8, crouch=2.0, bx=-6, rhold=.5)
+    gmid = dict(guard, back=.4, cx=-8.0, cy=20.6, cz=-10.0, cry=24, crz=8, crouch=2.0, bx=-6, rhold=.5)
     guard_in = track(R, [(0, {}, "lin"), (.18, gmid, "io"), (.34, dict(guard, cz=-13.8, crouch=4.2), "out"), (.4, guard, "io")])
 
     def guard_loop(t):
@@ -1434,12 +1441,12 @@ def anim_casco(m):
     g0, g1 = guard_loop(0), guard_loop(2.0)
     gin = lambda t: guard_in(t) if t < .34 else {n: guard_in(t)[n] + (g0[n] - guard_in(t)[n]) * EASE["io"]((t - .34) / .06) for n in g0}
     gout = track(R, [(0, g1, "lin"), (.2, gmid, "io"), (.4, {}, "io")])
-    flinch = dict(bx=13, by=-10, hx=-18, hr=-7, hipz=1.4, crouch=1.4, rfz=1.8, cx=-13.4, cz=0, crz=20, amp=14, t=.5,
+    flinch = dict(bx=13, by=-10, hx=-18, hr=-7, hipz=1.4, crouch=1.4, rfz=1.8, cx=-13.4, cz=0 - HULL_FWD, crz=20, amp=14, t=.5,
                   **H("r", 14.4, 17.0, -1.0, 2.0, 0, 1.0))
     hit = track(R, [(0, {}, "lin"), (.08, flinch, "out"), (.17, dict(flinch, bx=8, hr=-3), "io"), (.35, {}, "io")])
-    knee = dict(crouch=6.6, rfz=3.0, lfz=4.6, bx=-12, hx=-16, by=10, cx=-15.0, cy=15.0, cz=-3.0, crz=30, crx=-10, splay=5, lhold=0,
+    knee = dict(crouch=6.6, rfz=3.0, lfz=4.6, bx=-12, hx=-16, by=10, cx=-26.0, cy=15.0, cz=-9.0, crz=30, crx=-10, splay=5, lhold=0,
                 **H("r", 10.0, 10.0, -5.0, 2.0, 0, 1.0), **H("l", -10.0, 12.0, -4.0, -2.0, 0, 1.0))
-    down = dict(knee, crouch=7.4, fx=-82, bx=0, hx=30, hr=12, hy=20, cx=-18.0, cy=1.8, cz=-6.0, crx=-90, cry=20, crz=10,
+    down = dict(knee, crouch=7.4, fx=-82, bx=0, hx=30, hr=12, hy=20, cx=-31.0, cy=1.8, cz=-12.0, crx=-90, cry=20, crz=10,
                 **H("r", 14.0, 30.0, -5.0, 2.0, 0, 1.0), **H("l", -13.0, 20.0, 0, -2.0, 0, 1.0))
     death = track(R, [(0, {}, "lin"), (.22, dict(flinch, bx=17, hx=-22, lhold=.6), "out"), (.6, knee, "in"), (.74, dict(knee, bx=-6), "io"),
                       (1.08, down, "in"), (1.14, dict(down, fx=-79), "out"), (1.2, down, "in")])
