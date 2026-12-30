@@ -91,7 +91,8 @@ export const CUSTOM_WEAPONS: Record<string, { kind: string; name: string; sc: Sc
 };
 /** registradas, mas ainda sem lugar no mundo: nenhum baú, chefe ou loja as entrega (o Luis aprova onde) */
 // a Foice do Sineiro espera a missão dela; a Colheita de Estrelas cai da Clériga Corrompida (world/dungeons.ts)
-export const GUARDADAS = new Set(["fendas:ultimo_sineiro"]);
+// os dois escudos especiais (0.16.7) também: sem receita, loja nem baú até terem lugar
+export const GUARDADAS = new Set(["fendas:ultimo_sineiro", "fendas:escudo_portao", "fendas:escudo_lua"]);
 export function weaponKind(item: ItemStack | undefined): string {
   const id = item?.typeId ?? "";
   if (!item) return "fists";

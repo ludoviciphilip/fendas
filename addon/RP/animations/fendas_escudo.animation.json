@@ -1,0 +1,571 @@
+{
+ "format_version": "1.8.0",
+ "animations": {
+  "animation.fendas_escudo.lado": {
+   "loop": true,
+   "bones": {
+    "esc_mao": {
+     "scale": "context.item_slot == 'main_hand' ? 1.0 : 0.0"
+    },
+    "esc_mao_l": {
+     "scale": "context.item_slot == 'off_hand' ? 1.0 : 0.0"
+    }
+   }
+  },
+  "animation.fendas_escudo.broquel_primeira": {
+   "loop": true,
+   "bones": {
+    "esc_pose": {
+     "position": [
+      -4.1678,
+      5.6513,
+      -0.0314
+     ],
+     "rotation": [
+      37.8222,
+      -46.578,
+      -159.5929
+     ],
+     "scale": 0.5283
+    },
+    "esc_pose_l": {
+     "position": [
+      "-18.3211 + 5.1058 * v.fendas_es_k + 0.8215 * v.fendas_es_r + -4.197 * v.fendas_es_p + -1.9172 * v.fendas_es_q",
+      "4.0174 + 1.3636 * v.fendas_es_k + 0.0448 * v.fendas_es_r + -0.2802 * v.fendas_es_p + -2.802 * v.fendas_es_q",
+      "11.416 + -1.0 * v.fendas_es_k + -1.6 * v.fendas_es_r + 3.0 * v.fendas_es_p + 0.5 * v.fendas_es_q"
+     ],
+     "rotation": [
+      "4.0 + 176.0 * v.fendas_es_k + -353.0 * v.fendas_es_r + -4.0 * v.fendas_es_p + -30.0 * v.fendas_es_q",
+      "-42.0 + 20.0 * v.fendas_es_k + 34.0 * v.fendas_es_p + -30.0 * v.fendas_es_q",
+      "-6.0 + -177.0 * v.fendas_es_k + 355.0 * v.fendas_es_r + 14.0 * v.fendas_es_p + 46.0 * v.fendas_es_q"
+     ],
+     "scale": "0.5283 + 0.1858 * v.fendas_es_k"
+    }
+   }
+  },
+  "animation.fendas_escudo.broquel_terceira": {
+   "loop": true,
+   "bones": {
+    "esc_pose": {
+     "rotation": [
+      "v.fendas_es_braco_d",
+      0,
+      0
+     ]
+    },
+    "esc_pose_l": {
+     "rotation": [
+      "v.fendas_es_braco_e * (1.0 - v.fendas_es_k) + 2.9133 * v.fendas_es_k * v.fendas_es_agacha / 5.7",
+      "1.4814 * v.fendas_es_k * v.fendas_es_agacha / 5.7",
+      "-23.2916 * v.fendas_es_k * v.fendas_es_agacha / 5.7"
+     ]
+    },
+    "esc": {
+     "rotation": [
+      0,
+      90,
+      0
+     ]
+    },
+    "esc_l": {
+     "rotation": [
+      0,
+      -90,
+      0
+     ]
+    },
+    "esc_c": {
+     "position": [
+      0,
+      "2.0 + v.fendas_es_agacha * 0",
+      "-3.0 - 0.0 * v.fendas_es_saia"
+     ]
+    },
+    "esc_c_l": {
+     "position": [
+      "0.0 + -0.7 * v.fendas_es_k",
+      "2.0 + -0.5 * v.fendas_es_k + v.fendas_es_agacha * (0 * (1.0 - v.fendas_es_k) + 0 * v.fendas_es_k)",
+      "(-3.0 - 0.0 * v.fendas_es_saia) * (1.0 - v.fendas_es_k) + -3.0 * v.fendas_es_k - 0.0 * v.fendas_es_r * v.fendas_es_agacha / 5.7"
+     ]
+    }
+   }
+  },
+  "animation.fendas_escudo.cavaleiro_primeira": {
+   "loop": true,
+   "bones": {
+    "esc_pose": {
+     "position": [
+      -4.2816,
+      5.5413,
+      -0.0793
+     ],
+     "rotation": [
+      37.8222,
+      -46.578,
+      -159.5929
+     ],
+     "scale": 0.4326
+    },
+    "esc_pose_l": {
+     "position": [
+      "-18.3545 + 5.3528 * v.fendas_es_k + 0.793 * v.fendas_es_r + -4.1436 * v.fendas_es_p + -1.9083 * v.fendas_es_q",
+      "4.1793 + 1.0523 * v.fendas_es_k + 0.0648 * v.fendas_es_r + -0.3176 * v.fendas_es_p + -2.8082 * v.fendas_es_q",
+      "11.416 + -1.0 * v.fendas_es_k + -1.6 * v.fendas_es_r + 3.0 * v.fendas_es_p + 0.5 * v.fendas_es_q"
+     ],
+     "rotation": [
+      "4.0 + 176.0 * v.fendas_es_k + -353.0 * v.fendas_es_r + -4.0 * v.fendas_es_p + -30.0 * v.fendas_es_q",
+      "-42.0 + 20.0 * v.fendas_es_k + 34.0 * v.fendas_es_p + -30.0 * v.fendas_es_q",
+      "-6.0 + -177.0 * v.fendas_es_k + 355.0 * v.fendas_es_r + 14.0 * v.fendas_es_p + 46.0 * v.fendas_es_q"
+     ],
+     "scale": "0.4326 + 0.1191 * v.fendas_es_k"
+    }
+   }
+  },
+  "animation.fendas_escudo.cavaleiro_terceira": {
+   "loop": true,
+   "bones": {
+    "esc_pose": {
+     "rotation": [
+      "v.fendas_es_braco_d",
+      0,
+      0
+     ]
+    },
+    "esc_pose_l": {
+     "rotation": [
+      "v.fendas_es_braco_e * (1.0 - v.fendas_es_k) + 2.9133 * v.fendas_es_k * v.fendas_es_agacha / 5.7",
+      "1.4814 * v.fendas_es_k * v.fendas_es_agacha / 5.7",
+      "-23.2916 * v.fendas_es_k * v.fendas_es_agacha / 5.7"
+     ]
+    },
+    "esc": {
+     "rotation": [
+      0,
+      90,
+      0
+     ]
+    },
+    "esc_l": {
+     "rotation": [
+      0,
+      -90,
+      0
+     ]
+    },
+    "esc_c": {
+     "position": [
+      0,
+      "3.5 + v.fendas_es_agacha * 0",
+      "-3.0 - 1.0 * v.fendas_es_saia"
+     ]
+    },
+    "esc_c_l": {
+     "position": [
+      "0.0 + -1.5 * v.fendas_es_k",
+      "3.5 + -3.0 * v.fendas_es_k + v.fendas_es_agacha * (0 * (1.0 - v.fendas_es_k) + 0 * v.fendas_es_k)",
+      "(-3.0 - 1.0 * v.fendas_es_saia) * (1.0 - v.fendas_es_k) + -3.0 * v.fendas_es_k - 0.0 * v.fendas_es_r * v.fendas_es_agacha / 5.7"
+     ]
+    }
+   }
+  },
+  "animation.fendas_escudo.torre_primeira": {
+   "loop": true,
+   "bones": {
+    "esc_pose": {
+     "position": [
+      -4.1779,
+      5.6386,
+      -0.0018
+     ],
+     "rotation": [
+      37.8222,
+      -46.578,
+      -159.5929
+     ],
+     "scale": 0.3606
+    },
+    "esc_pose_l": {
+     "position": [
+      "-18.3548 + 4.9732 * v.fendas_es_k + 0.8437 * v.fendas_es_r + -4.2386 * v.fendas_es_p + -1.9241 * v.fendas_es_q",
+      "4.0174 + 2.5592 * v.fendas_es_k + -0.1146 * v.fendas_es_r + 0.0187 * v.fendas_es_p + -2.7522 * v.fendas_es_q",
+      "11.416 + -1.0 * v.fendas_es_k + -1.6 * v.fendas_es_r + 3.0 * v.fendas_es_p + 0.5 * v.fendas_es_q"
+     ],
+     "rotation": [
+      "4.0 + 176.0 * v.fendas_es_k + -353.0 * v.fendas_es_r + -4.0 * v.fendas_es_p + -30.0 * v.fendas_es_q",
+      "-42.0 + 20.0 * v.fendas_es_k + 34.0 * v.fendas_es_p + -30.0 * v.fendas_es_q",
+      "-6.0 + -177.0 * v.fendas_es_k + 355.0 * v.fendas_es_r + 14.0 * v.fendas_es_p + 46.0 * v.fendas_es_q"
+     ],
+     "scale": "0.3606 + 0.1659 * v.fendas_es_k"
+    }
+   }
+  },
+  "animation.fendas_escudo.torre_terceira": {
+   "loop": true,
+   "bones": {
+    "esc_pose": {
+     "rotation": [
+      "v.fendas_es_braco_d",
+      0,
+      0
+     ]
+    },
+    "esc_pose_l": {
+     "rotation": [
+      "v.fendas_es_braco_e * (1.0 - v.fendas_es_k) + 2.9133 * v.fendas_es_k * v.fendas_es_agacha / 5.7",
+      "1.4814 * v.fendas_es_k * v.fendas_es_agacha / 5.7",
+      "-23.2916 * v.fendas_es_k * v.fendas_es_agacha / 5.7"
+     ]
+    },
+    "esc": {
+     "rotation": [
+      0,
+      90,
+      0
+     ]
+    },
+    "esc_l": {
+     "rotation": [
+      0,
+      -90,
+      0
+     ]
+    },
+    "esc_c": {
+     "position": [
+      0,
+      "-0.5 + v.fendas_es_agacha * 0.25",
+      "-3.0 - 2.5 * v.fendas_es_saia"
+     ]
+    },
+    "esc_c_l": {
+     "position": [
+      "0.0 + -2.0 * v.fendas_es_k",
+      "-0.5 + 0.0 * v.fendas_es_k + v.fendas_es_agacha * (0.25 * (1.0 - v.fendas_es_k) + 0.35 * v.fendas_es_k)",
+      "(-3.0 - 2.5 * v.fendas_es_saia) * (1.0 - v.fendas_es_k) + -3.0 * v.fendas_es_k - 1.4 * v.fendas_es_r * v.fendas_es_agacha / 5.7"
+     ]
+    }
+   }
+  },
+  "animation.fendas_escudo.portao_primeira": {
+   "loop": true,
+   "bones": {
+    "esc_pose": {
+     "position": [
+      -4.2278,
+      5.5757,
+      0.1446
+     ],
+     "rotation": [
+      37.8222,
+      -46.578,
+      -159.5929
+     ],
+     "scale": 0.325
+    },
+    "esc_pose_l": {
+     "position": [
+      "-18.5218 + 5.539 * v.fendas_es_k + 0.7905 * v.fendas_es_r + -4.1389 * v.fendas_es_p + -1.9075 * v.fendas_es_q",
+      "4.0174 + 2.2603 * v.fendas_es_k + -0.0747 * v.fendas_es_r + -0.056 * v.fendas_es_p + -2.7646 * v.fendas_es_q",
+      "11.416 + -1.0 * v.fendas_es_k + -1.6 * v.fendas_es_r + 3.0 * v.fendas_es_p + 0.5 * v.fendas_es_q"
+     ],
+     "rotation": [
+      "4.0 + 176.0 * v.fendas_es_k + -353.0 * v.fendas_es_r + -4.0 * v.fendas_es_p + -30.0 * v.fendas_es_q",
+      "-42.0 + 20.0 * v.fendas_es_k + 34.0 * v.fendas_es_p + -30.0 * v.fendas_es_q",
+      "-6.0 + -177.0 * v.fendas_es_k + 355.0 * v.fendas_es_r + 14.0 * v.fendas_es_p + 46.0 * v.fendas_es_q"
+     ],
+     "scale": "0.325 + 0.1329 * v.fendas_es_k"
+    }
+   }
+  },
+  "animation.fendas_escudo.portao_terceira": {
+   "loop": true,
+   "bones": {
+    "esc_pose": {
+     "rotation": [
+      "v.fendas_es_braco_d",
+      0,
+      0
+     ]
+    },
+    "esc_pose_l": {
+     "rotation": [
+      "v.fendas_es_braco_e * (1.0 - v.fendas_es_k) + 2.9133 * v.fendas_es_k * v.fendas_es_agacha / 5.7",
+      "1.4814 * v.fendas_es_k * v.fendas_es_agacha / 5.7",
+      "-23.2916 * v.fendas_es_k * v.fendas_es_agacha / 5.7"
+     ]
+    },
+    "esc": {
+     "rotation": [
+      0,
+      90,
+      0
+     ]
+    },
+    "esc_l": {
+     "rotation": [
+      0,
+      -90,
+      0
+     ]
+    },
+    "esc_c": {
+     "position": [
+      0,
+      "-1.3 + v.fendas_es_agacha * 0.5",
+      "-3.0 - 2.5 * v.fendas_es_saia"
+     ]
+    },
+    "esc_c_l": {
+     "position": [
+      "0.0 + -2.0 * v.fendas_es_k",
+      "-1.3 + 1.3 * v.fendas_es_k + v.fendas_es_agacha * (0.5 * (1.0 - v.fendas_es_k) + 0.5 * v.fendas_es_k)",
+      "(-3.0 - 2.5 * v.fendas_es_saia) * (1.0 - v.fendas_es_k) + -3.0 * v.fendas_es_k - 2.0 * v.fendas_es_r * v.fendas_es_agacha / 5.7"
+     ]
+    }
+   }
+  },
+  "animation.fendas_escudo.lua_primeira": {
+   "loop": true,
+   "bones": {
+    "esc_pose": {
+     "position": [
+      -4.1768,
+      5.64,
+      -0.005
+     ],
+     "rotation": [
+      37.8222,
+      -46.578,
+      -159.5929
+     ],
+     "scale": 0.4044
+    },
+    "esc_pose_l": {
+     "position": [
+      "-18.3512 + 4.9453 * v.fendas_es_k + 0.8469 * v.fendas_es_r + -4.2447 * v.fendas_es_p + -1.9251 * v.fendas_es_q",
+      "4.0174 + 1.3636 * v.fendas_es_k + 0.0448 * v.fendas_es_r + -0.2802 * v.fendas_es_p + -2.802 * v.fendas_es_q",
+      "11.416 + -1.0 * v.fendas_es_k + -1.6 * v.fendas_es_r + 3.0 * v.fendas_es_p + 0.5 * v.fendas_es_q"
+     ],
+     "rotation": [
+      "4.0 + 176.0 * v.fendas_es_k + -353.0 * v.fendas_es_r + -4.0 * v.fendas_es_p + -30.0 * v.fendas_es_q",
+      "-42.0 + 20.0 * v.fendas_es_k + 34.0 * v.fendas_es_p + -30.0 * v.fendas_es_q",
+      "-6.0 + -177.0 * v.fendas_es_k + 355.0 * v.fendas_es_r + 14.0 * v.fendas_es_p + 46.0 * v.fendas_es_q"
+     ],
+     "scale": "0.4044 + 0.1895 * v.fendas_es_k"
+    }
+   }
+  },
+  "animation.fendas_escudo.lua_terceira": {
+   "loop": true,
+   "bones": {
+    "esc_pose": {
+     "rotation": [
+      "v.fendas_es_braco_d",
+      0,
+      0
+     ]
+    },
+    "esc_pose_l": {
+     "rotation": [
+      "v.fendas_es_braco_e * (1.0 - v.fendas_es_k) + 2.9133 * v.fendas_es_k * v.fendas_es_agacha / 5.7",
+      "1.4814 * v.fendas_es_k * v.fendas_es_agacha / 5.7",
+      "-23.2916 * v.fendas_es_k * v.fendas_es_agacha / 5.7"
+     ]
+    },
+    "esc": {
+     "rotation": [
+      0,
+      90,
+      0
+     ]
+    },
+    "esc_l": {
+     "rotation": [
+      0,
+      -90,
+      0
+     ]
+    },
+    "esc_c": {
+     "position": [
+      0,
+      "2.5 + v.fendas_es_agacha * 0",
+      "-3.0 - 1.0 * v.fendas_es_saia"
+     ]
+    },
+    "esc_c_l": {
+     "position": [
+      "0.0 + -1.5 * v.fendas_es_k",
+      "2.5 + -1.5 * v.fendas_es_k + v.fendas_es_agacha * (0 * (1.0 - v.fendas_es_k) + 0 * v.fendas_es_k)",
+      "(-3.0 - 1.0 * v.fendas_es_saia) * (1.0 - v.fendas_es_k) + -3.0 * v.fendas_es_k - 0.0 * v.fendas_es_r * v.fendas_es_agacha / 5.7"
+     ]
+    }
+   }
+  },
+  "animation.fendas_escudo.lua_junta": {
+   "loop": true,
+   "bones": {
+    "p_topo": {
+     "position": [
+      "0.4392 * v.fendas_es_j",
+      "-1.2462 * v.fendas_es_j",
+      0
+     ]
+    },
+    "p_grande": {
+     "position": [
+      "1.0453 * v.fendas_es_j",
+      "-0.0184 * v.fendas_es_j",
+      0
+     ]
+    },
+    "p_caco": {
+     "position": [
+      "0.6496 * v.fendas_es_j",
+      "0.9028 * v.fendas_es_j",
+      0
+     ]
+    },
+    "p_baixo": {
+     "position": [
+      "-0.0273 * v.fendas_es_j",
+      "1.0737 * v.fendas_es_j",
+      0
+     ]
+    },
+    "p_base": {
+     "position": [
+      "0.2554 * v.fendas_es_j",
+      "1.4533 * v.fendas_es_j",
+      0
+     ]
+    },
+    "p_dir": {
+     "position": [
+      "-1.0906 * v.fendas_es_j",
+      "0.7072 * v.fendas_es_j",
+      0
+     ]
+    },
+    "n_grande": {
+     "position": [
+      "0.1204 * v.fendas_es_j",
+      "-0.5863 * v.fendas_es_j",
+      0
+     ]
+    },
+    "n_ponta": {
+     "position": [
+      "-1.101 * v.fendas_es_j",
+      "-0.9248 * v.fendas_es_j",
+      0
+     ]
+    },
+    "n_meio": {
+     "position": [
+      "-0.6606 * v.fendas_es_j",
+      "-0.5432 * v.fendas_es_j",
+      0
+     ]
+    },
+    "n_dir": {
+     "position": [
+      "-0.8445 * v.fendas_es_j",
+      "0.1893 * v.fendas_es_j",
+      0
+     ]
+    },
+    "n_tri": {
+     "position": [
+      "-0.1585 * v.fendas_es_j",
+      "0.5901 * v.fendas_es_j",
+      0
+     ]
+    },
+    "inteira": {
+     "scale": "v.fendas_es_j > 0.6 ? 1.0 : 0.0"
+    },
+    "p_topo_l": {
+     "position": [
+      "0.4392 * v.fendas_es_j",
+      "-1.2462 * v.fendas_es_j",
+      0
+     ]
+    },
+    "p_grande_l": {
+     "position": [
+      "1.0453 * v.fendas_es_j",
+      "-0.0184 * v.fendas_es_j",
+      0
+     ]
+    },
+    "p_caco_l": {
+     "position": [
+      "0.6496 * v.fendas_es_j",
+      "0.9028 * v.fendas_es_j",
+      0
+     ]
+    },
+    "p_baixo_l": {
+     "position": [
+      "-0.0273 * v.fendas_es_j",
+      "1.0737 * v.fendas_es_j",
+      0
+     ]
+    },
+    "p_base_l": {
+     "position": [
+      "0.2554 * v.fendas_es_j",
+      "1.4533 * v.fendas_es_j",
+      0
+     ]
+    },
+    "p_dir_l": {
+     "position": [
+      "-1.0906 * v.fendas_es_j",
+      "0.7072 * v.fendas_es_j",
+      0
+     ]
+    },
+    "n_grande_l": {
+     "position": [
+      "0.1204 * v.fendas_es_j",
+      "-0.5863 * v.fendas_es_j",
+      0
+     ]
+    },
+    "n_ponta_l": {
+     "position": [
+      "-1.101 * v.fendas_es_j",
+      "-0.9248 * v.fendas_es_j",
+      0
+     ]
+    },
+    "n_meio_l": {
+     "position": [
+      "-0.6606 * v.fendas_es_j",
+      "-0.5432 * v.fendas_es_j",
+      0
+     ]
+    },
+    "n_dir_l": {
+     "position": [
+      "-0.8445 * v.fendas_es_j",
+      "0.1893 * v.fendas_es_j",
+      0
+     ]
+    },
+    "n_tri_l": {
+     "position": [
+      "-0.1585 * v.fendas_es_j",
+      "0.5901 * v.fendas_es_j",
+      0
+     ]
+    },
+    "inteira_l": {
+     "scale": "v.fendas_es_j > 0.6 ? 1.0 : 0.0"
+    }
+   }
+  }
+ }
+}
