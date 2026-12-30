@@ -89,6 +89,46 @@
         "width": 0.7,
         "height": 2.0
       }
+    },
+    "component_groups": {
+      "fendas:guarda": {
+        "minecraft:behavior.nearest_attackable_target": {
+          "priority": 2,
+          "within_radius": 1,
+          "entity_types": [
+            {
+              "filters": {
+                "test": "is_family",
+                "subject": "other",
+                "value": "fendas_ninguem"
+              },
+              "max_dist": 1
+            }
+          ]
+        },
+        "minecraft:behavior.hurt_by_target": {
+          "priority": 1,
+          "entity_types": [
+            {
+              "filters": {
+                "test": "is_family",
+                "subject": "other",
+                "value": "fendas_ninguem"
+              },
+              "max_dist": 1
+            }
+          ]
+        }
+      }
+    },
+    "events": {
+      "fendas:vira_guarda": {
+        "add": {
+          "component_groups": [
+            "fendas:guarda"
+          ]
+        }
+      }
     }
   }
 }

@@ -101,6 +101,68 @@
           }
         ]
       }
+    },
+    "component_groups": {
+      "fendas:guarda": {
+        "minecraft:behavior.nearest_attackable_target": {
+          "priority": 2,
+          "within_radius": 1,
+          "entity_types": [
+            {
+              "filters": {
+                "test": "is_family",
+                "subject": "other",
+                "value": "fendas_ninguem"
+              },
+              "max_dist": 1
+            }
+          ]
+        },
+        "minecraft:behavior.hurt_by_target": {
+          "priority": 1,
+          "entity_types": [
+            {
+              "filters": {
+                "test": "is_family",
+                "subject": "other",
+                "value": "fendas_ninguem"
+              },
+              "max_dist": 1
+            }
+          ]
+        },
+        "minecraft:behavior.avoid_mob_type": {
+          "priority": 1,
+          "entity_types": [
+            {
+              "filters": {
+                "test": "is_family",
+                "subject": "other",
+                "value": "fendas_ninguem"
+              },
+              "max_dist": 1
+            }
+          ]
+        },
+        "minecraft:behavior.random_stroll": {
+          "priority": 7,
+          "speed_multiplier": 0.8,
+          "interval": 1000000
+        },
+        "minecraft:behavior.random_look_around": {
+          "priority": 8,
+          "probability": 0.0
+        }
+      }
+    },
+    "events": {
+      "fendas:vira_guarda": {
+        "add": {
+          "component_groups": [
+            "fendas:guarda"
+          ]
+        }
+      }
     }
   }
 }
