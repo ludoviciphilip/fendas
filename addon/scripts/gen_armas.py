@@ -156,12 +156,46 @@ def puxa(nome):
     A = ARMAS[nome]; H, zt = _dis.CORDA[nome]; u = A["ponta"] / A["topo"]
     # o meio da corda para a 11 px do punho: além disso ela atravessa o peito de quem puxa (vídeo do Luis, 24/12)
     recuo = min(17, H * .55, 11 / u - zt)
-    ang = math.degrees(math.atan(recuo / H)); est = 1 / math.cos(math.radians(ang)) - 1
-    g = lambda s: {"rotation": [f"v.puxa * {round(s * ang, 2)}", 0, 0], "scale": [1, f"1.0 + v.puxa * {round(est, 3)}", 1]}
+    ang = math.degrees(math.atan(recuo / H))
+    # estica 1/cos: as duas metades se encontram no meio em qualquer ponto da puxada, não só nas pontas
+    g = lambda s: {"rotation": [f"v.puxa * {round(s * ang, 2)}", 0, 0], "scale": [1, f"1.0 / math.cos(v.puxa * {round(ang, 2)})", 1]}
     return {"loop": True, "bones": {"corda_s": g(SINAL), "corda_i": g(-SINAL), "flecha": {"position": [0, 0, f"v.puxa * {round(recuo * u, 2)}"], "scale": "v.puxa > 0.02 ? 1.0 : 0.0"}}}
 
 
 SINAL = 1
+
+
+# 1ª pessoa dos arcos (0.16.11): o corpo fica parado; o arco é que se aproxima do centro ao puxar, treme cheio e dá o tranco ao soltar
+ARCO_INI = ["v.puxa = 0.0;", "v.puxa_ant = 0.0;", "v.perto = 0.0;", "v.solta = 9.0;", "v.tempo = 0.0;"]
+ARCO_PRE = ["v.solta = (v.puxa_ant > 0.2 && v.puxa <= 0.0) ? 0.0 : v.solta + query.delta_time;", "v.puxa_ant = v.puxa;",
+            "v.perto = v.perto + (v.puxa - v.perto) * math.min(1.0, query.delta_time * 16.0);", "v.tempo = v.tempo + query.delta_time;"]
+ARCO_PERTO, ARCO_TREME, ARCO_TRANCO = (-3.2, 3.0, 0), (.09, .07, 0), (-.9, .7, 2.4)   # px do modelo na câmera (x direita, y cima, z frente)
+# puxando, o arco também sobe: o punho fica na borda de baixo e a flecha encaixada entra na tela
+
+
+def na_mao(partes):
+    """[(fator molang, (x, y, z) na câmera, ondas por eixo | None)] -> posição do osso `mao`: o deslocamento é pensado na tela e
+    levado para o espaço do braço (a mesma pose de `primeira`)"""
+    from render_geo import rot_matrix as rm
+    M = rm(-95, -45, -115)
+    pos = []
+    for eixo in range(3):
+        termos = []
+        for base, d, onda in partes:
+            for c in range(3):
+                peso = float(M[c, eixo]) * d[c]     # M.T @ d, componente por componente
+                if abs(peso) < .005: continue
+                termos.append(f"{base} * {round(peso, 3)}" + (f" * {onda[c]}" if onda else ""))
+        pos.append(" + ".join(termos) or 0.0)
+    return pos
+
+
+def arco_fp():
+    x = "math.clamp((v.solta - 0.04) / 0.22, 0.0, 1.0)"
+    k = f"(v.solta < 0.04 ? v.solta / 0.04 : math.pow(1.0 - {x}, 2.0) * math.cos({x} * 270.0))"
+    cheio = "(v.puxa >= 1.0 ? 1.0 : 0.0)"
+    pos = na_mao([("v.perto", ARCO_PERTO, None), (k, ARCO_TRANCO, None), (cheio, ARCO_TREME, ("math.sin(v.tempo * 3100.0)", "math.sin(v.tempo * 4300.0)", "0.0"))])
+    return {"loop": True, "bones": {"mao": {"position": pos}, "arma": {"rotation": [f"{k} * -10.0", 0, 0]}}}
 
 # arsenal (0.13.33/34): tiradas do concept (art/armas/arsenal.py). `teto` = meia espessura máxima por linha; `luz` = quanto cada cor brilha
 def volume(alfa, teto, passo=.8, fio=.7):
@@ -620,8 +654,8 @@ def fim(nome, A, glow, F):
         rcs.append("controller.render.fendas_arma_glow")
     grava(RP / f"attachables/{nome}.json", {"format_version": "1.10.0", "minecraft:attachable": {"description": {
         "identifier": A["item"], "materials": mats, "textures": tex, "geometry": {"default": f"geometry.{idg}"},
-        "animations": {"primeira": f"animation.fendas_arma.{nome1(A)}", **({"puxa": f"animation.fendas_arma.puxa_{nome}"} if nome in _dis.CORDA else {})},
-        "scripts": {**({"pre_animation": [PUXA]} if nome in _dis.CORDA else {}), "animate": [{"primeira": "context.is_first_person == 1.0"}, *(["puxa"] if nome in _dis.CORDA else [])]}, "render_controllers": rcs}}})
+        "animations": {"primeira": f"animation.fendas_arma.{nome1(A)}", **({"puxa": f"animation.fendas_arma.puxa_{nome}", "vivo": "animation.fendas_arma.arco_fp"} if nome in _dis.CORDA else {})},
+        "scripts": {**({"initialize": ARCO_INI, "pre_animation": [PUXA, *ARCO_PRE]} if nome in _dis.CORDA else {}), "animate": [{"primeira": "context.is_first_person == 1.0"}, *(["puxa", {"vivo": "context.is_first_person == 1.0"}] if nome in _dis.CORDA else [])]}, "render_controllers": rcs}}})
     # ícone do inventário: a mesma arma na diagonal
     g = Image.fromarray(F).resize((W * 8, H * 8), 0)
     q = Image.new("RGBA", (H * 8, H * 8)); q.paste(g, ((H - W) * 4, 0))
@@ -664,7 +698,8 @@ def main():
         **{f"animation.fendas_arma.{nome1(A)}": {"loop": True, "bones": {"mao": {**dict(zip(("position", "rotation"), encaixe[A.get("primeira", "primeira")])), "scale": escala1(A)}}} for A in ARMAS.values() if not A.get("foco")},
         **{k: v for A in ARMAS.values() if A.get("foco") for k, v in pose_foco(A).items()},
         "animation.fendas_arma.foco_lado": FOCO_LADO,
-        **{f"animation.fendas_arma.puxa_{n}": puxa(n) for n in _dis.CORDA}}})
+        **{f"animation.fendas_arma.puxa_{n}": puxa(n) for n in _dis.CORDA},
+        "animation.fendas_arma.arco_fp": arco_fp()}})
     municao()
     for n, A in ARMAS.items():
         (modelo3d if "caixas" in A else modelo)(n, A)
