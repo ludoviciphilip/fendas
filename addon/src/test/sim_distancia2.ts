@@ -7,7 +7,7 @@ import { abilitiesFor } from "../classes/abilities";
 import { lastAct } from "../combat/anim";
 import { cabecaDe, cabecaNaLinha } from "../combat/cabeca";
 import { cliqueHooks } from "../combat/combat";
-import { clicaGatilho, descarrega, dispara, distanciaTeste, flechaDaVez, soltaCorda, soltaFlecha, tiroTeste } from "../combat/distancia";
+import { pesadoParaArpao, clicaGatilho, descarrega, dispara, distanciaTeste, flechaDaVez, soltaCorda, soltaFlecha, tiroTeste } from "../combat/distancia";
 import { guardaTeste, estadoDe } from "../combat/guarda";
 import { lockTarget, toggleLock } from "../combat/lockon";
 import { definePvp } from "../combat/pvp";
@@ -427,7 +427,7 @@ async function run() {
         check("arpão: recarga longa, não sai outro", a.saiu && !dispara(p, id) && T.recarga! >= 100);
         await wait(40);
         check("arpão: o comum leve vem até perto", a.dano() > 0 && dist(leve) < 3.2, `${dist(leve).toFixed(1)} blocos, ${a.dano().toFixed(1)}`);
-        check("arpão: quem atirou fica no lugar", Math.hypot(p.location.x - casa.x, p.location.z - casa.z) < 1.5);
+        check("arpão: quem atirou fica no lugar", Math.hypot(p.location.x - casa.x, p.location.z - casa.z) < 1.5, `andou ${(p.location.x - casa.x).toFixed(1)}/${(p.location.z - casa.z).toFixed(1)}, alvo z ${(leve.location.z - Z).toFixed(1)}, pesado? ${pesadoParaArpao(leve)}`);
         await some();
         const pesado = await novo(1.5);
         pesado.addTag("fendas_nomeado");
@@ -469,7 +469,7 @@ async function run() {
         a = await lanca(longe, 1.5);
         const onde = { ...amigo.p.location };
         await wait(12);
-        check("arpão: amigo na linha não é puxado nem ferido", health(amigo.p)!.currentValue >= va && Math.hypot(amigo.p.location.x - onde.x, amigo.p.location.z - onde.z) < 0.6);
+        check("arpão: amigo na linha não é puxado nem ferido", health(amigo.p)!.currentValue >= va && Math.hypot(amigo.p.location.x - onde.x, amigo.p.location.z - onde.z) < 0.6, `vida ${va} -> ${health(amigo.p)!.currentValue}, andou ${(amigo.p.location.x - onde.x).toFixed(2)}/${(amigo.p.location.z - onde.z).toFixed(2)}, atirador z ${(p.location.z - Z).toFixed(1)}`);
         await some();
         await poe(id);
         tiroTeste.carga.set(tiroTeste.k(p, id), 1);
@@ -497,7 +497,13 @@ async function run() {
         const [meu, dele] = [health(p)!.currentValue, health(amigo.p)!.currentValue];
         const piso = () => [-2, -1, 0, 1, 2].map((x) => dim.getBlock({ x: X + x, y: Y - 1, z: Z - 1 })?.typeId).join();
         const antes = piso();
-        dispara(p, M);
+        const foi = dispara(p, M);
+        log(`[mede] morteiro saiu ${foi}, carga ${tiroTeste.carga.get(tiroTeste.k(p, M))}, st ${getRT(p).st.toFixed(1)}, alvo ${lockTarget(p)?.typeId}, no ar ${distanciaTeste.granadas.length}`);
+        for (let i = 0; i < 24; i++)
+          system.runTimeout(() => {
+            const g = distanciaTeste.granadas[0];
+            if (g) log(`[mede] granada t${i} ${(g.pos.x - X).toFixed(1)}/${(g.pos.y - Y).toFixed(1)}/${(g.pos.z - Z).toFixed(1)} explode ${g.explode !== undefined}; bonecos ${grupo.map((e) => (e.isValid ? `${(e.location.x - X).toFixed(1)}/${(e.location.z - Z).toFixed(1)}` : "sumiu")).join(" ")}`);
+          }, i);
         await wait(8);
         check("morteiro: é lento, ninguém se feriu ainda", grupo.every((e, i) => hp(e) >= vidas[i]));
         await wait(52);
@@ -528,7 +534,7 @@ async function run() {
         await prepara();
         q.kill();
         await wait(6);
-        check("morrer no meio não deixa nada", !sobra());
+        check("morrer no meio não deixa nada", !sobra(), `vida ${q.isValid ? health(q)?.currentValue : "inválido"}, puxando ${distanciaTeste.puxando.has(q.id)}, recarga ${tiroTeste.recarga.has(q.id)}, queda ${distanciaTeste.semQueda.has(q.id)}, arpão ${distanciaTeste.arpoando.has(q.id)}, granadas ${distanciaTeste.granadas.length}`);
         (q as unknown as { respawn?: () => void }).respawn?.();
         await wait(20);
         await prepara();
