@@ -283,24 +283,24 @@ if __name__ == "__main__":
     quer = sys.argv[1:] or ["alvo", "chegada", "centro", "longe", "alto", "mascaras"]
     Q = lambda v, **kw: quadro(v[0], v[1], v[2], **kw)
     if "alvo" in quer:
-        folha("anfiteatro2_alvo.png", [("ALVO  |  construcao, noite (mascaras apagadas)", [Image.open(ALVO).convert("RGB"), Q(VISTA_ALVO)]),
+        folha("anfiteatro3_alvo.png", [("ALVO  |  construcao, noite (mascaras apagadas)", [Image.open(ALVO).convert("RGB"), Q(VISTA_ALVO)]),
                                       ("noite, riso aceso  |  de dia", [Q(VISTA_ALVO, acesa="riso"), Q(VISTA_ALVO, dia=True)])])
     if "chegada" in quer:
-        folha("anfiteatro2_chegada.png", [("da entrada: noite | dia", [Q(ENTRADA), Q(ENTRADA, dia=True)]),
+        folha("anfiteatro3_chegada.png", [("da entrada: noite | dia", [Q(ENTRADA), Q(ENTRADA, dia=True)]),
                                          ("no vao, olhando o assento: noite | dia", [quadro((0, 1.6, -14), (0, 3, 16), 62), quadro((0, 1.6, -14), (0, 3, 16), 62, dia=True)])])
     if "centro" in quer:
-        folha("anfiteatro2_centro.png", [("do centro: noite apagadas | choro aceso", [Q(CENTRO), Q(CENTRO, acesa="choro")]),
+        folha("anfiteatro3_centro.png", [("do centro: noite apagadas | choro aceso", [Q(CENTRO), Q(CENTRO, acesa="choro")]),
                                         ("do centro: furia acesa | dia", [Q(CENTRO, acesa="furia"), Q(CENTRO, dia=True)]),
                                         ("do centro olhando a entrada | do palco olhando a arquibancada", [quadro((0, 1.6, 4), (0, 3, -20), 85), quadro((-9, 5, 17), (8, 0, -10), 85)])])
     if "longe" in quer:
-        folha("anfiteatro2_longe.png", [("de longe, acima das arvores: noite (riso) | dia", [Q(LONGE, acesa="riso"), Q(LONGE, dia=True)]),
+        folha("anfiteatro3_longe.png", [("de longe, acima das arvores: noite (riso) | dia", [Q(LONGE, acesa="riso"), Q(LONGE, dia=True)]),
                                        ("por tras e de lado: dia", [quadro((50, 24, 40), (0, 6, 0), 55, dia=True), quadro((-55, 20, -5), (0, 6, 0), 55, dia=True)])])
     if "alto" in quer:
-        folha("anfiteatro2_alto.png", [("de cima: dia | noite", [quadro((0, 100, -.01), (0, 0, 0), 40, 760, 760, dia=True), quadro((0, 100, -.01), (0, 0, 0), 40, 760, 760)])])
+        folha("anfiteatro3_alto.png", [("de cima: dia | noite", [quadro((0, 100, -.01), (0, 0, 0), 40, 760, 760, dia=True), quadro((0, 100, -.01), (0, 0, 0), 40, 760, 760)])])
     if "mascaras" in quer:
         linhas = []
         for dia, rot in ((False, "noite"), (True, "dia")):
             linhas.append((f"a 40 blocos, {rot}: riso | choro | furia",
-                           [quadro((0, 1.6, -22), (dx, 12, 18), 15, 500, 500, dia=dia, acesa=n) for n, dx in (("riso", 11), ("choro", 0), ("furia", -11))]))
+                           [quadro((0, 1.6, -22), (dx, 14 + 2 * (n == "choro"), 18), 25, 500, 500, dia=dia, acesa=n) for n, dx in (("riso", 14), ("choro", 0), ("furia", -14))]))
         linhas.append(("a 40 blocos, noite, as tres juntas (acesas | apagadas)", [quadro((0, 1.6, -22), (0, 12, 18), 46, 780, 340, acesa="todas"), quadro((0, 1.6, -22), (0, 12, 18), 46, 780, 340)]))
-        folha("anfiteatro2_mascaras.png", linhas)
+        folha("anfiteatro3_mascaras.png", linhas)

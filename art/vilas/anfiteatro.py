@@ -247,7 +247,7 @@ def nivel(u, v):
         return h
     if v < 0:
         # o corredor de entrada abre em V: as três máscaras se veem desde o arco
-        h = min(h, 3 + max(0, abs(u) - 4))
+        h = min(h, 3 + max(0, abs(u) - 6) * 2 // 3)
     dente = ruido(u, v, 2.2, 61)
     for a0, a1 in BRECHAS:
         dentro = min(a - a0, a1 - a) + (dente - .5) * 12
@@ -642,7 +642,7 @@ def ruina(m):
             if zona(u, v) != "arquibancada":
                 continue
             h, i = nivel(u, v), anel(u, v)
-            if h >= 2 + i or i < 1:
+            if h >= 2 + i or i < 1 or (v < 0 and abs(u) < 14):
                 continue
             k = patch(u, v, 3.4, 53)
             if k > .6:
