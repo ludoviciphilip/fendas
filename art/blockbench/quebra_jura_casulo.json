@@ -1,0 +1,22 @@
+{
+  "entity": "quebra_jura_casulo",
+  "generator": "art_enemies",
+  "geometry_identifier": "geometry.fendas.quebra_jura_casulo",
+  "animations": [
+    "idle",
+    "move",
+    "windup",
+    "attack",
+    "recovery",
+    "hit",
+    "death",
+    "guard_in",
+    "guard",
+    "guard_out"
+  ],
+  "textures": {
+    "color": "quebra_jura_casulo",
+    "glow": "quebra_jura_casulo_glow",
+    "mer": "quebra_jura_casulo_mer"
+  }
+}
