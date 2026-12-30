@@ -206,4 +206,6 @@ if __name__ == "__main__":
     build_player_escudo.primeira_pessoa(doc["animations"])
     import build_player_vapor  # 0.16.9: idem para as armas a vapor (o modelo na mão faz o gesto)
     build_player_vapor.primeira_pessoa(doc["animations"])
+    import build_player_distancia  # 0.16.11: idem para os arcos (o arco fica firme; puxa e solta pelo attachable)
+    build_player_distancia.primeira_pessoa(doc["animations"])
     ACTS.write_text(json.dumps(doc, indent=1))

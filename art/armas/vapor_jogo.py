@@ -15,8 +15,8 @@ POSE = {
     "arco_roldanas": ((8.8, 15.6, 18.0), (.24, .97, .06), (-.85, .2, -.5), 1, .80),
     "besta_manivela": ((10.0, 17.0, 13.0), (-.57, .2, .8), (-.7, -.63, -.33), 1, .84),
     "revolver_engrenagens": ((7.8, 15.0, 14.0), (-.42, .16, .9), (-.9, -.1, -.42), 1, 1.25),
-    "arpao_vapor": ((7.6, 15.8, 15.0), (-.42, .10, .9), (-.9, -.1, -.42), 1, .85),
-    "morteiro_mao": ((7.6, 15.4, 16.0), (-.45, .10, .89), (-.89, -.1, -.45), 1, .75),
+    "arpao_vapor": ((7.6, 14.3, 15.0), (-.42, .10, .9), (-.9, -.1, -.42), 1, .85),
+    "morteiro_mao": ((7.6, 14.9, 16.0), (-.45, .10, .89), (-.89, -.1, -.45), 1, .75),
 }
 DESVIO = .21      # o cliente desenha o que se segura .21 da altura da tela abaixo da conta (gen_artefatos.DESVIO)
 FOCO = .803
@@ -119,7 +119,7 @@ def geo_ossos(G, nome, m, uvs):
 T, R, A, K = "v.vd_t", "v.vd_r", "v.vd_a", "v.vd_b"
 
 
-def estado(nome, ACT):
+def estado(G, nome, ACT):
     """pre_animation: relógios do tiro (vd_t) e da recarga (vd_r), e o que fica depois do gesto"""
     ini = ["v.vd_a_ant = -1.0;", "v.vd_b_ant = -1.0;", "v.vd_t = 9.0;", "v.vd_r = 99.0;", "v.vd_d = 9.0;", "v.vd_n = 0.0;", "v.vd_ang = 0.0;",
            "v.vd_giro = 0.0;", "v.vd_fora = 0.0;", "v.vd_corda = 1.0;", "v.puxa = 0.0;", "v.vd_env = 0.0;", "v.vd_k = 0.0;"]
@@ -134,6 +134,8 @@ def estado(nome, ACT):
     TIRO = {"besta_manivela": ("vd_bs_tiro",), "revolver_engrenagens": ("vd_rv_tiro", "vd_rv_descarga"), "arpao_vapor": ("vd_ar_tiro",), "morteiro_mao": ("vd_mo_tiro",)}
     if nome == "arco_roldanas":
         pre.append(f"v.puxa = query.main_hand_item_use_duration > 0.0 ? math.clamp((query.main_hand_item_max_duration - query.main_hand_item_use_duration + query.frame_alpha) / {PUXA_TICKS[nome]}.0, 0.0, 1.0) : 0.0;")
+        ini += G["ARCO_INI"]
+        pre += G["ARCO_PRE"]
     if nome == "besta_manivela":
         relogio("v.vd_t", "vd_bs_tiro"); relogio("v.vd_r", "vd_bs_recarga")
         pre += [f"v.vd_n = ({novo('vd_bs_tiro')}) ? math.min(6.0, v.vd_n + 1.0) : v.vd_n;",
@@ -167,48 +169,78 @@ def coice(t, sobe, dur):
     return f"({t} < {sobe} ? {t} / {sobe} : math.max(0.0, 1.0 - ({t} - {sobe}) / {r4(dur - sobe)}))"
 
 
+# 1ª pessoa (0.16.11): coice por arma. (subida s, fim s, graus que o cano sobe, (direita, cima, frente) px na tela)
+COICE = {
+    "revolver_engrenagens": (.045, .34, 19.0, (.5, -.5, -2.6)),   # seco e rápido
+    "besta_manivela": (.035, .24, 9.0, (.6, -.3, -3.2)),          # tranco curto, um por virote
+    "arpao_vapor": (.06, .55, 15.0, (.8, -1.4, -3.6)),            # pesado
+    "morteiro_mao": (.06, .65, 27.0, (1.2, -2.6, -4.8)),          # o maior
+}
+# recarga em 1ª pessoa: (duração da regra em s, cano sobe(+)/desce(-) graus, giro no eixo do cano, (direita, cima, frente) px, tremido px)
+RECARGA_1P = {
+    "besta_manivela": (2.5, -16.0, 34.0, (0, -1.0, 0), .5),
+    "revolver_engrenagens": (3.0, 18.0, 14.0, (.3, -1.0, 0), .35),
+    "arpao_vapor": (6.0, -20.0, -24.0, (.4, -1.6, 0), .25),
+    "morteiro_mao": (3.5, 6.0, -10.0, (0, -2.4, 0), .4),
+}
+
+
+def passada(t, sobe, dur):
+    """0 → 1 em `sobe` e volta a 0 em `dur`, passando um pouco do ponto"""
+    x = f"math.clamp(({t} - {sobe}) / {r4(dur - sobe)}, 0.0, 1.0)"
+    return f"({t} < {sobe} ? {t} / {sobe} : math.pow(1.0 - {x}, 2.0) * math.cos({x} * 270.0))"
+
+
+def primeira_pessoa(G, nome):
+    """a arma inteira recua no osso `mao` (pensado na tela) e o cano sobe no `vd_recuo` (rotação x negativa = sobe)"""
+    sobe, dur, graus, puxa = COICE[nome]
+    k = passada("v.vd_t", sobe, dur)
+    if nome == "revolver_engrenagens":   # a descarga são seis coices seguidos
+        k = f"({k} + (v.vd_d < 0.66 ? {passada('math.mod(v.vd_d, 0.11)', .035, .11)} * 0.8 : 0.0) + (v.vd_d >= 0.66 ? {passada('(v.vd_d - 0.66)', .05, .34)} : 0.0))"
+    total, inclina, gira, leva, treme = RECARGA_1P[nome]
+    env = f"(v.vd_r < {total} ? math.clamp(math.min(v.vd_r / 0.25, ({total} - v.vd_r) / 0.25), 0.0, 1.0) : 0.0)"
+    pos = G["na_mao"]([(k, puxa, None), (env, leva, None), (env, (treme, treme, 0), ("math.sin(v.vd_r * 1100.0)", "math.sin(v.vd_r * 700.0)", "0.0"))])
+    return {"loop": True, "bones": {"mao": {"position": pos}, "vd_recuo": {"rotation": [f"{k} * -{graus} - {env} * {inclina}", f"{env} * {gira}", 0]}}}
+
+
 def gestos(nome, m):
     u = m.u
     B = {}
     if nome == "arco_roldanas":
         recuo = min(17, V.ARCO_Y * .55, 11 / u - V.ARCO_CORDA)
-        ang = math.degrees(math.atan(recuo / V.ARCO_Y)); est = 1 / math.cos(math.radians(ang)) - 1
+        ang = math.degrees(math.atan(recuo / V.ARCO_Y))
         for o, s in (("vd_corda_s", 1), ("vd_corda_i", -1)):
-            B[o] = {"rotation": [f"v.puxa * {r4(s * ang)}", 0, 0], "scale": [1, f"1.0 + v.puxa * {r4(est)}", 1]}
+            B[o] = {"rotation": [f"v.puxa * {r4(s * ang)}", 0, 0], "scale": [1, f"1.0 / math.cos(v.puxa * {r4(ang)})", 1]}
         B["vd_flecha"] = {"position": [0, 0, f"v.puxa * {r4(recuo * u)}"], "scale": "v.puxa > 0.02 ? 1.0 : 0.0"}
         B["vd_roda_s"] = {"rotation": ["v.puxa * -140.0", 0, 0]}
         B["vd_roda_i"] = {"rotation": ["v.puxa * 140.0", 0, 0]}
     if nome == "besta_manivela":
-        ang = math.degrees(math.atan(V.BESTA_PUXA / V.BESTA_PONTA)); est = 1 / math.cos(math.radians(ang)) - 1
+        ang = math.degrees(math.atan(V.BESTA_PUXA / V.BESTA_PONTA))
         for o, s in (("vd_corda_s", 1), ("vd_corda_i", -1)):
-            B[o] = {"rotation": [0, 0, f"v.vd_corda * {r4(s * ang)}"], "scale": [f"1.0 + v.vd_corda * {r4(est)}", 1, 1]}
+            # o sinal puxa o meio para TRÁS, até a noz (com o contrário a corda armada ficava curvada para a frente)
+            B[o] = {"rotation": [0, 0, f"v.vd_corda * {r4(-s * ang)}"], "scale": [f"1.0 / math.cos(v.vd_corda * {r4(ang)})", 1, 1]}
         B["vd_virote"] = {"scale": "(v.vd_corda > 0.95) ? 1.0 : 0.0"}
         B["vd_manivela"] = {"rotation": ["(v.vd_ang_s ?? 0.0) + (v.vd_r < 2.5 ? math.clamp((v.vd_r - 0.4) / 1.8, 0.0, 1.0) * 1440.0 : 0.0)", 0, 0]}
         B["vd_pente"] = {"position": [0, 0, f"-{r4(.9 * u)} * v.vd_n + (v.vd_r > 0.3 && v.vd_r < 2.2 ? math.sin((v.vd_r - 0.3) * 95.0) * {r4(3.0 * u)} : 0.0)"]}
-        k = coice("v.vd_t", .05, .3)
-        B["vd_recuo"] = {"position": [0, f"-{r4(1.8 * u)} * {k}", 0], "rotation": [f"-3.0 * {k} + (v.vd_r < 2.5 ? math.sin(math.clamp(v.vd_r / 2.5, 0.0, 1.0) * 180.0) * 7.0 : 0.0)", 0, 0]}
+        B["vd_recuo"] = {"rotation": ["v.vd_r < 2.5 ? math.sin(math.clamp(v.vd_r / 2.5, 0.0, 1.0) * 180.0) * 7.0 : 0.0", 0, 0]}
     if nome == "revolver_engrenagens":
-        k = f"({coice('v.vd_t', .05, .4)} + {coice('v.vd_d', .08, .8)} * 1.6)"
-        B["vd_recuo"] = {"position": [0, f"-{r4(2.4 * u)} * {k}", f"{r4(.6 * u)} * {k} - v.vd_env * {r4(3.0 * u)}"],
-                         "rotation": [f"-2.0 * {k} - v.vd_env * 8.0", 0, "v.vd_env * 24.0"]}
+        B["vd_recuo"] = {"position": [0, 0, f"-v.vd_env * {r4(3.0 * u)}"], "rotation": ["-v.vd_env * 8.0", 0, "v.vd_env * 24.0"]}
         B["vd_tambor"] = {"rotation": [0, "v.vd_ang_s ?? 0.0", 0], "position": [f"v.vd_env * {r4(3.2 * u)}", 0, f"v.vd_env * -{r4(1.2 * u)}"]}
         for o in ("vd_engr", "vd_engr2"):
             B[o] = {"rotation": ["(v.vd_ang_s ?? 0.0) * 1.0", 0, 0], "position": [f"v.vd_env * {r4(3.2 * u)}", 0, f"v.vd_env * -{r4(1.2 * u)}"]}
         B["vd_cao"] = {"rotation": [f"(v.vd_t < 0.1 ? 0.0 : (v.vd_t < 0.45 ? math.sin((v.vd_t - 0.1) * 514.0) * 38.0 : 0.0)) + (v.vd_d < 1.0 ? math.abs(math.sin(v.vd_d * 1080.0)) * 34.0 : 0.0)", 0, 0]}
     if nome == "arpao_vapor":
-        k = coice("v.vd_t", .06, .55)
-        B["vd_recuo"] = {"position": [0, f"-{r4(5.0 * u)} * {k}", 0], "rotation": [f"-8.0 * {k} + (v.vd_r < 6.0 && v.vd_r > 0.4 ? math.sin(v.vd_r * 1500.0) * 0.5 : 0.0)", 0, 0]}
+        B["vd_recuo"] = {"rotation": ["v.vd_r < 6.0 && v.vd_r > 0.4 ? math.sin(v.vd_r * 1500.0) * 0.5 : 0.0", 0, 0]}
         B["vd_arpao"] = {"scale": "v.vd_fora > 0.5 ? 0.0 : 1.0"}
         for o in ("vd_carretel_e", "vd_carretel_d", "vd_rolo"):
             B[o] = {"rotation": ["v.vd_giro", 0, 0]}
         B["vd_valvula"] = {"rotation": [0, "v.vd_r < 6.0 ? v.vd_r * 260.0 : 0.0", 0]}
         for i in range(3):
-            f = f"math.mod(v.vd_r * 1.6 + {r4(i / 3)}, 1.0)"
-            B[f"vd_vapor{i}"] = {"scale": f"(v.vd_r > 0.5 && v.vd_r < 5.6) ? math.sin({f} * 180.0) : 0.0", "position": [0, f"-{f} * {r4(2.0 * u)}", f"{f} * {r4(3.0 * u)}"]}
+            # jato fino que sai de lado e some em 0,38 s: nunca vira bola na frente da vista
+            f = f"math.mod(v.vd_r * 2.6 + {r4(i / 3)}, 1.0)"
+            B[f"vd_vapor{i}"] = {"scale": f"(v.vd_r > 0.5 && v.vd_r < 5.6) ? math.sin({f} * 180.0) : 0.0", "position": [f"{f} * {r4(5.0 * u)}", f"-{f} * {r4(1.5 * u)}", f"{f} * {r4(1.5 * u)}"]}
     if nome == "morteiro_mao":
-        k = coice("v.vd_t", .08, .65)
-        B["vd_recuo"] = {"position": [0, f"-{r4(6.5 * u)} * {k}", f"{r4(1.5 * u)} * {k}"],
-                         "rotation": [f"-9.0 * {k} + v.vd_env * 26.0", 0, "v.vd_env * -18.0"]}
+        B["vd_recuo"] = {"rotation": ["v.vd_env * 26.0", 0, "v.vd_env * -18.0"]}
         B["vd_mandibula"] = {"rotation": [f"32.0 * {coice('v.vd_t', .05, .6)} + v.vd_env * 24.0", 0, 0]}
         B["vd_culatra"] = {"rotation": ["v.vd_env * 62.0", 0, 0]}
     return {"loop": True, "bones": B}
@@ -228,14 +260,17 @@ def modelo(G, nome, Arm):
     TX.mkdir(parents=True, exist_ok=True)
     Image.fromarray(cor).save(TX / f"{nome}.png"); Image.fromarray(mer).save(TX / f"{nome}_mer.png")
     G["grava"](TX / f"{nome}.texture_set.json", {"format_version": "1.16.100", "minecraft:texture_set": {"color": nome, "metalness_emissive_roughness": f"{nome}_mer"}})
-    ini, pre = estado(nome, ACT)
+    ini, pre = estado(G, nome, ACT)
     an = f"animation.fendas_vapor.{nome}"
     G["VAPOR_ANIMS"][an] = gestos(nome, m)
+    # o coice só existe em 1ª pessoa: em 3ª quem dá é o clipe do corpo (senão dobrava)
+    eu = {"coice": f"{an}.primeira"} if nome in COICE else {"vivo": "animation.fendas_arma.arco_fp"}
+    if nome in COICE: G["VAPOR_ANIMS"][f"{an}.primeira"] = primeira_pessoa(G, nome)
     G["grava"](RP / f"attachables/{nome}.json", {"format_version": "1.10.0", "minecraft:attachable": {"description": {
         "identifier": Arm["item"], "materials": {"default": "entity_alphatest", "enchanted": "entity_alphatest_glint"},
         "textures": {"default": f"textures/entity/armas/{nome}", "enchanted": "textures/misc/enchanted_item_glint"}, "geometry": {"default": f"geometry.{idg}"},
-        "animations": {"primeira": f"animation.fendas_arma.{G['nome1'](Arm)}", "mexe": an},
-        "scripts": {"initialize": ini, "pre_animation": pre, "animate": [{"primeira": "context.is_first_person == 1.0"}, "mexe"]},
+        "animations": {"primeira": f"animation.fendas_arma.{G['nome1'](Arm)}", "mexe": an, **eu},
+        "scripts": {"initialize": ini, "pre_animation": pre, "animate": [{"primeira": "context.is_first_person == 1.0"}, "mexe", {next(iter(eu)): "context.is_first_person == 1.0"}]},
         "render_controllers": ["controller.render.item_default"]}}})
     d = RP / "textures/items"; d.mkdir(parents=True, exist_ok=True)
     VI.icone(nome).save(d / f"{nome}.png")

@@ -93,7 +93,7 @@ export function flechaSaiu(p: Player, T: Tiro, o: Vector3, dir: Vector3, cheia: 
   sound(p.dimension, "random.bow", o, 1, T.puxa! > 20 ? 0.75 : 1.25);
   if (!cheia) return;
   fx(p.dimension, "fendas:streak", add(o, mul(dir, 1.2)), { color: corDaFlecha[qual], dir, radius: 1.8, size: 0.1, life: 0.18 });
-  if (T.puxa! > 20) vfx(p.dimension, "onda_aco", o, dir, { tam: 0.35 });
+  if (T.puxa! > 20) vfx(p.dimension, "onda_aco", o, dir, { tam: 0.2 });
 }
 // ------------------------------------------------------------------ modelos carregados pelo script
 /** desligar volta às partículas sobre a flecha do jogo */
@@ -121,6 +121,8 @@ function leva(c: Carregado, pos: Vector3, dir: Vector3) {
     c.m.setProperty("fendas:inclina", (-Math.atan2(dir.y, Math.hypot(dir.x, dir.z)) * 180) / Math.PI);
   } catch {}
 }
+/** o modelo da flecha no tamanho original sumia a 15 blocos */
+const TAM_FLECHA = 1.5;
 const flechas = new Map<string, Carregado>();
 function carregaFlecha(e: Entity, qual: Flecha | "dourada"): boolean {
   try {
@@ -129,7 +131,7 @@ function carregaFlecha(e: Entity, qual: Flecha | "dourada"): boolean {
     const pos = add(e.location, v);
     let c = flechas.get(e.id);
     if (!c?.m.isValid) {
-      const m = vfx(e.dimension, `segue_flecha_${qual}` as Vfx, pos, v);
+      const m = vfx(e.dimension, `segue_flecha_${qual}` as Vfx, pos, v, { tam: TAM_FLECHA });
       if (!m) return false;
       const novo: Carregado = { m, dim: e.dimension.id, pos, visto: system.currentTick };
       flechas.set(e.id, novo);
@@ -179,8 +181,21 @@ export function fumaca(dim: Dimension, onde: Vector3, raio: number) {
 
 // ------------------------------------------------------------------ armas de fogo
 export type Projetil = "bala" | "raio" | "estilha" | "virote" | "virote_besta" | "arpao";
+/** cor dos quadradinhos do rastro (o arpão tem a corrente) */
+const GRAO: Partial<Record<Projetil, RGBA>> = { bala: [1, 0.62, 0.18, 1], estilha: [1, 0.55, 0.2, 1], raio: [1, 0.95, 0.45, 1], virote: LUZ, virote_besta: [0.92, 0.9, 0.84, 1] };
+/** um quadradinho a cada tantos blocos, do cano ao alvo: não emenda em barra e some logo */
+const PASSO_GRAO = 1.1;
+function rastroCurto(dim: Dimension, qual: Projetil, de: Vector3, ate: Vector3) {
+  const color = GRAO[qual];
+  if (!color) return;
+  const d = sub(ate, de);
+  const l = Math.hypot(d.x, d.y, d.z);
+  // começa a 1,6 bloco da boca: colado no olho o quadradinho vira um bloco na tela
+  for (let t = 1.6; t < l; t += PASSO_GRAO) fx(dim, "fendas:grao", add(de, mul(d, t / l)), { color, size: 0.045, life: 0.14 + Math.min(0.1, t * 0.006) });
+}
 /** projétil visível; devolve em quantos ticks ele chega */
 export function projetil(dim: Dimension, qual: Projetil, de: Vector3, ate: Vector3, tam = 1): number {
+  rastroCurto(dim, qual, de, ate);
   return voa(dim, qual, de, ate, tam);
 }
 export const projetilDe = (T: Tiro): Projetil => (T.virote ? "virote_besta" : T.tipo === "sagrado" ? "virote" : T.tipo ? "raio" : "bala");
@@ -200,7 +215,12 @@ export function bateuNaParede(dim: Dimension, onde: Vector3, T: Tiro) {
   fx(dim, "fendas:burst", onde, { color: T.tipo ? corDe(T) : FUMO, count: T.tipo ? 14 : 7, speed: 3, size: 0.07 });
 }
 export function leque(dim: Dimension, boca: Vector3, dir: Vector3) {
-  vfx(dim, "onda_aco", boca, dir, { tam: 0.55 });
+  vfx(dim, "onda_aco", boca, dir, { tam: 0.3 });
+}
+/** vapor do disparo: jato fino que sai do cano para a frente e para o lado da arma, longe da mira, e some em menos de 0,4 s */
+function jatoDoCano(dim: Dimension, boca: Vector3, dir: Vector3, count: number) {
+  const lado = { x: -dir.z, y: 0, z: dir.x };
+  fx(dim, "fendas:jato_cano", add(boca, mul(lado, 0.08)), { color: FUMO, count, dir: norm(add(add(dir, mul(lado, 1.1)), { x: 0, y: 0.1, z: 0 })) });
 }
 /** clarão, fumaça e estampido na boca do cano. `resta`: tiros que havia na carga antes deste */
 export function estampido(p: Player, T: Tiro, boca: Vector3, dir: Vector3, resta: number) {
@@ -212,7 +232,7 @@ export function estampido(p: Player, T: Tiro, boca: Vector3, dir: Vector3, resta
     return;
   }
   fx(dim, "fendas:burst", boca, { color: corDe(T), count: T.auto ? 4 : 14, speed: 5, size: 0.09 });
-  if (!T.tipo && !leve) fx(dim, "fendas:smoke", add(boca, mul(dir, 0.4)), { color: FUMO, count: T.auto ? 2 : 9, radius: 0.25, size: 0.4, speed: 0.6 });
+  if (!T.tipo && !leve) jatoDoCano(dim, boca, dir, T.auto ? 3 : 7);
   if (!leve) flash(dim, boca, 13, 2);
   if (T.tipo === "sagrado") {
     // cada tubo tem a sua nota: a carga inteira sobe a escala
@@ -221,14 +241,14 @@ export function estampido(p: Player, T: Tiro, boca: Vector3, dir: Vector3, resta
   } else if (T.tipo) sound(dim, "ambient.weather.lightning.impact", boca, 0.35, 1.9);
   sound(dim, T.auto ? "random.explode" : "firework.large_blast", boca, T.auto ? 0.22 : 1, T.auto ? 2 : T.cone ? 0.6 : T.pf === "p" ? 1.3 : 0.85);
   if (!T.auto) sound(dim, "random.explode", boca, 0.45, T.cone ? 1.1 : 1.6);
-  if (T.tipo === "sagrado") vfx(dim, "onda_ouro", boca, dir, { tam: 0.4 });
+  if (T.tipo === "sagrado") vfx(dim, "onda_ouro", boca, dir, { tam: 0.25 });
   if (!leve && T.modo !== "arpao") gesto(p, T, "atirar");
 }
 export function descarga(p: Player, T: Tiro, boca: Vector3, dir: Vector3) {
   gesto(p, T, "descarregar");
   const dim = p.dimension;
   fx(dim, "fendas:burst", boca, { color: FOGO, count: 30, speed: 7, size: 0.1 });
-  fx(dim, "fendas:smoke", add(boca, mul(dir, 0.4)), { color: FUMO, count: 18, radius: 0.35, size: 0.5, speed: 0.8 });
+  jatoDoCano(dim, boca, dir, 12);
   flash(dim, boca, 15, 3);
   sound(dim, "firework.large_blast", boca, 1, 1.1);
   sound(dim, "random.explode", boca, 0.8, 1.4);

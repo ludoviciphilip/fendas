@@ -19,7 +19,7 @@ import { addPostureExt, cliqueHooks, ehChefePostura, hurtHooks } from "./combat"
 import * as M from "./distancia_modelo";
 import { mao } from "./golpes";
 import { guardas } from "./guarda_dados";
-import { aimDir, lockTarget } from "./lockon";
+import { aimDir, lockTarget, pontoVisivel } from "./lockon";
 import { leveza, puxaAte } from "./puxao";
 import { exhausted, getRT, spendSt, naVassoura } from "./state";
 import { ARPAO, CABECA_MULT, CANSA_CHEIO, FLECHAS, FLECHA_DANO, FUMACA, Flecha, MORTEIRO, PONTO, POSTURA_TIRO_CHEFE, RITMO_RECARGA, TAMBOR, TETO_BONUS, TIROS, Tiro, danoFlecha, ehFogo, maoQuente, mirando, posturaFlecha } from "./tiro_dados";
@@ -133,7 +133,7 @@ function registra(e: Entity, x: Omit<NoAr, "e" | "fim" | "ate" | "v">) {
 export function guia(e: Entity, alvo: Entity, v: number) {
   const pr = e.getComponent("minecraft:projectile");
   if (!pr) return;
-  const m = meio(alvo);
+  const m = pontoVisivel(e.dimension, e.location, alvo);
   const t = Math.min(15, Math.hypot(m.x - e.location.x, m.y - e.location.y, m.z - e.location.z) / v);
   let q = m;
   try {
@@ -176,7 +176,7 @@ function voo() {
           g.e.getComponent("minecraft:projectile")!.gravity = 0.05;
           g.alvo = undefined;
         } else {
-          const d = norm(add(mul(norm(v), 0.65), mul(norm(sub(meio(g.alvo), g.pos)), 0.35)));
+          const d = norm(add(mul(norm(v), 0.65), mul(norm(sub(pontoVisivel(g.e.dimension, g.pos, g.alvo), g.pos)), 0.35)));
           g.e.clearVelocity();
           g.e.applyImpulse(mul(d, g.v));
           g.vel = mul(d, g.v);

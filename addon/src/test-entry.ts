@@ -38,6 +38,7 @@ import "./test/sim_golpes";
 import "./test/sim_faixas";
 import "./test/sim_distancia";
 import "./test/sim_distancia2"; // 0.16.9: regras das armas à distância
+import "./test/sim_miraalta"; // 0.16.11: arcos contra alvo acima e abaixo
 import "./test/sim_familias"; // 0.16.10: famílias de inimigos
 import "./test/sim_rei";
 import "./test/sim_coop";

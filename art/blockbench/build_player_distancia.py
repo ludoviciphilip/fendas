@@ -132,6 +132,20 @@ def pistola(b):
     return c
 
 
+# clipes de arco que viravam o tronco e, em 1ª pessoa, levavam o arco para fora da tela
+DE_ARCO = ("ar_puxa", "ar_solta", "arte_estelar", "arte_recuo")
+
+
+def primeira_pessoa(anims):
+    """corpo parado em 1ª pessoa (depois do bb_player_anims; assa_formulas.py transforma em quadros simples no fim):
+    puxar, tremer e soltar são do próprio arco (gen_armas.arco_fp)"""
+    fp = lambda v: [f"v.is_first_person ? 0.0 : ({x})" if x not in (0, 0.0) else 0.0 for x in v]
+    for n in DE_ARCO:
+        for canais in anims[f"animation.fendas.{n}"]["bones"].values():
+            for c, q in canais.items():
+                canais[c] = fp(q) if isinstance(q, list) else {t: ({k: fp(x) if k in ("pre", "post") else x for k, x in v.items()} if isinstance(v, dict) else fp(v)) for t, v in q.items()}
+
+
 def main():
     bp.denso = lambda quadros, osso, L: quadros
     base = json.load(open(bp.W + "/art/blockbench/player_anims_machado.bbmodel"))
