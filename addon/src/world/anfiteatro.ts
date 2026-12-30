@@ -181,7 +181,7 @@ export function abreBau(p: Player, s: Sitio): boolean {
   return true;
 }
 
-const mesma = (a: Vector3, b: Vector3) => a.x === Math.floor(b.x) && a.y === Math.floor(b.y) && a.z === Math.floor(b.z);
+const mesma = (a: Vector3, b: Vector3) => Math.floor(a.x) === Math.floor(b.x) && Math.floor(a.y) === Math.floor(b.y) && Math.floor(a.z) === Math.floor(b.z);
 const sitioDoBau = (q: Vector3) => anfiteatros().find((s) => mesma(q, bauDe(s)));
 /** o baú e as células das máscaras não se quebram */
 export const protegido = (q: Vector3) =>
