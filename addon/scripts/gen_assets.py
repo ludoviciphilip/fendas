@@ -7,7 +7,7 @@ from PIL import Image, ImageDraw
 
 ROOT = Path(__file__).resolve().parent.parent
 BP, RP = ROOT / "BP", ROOT / "RP"
-VERSION = [0, 16, 8]
+VERSION = [0, 16, 9]
 MIN_ENGINE = [1, 26, 70]
 
 uf = ROOT / "scripts" / "uuids.json"
@@ -198,8 +198,6 @@ for _id, _nome, _extra in (
     ITEMS[_id] = (_nome, 1, _extra)
 
 # 0.16.9: até o desenho próprio existir, o ícone é o de um item parecido
-ICONE_DE = {"arco_roldanas": "arco_longo", "besta_manivela": "arco_curto", "revolver_engrenagens": "pistola", "arpao_vapor": "rifle_bobina",
-            "morteiro_mao": "bacamarte", "flecha_fogo": "celula_raio", "flecha_gelo": "celula_raio", "flecha_fumaca": "bala_chumbo"}
 for iid, (name, stack, extra) in ITEMS.items():
     comps = {"minecraft:icon": f"fendas_{iid}", "minecraft:display_name": {"value": name}, "minecraft:max_stack_size": stack}
     comps.update(extra)
@@ -392,7 +390,7 @@ w(RP / "texts" / "languages.json", ["pt_BR", "en_US"])
 
 # ---------------- texturas ----------------
 w(RP / "textures" / "item_texture.json", {"resource_pack_name": "fendas", "texture_name": "atlas.items",
-    "texture_data": {f"fendas_{k}": {"textures": f"textures/items/{ICONE_DE.get(k, k)}"} for k in ITEMS}})
+    "texture_data": {f"fendas_{k}": {"textures": f"textures/items/{k}"} for k in ITEMS}})
 
 rnd = random.Random(7)
 
