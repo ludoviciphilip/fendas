@@ -430,8 +430,8 @@ def keyed(P0, keys, t):
     return full[-1][1]
 
 
-def times(length, extra=()):
-    n = max(1, round(length / .04))
+def times(length, extra=(), step=.04):
+    n = max(1, round(length / step))
     ts = {round(length * i / n, 2) for i in range(n + 1)}
     for t in extra:
         ts.add(round(t, 2))
@@ -513,7 +513,7 @@ def bake(rig, P0, extra, name, length, fn, prev0, extra_t=(), ground=False, loop
     m = rig.m
     prev = dict(prev0)
     frames, worst, low_all, slide = [], 0, 99, 0
-    for t in times(length, extra_t):
+    for t in times(length, extra_t, .02 if name == "move" else .04):
         P = fn(t)
         pose, ctx = solve(rig, P, prev, extra)
         low = m.min_y(pose, ("sombra",))
@@ -833,10 +833,15 @@ def andarilho():
                 "hr": add(P0["hr"], (0, .2 * a, 0)), "hl": add(P0["hl"], (0, .2 * a, 0))}
 
     def move(t):
-        g, s, c = walk(P0, t, .96, 10.5, 2.0, .62)
-        return {**P0, **g, "off": (.35 * s, -2.5 + .35 * c, .8), "lean": 25, "twist": 7 * s, "head": (6, -3 * s, 0),
-                "hr": (3.2, -9.8, -3.2 + 2.6 * s), "hl": (-3.2, -9.8, -3.2 - 2.6 * s), "sway": 5 * c,
-                "wr": (.45, .05, -.89), "wl": (-.45, .05, -.89)}
+        T = .76
+        g, s, c = walk(P0, t, T, 14.2, 3.6, .54)
+        w = 2 * math.pi * t / T
+        # o machado do lado oposto ao pé da frente vai à frente e sobe; o outro puxa para trás
+        fr, fl = math.cos(w), -math.cos(w)
+        return {**P0, **g, "off": (.55 * s, -2.7 + .45 * c + .25 * math.sin(w), .5), "lean": 30 + 2.5 * c,
+                "twist": 13 * math.cos(w) + 2 * math.sin(2 * w), "roll": -3 * s, "head": (3 - 2 * c, -6 * math.cos(w), 3 * s),
+                "hr": (3.8, -8.2 + 3.2 * max(0, fr), -1.8 - 7.4 * fr), "hl": (-3.8, -8.2 + 3.2 * max(0, fl), -1.8 - 7.4 * fl),
+                "sway": 7 * c, "wr": (.5, .05 + .5 * fr, -.85), "wl": (-.5, .05 + .5 * fl, -.85)}
 
     stp = dict(fr=(.6, 0, -4.2), fl=(-.6, 0, 3.6))
     # preparo: machado direito bem alto, esquerdo aberto para o lado: silhueta em diagonal
@@ -878,7 +883,7 @@ def andarilho():
                         wr=(.6, 0, -.8), we=(.8, 0, .6), wl=(-.6, 0, -.8), wel=(-.8, 0, .6), sway=-6), "out")]
 
     clips(m, rig, P0, extra, [
-        ("idle", 2.6, "loop", idle, None, False), ("move", .96, "loop", move, None, False),
+        ("idle", 2.6, "loop", idle, None, False), ("move", .76, "loop", move, None, False),
         ("windup", .5, "hold", [(0, {}, "lin"), (.14, W0, "io"), (.38, W1, "out"),
                                  (.5, dict(W1, hr=(4.4, 9.4, 1.6), twist=-20, lean=0), "io")], None, False),
         ("attack", .5, "hold", [(0, dict(W1, hr=(4.4, 9.4, 1.6), twist=-20, lean=0), "lin"),
@@ -1072,13 +1077,13 @@ def lanterneiro():
                 "cd": (.07 * b, -1, .03 * b), "capa": 1.0 * b, "sway": .8 * a}
 
     def move(t):
-        T = 1.2
-        g, s_, c = walk(P0, t, T, 8.4, 1.3, .68)
+        T = 1.0
+        g, s_, c = walk(P0, t, T, 9.6, 1.5, .62)
         w = 2 * math.pi * t / T
-        return {**P0, **g, "off": (.45 * s_, -.55 + .25 * c, 0), "lean": 32 + 2 * c, "twist": 4 * s_,
-                "head": (8, -2 * s_, 0), "hr": (3.0, -6.0 + .8 * max(0, math.cos(w)), -3.6 - 1.6 * math.sin(w)),
-                "wr": (.03, 1, -.12 * math.sin(w)), "hl": (-2.6, -6.2 + .3 * c, -4.6),
-                "cd": (.18 * math.sin(w - .8), -1, .34 * math.sin(w - 1.6)), "capa": 7 + 3 * c, "sway": 2.5 * c}
+        return {**P0, **g, "off": (.45 * s_, -.7 + .25 * c, 0), "lean": 33 + 2 * c, "twist": 5 * s_,
+                "head": (8, -2 * s_, 0), "hr": (3.0, -5.7 + .9 * max(0, math.cos(w)), -3.6 - 2.0 * math.sin(w)),
+                "wr": (.03, 1, -.15 * math.sin(w)), "hl": (-2.6, -6.2 + .3 * c, -4.6),
+                "cd": (.18 * math.sin(w - .8), -1, .36 * math.sin(w - 1.6)), "capa": 9 + 3 * c, "sway": 3 * c}
 
     stp = dict(fr=(.5, 0, -2.4), fl=(-.5, 0, 2.2))
     up = dict(stp, off=(0, -.3, .5), lean=4, twist=-6, head=(-8, 4, 0), hr=(5.4, -5.0, -2.0), wr=(.28, 1, .05),
@@ -1121,7 +1126,7 @@ def lanterneiro():
                         wr=(1, 0, -.3), we=(0, 1, 0), cd=(-1, -.04, -.3), capa=14), "out")]
 
     clips(m, rig, P0, extra, [
-        ("idle", 3.0, "loop", idle, None, False), ("move", 1.2, "loop", move, None, False),
+        ("idle", 3.0, "loop", idle, None, False), ("move", 1.0, "loop", move, None, False),
         ("windup", 1.0, "hold", windup, None, False),
         ("attack", .3, "hold", [(0, W1o, "lin"), (.05, dict(HIT, lean=10, hl=(-4.6, 6.0, -5.0), cd=(-.9, .1, -.4)), "lin"),
                                  (.1, HIT, "lin"), (.18, HIT, "lin"), (.3, E, "io")], "windup", False),
@@ -1291,13 +1296,13 @@ def carregador():
                 "hr": add(P0["hr"], (0, -.12 * a, 0)), "hl": add(P0["hl"], (0, -.12 * a, 0))}
 
     def move(t):
-        T = 1.6
-        g, s_, c = walk(P0, t, T, 8.0, 1.6, .68)
+        T = 1.2
+        g, s_, c = walk(P0, t, T, 10.4, 2.0, .63)
         w = 2 * math.pi * t / T
-        return {**P0, **g, "off": (.9 * s_, -.7 + .45 * c, 0), "lean": 29 + 2 * c, "roll": -3.5 * s_,
-                "twist": 4 * s_, "head": (4, -2 * s_, 0),
-                "hr": (1.4, -6.3 + 1.1 * max(0, -math.cos(w)), -6.0 + 2.4 * math.sin(w)),
-                "hl": (-1.4, -6.3 + 1.1 * max(0, math.cos(w)), -6.0 - 2.4 * math.sin(w)), "sway": 3 * c}
+        return {**P0, **g, "off": (1.25 * s_, -.9 + .45 * c, 0), "lean": 30 + 2 * c, "roll": -5.5 * s_,
+                "twist": 5 * s_, "head": (4, -2 * s_, 3 * s_),
+                "hr": (1.4, -6.3 + 1.3 * max(0, -math.cos(w)), -6.0 + 3.2 * math.sin(w)),
+                "hl": (-1.4, -6.3 + 1.3 * max(0, math.cos(w)), -6.0 - 3.2 * math.sin(w)), "sway": 4 * c}
 
     stp = dict(fr=(.8, 0, -3.4), fl=(-.8, 0, 3.0), strap=1.0)
     reach = dict(stp, off=(0, -1.0, .6), lean=20, grab=1.0, mount=.55, door=(0, 34, 7), drx=-20.0,
@@ -1349,7 +1354,7 @@ def carregador():
                         hl=(-5, -9, -5), wr=(1, 0, -.5), wl=(-1, 0, -.5)), "out")]
 
     clips(m, rig, P0, extra, [
-        ("idle", 3.4, "loop", idle, None, False), ("move", 1.6, "loop", move, None, False),
+        ("idle", 3.4, "loop", idle, None, False), ("move", 1.2, "loop", move, None, False),
         ("windup", .9, "hold", [(0, {}, "lin"), (.28, reach, "io"), (.62, high, "io"), (.9, high2, "io")], None, False),
         ("attack", .35, "hold", [(0, high2, "lin"), (.1, mid, "in"), (.18, SLAM, "lin"), (.24, bounce, "out"),
                                  (.35, SLAM, "in")], "windup", False),
@@ -1556,14 +1561,27 @@ def guia():
                 "sway": 1.2 * b, "hl": add(P0["hl"], (0, .2 * a, 0))}
 
     def move(t):
-        T = 1.4
-        g, s_, c = walk(P0, t, T, 10.6, 1.8, .68)
+        T, stride, duty = 1.1, 13.2, .62
+        g, s_, c = walk(P0, t, T, stride, 2.4, duty)
         w = 2 * math.pi * t / T
-        return {**P0, **g, "off": (.5 * s_, -1.0 + .35 * c, 0), "lean": 9 + 1.5 * c, "twist": 4 * s_,
-                "roll": -2 * s_, "head": (8, -3 * s_, 0),
-                "hr": (3.4, -7.6 + .9 * max(0, math.cos(w)), -4.4 - 2.2 * math.sin(w)),
-                "wr": (.02, 1, -.14 * math.sin(w)), "hl": (-1.8, -10.4, -2.4 + 2.6 * math.sin(w)),
-                "bell": (14 * math.sin(2 * w - 1.0), 9 * math.sin(w - .8)), "sway": 4 * s_, "ribbon": 14 + 4 * c}
+        P = {**P0, **g, "off": (.5 * s_, -1.45 + .4 * c, 0), "lean": 10 + 2 * c, "twist": 5 * s_,
+             "roll": -2.5 * s_, "head": (8, -3 * s_, 0), "hl": (-1.8, -10.4, -2.4 + 3.6 * s_),
+             "bell": (15 * math.sin(2 * w - 1.0), 10 * math.sin(w - .8)), "sway": 4.5 * s_, "ribbon": 22 + 5 * c}
+        # a ponta do cajado anda para trás junto com o chão e volta pelo alto
+        zc, lift, _ = gait(t / T + .5, stride, 2.6, duty)
+        tip = [9.4, .15 + lift, -6.4 + zc]
+        hand_z = -6.4 + .42 * zc
+        axis = unit((-.02, 1, (hand_z - tip[2]) / 17.0))
+        P["wr"] = tuple(axis)
+        hr = [3.4, -7.6, -4.4]
+        for _ in range(5):
+            P["hr"] = tuple(hr)
+            pose, ctx = solve(rig, P, {}, extra2)
+            sh = m.point(pose, "rightArm", m.bones["rightArm"]["pivot"])
+            want = add(add(tip, mul(axis, 16.6)), ctx["farm_right"])
+            hr = sub(want, sh)
+        P["hr"] = tuple(hr)
+        return P
 
     stp = dict(fr=(1.0, 0, -3.0), fl=(-1.0, 0, 3.0))
     # varrida: cajado deitado para o lado direito, sino longe
@@ -1649,7 +1667,7 @@ def guia():
                         wr=(1, 0, -.45), we=(0, 1, 0), bell=(0, -80), ribbon=30), "out")]
 
     clips(m, rig, P0, extra2, [
-        ("idle", 3.6, "loop", idle, None, False), ("move", 1.4, "loop", move, None, False),
+        ("idle", 3.6, "loop", idle, None, False), ("move", 1.1, "loop", move, None, False),
         ("windup", .9, "hold", [(0, {}, "lin"), (.55, w1, "io"),
                                  (.9, W1, "io")], None, False),
         ("attack", .35, "hold", [(0, W1, "lin"), (.09, mid, "in"),
