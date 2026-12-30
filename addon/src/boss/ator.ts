@@ -14,15 +14,17 @@ import { spawnMob } from "../realm/mobs";
 import { entregaDoLugar } from "../magia/artefatos_dados";
 import { voando } from "./antiaereo";
 import { guinada, rumo } from "./irmas_golpes";
-import { Arena, Mascara, acendeMascara, anfiteatros, arenaDe } from "./ator_arena";
+import { Arena, Mascara, acendeMascara, anfiteatros, arenaDe, gancho } from "./ator_arena";
 import { ACAO, CLIPE, IMPACTO } from "./ator_pontas";
-import { Corpo, GOLPES, REPERTORIO, TOM, anota, clareia, conduzPoca, desenho, em, mostra, secaPoca, toca, vira } from "./ator_golpes";
+import { Corpo, GOLPES, REPERTORIO, TOM, anota, clareia, conduzPoca, desenho, em, mostra, secaPoca, solo, toca, vira } from "./ator_golpes";
 import { abreNevoa, registraForma, vigiaArena } from "./nevoa";
 
 export const TAG = "fendas_ator";
 /** a figura sentada no palco, à espera: sem barra, sem família, intocável */
 export const TAG_SENTADO = "fendas_ator_sentado";
 export const RETALHO = "fendas:retalho_do_ator";
+/** quem já venceu (abre o baú atrás do palco); nunca é apagada */
+export const VENCEU = "fendas:venceu_ator";
 
 export const REGRAS = {
   abandono: 200, // 10 s sem ninguém de pé na arena
@@ -253,6 +255,7 @@ function premia(L: Luta) {
     p.sendMessage("§6Um §eRetalho do Último Ato§6 ficou na sua mão.");
     // o Rosto do Último Ato: um por pessoa, na primeira vitória (quem já tem não ganha outro)
     if (entregaDoLugar(p, "ator")) anota("artefato:" + p.id);
+    p.setDynamicProperty(VENCEU, true);
     saveData(p);
     anota("premio:" + p.id);
   }
@@ -415,7 +418,9 @@ function caminha(L: Luta, para: Vector3, vel: number): boolean {
   if (d < 0.3) return false;
   const r = rumo(o, q);
   const k = Math.min(vel, d);
-  L.e.teleport(clareia(L, { x: o.x + r.x * k, y: L.chao, z: o.z + r.z * k }));
+  const n = { x: o.x + r.x * k, y: L.chao, z: o.z + r.z * k };
+  // saindo do assento ele está além da folga de sempre: anda para dentro, sem salto
+  L.e.teleport(distXZ(n, L.centro) < distXZ(o, L.centro) ? solo(L, n) : clareia(L, n));
   return true;
 }
 
@@ -509,7 +514,7 @@ function passo(L: Luta) {
   conduzPoca(L);
   L.zonas = L.zonas.filter((z) => z.ate > t);
   const o = L.e.location;
-  if (L.golpe !== "mergulho" && (distXZ(o, L.centro) > L.raio - 1 || Math.abs(o.y - L.chao) > 2) && t >= L.intocavelAte) L.e.teleport(clareia(L, o));
+  if (L.golpe !== "mergulho" && (distXZ(o, L.centro) > L.raio - 0.4 || Math.abs(o.y - L.chao) > 2) && t >= L.intocavelAte) L.e.teleport(clareia(L, o));
   conduz(L);
   if (t >= L.vigiaEm) {
     L.vigiaEm = t + 10;
@@ -614,6 +619,7 @@ let ligado = false;
 export function startAtor() {
   if (ligado) return;
   ligado = true;
+  gancho.podeAbrir = (p) => p.getDynamicProperty(VENCEU) === true;
   system.runInterval(() => {
     for (const L of [...lutas.values()]) {
       try {

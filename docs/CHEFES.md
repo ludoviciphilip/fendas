@@ -309,7 +309,8 @@ com a troca de máscara em cena (protegido); a máscara de pedra correspondente 
 **O que cada fase pede:** riso, esperar o golpe de verdade; choro, olhar onde pisa; fúria, emendar saídas sem respiro.
 
 **Prêmio:** XP, penas celestes, diamantes, esmeraldas e um Retalho do Último Ato por pessoa. Na primeira vitória de cada um,
-o artefato Rosto do Último Ato (antes no Castelo em Ruínas; quem já tinha continua com ele).
+o artefato Rosto do Último Ato (antes no Castelo em Ruínas; quem já tinha continua com ele). Quem venceu abre o baú
+atrás do palco.
 
 Tempos em ticks (20 = 1 s). Dano de tabela / com ferro completo (ferro é estimativa pela curva medida em outro chefe).
 

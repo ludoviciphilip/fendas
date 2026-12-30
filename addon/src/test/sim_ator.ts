@@ -3,8 +3,8 @@
  *  scriptevent fendas:simator (SÓ no mundo de teste) */
 import { BlockVolume, GameMode, Player, Vector3, system, world } from "@minecraft/server";
 import { spawnSimulatedPlayer } from "@minecraft/server-gametest";
-import { Luta, REGRAS, RETALHO, TAG, TAG_SENTADO, atorTeste, vidaPara } from "../boss/ator";
-import type { Arena } from "../boss/ator_arena";
+import { Luta, REGRAS, RETALHO, TAG, TAG_SENTADO, VENCEU, atorTeste, vidaPara } from "../boss/ator";
+import { Arena, arenaDe, gancho } from "../boss/ator_arena";
 import { registro } from "../boss/ator_golpes";
 import { ACAO, CLIPE } from "../boss/ator_pontas";
 import { nevoaTeste } from "../boss/nevoa";
@@ -132,6 +132,9 @@ async function run() {
       atorTeste.auto = true;
       atorTeste.cuida();
       await wait(25);
+      const real = arenaDe({ key: "x", center: c });
+      check("arena do anfiteatro: raio 15, assento ao fundo, entrada em frente", real.raio === 15 && Math.abs(real.inicio.z - c.z - 14.4) < 0.01 && real.inicio.y === c.y && real.porta!.min.z === Math.floor(c.z - 16) && real.porta!.eixo === "x", `${real.raio}, ${(real.inicio.z - c.z).toFixed(1)}, ${(real.porta!.min.z - c.z).toFixed(1)}`);
+      check("baú fechado para quem não venceu", !gancho.podeAbrir(p));
       check("fora da arena nada começa", !luta() && chefes().length === 0);
       const figura = sentados()[0];
       check("quem se aproxima vê um só, sentado no palco (ação 20)", sentados().length === 1 && figura.getProperty("fendas:acao") === ACAO.espera && Math.hypot(figura.location.x - A.inicio.x, figura.location.z - A.inicio.z) < 0.5, `${sentados().length}`);
@@ -263,6 +266,7 @@ async function run() {
       await wait(CLIPE.morte + 20);
       check("some com a morte inteira e não sobra nada", !luta() && chefes().length === 0 && !nevoaTeste.arenas.has(L.id), `${chefes().length}`);
       check("prêmio uma vez por pessoa", gente.every((j) => countItem(j, RETALHO) === 1 && countItem(j, "fendas:pena_celeste") >= 14), gente.map((j) => `${countItem(j, RETALHO)}/${countItem(j, "fendas:pena_celeste")}`).join(" "));
+      check("quem venceu pode abrir o baú", gente.every((j) => j.getDynamicProperty(VENCEU) === true && gancho.podeAbrir(j)));
       check("registrado uma vez por pessoa", registro.filter((x) => x[0].startsWith("premio:")).length === gente.length);
       check("cada um recebe o seu Rosto do Último Ato, um só", gente.every((j) => countItem(j, ROSTO) === 1) && registro.filter((x) => x[0].startsWith("artefato:")).length === gente.length, gente.map((j) => countItem(j, ROSTO)).join(" "));
       atorTeste.auto = true;

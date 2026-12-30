@@ -1,45 +1,17 @@
 /**
- * A arena do Último Ator (anfiteatro). PARTE DE CIMA = MÓDULO FALSO, com a assinatura do contrato. Na junção com a arena,
- * apagar do começo até "FIM DO FALSO" e pôr no lugar:
- *   import { ANFITEATRO } from "../world/anfiteatro_dados";
- *   import { Sitio, acendeMascara, anfiteatros, pontoNoMundo } from "../world/anfiteatro";
- *   export { ANFITEATRO, acendeMascara, anfiteatros, pontoNoMundo };
- *   export type { Sitio };
- * e conferir `arenaDe` (supõe pontos locais {dx, dy, dz}, centro do círculo em dx = dz = 0 e `chefe` na altura dos pés).
+ * A arena do Último Ator: o anfiteatro (world/anfiteatro.ts e anfiteatro_dados.ts, gerado por art/vilas/anfiteatro.py),
+ * traduzido para o que a luta usa. Raio, assento e entrada vêm dos dados gerados.
  */
 import { Vector3 } from "@minecraft/server";
+import { Sitio, anfiteatros, pontoNoMundo } from "../world/anfiteatro";
+import { ANFITEATRO } from "../world/anfiteatro_dados";
 import type { Porta } from "./nevoa";
 
-export interface Sitio {
-  key: string;
-  center: Vector3;
-}
-export interface Ponto {
-  dx: number;
-  dy: number;
-  dz: number;
-}
-export type Mascara = "riso" | "choro" | "furia";
+export { acendeMascara, anfiteatros, gancho } from "../world/anfiteatro";
+export type { Mascara, Sitio } from "../world/anfiteatro";
 
-export const ANFITEATRO = {
-  raio: 14,
-  /** beira do palco, ao fundo */
-  chefe: { dx: 0, dy: 0, dz: 10 } as Ponto,
-  entrada: { de: { dx: -2, dy: 0, dz: -15 } as Ponto, ate: { dx: 2, dy: 4, dz: -15 } as Ponto },
-  mascaras: { riso: [] as Ponto[], choro: [] as Ponto[], furia: [] as Ponto[] },
-  bau: { dx: 6, dy: 0, dz: 12 } as Ponto,
-  luzes: [] as Ponto[],
-};
-/** sítios falsos (teste) */
-export const falsos: Sitio[] = [];
-export const anfiteatros = (): Sitio[] => [...falsos];
-export const pontoNoMundo = (s: Sitio, p: Ponto): Vector3 => ({ x: s.center.x + p.dx, y: s.center.y + p.dy, z: s.center.z + p.dz });
-/** o que o falso "acendeu", por sítio, para o teste */
-export const acesa = new Map<string, Mascara | undefined>();
-export function acendeMascara(s: Sitio, qual: Mascara | undefined): void {
-  acesa.set(s.key, qual);
-}
-// ------------------------------------------------------------------ FIM DO FALSO
+/** a figura sentada: o pé dela fica no chão, a beira do assento 0,10 atrás (o assento é meio bloco: beira em dz - 0,5) */
+const PES_NO_ASSENTO = 0.6;
 
 /** a arena como a luta a quer */
 export interface Arena {
@@ -47,7 +19,7 @@ export interface Arena {
   /** meio do círculo, na altura em que se pisa */
   center: Vector3;
   raio: number;
-  /** onde ele começa */
+  /** onde ele espera sentado e de onde se levanta */
   inicio: Vector3;
   porta?: Porta;
   sitio?: Sitio;
@@ -60,9 +32,9 @@ export function arenaDe(s: Sitio): Arena {
   const max = { x: Math.floor(Math.max(a.x, b.x)), y: Math.floor(Math.max(a.y, b.y)), z: Math.floor(Math.max(a.z, b.z)) };
   return {
     key: s.key,
-    center: pontoNoMundo(s, { dx: 0, dy: A.chefe.dy, dz: 0 }),
+    center: pontoNoMundo(s, { dx: 0, dy: 0, dz: 0 }),
     raio: A.raio,
-    inicio: pontoNoMundo(s, A.chefe),
+    inicio: pontoNoMundo(s, { dx: A.assento.dx, dy: 0, dz: A.assento.dz - PES_NO_ASSENTO }),
     porta: { min, max, eixo: max.x - min.x >= max.z - min.z ? "x" : "z" },
     sitio: s,
   };
