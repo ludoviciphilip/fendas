@@ -24,7 +24,8 @@ function saida(L: Luta, p: Player) {
       const q = em(r);
       if (Math.hypot(q.x - L.centro.x, q.z - L.centro.z) > L.raio - 0.4) continue;
       // na beirada exata o arredondamento da posição ainda conta como dentro: pede 5 cm de folga
-      if (vivas.every((z) => !z.dentro(q) && !z.dentro(em(r + 0.05)))) return q;
+      // 5 cm para dentro também tem de estar livre: r + 0,05 deixava o boneco em cima da linha
+      if (vivas.every((z) => !z.dentro(q) && !z.dentro(em(r - 0.05)))) return q;
     }
   return undefined;
 }
