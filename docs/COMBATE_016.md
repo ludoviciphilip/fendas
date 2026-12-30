@@ -211,3 +211,7 @@ Desenhos em `docs/concept/familias/escolhido_*.png`. Primeiro os cinco que compl
 cracas, para não lembrar o Afogado do jogo): marujo, arpoador, casco e capitão.
 
 **Corrigido junto:** os sete inimigos voadores levavam dano de queda ao pousar, e o golpe do jogador dado logo depois era ignorado pelo jogo.
+
+**Pose parada somada ao golpe (medido em 30/12).** O jogo soma o idle por baixo do clipe de ação; clipe com a pose inteira dobra o ângulo. Corrigido no
+Desbotado do Manto e no Carcereiro Besteiro. Ainda têm, em peças menores e sem queixa do Luis: Desbotado Lanceiro (estandarte), Oco Rastejante
+(cabos), Carcereiro Diretor (antebraço direito) e Carcereiro do Escudo (braço esquerdo). Medidor: `addon/scripts/mede_dobra.py <RP>`.
