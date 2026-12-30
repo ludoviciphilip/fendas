@@ -99,7 +99,7 @@ const BOATOS_ARTEFATO: Record<string, string> = {
   circulo_druida: "Na árvore das quatro estações, um botão ainda não abriu.",
   torre: "Quem contava estrelas numa torre também lia a sorte.",
   cripta_afundada: "No fundo da água que reza, uma luz chora.",
-  castelo: "Num salão caído, a festa acabou e alguém largou o rosto.",
+  ator: "Num palco a céu aberto, no meio da mata, alguém ainda veste o rosto do último ato.",
 };
 function coisasQueFlutuam(p: Player): Estrela[] {
   const tem = getData(p).especiais ?? [];

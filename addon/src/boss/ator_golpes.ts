@@ -16,8 +16,8 @@ import { guinada, rumo } from "./irmas_golpes";
 
 /** dano de tabela (6 a 10); a faixa elite e o Difícil entram antes da armadura. Poça: por segundo, na água */
 export const DANO = {
-  duplo: 7, finta: 9.5, estocada: 9, resposta: 8, arrasto: 9, lagrimas: 6, poca: 1.5, arremesso: 7, volta: 6,
-  tres: 6, tres3: 7, mergulho: 10, grito: 8,
+  duplo: 7, finta: 8.8, estocada: 8.5, resposta: 8, arrasto: 8.5, lagrimas: 6, poca: 1.5, arremesso: 7, volta: 6,
+  tres: 6, tres3: 7, mergulho: 8.8, grito: 8,
 };
 /** quantas lágrimas no máximo acertam a mesma pessoa numa vez */
 export const LAGRIMAS = { n: 4, entre: 10, queda: 20, acertos: 2 };
@@ -551,8 +551,8 @@ export const GOLPES: Record<string, Golpe> = {
       em(C, COMECO, () => toca(C, ACAO.tres));
       IMPACTO.tres.forEach((t, k) => {
         const h = COMECO + t;
-        // acompanha e dá um passo, depois trava: 5 passos para sair
-        em(C, h - 9, () => {
+        // acompanha e dá um passo, depois trava: 6 passos para sair
+        em(C, h - 10, () => {
           for (let i = 0; i < 4; i++)
             em(C, i, () => {
               if (!living(alvo)) return;
@@ -560,7 +560,7 @@ export const GOLPES: Record<string, Golpe> = {
               if (distXZ(C.e.location, alvo.location) > 2.4) C.e.teleport(clareia(C, add(C.e.location, mul(C.dir, 0.25))));
             });
         });
-        em(C, h - 5, () => zona(C, 5, "tres", dentro));
+        em(C, h - 6, () => zona(C, 6, "tres", dentro));
         em(C, h, () => {
           voz(C, "item.trident.throw", 1.5, 0.8 + k * 0.2);
           corte(C, ALCANCE.tres, 1 + k * 0.25, [-25, 160, 85][k]);

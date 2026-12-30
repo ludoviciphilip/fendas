@@ -5,7 +5,7 @@ import { getRT, maxSt } from "../combat/state";
 import { getData } from "../core/data";
 import { distXZ, log } from "../core/util";
 import { CUSTO, FORTE, artefatoTeste } from "../magia/artefatos";
-import { ARTEFATOS, CENTELHA, ElementoArtefato, premioDoArtefato } from "../magia/artefatos_dados";
+import { ARTEFATOS, CENTELHA, ElementoArtefato, premioDoArtefato, premioDoLugar } from "../magia/artefatos_dados";
 import { cancela, conjura, estaConjurando } from "../magia/conjuracao";
 import { palco, wait } from "./sim_poderes_shadar";
 
@@ -68,6 +68,14 @@ async function run() {
       segura(cajado);
       await wait(6);
       check("sem artefato a propriedade zera", p.getProperty("fendas:artefato") === 0, String(p.getProperty("fendas:artefato")));
+
+      // ---- de onde vem (0.16.11) ----
+      getData(q).especiais = [];
+      check("o castelo não entrega mais artefato", !premioDoLugar(q, "castelo"));
+      check("o Rosto do Último Ato vem do Ator, uma vez", premioDoLugar(q, "ator")?.typeId === "fendas:artefato_mascara" && !premioDoLugar(q, "ator"));
+      getData(q).especiais = ["fendas:artefato_mascara"];
+      check("quem já tinha continua com ele e não ganha outro", !premioDoLugar(q, "ator") && getData(q).especiais!.includes("fendas:artefato_mascara"));
+      getData(q).especiais = [];
 
       // ---- sem cajado ----
       await pronto("fogo", "minecraft:stick");

@@ -11,6 +11,7 @@ import { saveData, worldGet, worldSet } from "../core/data";
 import { add, danoDoMod, distXZ, golpeAgora, hashStr, health, living, log, mul, now, rand, rng, showTitle, sound, up } from "../core/util";
 import { apaga } from "../core/vfx";
 import { spawnMob } from "../realm/mobs";
+import { entregaDoLugar } from "../magia/artefatos_dados";
 import { voando } from "./antiaereo";
 import { rumo } from "./irmas_golpes";
 import { Arena, Mascara, acendeMascara, anfiteatros, arenaDe } from "./ator_arena";
@@ -247,6 +248,8 @@ function premia(L: Luta) {
       if (!inv || sobra) p.dimension.spawnItem(sobra ?? it, p.location);
     }
     p.sendMessage("§6Um §eRetalho do Último Ato§6 ficou na sua mão.");
+    // o Rosto do Último Ato: um por pessoa, na primeira vitória (quem já tem não ganha outro)
+    if (entregaDoLugar(p, "ator")) anota("artefato:" + p.id);
     saveData(p);
     anota("premio:" + p.id);
   }
@@ -332,6 +335,7 @@ function ataca(L: Luta, alvo: Player): boolean {
     const g = L.fase === 1 ? "estocada" : L.fase === 2 ? "arremesso" : d >= 3 ? "mergulho" : "estocada";
     if (d <= GOLPES[g].longe) {
       L.castigo = undefined;
+      L.castigoEm = now() + REGRAS.castigoEspera;
       anota("castigo:" + g);
       usa(L, g, punido);
       return true;
@@ -432,7 +436,7 @@ function conduz(L: Luta) {
   if (t < L.ocupadaAte) return;
   const alvo = [...L.gente].sort((a, b) => distXZ(a.location, L.e.location) - distXZ(b.location, L.e.location))[0];
   if (!alvo) return;
-  if (atorTeste.pausa) return void (anda(L, false), t >= L.sentiuAte && mostra(L, ACAO.livre));
+  if (atorTeste.pausa) return void (anda(L, false), mostra(L, t < L.sentiuAte ? ACAO.hit : ACAO.livre));
   const alto = L.gente.find((p) => p.location.y > L.chao + 3.5 || voando(p));
   if (alto && t >= L.livreEm && L.historia[0] !== "arremesso") return usa(L, "arremesso", alto);
   const d = distXZ(alvo.location, L.e.location);
@@ -445,7 +449,7 @@ function conduz(L: Luta) {
   if (d > 2.4) andou = caminha(L, add(alvo.location, mul(rumo(alvo.location, L.e.location), 2)), REGRAS.passo[L.fase]);
   vira(L, alvo.location);
   anda(L, andou);
-  if (t >= L.sentiuAte) mostra(L, ACAO.livre);
+  mostra(L, t < L.sentiuAte ? ACAO.hit : ACAO.livre);
 }
 
 function corre(L: Luta) {
@@ -551,7 +555,6 @@ depoisDasBarreiras.push((ev) => {
     } else if (jogador && !L.golpe && t >= L.ocupadaAte && t >= L.sentiuDeNovo) {
       L.sentiuAte = t + CLIPE.hit;
       L.sentiuDeNovo = t + 40;
-      system.run(() => !L.fim && !L.golpe && mostra(L, ACAO.hit));
     }
     return;
   }

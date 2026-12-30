@@ -4,6 +4,7 @@ import { PREMIO_MAGO } from "../world/magos";
  * scriptevent fendas:simfontes (não precisa de jogador; mexe na chave e a devolve)
  */
 import { system } from "@minecraft/server";
+import { ARTEFATOS } from "../magia/artefatos_dados";
 import { CONQUISTA, FONTE, LUGARES, porDestino, porMolde, sorteaveis, vendidas } from "../build/fontes";
 import { ORIGIN_EXTRA, ORIGIN_SKILL, SKILLS } from "../build/memory";
 import { ABILITIES } from "../classes/abilities";
@@ -81,6 +82,11 @@ export function simFontes() {
     check("o chefe que muda de elemento entrega as três que o esperavam", porDestino("chefe_experimento").length === 3 && fontes.every((id) => FONTE[id].destinoFinal !== "experimento"), `${porDestino("chefe_experimento").length}`);
 
     check("o Reitor entrega as três que o esperavam", porDestino("chefe_reitor").length === 3, `${porDestino("chefe_reitor").length}`);
+
+    // 0.16.11: o Rosto do Último Ato saiu do castelo e é do Ator; o baú do castelo continua com as habilidades dele
+    const rosto = ARTEFATOS.find((a) => a.id === "fendas:artefato_mascara");
+    check("o Rosto do Último Ato é prêmio do Ator, e de mais ninguém", rosto?.lugar === "ator" && !ARTEFATOS.some((a) => a.lugar === "castelo") && ARTEFATOS.filter((a) => a.lugar === "ator").length === 1, `${rosto?.lugar}`);
+    check("o castelo não ficou sem o que dar", porDestino("castelo").length > 0, `${porDestino("castelo").length}`);
 
     // o que é de um chefe só sai dele: nem missão, nem sorteio, nem mago, nem origem
     const fixas = [...Object.values(PREMIO_MAGO).map((m) => m.habilidade), ...Object.values(ORIGIN_SKILL), ...Object.values(ORIGIN_EXTRA).flat(), "meteoro"];

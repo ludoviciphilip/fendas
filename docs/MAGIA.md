@@ -1033,7 +1033,7 @@ Regras em `magia/artefatos_historia.ts` (números em `NUM`), modelos em `art/art
 | Botão da Primeira Manhã (9) | Druida | espinho de luz | a flor abre: prende inimigos e cura 12% (mesmo alvo só a cada 12 s) | baú do círculo druida |
 | As Cinco Sinas (10) | Feiticeiro | carta sorteada; a cor diz o efeito | as cinco cartas, repartidas entre até 5 | baú da Torre do Mago |
 | Lanterna da Alma Só (11) | qualquer | a alma vai e volta | o fantasma persegue sozinho por 6 s | baú do fundo da Cripta Afundada |
-| Rosto do Último Ato (12) | qualquer | riso, choro e fúria, nesta ordem | as três juntas; manda a face que viria | baú do Castelo em Ruínas |
+| Rosto do Último Ato (12) | qualquer | riso, choro e fúria, nesta ordem | as três juntas; manda a face que viria | vitória sobre O Último Ator, no anfiteatro |
 
 - Cartas: vermelha queima, azul gela, dourada salta a outro, roxa pesa e atrasa, verde cura 2% (no máximo a cada 5 s).
   Carta forte em 12% das vezes, vezes a sorte do Presságio; o baralho na mão dá +5% de sorte (teto do Presságio).
