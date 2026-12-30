@@ -57,6 +57,8 @@ export interface RT {
   atual?: Golpe;
   /** dano que o jogo já tinha calculado, com a armadura descontada: vale no lugar do novo cálculo */
   jaCalculado?: number;
+  /** este golpe é em quem o arco pegou de lado, não no alvo principal (golpes.ts): sem o bônus de postura das duas mãos */
+  deLado?: boolean;
   acertouEm: number;
   /** o dano em curso é do impacto agendado, não do clique */
   doMod?: boolean;

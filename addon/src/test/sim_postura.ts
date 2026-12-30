@@ -66,6 +66,11 @@ async function run() {
     e = await alvo(200);
     bate(e, true);
     check("duas mãos abalam mais", Math.abs(getMarks(e).post - pesado(20) * DUAS_MAOS.mult) < 0.01, `${getMarks(e).post.toFixed(1)}`);
+    e = await alvo(200);
+    getRT(p).deLado = true;
+    bate(e, true);
+    getRT(p).deLado = false;
+    check("de lado, sem o bônus das duas mãos", Math.abs(getMarks(e).post - pesado(20)) < 0.01, `${getMarks(e).post.toFixed(1)}`);
     mao("minecraft:iron_sword");
 
     // ---- quebra seguida ----

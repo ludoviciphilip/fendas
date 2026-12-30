@@ -453,8 +453,8 @@ function resolveGolpe(ev: EntityHurtBeforeEvent) {
         r.acertouQuem = target.id;
       }
       const esp = r.especial && t <= r.especial.ate ? r.especial : undefined;
-      // duas mãos (espadona, foice, alabarda): os golpes da própria arma abalam mais
-      const duas = multDaArma(weaponKind(mainhand));
+      // duas mãos (espadona, foice, alabarda): os golpes da própria arma abalam mais, mas só o alvo principal: a foice já domina grupos
+      const duas = r.deLado ? 1 : multDaArma(weaponKind(mainhand));
       if (esp) {
         mult *= esp.mult;
         addPosture(target, esp.postura * duas);

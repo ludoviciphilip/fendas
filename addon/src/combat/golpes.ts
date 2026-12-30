@@ -361,7 +361,9 @@ export function agendaImpacto(p: Player, fam: string, act: string, esp: Especial
       }
       if (area)
         for (const e of L.filter((q) => q.id !== alvo?.id && !(jaAcertou && q.id === r.acertouQuem)).slice(0, 4)) {
+          r.deLado = true;
           bate(e, (base + bonusContra(item, e)) * area);
+          r.deLado = false;
           // a foice leva junto todos os que o arco pegou
           if (fam === "scythe") arrasta(p, e, act, PARADA[act] ?? 1);
         }
@@ -373,6 +375,7 @@ export function agendaImpacto(p: Player, fam: string, act: string, esp: Especial
     } catch (e) {
       log("impacto do golpe falhou", String(e));
     } finally {
+      r.deLado = false;
       r.doMod = false;
     }
   }, g.fim - t0);
