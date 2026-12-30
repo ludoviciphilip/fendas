@@ -307,7 +307,7 @@ class Rig:
     """humanoide de braços e pernas em dois ossos; `d` traz as medidas."""
 
     def __init__(self, m, d):
-        self.m, self.d = m, d
+        self.m, self.d, self.off0 = m, d, (0, 0, 0)
         m.bone("root", None, (0, 0, 0))
         m.bone("body", "root", (0, d["waist"], 0))
         m.bone("head", "body", d["neck"])
@@ -379,7 +379,7 @@ def solve(rig, P, prev, extra):
     else:
         pose["root"] = {"r": [0, 0, 0], "p": [0, P["rise"], 0]}
     for b in ("body", "rightLeg", "leftLeg"):
-        pose[b] = {"p": list(off)}
+        pose[b] = {"p": sub(off, rig.off0)}
     Mr, tr = m.world(pose)["root"]
     Mbody = mmul(Mr, euler((-P["lean"], P["twist"], P["roll"])))
     rig.local(pose, "body", Mbody, prev)
@@ -461,6 +461,7 @@ def stance(rig, P0, extra, weapons):
                 if c["pivot"]:
                     c["pivot"] = add(c["pivot"], delta)
         b["pivot"] = add(b["pivot"], delta)
+    settle(rig, P0["off"])
 
 
 ENDS_ON_GUARD = ("recovery", "special_recovery", "guard_out", "hit")
@@ -489,6 +490,23 @@ def close_on(m, frames, target):
                 ps.setdefault(bone, {})["r"] = new[t]
         out[bone] = (cut, [round(x, 2) for x in new[cut]])
     return out
+
+
+def settle(rig, off):
+    """desce bacia e pernas (com tudo que penduram) para a altura da postura de descanso."""
+    if not any(off):
+        return
+    m, moved = rig.m, {"body", "rightLeg", "leftLeg"}
+    for n, b in m.bones.items():  # pais vêm antes dos filhos
+        if n in moved or b["parent"] in moved:
+            moved.add(n)
+            b["pivot"] = add(b["pivot"], off)
+    for c in m.cubes:
+        if c["bone"] in moved:
+            c["frm"], c["to"] = add(c["frm"], off), add(c["to"], off)
+            if c["pivot"]:
+                c["pivot"] = add(c["pivot"], off)
+    rig.off0 = tuple(off)
 
 
 def bake(rig, P0, extra, name, length, fn, prev0, extra_t=(), ground=False, loop="once"):
@@ -655,7 +673,7 @@ def clips(m, rig, P0, extra, spec):
 # ================================================================ 1. ANDARILHO
 def andarilho():
     m = Model("procissao_andarilho")
-    d = dict(waist=15.0, neck=(0, 23.6, -.2), shoulder=(4.7, 22.6, 0), upper=6.4, fore=6.4, hip=15.0, hipx=2.0,
+    d = dict(waist=15.0, neck=(0, 23.2, -1.8), shoulder=(4.7, 22.6, 0), upper=6.4, fore=6.4, hip=15.0, hipx=2.0,
              thigh=7.2, shin=7.0, spread=.7, ankle=1.45)
     rig = Rig(m, d)
     m.bone("skirtF", "body", (0, 15.4, -1.8))
@@ -715,19 +733,27 @@ def andarilho():
         "...k....k...",
         "............"]
     pal = {"b": "3b4a56", "d": "56697a", "k": "17222c", "G": "9fe8ff", "s": "7a8c9a", "n": "aebcc5"}
-    skin = flat(SKIN, 2, frost=(5, 4, 3, 2, 2, 3, 2, 2, 3, 4, 6, 3))
-    m.box("head", "cranio", (-3.0, 24.0, -3.2), (3.0, 30.6, 2.8),
-          per(skin, north=face(eyes, pal, skin, "G"),
-              south=flat(SKIN, 2, frost=(8, 6, 9, 5, 7, 10, 6, 8, 5, 9, 7, 6))))
-    m.box("head", "calota", (-2.6, 30.4, -2.8), (2.4, 31.4, 2.4), ice(1))
-    m.box("head", "calota2", (-.6, 30.9, -1.2), (2.0, 32.0, 1.6), ice(2))
+    skin = flat(SKIN, 2)
+    m.box("head", "cranio", (-3.0, 24.0, -3.2), (3.0, 30.6, 2.8), per(skin, north=face(eyes, pal, skin, "G")))
+    m.box("head", "cocuruto", (-2.5, 30.6, -2.7), (2.5, 31.4, 2.3), flat(SKIN, 2))
     m.box("head", "queixo", (-2.0, 23.2, -3.0), (2.0, 24.2, -.8), flat(SKIN, 1))
     m.box("head", "pescoco", (-1.3, 22.4, -1.0), (1.3, 24.4, 1.5), flat(SKIN, 1))
     for s, t in ((1, "r"), (-1, "l")):
         m.box("head", f"orelha_{t}", (3.0 * s - .45, 25.6, -.6), (3.0 * s + .45, 27.6, .7), flat(SKIN, 2))
-    m.icicle("head", "pg_nuca", 1.6, 28.6, 3.0, 3.2, 1.0, (-12, 0))
-    m.icicle("head", "pg_nuca2", -1.4, 29.4, 3.0, 2.4, 1.0, (-12, 0))
-    m.icicle("head", "pg_testa", -2.3, 30.6, -3.0, 2.2, .9)
+    # poucas placas finas e assimétricas: testa à direita, nuca à esquerda
+    plate = cloth(ICE, 1, hem=(2, 0, 1, 3, 0, 2, 1), fold=False)
+    m.box("head", "placa_testa", (.7, 28.9, -3.5), (3.15, 30.75, -3.15), plate)
+    m.box("head", "placa_tempora", (2.95, 28.4, -3.2), (3.3, 30.7, -1.4), cloth(ICE, 4, hem=(0, 2, 1), fold=False))
+    m.box("head", "placa_topo", (.9, 30.55, -3.2), (2.7, 31.0, -1.6), ice(1))
+    m.box("head", "placa_nuca", (-2.9, 26.0, 2.75), (-.4, 29.2, 3.15), cloth(ICE, 6, hem=(1, 3, 0, 4, 2), fold=False))
+    m.icicle("head", "pg_nuca", -2.0, 26.6, 2.95, 2.2, .8)
+    m.icicle("head", "pg_testa", 2.5, 29.3, -3.4, 1.9, .7)
+
+    for c in m.cubes:
+        if c["bone"] == "head":
+            c["frm"], c["to"] = add(c["frm"], (0, -.4, -1.6)), add(c["to"], (0, -.4, -1.6))
+            if c["pivot"]:
+                c["pivot"] = add(c["pivot"], (0, -.4, -1.6))
 
     # braços nus e finos, manga rasgada em cima
     for s, side, t in ((1, "right", "r"), (-1, "left", "l")):
@@ -766,9 +792,9 @@ def andarilho():
         m.box(bone, f"lam_barba_{t}", (-.35, 2.2, -5.0), (.35, 3.6, -3.9), ice(4))
         m.box(bone, f"lam_bico_{t}", (-.45, 6.8, .8), (.45, 8.6, 2.4), ice(5, True))
 
-    P0 = base_params(lean=23, head=(8, 0, 0), hr=(1.9, -10.0, -4.4), hl=(-1.9, -10.0, -4.4),
+    P0 = base_params(off=(0, -2.6, 1.0), lean=25, head=(4, 0, 0), hr=(3.4, -10.0, -3.8), hl=(-3.4, -10.0, -3.8),
                      er=(1.0, .1, .8), el=(-1.0, .1, .8), fr=(.9, 0, -3.8), fl=(-.9, 0, 3.4),
-                     wr=(.45, .05, -.9), we=(.35, -.9, -.1), wl=(-.45, .05, -.9), wel=(-.35, -.9, -.1))
+                     wr=(.55, .14, -.82), we=(.35, -.9, -.1), wl=(-.55, .14, -.82), wel=(-.35, -.9, -.1))
 
     def extra(rg, pose, P, ctx, prev, stage):
         if stage == "pre":
@@ -784,14 +810,14 @@ def andarilho():
 
     def idle(t):
         a = math.sin(2 * math.pi * t / 2.6)
-        return {**P0, "lean": P0["lean"] + .9 * a, "head": (8 - .7 * a, 0, 0), "sway": 1.2 * a,
+        return {**P0, "lean": P0["lean"] + .9 * a, "head": (4 - .7 * a, 0, 0), "off": (0, -2.6 + .15 * a, 1.0), "sway": 1.2 * a,
                 "hr": add(P0["hr"], (0, .2 * a, 0)), "hl": add(P0["hl"], (0, .2 * a, 0))}
 
     def move(t):
         g, s, c = walk(P0, t, .96, 10.5, 2.0, .62)
-        return {**P0, **g, "off": (.35 * s, -.9 + .35 * c, 0), "lean": 27, "twist": 7 * s, "head": (10, -3 * s, 0),
-                "hr": (2.4, -10.0, -2.6 + 3.0 * s), "hl": (-2.4, -10.0, -2.6 - 3.0 * s), "sway": 5 * c,
-                "wr": (.4, -.25, -.85), "wl": (-.4, -.25, -.85)}
+        return {**P0, **g, "off": (.35 * s, -2.5 + .35 * c, .8), "lean": 25, "twist": 7 * s, "head": (6, -3 * s, 0),
+                "hr": (3.2, -9.8, -3.2 + 2.6 * s), "hl": (-3.2, -9.8, -3.2 - 2.6 * s), "sway": 5 * c,
+                "wr": (.45, .05, -.89), "wl": (-.45, .05, -.89)}
 
     stp = dict(fr=(.6, 0, -4.2), fl=(-.6, 0, 3.6))
     # preparo: machado direito bem alto, esquerdo aberto para o lado: silhueta em diagonal
@@ -814,12 +840,12 @@ def andarilho():
               hr=(5.6, -10.2, -3.6), hl=(-5.6, -10.2, -3.8), wr=(.7, -.12, -.7), wl=(-.7, -.12, -.7),
               we=(0, -.8, .6), wel=(0, -.8, .6))
 
-    hit = [(0, {}, "lin"), (.08, dict(lean=4, twist=12, head=(-18, 8, 6), off=(0, -.4, 1.6),
+    hit = [(0, {}, "lin"), (.08, dict(lean=8, twist=12, head=(-18, 8, 6), off=(0, -1.8, 1.8),
                                       hr=(5, -7, -1), hl=(-5, -6, -1), sway=-8), "out"),
-           (.17, dict(lean=8, twist=8, head=(-10, 6, 4), off=(0, -.6, 1.2), hr=(4, -8, -2), hl=(-4, -8, -2)), "io"),
+           (.17, dict(lean=12, twist=8, head=(-10, 6, 4), off=(0, -2.1, 1.5), hr=(4, -8, -2), hl=(-4, -8, -2)), "io"),
            (.35, {}, "io")]
     death = [(0, {}, "lin"),
-             (.18, dict(lean=-6, head=(-22, 0, 8), off=(0, -.5, 1.2), hr=(6, -6, 0), hl=(-6, -5, 0),
+             (.18, dict(lean=2, head=(-22, 0, 8), off=(0, -1.8, 1.4), hr=(6, -6, 0), hl=(-6, -5, 0),
                         wr=(.8, -.4, -.4), wl=(-.8, -.4, -.4)), "out"),
              (.55, dict(lean=30, head=(24, 0, -8), off=(0, -8.0, -1.0), fr=(.6, 0, 1.5), fl=(-.6, 0, 5.5),
                         frp=-35, flp=-45, hr=(3, -11, -3), hl=(-3, -11, -3),
@@ -856,21 +882,24 @@ def hang(d):
 
 def lanterneiro():
     m = Model("procissao_lanterneiro")
-    d = dict(waist=13.0, neck=(0, 21.8, -.4), shoulder=(4.6, 20.8, 0), upper=5.4, fore=5.4, hip=11.6, hipx=2.0,
+    d = dict(waist=13.0, neck=(0, 18.8, -5.3), shoulder=(4.6, 20.8, 0), upper=5.4, fore=5.4, hip=11.6, hipx=2.0,
              thigh=5.6, shin=5.6, spread=.5, ankle=1.5)
     rig = Rig(m, d)
     m.bone("skirtF", "body", (0, 13.4, -2.4))
     m.bone("skirtB", "body", (0, 13.4, 2.4))
     m.bone("skirtS", "body", (0, 13.4, 0))
-    m.bone("capa", "body", (0, 21.4, 2.8))
-    m.bone("capa2", "capa", (0, 13.6, 3.2))
+    m.bone("capa", "body", (0, 23.2, 5.4))
+    m.bone("capa2", "capa", (0, 15.2, 5.8))
     m.bone("cajado", "root", (0, 0, 0))
     m.bone("turibulo", "root", (0, 0, 0))
 
     m.box("body", "bacia", (-3.8, 11.4, -2.2), (3.8, 14.2, 2.3), cloth(WOOL, 1))
     m.box("body", "tronco", (-3.7, 13.8, -2.4), (3.7, 18.6, 2.4), cloth(WOOL, 4))
     m.box("body", "peito", (-4.3, 17.6, -2.7), (4.3, 22.0, 2.7), cloth(WOOL, 2))
-    m.box("body", "corcova", (-3.8, 17.0, 2.0), (3.8, 22.8, 5.0), cloth(BONE, 6), rot=[-8, 0, 0], pivot=[0, 20, 2])
+    m.box("body", "corcova", (-4.6, 17.2, 1.4), (4.6, 23.6, 5.8), cloth(BONE, 6, frost=(1, 0, 2, 0, 1, 1)))
+    m.box("body", "corcova_alta", (-3.7, 23.2, 1.0), (3.7, 25.8, 5.2), cloth(BONE, 2, frost=(2, 1, 0, 2, 3, 1)))
+    m.box("body", "corcova_cume", (-2.6, 25.6, 1.2), (2.6, 27.8, 4.8), cloth(BONE, 9, frost=(1, 2, 1, 0)))
+    m.box("body", "cangote", (-3.0, 19.6, -2.8), (3.0, 24.0, 1.6), cloth(WOOL, 5), rot=[-14, 0, 0], pivot=[0, 21, 0])
     # romeira branco-osso endurecida de gelo
     for s_, t in ((1, "r"), (-1, "l")):
         m.cbox("body", f"romeira_{t}", (3.3 * s_, 20.8, -.1), (4.8, 3.2, 6.8),
@@ -898,9 +927,9 @@ def lanterneiro():
     m.box("skirtB", "habito_b", (-3.9, 2.0, 2.3), (3.9, 14.0, 3.0),
           cloth(WOOL, 8, hem=(2, 0, 1, 3, 0, 0, 1, 2), trim=ICE))
     # manto das costas em dois panos
-    m.box("capa", "manto_cima", (-4.6, 13.0, 2.9), (4.6, 21.6, 3.8),
+    m.box("capa", "manto_cima", (-4.6, 14.6, 5.1), (4.6, 23.4, 6.0),
           cloth(BONE, 4, frost=(3, 2, 4, 2, 1, 3, 5, 2, 2, 3)))
-    m.box("capa2", "manto_baixo", (-4.9, 6.0, 3.2), (4.9, 14.0, 4.0),
+    m.box("capa2", "manto_baixo", (-4.9, 7.0, 5.4), (4.9, 15.6, 6.2),
           cloth(BONE, 4, hem=(1, 3, 0, 2, 5, 3, 0, 1, 4, 2, 0), trim=("6f6a55", "86bbd4", "bfe3f1", "f2fcff")))
 
     # capuz fundo com gelo, rosto na sombra
@@ -921,22 +950,36 @@ def lanterneiro():
     dark = flat(("17232e", "223240", "2d4151", "3b5366"), 2)
     m.box("head", "rosto", (-2.8, 22.6, -3.0), (2.8, 28.8, 1.6), per(dark, north=face(face_rows, pal, dark, "G")))
     m.box("head", "queixo_barba", (-1.3, 21.6, -3.1), (1.3, 22.8, -2.0), flat(SKIN, 1, frost=(1, 1)))
-    hood = cloth(WOOL, 5, frost=(3, 2, 2, 3, 4, 2, 3, 2, 2))
-    m.box("head", "capuz_topo", (-4.2, 28.4, -3.4), (4.2, 30.4, 3.8), ice_cap(hood))
-    m.box("head", "capuz_aba", (-3.4, 28.1, -4.7), (3.4, 30.0, -3.2),
-          ice_cap(cloth(ICE, 2, hem=(0, 1, 0, 0, 1, 0, 1), fold=False)))
-    m.box("head", "capuz_domo", (-3.0, 30.2, -2.6), (3.0, 31.6, 3.0), ice(1))
-    m.box("head", "capuz_cume", (-1.6, 31.4, -.8), (1.6, 32.4, 2.6), ice(2))
+    hood = cloth(WOOL, 5)
+    m.box("head", "capuz_topo", (-4.0, 28.6, -4.1), (4.0, 30.2, 3.4), hood)
+    m.box("head", "capuz_alto", (-2.9, 30.2, -2.6), (2.9, 30.9, 2.8), cloth(WOOL, 8))
     m.box("head", "capuz_bico", (-1.4, 27.8, 3.4), (1.4, 30.2, 5.0), cloth(WOOL, 9, frost=(2, 1, 2)))
     for s_, t in ((1, "r"), (-1, "l")):
-        m.box("head", f"capuz_lado_{t}", (3.3 * s_ - .7, 22.4, -4.0), (3.3 * s_ + .7, 28.8, 2.6),
-              cloth(WOOL, 6 + s_, frost=(4, 6, 3, 2, 5, 2, 7, 3)))
-        m.box("head", f"capuz_quina_{t}", (2.45 * s_ - .7, 27.0, -4.3), (2.45 * s_ + .7, 28.7, -3.0),
-              ice(3))
-    m.box("head", "capuz_nuca", (-3.6, 22.4, 1.5), (3.6, 28.8, 3.5),
-          per(cloth(WOOL, 1), south=cloth(WOOL, 1, frost=(3, 2, 2, 4, 2, 1, 3, 5, 3, 2))))
-    for i, (x, y, ln) in enumerate(((-2.9, 28.7, 1.9), (-1.0, 28.7, 1.2), (1.6, 28.7, 2.3), (3.2, 28.7, 1.3))):
-        m.icicle("head", f"pg_capuz{i}", x, y, -3.9, ln, .9)
+        m.box("head", f"capuz_lado_{t}", (3.3 * s_ - .7, 22.4, -4.0), (3.3 * s_ + .7, 28.8, 2.6), cloth(WOOL, 6 + s_))
+        m.box("head", f"capuz_quina_{t}", (2.45 * s_ - .7, 27.4, -4.15), (2.45 * s_ + .7, 28.7, -3.0), cloth(WOOL, 2))
+    m.box("head", "capuz_nuca", (-3.6, 22.4, 1.5), (3.6, 28.8, 3.5), cloth(WOOL, 1))
+
+    def drip(o, hem):
+        return cloth(ICE, o, hem=hem, fold=False)
+    # borda da frente: tiras de larguras e comprimentos desiguais, com vãos de pano entre elas
+    for i, (x0, x1, y0, hem) in enumerate(((-4.15, -2.7, 24.6, (0, 3, 1, 4)), (-2.4, -1.3, 27.9, (1, 0)),
+                                           (-.2, 1.5, 28.4, (0, 2, 1)), (2.5, 4.15, 26.2, (2, 0, 4, 1)))):
+        m.box("head", f"placa_frente{i}", (x0, y0, -4.5), (x1, 30.3 - .25 * (i % 2), -4.15), drip(i, hem))
+    # pelo alto e pelas laterais: manchas soltas, finas
+    for i, (x0, z0, x1, z1) in enumerate(((-4.1, -4.3, -1.6, -1.9), (.4, -4.3, 2.2, -3.0), (1.8, -.6, 4.1, 1.6))):
+        m.box("head", f"placa_topo{i}", (x0, 30.15, z0), (x1, 30.45, z1), ice(i))
+    for i, (s_, z0, z1, y0, hem) in enumerate(((1, -4.1, -2.2, 25.4, (0, 2, 4, 1)), (1, .4, 2.0, 27.6, (1, 0, 2)),
+                                                (-1, -3.2, -.8, 26.8, (2, 0, 3)), (-1, 1.0, 3.0, 24.8, (0, 4, 1)))):
+        x = 4.05 * s_
+        m.box("head", f"placa_lado{i}", (x - .17, y0, z0), (x + .17, 29.4 + .5 * (i % 2), z1), drip(3 + i, hem))
+    for i, (x, y, z, ln) in enumerate(((-3.5, 25.2, -4.35, 1.8), (3.3, 26.7, -4.35, 2.4), (4.05, 25.9, -3.0, 1.5))):
+        m.icicle("head", f"pg_capuz{i}", x, y, z, ln, .7)
+    # a cabeça vai para a frente e para baixo da linha dos ombros (osso e cubos juntos)
+    for c in m.cubes:
+        if c["bone"] == "head":
+            c["frm"], c["to"] = add(c["frm"], (0, -3.0, -4.9)), add(c["to"], (0, -3.0, -4.9))
+            if c["pivot"]:
+                c["pivot"] = add(c["pivot"], (0, -3.0, -4.9))
     m.icicle("body", "pg_romeira_r", 5.4, 18.1, -2.4, 2.4, .9)
     m.icicle("body", "pg_romeira_l", -5.0, 18.0, -2.2, 3.0, .9)
     m.icicle("body", "pg_romeira_b", 3.0, 19.4, 3.6, 2.2, .9)
@@ -1422,7 +1465,7 @@ def guia():
     # cajado: punho na origem, sino num braço para +X, ponta de gelo embaixo
     m.box("cajado", "haste", (-.65, -12.6, -.65), (.65, 18.4, .65), flat(WOOD, 2, seam=False))
     m.box("cajado", "ponta_gelo_a", (-.9, -14.4, -.9), (.9, -12.4, .9), ice(1))
-    m.box("cajado", "ponta_gelo_b", (-.5, -16.6, -.5), (.5, -14.2, .5), edged(ice(2)))
+    m.box("cajado", "ponta_gelo_b", (-.5, -16.6, -.5), (.5, -14.2, .5), per(edged(ice(2)), down=glow))
     m.box("cajado", "no_meio", (-.95, 7.0, -.95), (.95, 8.6, .95), flat(RED, 2))
     m.box("cajado", "braco_sino", (-.6, 17.4, -.6), (4.4, 18.8, .6), flat(WOOD, 2, frost=(1, 1, 0)))
     m.box("cajado", "mao_francesa", (.6, 15.4, -.45), (2.2, 17.6, .45), flat(WOOD, 1))
@@ -1500,8 +1543,9 @@ def guia():
 
     stp = dict(fr=(1.0, 0, -3.0), fl=(-1.0, 0, 3.0))
     # varrida: cajado deitado para o lado direito, sino longe
-    w1 = dict(stp, off=(.8, -1.8, .4), lean=8, twist=-38, head=(6, 28, 0), hr=(9.6, -3.6, 2.0), er=(.3, -1, .4),
-              wr=(.97, .14, .22), we=(0, 0, -1), two=1.0, grip=-7.0, el=(-.2, -1, -.4), bell=(0, -22), ribbon=6)
+    w1 = dict(stp, off=(.8, -1.0, .6), lean=6, twist=-52, head=(4, 34, 0), hr=(9.4, -1.6, 4.6), er=(.3, -1, .4),
+              wr=(.88, .03, .47), we=(.47, 0, -.88), two=1.0, grip=-7.0, el=(-.2, -1, -.4), bell=(0, -22), ribbon=6)
+    W1 = dict(w1, twist=-58, hr=(9.8, -1.2, 5.6), wr=(.85, .05, .52))
     mid = dict(stp, off=(.2, -2.4, -1.4), lean=20, twist=-12, head=(6, 8, 0), hr=(7.0, -6.4, -7.4), er=(.8, -.7, .3),
                wr=(.75, .04, -.66), we=(-.66, 0, -.75), two=1.0, grip=-7.0, el=(-.6, -1, 0), bell=(10, -28))
     HIT = dict(stp, fr=(1.0, 0, -4.8), off=(-.2, -2.8, -2.6), lean=27, twist=16, head=(4, -8, 0),
@@ -1513,9 +1557,10 @@ def guia():
                wr=(-.94, -.04, -.34), bell=(-6, -18), sway=2, ribbon=4)
 
     # estocada: cajado deitado sobre o ombro direito, ponta para a frente
-    j1 = dict(fr=(.8, 0, 2.0), fl=(-1.0, 0, -4.2), off=(.4, -1.8, 1.2), lean=-4, twist=-30, head=(4, 26, 0),
-              hr=(4.6, 3.4, 1.6), er=(1, -.6, -.1), wr=(.6, .5, .62), we=(0, .8, -.6), two=0.0,
-              hl=(-1.0, -1.2, -12.4), el=(-1, -.6, .1), bell=(-16, 6), ribbon=4)
+    j1 = dict(fr=(1.4, 0, 4.2), fl=(-.8, 0, -6.0), off=(.6, -4.4, 1.0), lean=14, twist=-62, head=(2, 6, 0),
+              hr=(3.4, -3.6, -3.6), er=(1, -.2, .7), wr=(.13, -.19, .97), we=(-.99, 0, .13), two=0.0,
+              hl=(-5.2, -1.2, -10.0), el=(-1, -.8, .1), bell=(-12, 4), ribbon=4)
+    J1 = dict(j1, off=(.7, -4.8, 1.4), hr=(3.5, -3.7, -2.8), twist=-66)
     JAB = dict(fr=(1.0, 0, -5.4), fl=(-1.0, 0, 3.8), off=(-.2, -2.8, -3.6), lean=30, twist=24, head=(-4, -16, 0),
                hr=(-1.2, -3.4, -12.8), er=(1, -.6, .2), wr=(.02, .02, 1), we=(0, 1, 0), two=0.0,
                hl=(-7.4, -7.4, 4.0), el=(-1, .1, .5), bell=(30, 0), ribbon=24)
@@ -1582,14 +1627,14 @@ def guia():
     clips(m, rig, P0, extra2, [
         ("idle", 3.6, "loop", idle, None, False), ("move", 1.4, "loop", move, None, False),
         ("windup", .9, "hold", [(0, {}, "lin"), (.55, w1, "io"),
-                                 (.9, dict(w1, twist=-44, hr=(9.9, -3.0, 2.8)), "io")], None, False),
-        ("attack", .35, "hold", [(0, dict(w1, twist=-44, hr=(9.9, -3.0, 2.8)), "lin"), (.09, mid, "in"),
+                                 (.9, W1, "io")], None, False),
+        ("attack", .35, "hold", [(0, W1, "lin"), (.09, mid, "in"),
                                   (.18, HIT, "lin"), (.23, HIT, "lin"), (.35, END, "out")], "windup", False),
         ("recovery", .8, "once", [(0, END, "lin"), (.26, low, "out"), (.5, dict(low, head=(26, -8, 0)), "io"),
                                    (.8, {}, "io")], "attack", False),
         ("swipe_windup", .5, "hold", [(0, {}, "lin"), (.34, j1, "io"),
-                                       (.5, dict(j1, off=(.5, -2.0, 1.7), hr=(4.8, 3.8, 2.4)), "io")], None, False),
-        ("swipe_attack", .35, "hold", [(0, dict(j1, off=(.5, -2.0, 1.7), hr=(4.8, 3.8, 2.4)), "lin"),
+                                       (.5, J1, "io")], None, False),
+        ("swipe_attack", .35, "hold", [(0, J1, "lin"),
                                         (.15, JAB, "in"), (.24, JAB, "lin"),
                                         (.35, END, "io")], "swipe_windup", False),
         ("special_windup", 1.4, "hold", special_windup, None, False),
