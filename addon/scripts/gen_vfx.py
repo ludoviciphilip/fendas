@@ -907,29 +907,22 @@ for _s, _p, _k in (("espectro", ESPECTRO, 134), ("coroa", COROA, 138)):
 
 
 # Projéteis das armas de fogo (0.13.39): nascem na boca do cano e o próprio cliente os leva, a `voo` blocos por segundo, até `fendas:longe`
-def projetil(nome, N=7, W=24, H=64, seed=150):
+def projetil(N=7, W=24, H=64):
     """de baixo (cauda) para cima (ponta)"""
-    rng = np.random.default_rng(seed); y, x = np.mgrid[0:H, 0:W] + .5; u, f = np.abs(x / W - .5) * 2, (H - y) / H; quadros = []
-    for k in range(N):
-        if nome == "bala":      # chumbo em brasa com a cauda que se desfaz
-            larg = np.where(f > .86, np.sqrt(np.clip(1 - ((f - .86) / .14) ** 2, 0, 1)) * .85, .85 * (f / .86) ** 1.3)
-            c = np.where((u < larg) & (rng.random((H, W)) < .25 + f * 1.1), np.clip(.12 + f * .95 - u * .3, .03, 1), 0); im = pinta(c, BRASA)
-        elif nome == "raio":    # ziguezague que muda a cada quadro
-            z = np.interp(f, np.linspace(0, 1, 9), np.r_[0, rng.uniform(-.55, .55, 7), 0]); d = np.abs((x / W - .5) * 2 - z)
-            im = pinta(np.where(d < .34, np.clip(1.05 - d * 2.4, .05, 1), 0), RAIO)
-        else:                   # virote de luz do Órgão: ponta de lança, haste e vitral na borda
-            larg = np.where(f > .6, (1 - f) / .4 * .95, np.where(f > .52, .95, .2 + .2 * np.sin(f * 26 - k * 1.8) ** 2)); d = u / np.maximum(larg, .02)
-            im = np.asarray(pinta(np.where((d < 1) & (f > .04), np.clip(1.08 - d * .6, .05, 1), 0), OURO)).copy()
-            b = (d < 1) & (d > .7) & (f > .5); vidro = np.array([(214, 62, 72), (74, 128, 232), (122, 70, 200)], np.uint8)
-            im[b, :3] = vidro[((f * 14 + k * .5).astype(int) % 3)[b]]; im = Image.fromarray(im)
+    y, x = np.mgrid[0:H, 0:W] + .5; u, f = np.abs(x / W - .5) * 2, (H - y) / H; quadros = []
+    for k in range(N):          # virote de luz do Órgão: ponta de lança, haste e vitral na borda
+        larg = np.where(f > .6, (1 - f) / .4 * .95, np.where(f > .52, .95, .2 + .2 * np.sin(f * 26 - k * 1.8) ** 2)); d = u / np.maximum(larg, .02)
+        im = np.asarray(pinta(np.where((d < 1) & (f > .04), np.clip(1.08 - d * .6, .05, 1), 0), OURO)).copy()
+        b = (d < 1) & (d > .7) & (f > .5); vidro = np.array([(214, 62, 72), (74, 128, 232), (122, 70, 200)], np.uint8)
+        im[b, :3] = vidro[((f * 14 + k * .5).astype(int) % 3)[b]]; im = Image.fromarray(im)
         quadros.append(im)
     return quadros
 
 
-VOO = {"bala": (150, 3.4, 26), "estilha": (90, 2.4, 14), "raio": (170, 7, 48), "virote": (62, 13, 40)}   # blocos/s, largura e comprimento em px
+VOO = {"virote": (62, 13, 40)}   # blocos/s, largura e comprimento em px
 for _n, (_v, _l, _c) in VOO.items():
     _anda = f"query.life_time * {_v * 16}"
-    EFEITOS[f"tiro_{_n}"] = dict(quadros=projetil({"estilha": "bala"}.get(_n, _n)), laco=18, tam=(24, 64), dura=int(46 / _v * 20) + 3, longo=True, bones=[
+    EFEITOS[f"tiro_{_n}"] = dict(quadros=projetil(), laco=18, tam=(24, 64), dura=int(46 / _v * 20) + 3, longo=True, bones=[
         RAIZ, {"name": "deita", "parent": "raiz", "pivot": [0, 0, 0], "rotation": [90, 0, 0]}, {"name": "voa", "parent": "deita", "pivot": [0, 0, 0]}]
         + [pe(f"p{i}", _l, _c, 24, 64, i * 60, pai="voa") for i in range(3)],
         anim={"deita": {"rotation": ["query.property('fendas:inclina')", 0, 0]},
@@ -2106,16 +2099,16 @@ def modelo3d(n, E):
     g = geo["minecraft:geometry"][0]
     g["description"]["identifier"] = f"geometry.fendas.vfx_{n}"
     clipe = dict(d["clipes"][nome_clipe])
-    if E.get("voo"):
+    if E.get("voo") or E.get("segue"):
         # o tiro anda para a frente (-z) até `fendas:longe`; a mira sobe e desce por `fendas:inclina` (negativo = para cima)
-        anda = f"query.life_time * {E['voo'] * 16}"
+        anda = f"query.life_time * {E.get('voo', 0) * 16}"
         for b in g["bones"]:
             if b["name"] == "art_raiz": b["parent"] = "voa"
         g["bones"][:0] = [{"name": "mira", "pivot": [0, 0, 0]}, {"name": "voa", "parent": "mira", "pivot": [0, 0, 0]}]
         g["description"].update(visible_bounds_width=100, visible_bounds_height=100)
         clipe = {"loop": True, "animation_length": 10, "bones": {**clipe["bones"],
                  "mira": {"rotation": ["query.property('fendas:inclina')", 0, 0]},
-                 "voa": {"position": [0, 0, f"-{anda}"], "scale": f"{anda} < query.property('fendas:longe') * 16.0 ? 1.0 : 0.0"}}}
+                 **({"voa": {"position": [0, 0, f"-{anda}"], "scale": f"{anda} < query.property('fendas:longe') * 16.0 ? 1.0 : 0.0"}} if E.get("voo") else {})}}
     grava(RP / f"models/entity/fendas_vfx_{n}.geo.json", geo)
     cor.save(TEX / f"{n}.png"); luz.save(TEX / f"{n}_luz.png")
     grava(TEX / f"{n}_luz.texture_set.json", {"format_version": "1.16.100", "minecraft:texture_set": {"color": f"{n}_luz", "metalness_emissive_roughness": [0, 255, 255]}})
@@ -2139,6 +2132,10 @@ def modulos():
 
 
 modulos()
+
+# 0.16.9: projéteis em caixas das armas à distância (art/armas/projeteis_vapor.py)
+import projeteis_vapor
+projeteis_vapor.liga(_sys.modules[__name__])
 
 
 # ---------------- guardiões e conjuradores (gd_, 0.15.48): aviso no chão, clarão, corpo, rastro e impacto por elemento ----------------

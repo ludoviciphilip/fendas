@@ -4,16 +4,12 @@
   "description": {
    "identifier": "fendas:vfx_tiro_estilha",
    "materials": {
-    "default": "entity_emissive_alpha"
+    "default": "entity_alphatest",
+    "luz": "entity_emissive_alpha"
    },
    "textures": {
-    "q0": "textures/entity/vfx/tiro_estilha_0",
-    "q1": "textures/entity/vfx/tiro_estilha_1",
-    "q2": "textures/entity/vfx/tiro_estilha_2",
-    "q3": "textures/entity/vfx/tiro_estilha_3",
-    "q4": "textures/entity/vfx/tiro_estilha_4",
-    "q5": "textures/entity/vfx/tiro_estilha_5",
-    "q6": "textures/entity/vfx/tiro_estilha_6"
+    "default": "textures/entity/vfx/tiro_estilha",
+    "luz": "textures/entity/vfx/tiro_estilha_luz"
    },
    "geometry": {
     "default": "geometry.fendas.vfx_tiro_estilha"
@@ -28,7 +24,8 @@
     ]
    },
    "render_controllers": [
-    "controller.render.fendas_vfx_tiro_estilha"
+    "controller.render.fendas_vfx_tiro_estilha",
+    "controller.render.fendas_vfx_tiro_estilha_luz"
    ]
   }
  }

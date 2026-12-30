@@ -1,0 +1,26 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:item": {
+    "description": {
+      "identifier": "fendas:arpao_vapor",
+      "menu_category": {
+        "category": "items"
+      }
+    },
+    "components": {
+      "minecraft:icon": "fendas_arpao_vapor",
+      "minecraft:display_name": {
+        "value": "Arpão a Vapor"
+      },
+      "minecraft:max_stack_size": 1,
+      "minecraft:durability": {
+        "max_durability": 500
+      },
+      "minecraft:enchantable": {
+        "slot": "bow",
+        "value": 10
+      },
+      "minecraft:rarity": "rare"
+    }
+  }
+}

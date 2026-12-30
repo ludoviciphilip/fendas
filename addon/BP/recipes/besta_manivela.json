@@ -1,0 +1,42 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "fendas:besta_manivela"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "ISI",
+      "FCF",
+      " L "
+    ],
+    "key": {
+      "I": {
+        "item": "minecraft:iron_ingot"
+      },
+      "S": {
+        "item": "minecraft:stick"
+      },
+      "F": {
+        "item": "minecraft:string"
+      },
+      "C": {
+        "item": "minecraft:copper_ingot"
+      },
+      "L": {
+        "item": "minecraft:spruce_log"
+      }
+    },
+    "unlock": [
+      {
+        "item": "minecraft:iron_ingot"
+      }
+    ],
+    "result": {
+      "item": "fendas:besta_manivela",
+      "count": 1
+    }
+  }
+}

@@ -680,6 +680,8 @@ import cajados_gesto; cajados_gesto.liga(globals())
 import frascos; frascos.liga(globals())
 # 0.16.2: as foices (art/armas/foices.py): camadas traçadas do desenho, osso próprio na estrela e no sininho
 import foices; foices.liga(globals())
+# 0.16.9: as cinco armas a vapor (art/armas/vapor.py): partes em ossos próprios e gestos lidos do dono
+import vapor_jogo; vapor_jogo.liga(globals())
 
 
 if __name__ == "__main__":

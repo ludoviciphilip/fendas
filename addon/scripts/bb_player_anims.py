@@ -101,7 +101,8 @@ NO_CALM = {"ss_c1", "ss_c2", "ss_c3", "ss_fin", "ss_heavy", "ss_run", "ss_dodge"
            "fc_c1", "fc_c2", "fc_fin", "fc_heavy", "fc_run", "fc_dodge", "fc_charge", "fc_charged", "fc_lanca", "fc_pega",
            "fc_colheita", "fc_badaladas",
            "fc_hora", "fc_finca", "fc_sulco", "fc_safra",
-           "esc_ergue", "esc_segura", "esc_parry", "esc_quebra"}
+           "esc_ergue", "esc_segura", "esc_parry", "esc_quebra",
+           "vd_bs_tiro", "vd_bs_recarga", "vd_rv_tiro", "vd_rv_descarga", "vd_rv_recarga", "vd_ar_tiro", "vd_ar_recarga", "vd_mo_tiro", "vd_mo_recarga"}
 
 
 def _calm_track(tr, k):
@@ -203,4 +204,6 @@ if __name__ == "__main__":
     build_player_foice.primeira_pessoa(doc["animations"])
     import build_player_escudo  # 0.16.7: em 1ª pessoa o corpo não mexe; quem gesticula é o escudo na mão
     build_player_escudo.primeira_pessoa(doc["animations"])
+    import build_player_vapor  # 0.16.9: idem para as armas a vapor (o modelo na mão faz o gesto)
+    build_player_vapor.primeira_pessoa(doc["animations"])
     ACTS.write_text(json.dumps(doc, indent=1))

@@ -4,16 +4,12 @@
   "description": {
    "identifier": "fendas:vfx_tiro_bala",
    "materials": {
-    "default": "entity_emissive_alpha"
+    "default": "entity_alphatest",
+    "luz": "entity_emissive_alpha"
    },
    "textures": {
-    "q0": "textures/entity/vfx/tiro_bala_0",
-    "q1": "textures/entity/vfx/tiro_bala_1",
-    "q2": "textures/entity/vfx/tiro_bala_2",
-    "q3": "textures/entity/vfx/tiro_bala_3",
-    "q4": "textures/entity/vfx/tiro_bala_4",
-    "q5": "textures/entity/vfx/tiro_bala_5",
-    "q6": "textures/entity/vfx/tiro_bala_6"
+    "default": "textures/entity/vfx/tiro_bala",
+    "luz": "textures/entity/vfx/tiro_bala_luz"
    },
    "geometry": {
     "default": "geometry.fendas.vfx_tiro_bala"
@@ -28,7 +24,8 @@
     ]
    },
    "render_controllers": [
-    "controller.render.fendas_vfx_tiro_bala"
+    "controller.render.fendas_vfx_tiro_bala",
+    "controller.render.fendas_vfx_tiro_bala_luz"
    ]
   }
  }

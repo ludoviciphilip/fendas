@@ -78,8 +78,8 @@ import "./magia/transmutacao";
 import "./magia/adivinhacao";
 import "./combat/vulto";
 import { startNecromancia } from "./magia/necromancia";
-import { dispara, startDistancia } from "./combat/distancia";
-import { TIROS } from "./combat/tiro_dados";
+import { clicaGatilho, startDistancia } from "./combat/distancia";
+import { FLECHAS, TIROS, ehFogo } from "./combat/tiro_dados";
 import "./classes/proprias";
 import { ABILITIES, castSelected, cycleAbility, handSet, nativeUse, startAbilities } from "./classes/abilities";
 import { startMobs } from "./realm/mobs";
@@ -697,7 +697,7 @@ export const CINZAS_ARCO = ["chuva_flechas", "flecha_estelar", "leque_flechas", 
 export function kitArsenal(p: Player) {
   const inv = p.getComponent("minecraft:inventory")!.container;
   semRequisito.add(p.id);
-  for (const [id, n] of [...Object.values(PROPRIAS).map((x) => [x.item, 1]), ["fendas:katana_ferro", 1], ["fendas:katana_diamante", 1], ["fendas:espadona_ferro", 1], ["fendas:espadona_diamante", 1], ["fendas:espada_curta_ferro", 1], ["fendas:machadinha_ferro", 1], ["fendas:luvas_ferro", 1], ["minecraft:trident", 1], ["minecraft:arrow", 64], ["fendas:bala_chumbo", 64]] as [string, number][]) {
+  for (const [id, n] of [...Object.values(PROPRIAS).map((x) => [x.item, 1]), ["fendas:katana_ferro", 1], ["fendas:katana_diamante", 1], ["fendas:espadona_ferro", 1], ["fendas:espadona_diamante", 1], ["fendas:espada_curta_ferro", 1], ["fendas:machadinha_ferro", 1], ["fendas:luvas_ferro", 1], ["minecraft:trident", 1], ["fendas:arco_roldanas", 1], ["fendas:besta_manivela", 1], ["fendas:revolver_engrenagens", 1], ["fendas:arpao_vapor", 1], ["fendas:morteiro_mao", 1], ["fendas:flecha_fogo", 16], ["fendas:flecha_gelo", 16], ["fendas:flecha_fumaca", 16], ["minecraft:arrow", 64], ["fendas:bala_chumbo", 64]] as [string, number][]) {
     const resto = inv.addItem(new ItemStack(id, n));
     if (resto) p.dimension.spawnItem(resto, p.location);
   }
@@ -725,7 +725,8 @@ export function kitTiro(p: Player) {
     if (resto) p.dimension.spawnItem(resto, p.location);
   };
   semRequisito.add(p.id);
-  for (const id of Object.keys(TIROS).filter((k) => TIROS[k].municao)) guarda(new ItemStack(id, 1));
+  for (const id of [...Object.keys(TIROS).filter(ehFogo), "fendas:arco_roldanas"]) guarda(new ItemStack(id, 1));
+  for (const id of Object.keys(FLECHAS).filter((id) => id !== "minecraft:arrow")) guarda(new ItemStack(id, 16));
   CINZAS_ARCO.forEach((id, i) => {
     const it = new ItemStack(["fendas:arco_longo", "fendas:arco_curto", "minecraft:bow"][i % 3], 1);
     engrave(it, id, ABILITIES.get(id)?.name ?? id);
@@ -850,7 +851,7 @@ export function onItemUse(p: Player, typeId: string) {
       if (hs?.set !== "arma" || !d.cls) break;
       if (nativeUse(p, hs.kind)) {
         if (p.isSneaking) castSelected(p);
-        else if (TIROS[typeId]?.municao) dispara(p, typeId);
+        else if (ehFogo(typeId)) clicaGatilho(p, typeId);
       } else tryTech(p);
       break;
     }

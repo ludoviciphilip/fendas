@@ -58,11 +58,13 @@ ACTS = [
     "fc_hora", "fc_finca", "fc_sulco", "fc_safra",
     # escudos (0.16.7); hold_esc é postura, não entra aqui
     "esc_ergue", "esc_segura", "esc_parry", "esc_quebra",
+    # armas a vapor (0.16.9); vd_ar_volta é só sinal para o modelo na mão
+    "vd_bs_tiro", "vd_bs_recarga", "vd_rv_tiro", "vd_rv_descarga", "vd_rv_recarga", "vd_ar_tiro", "vd_ar_volta", "vd_ar_recarga", "vd_mo_tiro", "vd_mo_recarga",
 ]
 BARDO = [a for a in ACTS if a.startswith(("toca_", "forte_"))]
-assert ACTS.index("toca_violino") == 229 and len(ACTS) == 260, (ACTS.index("toca_violino"), len(ACTS))
+assert ACTS.index("toca_violino") == 229 and len(ACTS) == 270, (ACTS.index("toca_violino"), len(ACTS))
 # ids com clipe próprio gerado por este script (as 6 de conjuração ficam no outro arquivo)
-GEN_IDS = [a for a in ACTS if a not in BARDO and a not in ("none", "di_abre", "di_fecha", "em_usa", "cast_forward", "cast_raise", "roar", "slam", "palm", "volley")]
+GEN_IDS = [a for a in ACTS if a not in BARDO and a not in ("none", "di_abre", "di_fecha", "em_usa", "vd_ar_volta", "cast_forward", "cast_raise", "roar", "slam", "palm", "volley")]
 
 # ------------------------------------------------------------ keyframes
 def kf(*pairs):

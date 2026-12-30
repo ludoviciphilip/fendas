@@ -34,7 +34,7 @@ import {
   golpeAgora,
   vidaNoGolpe, vidaExtra } from "../core/util";
 import { comboActId, finisherActId, heavyActId, playAct } from "./anim";
-import { TIROS, danoFlecha } from "./tiro_dados";
+import { TIROS, danoFlecha, posturaFlecha } from "./tiro_dados";
 import { TIPOS, agendaImpacto, danoBase, gastoDe, impactoDe, mao as maoDe, seguraDano, qualEspecial, startGolpes } from "./golpes";
 import { dashFeel, dodgeFeel, hitFeel } from "./feel";
 import { speedTrail, swingTrail } from "./trails";
@@ -559,7 +559,10 @@ function resolveGolpe(ev: EntityHurtBeforeEvent) {
         ev.damage = meu;
         danoFlecha.delete(flecha.id);
         const post = TIROS[mh?.typeId ?? ""]?.postura ?? 6;
-        system.run(() => alive(target) && addPostureExt(target, post));
+        system.run(() => {
+          if (alive(target)) addPostureExt(target, posturaFlecha.get(flecha.id) ?? post);
+          posturaFlecha.delete(flecha.id);
+        });
       }
       const ws = weaponKind(mh) === "bow" ? weaponScaling(mh) : WEAPON_SCALING.bow;
       mult *= 1 + bonusArma(ap, ws?.sc ?? {}); // v0.8: escalonamento do arco

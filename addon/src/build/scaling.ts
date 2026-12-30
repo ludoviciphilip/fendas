@@ -88,11 +88,17 @@ export const CUSTOM_WEAPONS: Record<string, { kind: string; name: string; sc: Sc
   "fendas:pistola": { kind: "gun", name: "Pistola de Pederneira", sc: { des: "C" } },
   "fendas:rifle_bobina": { kind: "gun", name: "Rifle de Bobina", sc: { int: "B", des: "D" } },
   "fendas:repetidor": { kind: "gun", name: "Repetidor a Vapor", sc: { int: "D", des: "C" } },
+  // 0.16.9
+  "fendas:arco_roldanas": { kind: "bow", name: "Arco de Roldanas", sc: { des: "B", for: "D" } },
+  "fendas:besta_manivela": { kind: "bow", name: "Besta de Manivela", sc: { des: "B" } },
+  "fendas:revolver_engrenagens": { kind: "gun", name: "Revólver de Engrenagens", sc: { des: "C" } },
+  "fendas:arpao_vapor": { kind: "gun", name: "Arpão a Vapor", sc: { for: "C", des: "D" } },
+  "fendas:morteiro_mao": { kind: "gun", name: "Morteiro de Mão", sc: { int: "C", des: "D" } },
 };
 /** registradas, mas ainda sem lugar no mundo: nenhum baú, chefe ou loja as entrega (o Luis aprova onde) */
 // a Foice do Sineiro espera a missão dela; a Colheita de Estrelas cai da Clériga Corrompida (world/dungeons.ts)
 // os dois escudos especiais (0.16.7) também: sem receita, loja nem baú até terem lugar
-export const GUARDADAS = new Set(["fendas:ultimo_sineiro", "fendas:escudo_portao", "fendas:escudo_lua"]);
+export const GUARDADAS = new Set(["fendas:ultimo_sineiro", "fendas:escudo_portao", "fendas:escudo_lua", "fendas:arco_roldanas", "fendas:arpao_vapor", "fendas:morteiro_mao"]);
 export function weaponKind(item: ItemStack | undefined): string {
   const id = item?.typeId ?? "";
   if (!item) return "fists";
@@ -140,7 +146,9 @@ export function mainhand(p: Player) {
 // ---------------- mão esquerda e armas de duas mãos (0.16.7) ----------------
 /** espadona, foice, alabarda e arco (ou besta) usam as duas mãos; a maça continua de uma */
 const DUAS_MAOS_ARMAS = new Set(["greatsword", "scythe", "halberd", "bow"]);
-export const ocupaAsDuas = (item: ItemStack | undefined) => DUAS_MAOS_ARMAS.has(weaponKind(item));
+/** armas de fogo longas (0.16.9): vale por arma, porque pistola e revólver são de uma mão e combinam com escudo */
+const DUAS_MAOS_ITENS = new Set(["fendas:mosquete", "fendas:bacamarte", "fendas:rifle_bobina", "fendas:repetidor", "fendas:orgao", "fendas:arpao_vapor", "fendas:morteiro_mao"]);
+export const ocupaAsDuas = (item: ItemStack | undefined) => DUAS_MAOS_ARMAS.has(weaponKind(item)) || DUAS_MAOS_ITENS.has(item?.typeId ?? "");
 /** o que as duas mãos desligam: escudo, artefato, cajado, selo, varinha e instrumento. Totem, mapa e tocha não */
 export const ehDaMaoEsquerda = (id: string) => !!CATALYSTS[id] || id.startsWith("fendas:artefato_") || id.startsWith("fendas:escudo_") || id === "minecraft:shield";
 /** o item que está lá, valendo ou não (identidade, inventário) */

@@ -1,0 +1,58 @@
+{
+ "format_version": "1.10.0",
+ "minecraft:attachable": {
+  "description": {
+   "identifier": "fendas:arco_roldanas",
+   "materials": {
+    "default": "entity_alphatest",
+    "enchanted": "entity_alphatest_glint"
+   },
+   "textures": {
+    "default": "textures/entity/armas/arco_roldanas",
+    "enchanted": "textures/misc/enchanted_item_glint"
+   },
+   "geometry": {
+    "default": "geometry.fendas_arma_arco_roldanas"
+   },
+   "animations": {
+    "primeira": "animation.fendas_arma.vd_arco_roldanas_80",
+    "mexe": "animation.fendas_vapor.arco_roldanas"
+   },
+   "scripts": {
+    "initialize": [
+     "v.vd_a_ant = -1.0;",
+     "v.vd_b_ant = -1.0;",
+     "v.vd_t = 9.0;",
+     "v.vd_r = 99.0;",
+     "v.vd_d = 9.0;",
+     "v.vd_n = 0.0;",
+     "v.vd_ang = 0.0;",
+     "v.vd_giro = 0.0;",
+     "v.vd_fora = 0.0;",
+     "v.vd_corda = 1.0;",
+     "v.puxa = 0.0;",
+     "v.vd_env = 0.0;",
+     "v.vd_k = 0.0;"
+    ],
+    "pre_animation": [
+     "v.vd_dt = math.min(query.delta_time, 0.05);",
+     "v.vd_a = c.owning_entity -> q.property('fendas:act');",
+     "v.vd_b = c.owning_entity -> q.property('fendas:act_n');",
+     "v.vd_novo = (v.vd_a_ant >= 0.0 && (v.vd_a != v.vd_a_ant || v.vd_b != v.vd_b_ant)) ? 1.0 : 0.0;",
+     "v.vd_a_ant = v.vd_a;",
+     "v.vd_b_ant = v.vd_b;",
+     "v.puxa = query.main_hand_item_use_duration > 0.0 ? math.clamp((query.main_hand_item_max_duration - query.main_hand_item_use_duration + query.frame_alpha) / 36.0, 0.0, 1.0) : 0.0;"
+    ],
+    "animate": [
+     {
+      "primeira": "context.is_first_person == 1.0"
+     },
+     "mexe"
+    ]
+   },
+   "render_controllers": [
+    "controller.render.item_default"
+   ]
+  }
+ }
+}

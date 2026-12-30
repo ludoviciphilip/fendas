@@ -1,0 +1,33 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "fendas:flecha_gelo"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      " A ",
+      "AXA",
+      " A "
+    ],
+    "key": {
+      "A": {
+        "item": "minecraft:arrow"
+      },
+      "X": {
+        "item": "minecraft:snowball"
+      }
+    },
+    "unlock": [
+      {
+        "item": "minecraft:arrow"
+      }
+    ],
+    "result": {
+      "item": "fendas:flecha_gelo",
+      "count": 4
+    }
+  }
+}

@@ -1,0 +1,32 @@
+{
+ "format_version": "1.10.0",
+ "minecraft:client_entity": {
+  "description": {
+   "identifier": "fendas:vfx_segue_flecha_fogo",
+   "materials": {
+    "default": "entity_alphatest",
+    "luz": "entity_emissive_alpha"
+   },
+   "textures": {
+    "default": "textures/entity/vfx/segue_flecha_fogo",
+    "luz": "textures/entity/vfx/segue_flecha_fogo_luz"
+   },
+   "geometry": {
+    "default": "geometry.fendas.vfx_segue_flecha_fogo"
+   },
+   "animations": {
+    "vive": "animation.fendas.vfx_segue_flecha_fogo"
+   },
+   "scripts": {
+    "scale": "query.property('fendas:tam')",
+    "animate": [
+     "vive"
+    ]
+   },
+   "render_controllers": [
+    "controller.render.fendas_vfx_segue_flecha_fogo",
+    "controller.render.fendas_vfx_segue_flecha_fogo_luz"
+   ]
+  }
+ }
+}

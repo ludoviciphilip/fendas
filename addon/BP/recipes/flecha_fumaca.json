@@ -1,0 +1,33 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "fendas:flecha_fumaca"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      " A ",
+      "AXA",
+      " A "
+    ],
+    "key": {
+      "A": {
+        "item": "minecraft:arrow"
+      },
+      "X": {
+        "item": "minecraft:gunpowder"
+      }
+    },
+    "unlock": [
+      {
+        "item": "minecraft:arrow"
+      }
+    ],
+    "result": {
+      "item": "fendas:flecha_fumaca",
+      "count": 4
+    }
+  }
+}
