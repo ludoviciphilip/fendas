@@ -1,0 +1,19 @@
+{
+  "entity": "carcereiro_besteiro",
+  "generator": "art_enemies",
+  "geometry_identifier": "geometry.fendas.carcereiro_besteiro",
+  "animations": [
+    "idle",
+    "move",
+    "windup",
+    "attack",
+    "recovery",
+    "hit",
+    "death"
+  ],
+  "textures": {
+    "color": "carcereiro_besteiro",
+    "glow": "carcereiro_besteiro_glow",
+    "mer": "carcereiro_besteiro_mer"
+  }
+}
