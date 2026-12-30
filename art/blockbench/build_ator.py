@@ -17,6 +17,8 @@ import math
 import sys
 
 sys.dont_write_bytecode = True
+from PIL import Image
+
 import bandidos_kit as K
 import build_dis_desbotados as D
 from build_dis_desbotados import FACES, I3, euler, hexc, mmul, mt, mv, unit
@@ -452,6 +454,27 @@ def halo(f, u, v, W, H):
     return None
 
 
+# peças do casaco que seguram a silhueta de noite (as da fúria, asa_/cauda_/saiote_, ficam como foram aprovadas)
+CASACO_NOITE = ("ombreira_", "gola_", "peito_casaco_", "lapela_", "aba_", "pelerine", "costas")
+FRISO = ("gola_", "peito_casaco_", "lapela_", "aba_")
+ALFA_FRISO = 229  # entity_emissive_alpha: brilho = 1 - alpha; os olhos saem do brilho.py em 109, isto é 18% deles
+VERDE_FRISO = 29  # MER: 18% dos 160 dos olhos
+
+
+def realca(paint, frente):
+    """vinho um degrau mais claro no que olha para cima, na beira de cima e, na frente, na crista das dobras."""
+    claro = VINHO + hx("7e2439")
+
+    def p(f, u, v, W, H):
+        c = paint(f, u, v, W, H)
+        if c in VINHO and f != "down":
+            i = VINHO.index(c)
+            if f == "up" or v <= 1 or (frente and f == "north" and i >= 3):
+                return claro[i + 1]
+        return c
+    return p
+
+
 def mascarinha(triste):
     mapa = ("bbbbbb", "bbbbbb", "bkbbkb", "bbbbbb", "bbssbb", "bbbbbb",
             "kbbbbk" if not triste else "bbkkbb", "bkkkkb" if not triste else "bkbbkb", "bbbbbb")
@@ -723,7 +746,35 @@ def modelo():
     for i, (dx, dy) in enumerate(((1.9, -6.0), (-1.4, -9.0), (1.1, -13.0))):
         px, py, pz = dx, MASC_C[1] + dy, -3.6
         m.B("agua", f"gota_m{i}", px - .4, px + .4, py - .9, py + .4, pz - .4, pz + .4, gota, ppu=2)
+    for c in m.cubes:
+        if c["name"].startswith(CASACO_NOITE):
+            c["paint"] = realca(c["paint"], c["name"].startswith(("aba_frente_", "aba_fd", "aba_fe", "lapela_")))
     return m
+
+
+def acende_friso(m):
+    """brilho fraco e contínuo do friso dourado: entra no _glow, no _mer e nas texturas embutidas no .bbmodel."""
+    rects, _ = D.pack(m)
+    pasta = K.HERE / "textures"
+    cor, glow, mer = (Image.open(pasta / f"{STEM}{s}.png").convert("RGBA") for s in ("", "_glow", "_mer"))
+    for i, c in enumerate(m.cubes):
+        if not c["name"].startswith(FRISO):
+            continue
+        for f in FACES:
+            x, y, w, h = rects[(i, f)]
+            for v in range(y, y + h):
+                for u in range(x, x + w):
+                    px = cor.getpixel((u, v))
+                    if px[3] and px[:3] in OURO:
+                        glow.putpixel((u, v), px[:3] + (ALFA_FRISO,))
+                        r, _, b, a = mer.getpixel((u, v))
+                        mer.putpixel((u, v), (r, VERDE_FRISO, b, a))
+    bb = K.HERE / f"{STEM}.bbmodel"
+    doc = json.loads(bb.read_text())
+    for k, (img, s) in ((1, (glow, "_glow")), (2, (mer, "_mer"))):
+        img.save(pasta / f"{STEM}{s}.png")
+        doc["textures"][k]["source"] = D.data_url(img)
+    bb.write_text(json.dumps(doc, separators=(",", ":")))
 
 
 # ================================================================ parâmetros de pose (espaço do personagem)
@@ -1586,6 +1637,7 @@ def gravar(m, nomes):
         for a in anim["animators"].values():
             a["keyframes"] = enxuga(a["keyframes"])
     bb.write_text(json.dumps(doc, separators=(",", ":")))
+    acende_friso(m)
     p = K.HERE / f"{STEM}.json"
     man = json.loads(p.read_text())
     man["generator"] = "gen_ator"
