@@ -48,7 +48,12 @@ export function vfx(dim: Dimension, qual: Vfx, pos: Vector3, dir: Vector3, o: { 
   }
 }
 
-/** projétil visível de `de` até `ate`; devolve em quantos ticks ele chega */
+/**
+ * Velocidade que conta para o DANO. O desenho das balas voa mais devagar para dar tempo de ver (0.16.11), e o acerto
+ * continua no mesmo tick de antes.
+ */
+const VOO_DO_GOLPE: Partial<Record<string, number>> = { bala: 150, estilha: 90, raio: 170 };
+/** projétil visível de `de` até `ate`; devolve em quantos ticks o golpe chega */
 export function voa(dim: Dimension, qual: keyof typeof VFX_VOO, de: Vector3, ate: Vector3, tam = 1): number {
   const d = { x: ate.x - de.x, y: ate.y - de.y, z: ate.z - de.z };
   const l = Math.hypot(d.x, d.y, d.z);
@@ -57,5 +62,5 @@ export function voa(dim: Dimension, qual: keyof typeof VFX_VOO, de: Vector3, ate
     e?.setProperty("fendas:inclina", (-Math.atan2(d.y, Math.hypot(d.x, d.z)) * 180) / Math.PI);
     e?.setProperty("fendas:longe", Math.min(64, l / tam));
   } catch {}
-  return Math.round((l / VFX_VOO[qual] / tam) * 20);
+  return Math.round((l / (VOO_DO_GOLPE[qual] ?? VFX_VOO[qual]) / tam) * 20);
 }
