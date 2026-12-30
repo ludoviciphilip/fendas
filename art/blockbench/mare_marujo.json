@@ -1,0 +1,19 @@
+{
+  "entity": "mare_marujo",
+  "generator": "art_enemies",
+  "geometry_identifier": "geometry.fendas.mare_marujo",
+  "animations": [
+    "idle",
+    "move",
+    "windup",
+    "attack",
+    "recovery",
+    "hit",
+    "death"
+  ],
+  "textures": {
+    "color": "mare_marujo",
+    "glow": "mare_marujo_glow",
+    "mer": "mare_marujo_mer"
+  }
+}

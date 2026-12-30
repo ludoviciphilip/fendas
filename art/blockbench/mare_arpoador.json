@@ -1,0 +1,19 @@
+{
+  "entity": "mare_arpoador",
+  "generator": "art_enemies",
+  "geometry_identifier": "geometry.fendas.mare_arpoador",
+  "animations": [
+    "idle",
+    "move",
+    "windup",
+    "attack",
+    "recovery",
+    "hit",
+    "death"
+  ],
+  "textures": {
+    "color": "mare_arpoador",
+    "glow": "mare_arpoador_glow",
+    "mer": "mare_arpoador_mer"
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "entity": "mare_casco",
+  "generator": "art_enemies",
+  "geometry_identifier": "geometry.fendas.mare_casco",
+  "animations": [
+    "idle",
+    "move",
+    "windup",
+    "attack",
+    "recovery",
+    "guard_in",
+    "guard",
+    "guard_out",
+    "hit",
+    "death"
+  ],
+  "textures": {
+    "color": "mare_casco",
+    "glow": "mare_casco_glow",
+    "mer": "mare_casco_mer"
+  }
+}
