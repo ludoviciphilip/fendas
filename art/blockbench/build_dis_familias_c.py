@@ -670,6 +670,24 @@ def clips(m, rig, P0, extra, spec):
                           ground, loop)
 
 
+def enlarge(m, k):
+    """aumenta o modelo pronto por igual: proporção, pose, giros, tempos e atlas não mudam."""
+    big = lambda v: [round(x * k, 4) for x in v]
+    for b in m.bones.values():
+        b["pivot"] = big(b["pivot"])
+    for c in m.cubes:
+        c["frm"], c["to"], c["ppu"] = big(c["frm"]), big(c["to"]), c["ppu"] / k
+        if c["pivot"]:
+            c["pivot"] = big(c["pivot"])
+    for _, _, tracks in m.clips.values():
+        for chs in tracks.values():
+            if "p" in chs:
+                chs["p"] = [(t, [round(x * k, 2) for x in v]) for t, v in chs["p"]]
+    for name, frames in m.frames.items():
+        m.frames[name] = [(t, {b: {ch: ([x * k for x in v] if ch == "p" else v) for ch, v in d.items()}
+                               for b, d in pose.items()}) for t, pose in frames]
+
+
 # ================================================================ 1. ANDARILHO
 def andarilho():
     m = Model("procissao_andarilho")
@@ -871,6 +889,7 @@ def andarilho():
                                   (.7, {}, "io")], "attack", False),
         ("hit", .35, "once", hit, None, False),
         ("death", 1.2, "hold", death, None, True)])
+    enlarge(m, 1.13)  # 1,69 -> 1,91 bloco no idle
     return m, P0, extra, rig
 
 
@@ -896,9 +915,12 @@ def lanterneiro():
     m.box("body", "bacia", (-3.8, 11.4, -2.2), (3.8, 14.2, 2.3), cloth(WOOL, 1))
     m.box("body", "tronco", (-3.7, 13.8, -2.4), (3.7, 18.6, 2.4), cloth(WOOL, 4))
     m.box("body", "peito", (-4.3, 17.6, -2.7), (4.3, 22.0, 2.7), cloth(WOOL, 2))
-    m.box("body", "corcova", (-4.6, 17.2, 1.4), (4.6, 23.6, 5.8), cloth(BONE, 6, frost=(1, 0, 2, 0, 1, 1)))
-    m.box("body", "corcova_alta", (-3.7, 23.2, 1.0), (3.7, 25.8, 5.2), cloth(BONE, 2, frost=(2, 1, 0, 2, 3, 1)))
-    m.box("body", "corcova_cume", (-2.6, 25.6, 1.2), (2.6, 27.8, 4.8), cloth(BONE, 9, frost=(1, 2, 1, 0)))
+    shade = ("34382f", "43473c", "515548", "5f6253")  # o osso do manto em sombra
+    for i, (name, hw, y0, y1, z0, z1) in enumerate((
+            ("corcova", 4.3, 17.2, 22.6, 1.4, 4.7), ("corcova_alta", 3.6, 22.4, 24.4, 1.2, 4.9),
+            ("corcova_ombro", 2.9, 24.2, 25.8, 1.3, 4.8), ("corcova_cume", 2.0, 25.6, 26.8, 1.7, 4.5),
+            ("corcova_topo", 1.1, 26.6, 27.4, 2.2, 4.0))):
+        m.box("body", name, (-hw, y0, z0), (hw, y1, z1), cloth(shade, 2 + i * 3))
     m.box("body", "cangote", (-3.0, 19.6, -2.8), (3.0, 24.0, 1.6), cloth(WOOL, 5), rot=[-14, 0, 0], pivot=[0, 21, 0])
     # romeira branco-osso endurecida de gelo
     for s_, t in ((1, "r"), (-1, "l")):
@@ -928,7 +950,12 @@ def lanterneiro():
           cloth(WOOL, 8, hem=(2, 0, 1, 3, 0, 0, 1, 2), trim=ICE))
     # manto das costas em dois panos
     m.box("capa", "manto_cima", (-4.6, 14.6, 5.1), (4.6, 23.4, 6.0),
-          cloth(BONE, 4, frost=(3, 2, 4, 2, 1, 3, 5, 2, 2, 3)))
+          cloth(BONE, 4))
+    # poucas placas finas de gelo, só nas costas
+    for i, (bone, x0, x1, y0, y1, z, hem) in enumerate((
+            ("capa", -3.9, -1.9, 19.4, 23.4, 6.0, (0, 3, 1, 4)), ("capa", 1.4, 2.9, 20.8, 23.3, 6.0, (2, 0, 1)),
+            ("body", -1.7, .6, 23.0, 25.7, 4.85, (1, 0, 3, 0, 2)))):
+        m.box(bone, f"placa_costas{i}", (x0, y0, z), (x1, y1, z + .3), cloth(ICE, i, hem=hem, fold=False))
     m.box("capa2", "manto_baixo", (-4.9, 7.0, 5.4), (4.9, 15.6, 6.2),
           cloth(BONE, 4, hem=(1, 3, 0, 2, 5, 3, 0, 1, 4, 2, 0), trim=("6f6a55", "86bbd4", "bfe3f1", "f2fcff")))
 
@@ -936,24 +963,24 @@ def lanterneiro():
     face_rows = [
         "kkkkkkkkkkk",
         "kkkkkkkkkkk",
-        "kkkkkkkkkkk",
-        "kdddkkkdddk",
-        "kkGkkskkGkk",
-        "ksssknksssk",
-        "kssssnssssk",
-        "kkssnnnsskk",
-        "kkkssssskkk",
-        "kkksmmmskkk",
-        "kkkkssskkkk",
-        "kkkkkkkkkkk"]
-    pal = {"k": "0d151c", "d": "26343f", "G": "a6ecff", "s": "4f6372", "n": "70879a", "m": "121b24"}
+        "kkdddddddkk",
+        "knnnsssnnnk",
+        "kkGksnskGkk",
+        "snnssnssnns",
+        "snnsnnnsnns",
+        "ksssnnnsssk",
+        "ksssdddsssk",
+        "kksdmmmdskk",
+        "kkksssssskk",
+        "kkkkddddkkk"]
+    pal = {"k": "0d151c", "d": "43535f", "G": "d8f8ff", "s": "93a5b1", "n": "bccbd3", "m": "121b24"}
     dark = flat(("17232e", "223240", "2d4151", "3b5366"), 2)
     m.box("head", "rosto", (-2.8, 22.6, -3.0), (2.8, 28.8, 1.6), per(dark, north=face(face_rows, pal, dark, "G")))
     m.box("head", "queixo_barba", (-1.3, 21.6, -3.1), (1.3, 22.8, -2.0), flat(SKIN, 1, frost=(1, 1)))
     hood = cloth(WOOL, 5)
     m.box("head", "capuz_topo", (-4.0, 28.6, -4.1), (4.0, 30.2, 3.4), hood)
     m.box("head", "capuz_alto", (-2.9, 30.2, -2.6), (2.9, 30.9, 2.8), cloth(WOOL, 8))
-    m.box("head", "capuz_bico", (-1.4, 27.8, 3.4), (1.4, 30.2, 5.0), cloth(WOOL, 9, frost=(2, 1, 2)))
+    m.box("head", "capuz_bico", (-1.4, 27.8, 3.4), (1.4, 30.2, 5.0), cloth(WOOL, 9))
     for s_, t in ((1, "r"), (-1, "l")):
         m.box("head", f"capuz_lado_{t}", (3.3 * s_ - .7, 22.4, -4.0), (3.3 * s_ + .7, 28.8, 2.6), cloth(WOOL, 6 + s_))
         m.box("head", f"capuz_quina_{t}", (2.45 * s_ - .7, 27.4, -4.15), (2.45 * s_ + .7, 28.7, -3.0), cloth(WOOL, 2))
@@ -965,13 +992,10 @@ def lanterneiro():
     for i, (x0, x1, y0, hem) in enumerate(((-4.15, -2.7, 24.6, (0, 3, 1, 4)), (-2.4, -1.3, 27.9, (1, 0)),
                                            (-.2, 1.5, 28.4, (0, 2, 1)), (2.5, 4.15, 26.2, (2, 0, 4, 1)))):
         m.box("head", f"placa_frente{i}", (x0, y0, -4.5), (x1, 30.3 - .25 * (i % 2), -4.15), drip(i, hem))
-    # pelo alto e pelas laterais: manchas soltas, finas
-    for i, (x0, z0, x1, z1) in enumerate(((-4.1, -4.3, -1.6, -1.9), (.4, -4.3, 2.2, -3.0), (1.8, -.6, 4.1, 1.6))):
-        m.box("head", f"placa_topo{i}", (x0, 30.15, z0), (x1, 30.45, z1), ice(i))
-    for i, (s_, z0, z1, y0, hem) in enumerate(((1, -4.1, -2.2, 25.4, (0, 2, 4, 1)), (1, .4, 2.0, 27.6, (1, 0, 2)),
-                                                (-1, -3.2, -.8, 26.8, (2, 0, 3)), (-1, 1.0, 3.0, 24.8, (0, 4, 1)))):
+    # a borda continua um pouco pelas laterais, só junto da boca do capuz
+    for i, (s_, y0, hem) in enumerate(((1, 25.4, (0, 2, 4, 1)), (-1, 26.8, (2, 0, 3)))):
         x = 4.05 * s_
-        m.box("head", f"placa_lado{i}", (x - .17, y0, z0), (x + .17, 29.4 + .5 * (i % 2), z1), drip(3 + i, hem))
+        m.box("head", f"placa_lado{i}", (x - .17, y0, -4.15), (x + .17, 29.4 + .5 * i, -2.9), drip(3 + i, hem))
     for i, (x, y, z, ln) in enumerate(((-3.5, 25.2, -4.35, 1.8), (3.3, 26.7, -4.35, 2.4), (4.05, 25.9, -3.0, 1.5))):
         m.icicle("head", f"pg_capuz{i}", x, y, z, ln, .7)
     # a cabeça vai para a frente e para baixo da linha dos ombros (osso e cubos juntos)
@@ -982,7 +1006,6 @@ def lanterneiro():
                 c["pivot"] = add(c["pivot"], (0, -3.0, -4.9))
     m.icicle("body", "pg_romeira_r", 5.4, 18.1, -2.4, 2.4, .9)
     m.icicle("body", "pg_romeira_l", -5.0, 18.0, -2.2, 3.0, .9)
-    m.icicle("body", "pg_romeira_b", 3.0, 19.4, 3.6, 2.2, .9)
 
     # mangas largas e mãos
     for s_, side, t in ((1, "right", "r"), (-1, "left", "l")):
