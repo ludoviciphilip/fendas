@@ -40,38 +40,50 @@ ASSENTO_V = 15              # o ator espera sentado, de costas para a face do pa
 APAGADA = "polished_blackstone"
 ACESAS = {"riso": "fendas:mascara_riso", "choro": "fendas:mascara_choro", "furia": "fendas:mascara_furia"}
 
-# 9 x 9: F = pedra, R = relevo (um bloco à frente), G = vão que acende, k = rachadura
+# 9 x 12: F = face, E = beirada (recuada, dá o volume), R = relevo (um bloco à frente), N = ponta do nariz (dois),
+# G = vão que acende
 DESENHO = {
-    "riso": ("..FFFFF..",
-             ".RRRFRRR.",
-             "FFGFFFGFF",
-             "FGGGRGGGF",
-             "FFFFRFFFF",
-             "FGFFFFFGF",
-             "FGGGGGGGF",
-             ".FGGGGGF.",
-             "..FFFFF.."),
-    "choro": ("..FFFFF..",
-              ".FFFRFFF.",
-              "FFGGRGGFF",
-              "FGGFRFGGF",
-              "FGFFRFFGF",
-              "FGFFFFFGF",
-              "FFFGGGFFF",
-              ".FGFFFGF.",
-              "..FFFFF.."),
-    "furia": ("..FFGFF..",
-              ".RFFGFFR.",
+    "riso": (".EEFFFEE.",
+             "EFRFFFRFE",
+             "FRFRFRFRF",
+             "EFGFRFGFE",
+             "EGFGRGFGE",
+             "EFFFRFFFE",
+             "EGRFNFRGE",
+             "EGGFFFGGE",
+             ".GGGGGGG.",
+             ".EGGGGGE.",
+             "..EFFFE..",
+             "...EEE..."),
+    "choro": (".EEFFFEE.",
+              "EFFRFRFFE",
+              "FFRFFFRFF",
+              "ERFFRFFRE",
+              "EFGGRGGFE",
+              "EGGGRGGGE",
+              "EFGFNFGFE",
+              "EFGFFFGFE",
+              ".GFGGGFG.",
+              ".EGFFFGE.",
+              "..FFFFF..",
+              "...EEE..."),
+    "furia": (".EEFGFEE.",
+              "ERFFGFFRE",
               "FRRFGFRRF",
-              "FGGRFRGGF",
-              "FFGGRGGFF",
-              "FFFFRFFFF",
-              "FGGGGGGGF",
+              "EGGRFRGGE",
+              "EFGGRGGFE",
+              "EFFFRFFFE",
+              "ERFRNRFRE",
+              "EFGGGGGFE",
               ".GFGFGFG.",
-              "..GGGGG.."),
+              ".GGGGGGG.",
+              "..GFFFG..",
+              "...EEE..."),
 }
 # (nome, u do meio, altura da fileira de baixo acima do chão)
-MASCARAS = (("riso", -11, 8), ("choro", 0, 9), ("furia", 11, 8))
+MASCARAS = (("riso", -11, 8), ("choro", 0, 10), ("furia", 11, 8))
+# rachaduras finas: (coluna, fileira a contar de cima)
+RACHAS = {"riso": ((7, 0), (6, 1), (6, 2), (7, 5)), "choro": ((2, 0), (2, 1), (3, 2), (5, 6)), "furia": ((6, 0), (6, 1), (5, 2), (2, 5), (1, 6))}
 
 
 def ruido(a, b, s, k=0):
@@ -429,6 +441,7 @@ def nicho(m):
 
 
 def mascaras(m):
+    """três blocos de volume: beirada na parede (v 19), face um à frente, relevo dois, ponta do nariz três"""
     for nome, cu, base in MASCARAS:
         linhas = DESENHO[nome]
         acende = []
@@ -438,22 +451,22 @@ def mascaras(m):
                 if ch == ".":
                     continue
                 u = cu - 4 + col
-                lado = col in (0, 8) or i == 8 or (col in (1, 7) and i in (0, 7))
-                pedra = "diorite" if lado else "calcite"
-                m.set(u, y, 19, pedra)
+                if ch == "E":
+                    m.set(u, y, 19, "diorite")
+                    continue
                 if ch == "G":
                     m.set(u, y, 19, APAGADA)
-                    m.set(u, y, 18, "air")
-                    m.set(u, y, 17, "air")
+                    for v in (16, 17, 18):
+                        m.set(u, y, v, "air")
                     acende.append((u, y, 19))
                     continue
+                pedra = "tuff" if (col, i) in RACHAS[nome] else "diorite" if col in (0, 8) else "calcite"
+                m.set(u, y, 19, "calcite")
                 m.set(u, y, 18, pedra)
-                if ch == "R":
-                    m.set(u, y, 17, "calcite")
-        # racha na testa, cada uma num canto
-        for du, dy in {"riso": ((3, 8), (2, 7), (2, 6)), "choro": ((-1, 8), (-2, 7), (-3, 6)), "furia": ((-3, 7), (-3, 6))}[nome]:
-            if m.get(cu + du, G + base + dy, 18) in ("calcite", "diorite"):
-                m.set(cu + du, G + base + dy, 18, "tuff")
+                if ch in "RN":
+                    m.set(u, y, 17, pedra)
+                if ch == "N":
+                    m.set(u, y, 16, "calcite")
         m.mascaras[nome] = sorted(acende)
 
 
@@ -811,8 +824,8 @@ def acende_o_chao(m):
     m.luzes.append((0, G + 4, ASSENTO_V - 2, 1))        # o ator sentado: luz quente de frente e de cima
     espalha(op, [((0, G + 4, ASSENTO_V - 2), 13)], luz)
     for u in (-11, 0, 11):
-        m.luzes.append((u, G + 12, 14, 0))
-        espalha(op, [((u, G + 12, 14), 13)], luz)
+        m.luzes.append((u, G + 14, 13, 0))
+        espalha(op, [((u, G + 14, 13), 13)], luz)
     for alvo, minimo, fontes_y in ((piso, 8, (3, 4)), (todas, 3, (0, 1, 2))):
         alvo = sorted(alvo)
         T = np.array(alvo)
@@ -913,7 +926,7 @@ def checar(m):
         ys = [G + base for n, _, base in MASCARAS if n == nome][0]
         alt = len(DESENHO[nome])
         print(f"máscara {nome}: {len(DESENHO[nome][0])} x {alt}, de {ys - G} a {ys - G + alt - 1} acima do chão, {len(lista)} blocos que acendem")
-        diz(f"máscara {nome}: vão tapado", [p for p in lista if not (m.vazio(p[0], p[1], 18) and m.vazio(p[0], p[1], 17))])
+        diz(f"máscara {nome}: vão tapado", [p for p in lista if not all(m.vazio(p[0], p[1], v) for v in (16, 17, 18))])
     fora = [p for p in g if math.hypot(C - p[0], p[2] - C) > PLANO]
     diz("blocos além do raio plano", fora)
     n = len({(x, z) for x, y, z in cheios if y > G + 1 and math.hypot(x - C, z - C) <= RAIO})

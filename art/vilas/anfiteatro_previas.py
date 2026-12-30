@@ -98,7 +98,7 @@ def luzes(acesa):
     op = A.grade_opaca(m)
     mapas = {}
     fontes = {"quente": [(p, 15) for p, _ in A.fontes_visiveis(m)] + [((u, y, v), 15) for u, y, v, c in m.luzes if c == 1],
-              "fria": [((u, y, v), 13 if (y == A.G + 12 and v == 14) else 15) for u, y, v, c in m.luzes if c == 0]}
+              "fria": [((u, y, v), 13 if (y == A.G + 14 and v == 13) else 15) for u, y, v, c in m.luzes if c == 0]}
     for nome, lista in m.mascaras.items():
         fontes[nome] = [((u, y, v - 1), 9) for u, y, v in lista] if nome == acesa or acesa == "todas" else []
     for k, fs in fontes.items():
