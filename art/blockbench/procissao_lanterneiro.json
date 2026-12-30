@@ -1,0 +1,19 @@
+{
+  "entity": "procissao_lanterneiro",
+  "generator": "art_enemies",
+  "geometry_identifier": "geometry.fendas.procissao_lanterneiro",
+  "animations": [
+    "idle",
+    "move",
+    "windup",
+    "attack",
+    "recovery",
+    "hit",
+    "death"
+  ],
+  "textures": {
+    "color": "procissao_lanterneiro",
+    "glow": "procissao_lanterneiro_glow",
+    "mer": "procissao_lanterneiro_mer"
+  }
+}

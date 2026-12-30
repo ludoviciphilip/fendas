@@ -45,7 +45,7 @@ def lerp(a, b, k):
 
 # ================================================================ paleta (a família inteira)
 WOOL = ("0f2830", "1b414b", "285661", "3d727a")       # emenda, sombra, meio, luz
-BONE = ("77725c", "ada78d", "d2ccb0", "ece7d0")
+BONE = ("837e68", "bbb59a", "e0dabd", "f5f1dc")
 SKIN = ("566675", "81939f", "a6b7c2", "ccd9df")
 ICE = ("4f88a8", "86bbd4", "bfe3f1", "f2fcff")
 RED = ("3f1514", "64211f", "87302b", "a5433a")
@@ -166,6 +166,19 @@ def edged(base):
         if (f == "east" and u == W - 1) or (f == "west" and u == 0) or f == "north":
             if 0 < v < H - 1:
                 return (hexc(GLOW[1]), True)
+        return base(f, u, v, W, H)
+    return p
+
+
+def ice_cap(base):
+    """capa de neve dura no alto (face de cima inteira em gelo claro com borda)."""
+    c = tones(ICE)
+
+    def p(f, u, v, W, H):
+        if f == "up":
+            if u in (0, W - 1) or v in (0, H - 1):
+                return c[1]
+            return c[3] if (u + v * 2) % 11 < 4 else c[2]
         return base(f, u, v, W, H)
     return p
 
@@ -828,8 +841,226 @@ def andarilho():
     return m, P0, extra, rig
 
 
+# ================================================================ 2. LANTERNEIRO
+def hang(d):
+    """orientação de uma peça pendurada (modelada em -Y) na direção d, sem torção."""
+    return B.rot_between((0, -1, 0), d)
+
+
+def lanterneiro():
+    m = Model("procissao_lanterneiro")
+    d = dict(waist=13.0, neck=(0, 21.8, -.4), shoulder=(4.6, 20.8, 0), upper=5.4, fore=5.4, hip=11.6, hipx=2.0,
+             thigh=5.6, shin=5.6, spread=.5, ankle=1.5)
+    rig = Rig(m, d)
+    m.bone("skirtF", "body", (0, 13.4, -2.4))
+    m.bone("skirtB", "body", (0, 13.4, 2.4))
+    m.bone("skirtS", "body", (0, 13.4, 0))
+    m.bone("capa", "body", (0, 21.4, 2.8))
+    m.bone("capa2", "capa", (0, 13.6, 3.2))
+    m.bone("cajado", "root", (0, 0, 0))
+    m.bone("turibulo", "root", (0, 0, 0))
+
+    m.box("body", "bacia", (-3.8, 11.4, -2.2), (3.8, 14.2, 2.3), cloth(WOOL, 1))
+    m.box("body", "tronco", (-3.7, 13.8, -2.4), (3.7, 18.6, 2.4), cloth(WOOL, 4))
+    m.box("body", "peito", (-4.3, 17.6, -2.7), (4.3, 22.0, 2.7), cloth(WOOL, 2))
+    m.box("body", "corcova", (-3.8, 17.0, 2.0), (3.8, 22.8, 5.0), cloth(BONE, 6), rot=[-8, 0, 0], pivot=[0, 20, 2])
+    # romeira branco-osso endurecida de gelo
+    for s_, t in ((1, "r"), (-1, "l")):
+        m.cbox("body", f"romeira_{t}", (3.3 * s_, 20.8, -.1), (4.8, 3.2, 6.8),
+               cloth(BONE, 3 + s_, hem=(0, 1, 1, 2, 0, 1), frost=(1, 0, 0, 1, 1, 2, 0, 0)), rot=[0, 0, -13 * s_])
+        m.cbox("body", f"romeira_borda_{t}", (4.7 * s_, 18.6, -.1), (3.0, 2.8, 6.4),
+               cloth(BONE, 8 + s_, hem=(1, 2, 0, 1, 2, 0)), rot=[0, 0, -18 * s_])
+        m.box("body", f"lapela_{t}", (3.0 * s_ - .9, 14.8, -3.1), (3.0 * s_ + .9, 19.8, -2.65),
+              cloth(BONE, 5 + 2 * s_, hem=(0, 1, 2, 0)))
+    m.box("body", "broche", (-.9, 20.0, -3.35), (.9, 21.4, -2.75), ice(1))
+    # cinto vermelho e pontas
+    m.box("body", "cinto", (-4.05, 13.6, -2.75), (4.05, 15.3, 2.75), flat(RED, 2))
+    m.box("body", "laco", (-.2, 13.2, -3.55), (1.8, 15.5, -2.9), flat(RED, 3))
+    m.box("skirtF", "ponta_cinto", (.1, 7.6, -3.75), (1.3, 13.6, -3.3), cloth(RED, 1, hem=(2, 0)))
+    m.box("skirtF", "ponta_cinto2", (1.5, 9.4, -3.65), (2.5, 13.6, -3.2), cloth(RED, 6, hem=(0, 2)))
+    # hábito longo
+    m.box("skirtF", "habito_f", (-3.9, 1.9, -3.0), (3.9, 14.0, -2.4),
+          cloth(WOOL, 3, hem=(0, 1, 2, 0, 0, 3, 1, 0, 1, 2), trim=ICE))
+    for s_, t in ((1, "r"), (-1, "l")):
+        m.box("skirtF", f"aba_f_{t}", (3.6 * s_ - 1.1, 3.6, -3.45), (3.6 * s_ + 1.1, 14.0, -2.95),
+              cloth(BONE, 9 + s_, hem=(3, 2, 0, 1, 4, 2)))
+        m.box("skirtS", f"manto_lado_{t}", (4.35 * s_ - .35, 6.0, -.4), (4.35 * s_ + .35, 15.0, 3.2),
+              cloth(BONE, 2 + s_, hem=(1, 3, 0, 4, 2, 0), trim=("6f6a55", "86bbd4", "bfe3f1", "f2fcff")))
+        m.box("skirtS", f"habito_{t}", (3.95 * s_ - .4, 2.4, -2.6), (3.95 * s_ + .4, 14.0, 2.6),
+              cloth(WOOL, 7 + s_, hem=(1, 0, 3, 1, 0, 2), trim=ICE))
+    m.box("skirtB", "habito_b", (-3.9, 2.0, 2.3), (3.9, 14.0, 3.0),
+          cloth(WOOL, 8, hem=(2, 0, 1, 3, 0, 0, 1, 2), trim=ICE))
+    # manto das costas em dois panos
+    m.box("capa", "manto_cima", (-4.6, 13.0, 2.9), (4.6, 21.6, 3.8),
+          cloth(BONE, 4, frost=(3, 2, 4, 2, 1, 3, 5, 2, 2, 3)))
+    m.box("capa2", "manto_baixo", (-4.9, 6.0, 3.2), (4.9, 14.0, 4.0),
+          cloth(BONE, 4, hem=(1, 3, 0, 2, 5, 3, 0, 1, 4, 2, 0), trim=("6f6a55", "86bbd4", "bfe3f1", "f2fcff")))
+
+    # capuz fundo com gelo, rosto na sombra
+    face_rows = [
+        "kkkkkkkkkkk",
+        "kkkkkkkkkkk",
+        "kkkkkkkkkkk",
+        "kdddkkkdddk",
+        "kkGkkskkGkk",
+        "ksssknksssk",
+        "kssssnssssk",
+        "kkssnnnsskk",
+        "kkkssssskkk",
+        "kkksmmmskkk",
+        "kkkkssskkkk",
+        "kkkkkkkkkkk"]
+    pal = {"k": "0d151c", "d": "26343f", "G": "a6ecff", "s": "4f6372", "n": "70879a", "m": "121b24"}
+    dark = flat(("17232e", "223240", "2d4151", "3b5366"), 2)
+    m.box("head", "rosto", (-2.8, 22.6, -3.0), (2.8, 28.8, 1.6), per(dark, north=face(face_rows, pal, dark, "G")))
+    m.box("head", "queixo_barba", (-1.3, 21.6, -3.1), (1.3, 22.8, -2.0), flat(SKIN, 1, frost=(1, 1)))
+    hood = cloth(WOOL, 5, frost=(3, 2, 2, 3, 4, 2, 3, 2, 2))
+    m.box("head", "capuz_topo", (-4.2, 28.4, -3.4), (4.2, 30.4, 3.8), ice_cap(hood))
+    m.box("head", "capuz_aba", (-3.4, 28.1, -4.7), (3.4, 30.0, -3.2),
+          ice_cap(cloth(ICE, 2, hem=(0, 1, 0, 0, 1, 0, 1), fold=False)))
+    m.box("head", "capuz_domo", (-3.0, 30.2, -2.6), (3.0, 31.6, 3.0), ice(1))
+    m.box("head", "capuz_cume", (-1.6, 31.4, -.8), (1.6, 32.4, 2.6), ice(2))
+    m.box("head", "capuz_bico", (-1.4, 27.8, 3.4), (1.4, 30.2, 5.0), cloth(WOOL, 9, frost=(2, 1, 2)))
+    for s_, t in ((1, "r"), (-1, "l")):
+        m.box("head", f"capuz_lado_{t}", (3.3 * s_ - .7, 22.4, -4.0), (3.3 * s_ + .7, 28.8, 2.6),
+              cloth(WOOL, 6 + s_, frost=(4, 6, 3, 2, 5, 2, 7, 3)))
+        m.box("head", f"capuz_quina_{t}", (2.45 * s_ - .7, 27.0, -4.3), (2.45 * s_ + .7, 28.7, -3.0),
+              ice(3))
+    m.box("head", "capuz_nuca", (-3.6, 22.4, 1.5), (3.6, 28.8, 3.5),
+          per(cloth(WOOL, 1), south=cloth(WOOL, 1, frost=(3, 2, 2, 4, 2, 1, 3, 5, 3, 2))))
+    for i, (x, y, ln) in enumerate(((-2.9, 28.7, 1.9), (-1.0, 28.7, 1.2), (1.6, 28.7, 2.3), (3.2, 28.7, 1.3))):
+        m.icicle("head", f"pg_capuz{i}", x, y, -3.9, ln, .9)
+    m.icicle("body", "pg_romeira_r", 5.4, 18.1, -2.4, 2.4, .9)
+    m.icicle("body", "pg_romeira_l", -5.0, 18.0, -2.2, 3.0, .9)
+    m.icicle("body", "pg_romeira_b", 3.0, 19.4, 3.6, 2.2, .9)
+
+    # mangas largas e mãos
+    for s_, side, t in ((1, "right", "r"), (-1, "left", "l")):
+        x = 4.6 * s_
+        a, fa = f"{side}Arm", f"{side}Forearm"
+        m.box(a, f"manga_{t}", (x - 1.55, 15.1, -1.6), (x + 1.55, 21.2, 1.6), cloth(WOOL, 9 + s_))
+        m.box(fa, f"boca_manga_{t}", (x - 1.8, 11.4, -1.85), (x + 1.8, 16.0, 1.85),
+              cloth(WOOL, 11 + s_, hem=(0, 0, 1, 1, 2), trim=BONE))
+        m.box(fa, f"mao_{t}", (x - 1.1, 9.4, -1.2), (x + 1.1, 11.8, 1.0), flat(SKIN, 2))
+    for s_, side, t in ((1, "right", "r"), (-1, "left", "l")):
+        x = 2.0 * s_
+        m.box(f"{side}Leg", f"perna_{t}", (x - 1.4, 5.6, -1.4), (x + 1.4, 11.8, 1.4), cloth(WOOL, 2))
+        m.box(f"{side}Shin", f"cano_{t}", (x - 1.35, .6, -1.35), (x + 1.35, 6.2, 1.35), flat(WOOD, 1))
+        m.box(f"{side}Foot", f"bota_{t}", (x - 1.6, -1.1, -2.8), (x + 1.6, 1.2, 1.6), flat(WOOD, 2, frost=(1, 0, 1, 1, 0)))
+
+    # cajado de gancho (punho na origem; gancho para -X)
+    wood = flat(WOOD, 2)
+    m.box("cajado", "haste", (-.6, -13.8, -.6), (.6, 15.0, .6), flat(WOOD, 2, seam=False))
+    m.box("cajado", "virola", (-.8, -13.8, -.8), (.8, -12.2, .8), flat(IRON, 2))
+    m.box("cajado", "no_alto", (-.85, 9.0, -.85), (.85, 10.4, .85), flat(WOOD, 1))
+    m.box("cajado", "gancho_ombro", (-.9, 14.6, -.65), (.9, 16.6, .65), wood)
+    m.box("cajado", "gancho_topo", (-3.4, 16.0, -.65), (-.4, 17.6, .65), flat(WOOD, 2, frost=(1, 1, 1)))
+    m.box("cajado", "gancho_desce", (-4.3, 13.4, -.65), (-2.9, 16.6, .65), wood)
+    m.box("cajado", "gancho_ponta", (-3.3, 12.6, -.65), (-1.9, 13.9, .65), flat(WOOD, 1))
+    m.box("cajado", "fita_cajado", (-.85, 6.6, -.85), (.85, 7.6, .85), flat(RED, 2))
+    m.icicle("cajado", "pg_gancho", -3.6, 13.5, 0, 2.2, .8)
+
+    # turíbulo (mão na origem, pende em -Y)
+    iron = flat(IRON, 2)
+    m.box("turibulo", "argola", (-.9, -.9, -.35), (.9, .5, .35), iron)
+    m.box("turibulo", "corrente_a", (-.75, -4.6, -.2), (-.35, -.7, .2), iron)
+    m.box("turibulo", "corrente_b", (.35, -4.6, -.2), (.75, -.7, .2), iron)
+    m.box("turibulo", "tampa", (-1.5, -5.4, -1.5), (1.5, -4.3, 1.5), flat(IRON, 2, frost=(1, 1, 0)))
+    m.box("turibulo", "chama", (-1.35, -7.9, -1.35), (1.35, -5.3, 1.35), glow)
+    for i, (x, z) in enumerate(((-1.6, -1.6), (1.6, -1.6), (-1.6, 1.6), (1.6, 1.6))):
+        m.cbox("turibulo", f"grade{i}", (x, -6.6, z), (.6, 2.8, .6), flat(IRON, 3))
+    m.box("turibulo", "bacia_t", (-2.0, -9.1, -2.0), (2.0, -7.8, 2.0), per(flat(IRON, 2), down=glow))
+    m.box("turibulo", "pe_t", (-1.1, -10.0, -1.1), (1.1, -9.0, 1.1), per(flat(IRON, 1), down=glow))
+
+    P0 = base_params(lean=29, head=(6, 0, 0), hr=(3.0, -6.0, -3.6), hl=(-2.6, -6.2, -4.6),
+                     er=(1.0, -.2, .7), el=(-1.0, -.2, .7), fr=(.3, 0, -1.6), fl=(-.3, 0, 1.4),
+                     wr=(.03, 1, -.02), we=(0, 0, -1), cd=(0, -1, 0), capa=0.0)
+
+    def extra(rg, pose, P, ctx, prev, stage):
+        if stage == "pre":
+            return
+        panels(rg, pose, P, ctx, prev, .8, .7)
+        Mr = m.world(pose)["root"][0]
+        rg.local(pose, "skirtS", mmul(Mr, euler((ctx.get("fallx", 0), 0, 0))), prev)
+        cape = -(P["lean"] * .9 + P["capa"])
+        rg.local(pose, "capa", mmul(Mr, euler((cape, 0, 0))), prev)
+        rg.local(pose, "capa2", mmul(Mr, euler((-(6 + P["capa"] * .7), 0, 0))), prev)
+        W = add(ctx["hand_right"], mul(ctx["farm_right"], -1.0))
+        rg.place(pose, "cajado", M_axis(mv(Mr, P["wr"]), mv(Mr, P["we"])), W, prev)
+        W = add(ctx["hand_left"], mul(ctx["farm_left"], -1.0))
+        rg.place(pose, "turibulo", hang(mv(Mr, unit(P["cd"]))), W, prev)
+
+    stance(rig, P0, extra, ("cajado", "turibulo"))
+
+    def idle(t):
+        a = math.sin(2 * math.pi * t / 3.0)
+        b = math.sin(2 * math.pi * t / 3.0 - 1.2)
+        return {**P0, "lean": P0["lean"] + .8 * a, "head": (6 - .6 * a, 0, 0), "hl": add(P0["hl"], (0, .25 * a, 0)),
+                "cd": (.07 * b, -1, .03 * b), "capa": 1.0 * b, "sway": .8 * a}
+
+    def move(t):
+        T = 1.2
+        g, s_, c = walk(P0, t, T, 8.4, 1.3, .68)
+        w = 2 * math.pi * t / T
+        return {**P0, **g, "off": (.45 * s_, -.55 + .25 * c, 0), "lean": 32 + 2 * c, "twist": 4 * s_,
+                "head": (8, -2 * s_, 0), "hr": (3.0, -6.0 + .8 * max(0, math.cos(w)), -3.6 - 1.6 * math.sin(w)),
+                "wr": (.03, 1, -.12 * math.sin(w)), "hl": (-2.6, -6.2 + .3 * c, -4.6),
+                "cd": (.18 * math.sin(w - .8), -1, .34 * math.sin(w - 1.6)), "capa": 7 + 3 * c, "sway": 2.5 * c}
+
+    stp = dict(fr=(.5, 0, -2.4), fl=(-.5, 0, 2.2))
+    up = dict(stp, off=(0, -.3, .5), lean=4, twist=-6, head=(-8, 4, 0), hr=(5.4, -5.0, -2.0), wr=(.28, 1, .05),
+              hl=(-3.0, 10.2, -1.4), el=(-1, -.3, .2), capa=4)
+
+    def windup(t):
+        P = keyed(P0, [(0, {}, "lin"), (.12, dict(off=(0, -.9, 0), lean=28, hl=(-4.5, -4, -4), cd=(-.4, -1, .2)), "io"),
+                       (.34, dict(up, cd=(-1, -.25, 0)), "io"), (.8, up, "lin"),
+                       (1.0, dict(up, lean=-4, hl=(-2.4, 10.2, 1.0), twist=-14, head=(-6, 10, 0)), "io")], t)
+        if t > .34:
+            q = min(1, (t - .34) / .66)
+            a = math.pi + (2 * 2 * math.pi) * (q * .45 + q * q * .55)
+            P = {**P, "cd": (math.cos(a), .12, math.sin(a))}
+        return P
+
+    W1 = windup(1.0)
+    W1o = {k: v for k, v in W1.items() if v != P0[k]}
+    HIT = dict(stp, fr=(.5, 0, -4.4), off=(0, -1.2, -2.0), lean=30, twist=14, head=(2, -6, 0),
+               hl=(-1.4, -4.6, -9.6), el=(-1, -.6, .1), cd=(.05, .05, -1), hr=(6.8, -5.0, 1.0), wr=(.3, 1, .15),
+               capa=16)
+    E = dict(HIT, lean=33, hl=(-1.4, -5.2, -9.2), cd=(.05, -.4, -1), capa=12)
+    low = dict(stp, off=(0, -2.0, -.8), lean=44, head=(20, 0, 0), hl=(-5.6, -6.2, -5.0), cd=(-.1, -1, -.15),
+               hr=(6.6, -3.0, -3.6), wr=(.34, 1, -.12), capa=-6)
+
+    hit = [(0, {}, "lin"), (.08, dict(lean=4, twist=10, head=(-16, 8, 5), off=(0, -.4, 1.4), hl=(-4.6, -4, -3),
+                                      cd=(-.3, -1, -.6), wr=(.18, 1, .18), capa=14), "out"),
+           (.18, dict(lean=12, twist=6, head=(-8, 5, 3), off=(0, -.5, 1.0), cd=(.2, -1, .4), capa=8), "io"),
+           (.35, {}, "io")]
+    death = [(0, {}, "lin"),
+             (.2, dict(lean=2, head=(-20, 0, 8), off=(0, -.4, .8), hl=(-5, -2, -3), cd=(-.6, -1, -.2),
+                       wr=(.35, 1, 0), capa=10), "out"),
+             (.6, dict(lean=26, head=(26, 0, -6), off=(0, -6.0, -.6), fr=(.6, 0, 2.6), fl=(-.6, 0, 4.0),
+                       frp=-45, flp=-45, hr=(5, -6, -3), hl=(-4, -7.5, -3), wr=(.8, .6, -.2),
+                       cd=(-.5, -1, -.2), capa=18), "in"),
+             (.95, dict(lean=62, head=(22, 14, 0), off=(0, -8.2, -2.4), fr=(1.4, 0, 3.8), fl=(-1.4, 0, 5.2),
+                        frp=-70, flp=-70, hr=(6.6, -6, -5), hl=(-6, -7, -5), er=(1, .4, .2), el=(-1, .4, .2),
+                        wr=(1, .02, -.25), we=(0, 1, 0), cd=(-1, -.1, -.3), capa=24), "in"),
+             (1.2, dict(lean=82, head=(30, 20, 0), off=(0, -9.4, -3.6), fr=(1.4, 0, 4.0), fl=(-1.4, 0, 5.4),
+                        frp=-74, flp=-74, hr=(7, -6, -5), hl=(-6.4, -7, -5), er=(1, .4, .2), el=(-1, .4, .2),
+                        wr=(1, 0, -.3), we=(0, 1, 0), cd=(-1, -.04, -.3), capa=14), "out")]
+
+    clips(m, rig, P0, extra, [
+        ("idle", 3.0, "loop", idle, None, False), ("move", 1.2, "loop", move, None, False),
+        ("windup", 1.0, "hold", windup, None, False),
+        ("attack", .3, "hold", [(0, W1o, "lin"), (.05, dict(HIT, lean=10, hl=(-4.6, 6.0, -5.0), cd=(-.9, .1, -.4)), "lin"),
+                                 (.1, HIT, "lin"), (.18, HIT, "lin"), (.3, E, "io")], "windup", False),
+        ("recovery", .7, "once", [(0, E, "lin"), (.2, low, "out"), (.42, dict(low, lean=42, cd=(-.06, -1, .2)), "io"),
+                                  (.7, {}, "io")], "attack", False),
+        ("hit", .35, "once", hit, None, False),
+        ("death", 1.2, "hold", death, None, True)])
+    return m, P0, extra, rig
+
+
 # ================================================================ main
-CREATURES = {"procissao_andarilho": andarilho}
+CREATURES = {"procissao_andarilho": andarilho, "procissao_lanterneiro": lanterneiro}
 
 
 if __name__ == "__main__":
