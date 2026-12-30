@@ -150,7 +150,13 @@ async function run() {
       visto = undefined;
       depoisDisparou = 0;
       const v0 = health(p)!.currentValue;
-      const gasto = () => eq.getEquipment(EquipmentSlot.Offhand)?.getComponent("minecraft:durability")?.damage ?? -1;
+      const gasto = () => {
+        try {
+          return eq.getEquipment(EquipmentSlot.Offhand)?.getComponent("minecraft:durability")?.damage ?? -1;
+        } catch {
+          return -2; // o jogo não informa
+        }
+      };
       const d0 = gasto();
       if (como === "script") dealDamage(p, DANO, e, "entityAttack");
       else if (como === "flecha") {

@@ -67,7 +67,7 @@ function gastoTodo(p: Player): boolean {
   const it = p.getComponent("minecraft:equippable")?.getEquipment(EquipmentSlot.Offhand);
   if (!it || !ESCUDOS[it.typeId]?.especial) return false;
   const d = it.getComponent("minecraft:durability");
-  return !!d && d.damage >= d.maxDurability - 1;
+  return !!d && gastoDe(it) >= d.maxDurability - 1;
 }
 export function impede(p: Player, t = now()): string {
   const r = getRT(p);
@@ -141,7 +141,8 @@ function desgasta(p: Player) {
   const eq = p.getComponent("minecraft:equippable")!;
   const it = eq.getEquipment(EquipmentSlot.Offhand);
   const dur = it?.getComponent("minecraft:durability");
-  if (!it || !dur) return;
+  // o jogo se recusa a informar o desgaste do escudo dele (erro ao ler damage): esse fica por conta do próprio jogo
+  if (!it || !dur || gastoDe(it) < 0) return;
   let inq = 0;
   try {
     inq = it.getComponent("minecraft:enchantable")?.getEnchantment("unbreaking")?.level ?? 0;
