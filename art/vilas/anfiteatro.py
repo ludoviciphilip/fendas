@@ -299,14 +299,14 @@ def borda_de_fora(m):
                 m.set(u, G + y, v, pedra_de(u, y, v) if y < h else "stone_brick_wall")
     for du in range(-1, 3):
         for dv in range(-2, 3):
-            u, v = -29 + du, -12 + dv
+            u, v = -28 + du, -12 + dv
             h = 17 if (du <= 0 and dv >= 0) else 15 if du <= 1 else 12 + (dv > 0)
             if du in (0, 1) and abs(dv) < 2:
                 h -= 1
             for y in range(0, h + 1):
                 m.set(u, G + y, v, pedra_de(u, y, v))
     for du, dv in ((-1, -1), (-1, 1), (0, 2)):
-        m.set(-29 + du, G + (18 if dv >= 0 else 16), -12 + dv, "stone_brick_wall")
+        m.set(-28 + du, G + (18 if dv >= 0 else 16), -12 + dv, "stone_brick_wall")
 
 
 # ====================================================================== palco e muro
