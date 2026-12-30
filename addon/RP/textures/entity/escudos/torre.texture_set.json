@@ -1,0 +1,7 @@
+{
+ "format_version": "1.16.100",
+ "minecraft:texture_set": {
+  "color": "torre",
+  "metalness_emissive_roughness": "torre_mer"
+ }
+}

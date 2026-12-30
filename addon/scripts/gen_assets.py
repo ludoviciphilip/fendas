@@ -113,6 +113,12 @@ ITEMS = {
     "luvas_pistao": ("Pistão", 1, {**WEAPON(7, "sword", 1500), "minecraft:rarity": "epic", "minecraft:tags": {"tags": ["minecraft:is_sword"]}}),
     "dawn_mace": ("Maça da Aurora", 1, {**WEAPON(10, "sword", 1500), "minecraft:rarity": "epic"}),
 }
+# 0.16.7: escudos de mão esquerda (modelo e ícone: gen_escudos.py; bloquear e aparar são das regras). Sem minecraft:cooldown
+for _id, _nome, _dur, _raro, _rep in (("broquel", "Broquel", 250, "common", "iron_ingot"), ("cavaleiro", "Escudo de Cavaleiro", 420, "uncommon", "iron_ingot"),
+                                      ("torre", "Escudo de Torre", 640, "uncommon", "iron_ingot"), ("portao", "Portão do Carcereiro", 900, "epic", "iron_ingot"),
+                                      ("lua", "Escudo da Meia-Lua", 800, "epic", "amethyst_shard")):
+    ITEMS[f"escudo_{_id}"] = (_nome, 1, {"minecraft:allow_off_hand": True, "minecraft:durability": {"max_durability": _dur}, "minecraft:rarity": _raro,
+                                         "minecraft:repairable": {"repair_items": [{"items": [f"minecraft:{_rep}"], "repair_amount": _dur // 4}]}})
 # artefatos flutuantes: sem cooldown e sem modelo na mão (o que flutua é desenhado no jogador, gen_artefatos.py)
 for _id, _nome in (("fogo", "Braseiro da Serpente"), ("gelo", "Lágrima da Lua Partida"), ("raio", "Coração do Trovão"), ("sombra", "Olho do Abismo"), ("arcano", "Centelha do Aprendiz")):
     ITEMS[f"artefato_{_id}"] = (_nome, 1, {"minecraft:allow_off_hand": True, "minecraft:rarity": "common" if _id == "arcano" else "epic"})
@@ -228,6 +234,11 @@ shaped("repetidor", ["III", "BFD", "LP "], _V(I="iron_block", B="copper_block", 
 
 shaped("violino_tempestade", [" AS", " TS", "P  "], _V(A="amethyst_shard", S="stick", T="string", P="copper_ingot"), "fendas:violino_tempestade")
 shaped("tambores_tempestade", ["LLL", "PCP", "PPP"], {"L": "minecraft:leather", "P": "minecraft:oak_planks", "C": "minecraft:copper_ingot"}, "fendas:tambores_tempestade")
+
+# 0.16.7: só os três escudos comuns têm receita; os especiais esperam um lugar no mundo (GUARDADAS em build/scaling.ts)
+shaped("escudo_broquel", [" I ", "ILI", " I "], _V(I="iron_ingot", L="leather"), "fendas:escudo_broquel")
+shaped("escudo_cavaleiro", ["ILI", "III", " I "], _V(I="iron_ingot", L="leather"), "fendas:escudo_cavaleiro")
+shaped("escudo_torre", ["IPI", "IBI", "IPI"], _V(I="iron_ingot", P="dark_oak_planks", B="iron_block"), "fendas:escudo_torre")
 
 def receita_arma(rid, padrao, ing):
     w(BP / "recipes" / f"{rid}.json", {"format_version": "1.21.60", "minecraft:recipe_shaped": {

@@ -1,0 +1,58 @@
+{
+ "format_version": "1.10.0",
+ "render_controllers": {
+  "controller.render.fendas_escudo_glow": {
+   "geometry": "Geometry.default",
+   "materials": [
+    {
+     "*": "Material.glow"
+    }
+   ],
+   "textures": [
+    "Texture.glow"
+   ]
+  },
+  "controller.render.fendas_escudo_portao": {
+   "geometry": "Geometry.default",
+   "materials": [
+    {
+     "*": "Material.default"
+    }
+   ],
+   "arrays": {
+    "textures": {
+     "Array.base": [
+      "Texture.default",
+      "Texture.n1",
+      "Texture.n2",
+      "Texture.n3"
+     ]
+    }
+   },
+   "textures": [
+    "Array.base[v.fendas_es_niv]"
+   ]
+  },
+  "controller.render.fendas_escudo_portao_luz": {
+   "geometry": "Geometry.default",
+   "materials": [
+    {
+     "*": "Material.glow"
+    }
+   ],
+   "arrays": {
+    "textures": {
+     "Array.luz": [
+      "Texture.glow",
+      "Texture.g1",
+      "Texture.g2",
+      "Texture.g3"
+     ]
+    }
+   },
+   "textures": [
+    "Array.luz[v.fendas_es_niv]"
+   ]
+  }
+ }
+}

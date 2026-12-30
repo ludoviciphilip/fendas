@@ -1,0 +1,7 @@
+{
+ "format_version": "1.16.100",
+ "minecraft:texture_set": {
+  "color": "portao_n2_glow",
+  "metalness_emissive_roughness": "portao_n2_mer"
+ }
+}

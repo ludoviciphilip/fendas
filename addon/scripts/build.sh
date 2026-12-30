@@ -68,6 +68,7 @@ node scripts/confere_carga.mjs BP/scripts/main.js  # o mod liga? (ciclo de impor
 /usr/bin/python3 scripts/gen_corrente.py >/dev/null  # v0.11.16: corrente que conecta no que está pendurado e nos postes
 /usr/bin/python3 scripts/gen_race_parts.py RP >/dev/null  # v0.10: peças de raça no modelo (opção B)
 /usr/bin/python3 scripts/gen_armaduras.py >/dev/null  # v0.13.36: armaduras (depois do gen_race_parts)
+/usr/bin/python3 scripts/gen_escudos.py >/dev/null  # 0.16.7: os cinco escudos (depois do gen_armaduras: lê dele quais saias vão até o chão)
 /usr/bin/python3 scripts/gen_corpos.py >/dev/null  # v0.14: corpo do Fendas (depois do gen_armaduras)
 /usr/bin/python3 scripts/gen_cabelos.py >/dev/null  # v0.13.43: cabelos 3D (depois do gen_armaduras)
 /usr/bin/python3 scripts/gen_modos.py >/dev/null  # peles e lua da Rainha da Lua (depois do gen_cabelos, antes do gen_formas)

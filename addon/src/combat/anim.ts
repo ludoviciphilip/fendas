@@ -77,6 +77,8 @@ export const ACTS = [
   "fc_colheita", "fc_badaladas",
   // Cinzas da foice (0.16.5)
   "fc_hora", "fc_finca", "fc_sulco", "fc_safra",
+  // escudos (0.16.7): o clipe do corpo e o sinal para o escudo na mão; a postura em laço é `hold_esc` (playHold)
+  "esc_ergue", "esc_segura", "esc_parry", "esc_quebra",
 ] as const;
 export type ActName = (typeof ACTS)[number];
 const ACT_INDEX: Record<string, number> = Object.fromEntries(ACTS.map((a, i) => [a, i]));

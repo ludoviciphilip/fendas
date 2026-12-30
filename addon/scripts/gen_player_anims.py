@@ -56,9 +56,11 @@ ACTS = [
     "fc_colheita", "fc_badaladas",
     # Cinzas da foice (0.16.5)
     "fc_hora", "fc_finca", "fc_sulco", "fc_safra",
+    # escudos (0.16.7); hold_esc é postura, não entra aqui
+    "esc_ergue", "esc_segura", "esc_parry", "esc_quebra",
 ]
 BARDO = [a for a in ACTS if a.startswith(("toca_", "forte_"))]
-assert ACTS.index("toca_violino") == 229 and len(ACTS) == 256, (ACTS.index("toca_violino"), len(ACTS))
+assert ACTS.index("toca_violino") == 229 and len(ACTS) == 260, (ACTS.index("toca_violino"), len(ACTS))
 # ids com clipe próprio gerado por este script (as 6 de conjuração ficam no outro arquivo)
 GEN_IDS = [a for a in ACTS if a not in BARDO and a not in ("none", "di_abre", "di_fecha", "em_usa", "cast_forward", "cast_raise", "roar", "slam", "palm", "volley")]
 
@@ -374,8 +376,16 @@ import sys as _sys
 _sys.path.insert(0, str(Path(__file__).resolve().parent))
 from weapon_moves import MOVES as WEAPON, HOLDS  # golpes de arma escritos à mão (v0.5.8) + posturas (v0.6)
 
+# escudos: as poses vêm da arte (o .bbmodel delas substitui estas em bb_player_anims.py)
+_sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "art/blockbench"))
+from build_player_escudo import clipes as _clipes_escudo
+ESCUDO = _clipes_escudo()
+
 anims = {}
 for act in GEN_IDS:
+    if act in ESCUDO:
+        anims[f"animation.fendas.{act}"] = ESCUDO[act]
+        continue
     if act in HOLDS:  # postura em loop (s_charge): entra no laço de HOLDS
         continue
     if act in WEAPON:
@@ -392,6 +402,7 @@ for act in GEN_IDS:
 
 for name, bones in HOLDS.items():
     anims[f"animation.fendas.{name}"] = {"loop": True, "animation_length": 2.0, "bones": bones}
+anims["animation.fendas.hold_esc"] = ESCUDO["hold_esc"]
 from voo_anims import CLIPES as VOO  # voo mágico: corpo inclinado, fora do laço de golpes (sem arma)
 anims.update({f"animation.fendas.{n}": a for n, a in VOO.items()})
 anims["animation.fendas.clear"] = {"animation_length": 0.05, "bones": {"body": {"rotation": [0, 0, 0]}}}
