@@ -43,6 +43,7 @@
      "v.vd_b_ant = v.vd_b;",
      "v.vd_t = (v.vd_novo > 0.5 && (v.vd_a == 265)) ? 0.0 : v.vd_t + v.vd_dt;",
      "v.vd_r = (v.vd_novo > 0.5 && (v.vd_a == 267)) ? 0.0 : v.vd_r + v.vd_dt;",
+     "v.vd_r = (v.vd_novo > 0.5 && (v.vd_a == 265)) ? 99.0 : v.vd_r;",
      "v.vd_fora = (v.vd_novo > 0.5 && (v.vd_a == 265)) ? 1.0 : ((v.vd_novo > 0.5 && (v.vd_a == 266)) ? 0.0 : v.vd_fora);",
      "v.vd_fora = v.vd_t > 2.5 ? 0.0 : v.vd_fora;",
      "v.vd_giro = v.vd_giro + v.vd_dt * (v.vd_fora > 0.5 ? (v.vd_t < 0.5 ? 1100.0 : -700.0) : 0.0);"

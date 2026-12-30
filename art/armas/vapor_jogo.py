@@ -14,7 +14,7 @@ r4 = lambda v: round(float(v), 4)
 POSE = {
     "arco_roldanas": ((8.8, 15.6, 18.0), (.24, .97, .06), (-.85, .2, -.5), 1, .80),
     "besta_manivela": ((6.8, 16.2, 15.0), (-.16, .04, 1), (-1, .6, -.16), 1, .80),
-    "revolver_engrenagens": ((7.6, 15.4, 14.0), (-.42, .16, .9), (-.9, -.1, -.42), 1, 1.25),
+    "revolver_engrenagens": ((7.8, 15.0, 14.0), (-.42, .16, .9), (-.9, -.1, -.42), 1, 1.25),
     "arpao_vapor": ((7.6, 15.8, 15.0), (-.42, .10, .9), (-.9, -.1, -.42), 1, .85),
     "morteiro_mao": ((7.6, 15.4, 16.0), (-.45, .10, .89), (-.89, -.1, -.45), 1, .75),
 }
@@ -131,6 +131,7 @@ def estado(nome, ACT):
     novo = lambda *ns: f"v.vd_novo > 0.5 && ({e(*ns)})"
 
     def relogio(v, *ns): pre.append(f"{v} = ({novo(*ns)}) ? 0.0 : {v} + v.vd_dt;")
+    TIRO = {"besta_manivela": ("vd_bs_tiro",), "revolver_engrenagens": ("vd_rv_tiro", "vd_rv_descarga"), "arpao_vapor": ("vd_ar_tiro",), "morteiro_mao": ("vd_mo_tiro",)}
     if nome == "arco_roldanas":
         pre.append(f"v.puxa = query.main_hand_item_use_duration > 0.0 ? math.clamp((query.main_hand_item_max_duration - query.main_hand_item_use_duration + query.frame_alpha) / {PUXA_TICKS[nome]}.0, 0.0, 1.0) : 0.0;")
     if nome == "besta_manivela":
@@ -156,6 +157,8 @@ def estado(nome, ACT):
     if nome == "morteiro_mao":
         relogio("v.vd_t", "vd_mo_tiro"); relogio("v.vd_r", "vd_mo_recarga")
         pre += ["v.vd_env = v.vd_r < 3.5 ? math.clamp(math.min((v.vd_r - 0.2) / 0.35, (3.1 - v.vd_r) / 0.35), 0.0, 1.0) : 0.0;"]
+    if nome in TIRO:
+        pre.insert(next(i for i, l in enumerate(pre) if l.startswith("v.vd_r = ")) + 1, f"v.vd_r = ({novo(*TIRO[nome])}) ? 99.0 : v.vd_r;")
     return ini, pre
 
 
@@ -187,7 +190,7 @@ def gestos(nome, m):
     if nome == "revolver_engrenagens":
         k = f"({coice('v.vd_t', .05, .4)} + {coice('v.vd_d', .08, .8)} * 1.6)"
         B["vd_recuo"] = {"position": [0, f"-{r4(2.4 * u)} * {k}", f"{r4(.6 * u)} * {k} - v.vd_env * {r4(3.0 * u)}"],
-                         "rotation": [f"-7.0 * {k} - v.vd_env * 8.0", 0, "v.vd_env * 24.0"]}
+                         "rotation": [f"-2.0 * {k} - v.vd_env * 8.0", 0, "v.vd_env * 24.0"]}
         B["vd_tambor"] = {"rotation": [0, "v.vd_ang_s ?? 0.0", 0], "position": [f"v.vd_env * {r4(3.2 * u)}", 0, f"v.vd_env * -{r4(1.2 * u)}"]}
         for o in ("vd_engr", "vd_engr2"):
             B[o] = {"rotation": ["(v.vd_ang_s ?? 0.0) * 1.0", 0, 0], "position": [f"v.vd_env * {r4(3.2 * u)}", 0, f"v.vd_env * -{r4(1.2 * u)}"]}
@@ -205,7 +208,7 @@ def gestos(nome, m):
     if nome == "morteiro_mao":
         k = coice("v.vd_t", .08, .65)
         B["vd_recuo"] = {"position": [0, f"-{r4(6.5 * u)} * {k}", f"{r4(1.5 * u)} * {k}"],
-                         "rotation": [f"-20.0 * {k} + v.vd_env * 26.0", 0, "v.vd_env * -18.0"]}
+                         "rotation": [f"-9.0 * {k} + v.vd_env * 26.0", 0, "v.vd_env * -18.0"]}
         B["vd_mandibula"] = {"rotation": [f"32.0 * {coice('v.vd_t', .05, .6)} + v.vd_env * 24.0", 0, 0]}
         B["vd_culatra"] = {"rotation": ["v.vd_env * 62.0", 0, 0]}
     return {"loop": True, "bones": B}

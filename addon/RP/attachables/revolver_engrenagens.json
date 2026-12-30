@@ -44,6 +44,7 @@
      "v.vd_t = (v.vd_novo > 0.5 && (v.vd_a == 262)) ? 0.0 : v.vd_t + v.vd_dt;",
      "v.vd_d = (v.vd_novo > 0.5 && (v.vd_a == 263)) ? 0.0 : v.vd_d + v.vd_dt;",
      "v.vd_r = (v.vd_novo > 0.5 && (v.vd_a == 264)) ? 0.0 : v.vd_r + v.vd_dt;",
+     "v.vd_r = (v.vd_novo > 0.5 && (v.vd_a == 262 || v.vd_a == 263)) ? 99.0 : v.vd_r;",
      "v.vd_ang = (v.vd_novo > 0.5 && (v.vd_a == 262)) ? v.vd_ang + 60.0 : v.vd_ang;",
      "v.vd_ang = (v.vd_novo > 0.5 && (v.vd_a == 263)) ? v.vd_ang + 720.0 : v.vd_ang;",
      "v.vd_ang_s = (v.vd_ang_s ?? 0.0) + (v.vd_ang - (v.vd_ang_s ?? 0.0)) * math.min(1.0, v.vd_dt * (v.vd_d < 1.0 ? 6.0 : 16.0));",

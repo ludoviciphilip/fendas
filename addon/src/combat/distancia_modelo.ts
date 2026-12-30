@@ -129,7 +129,6 @@ function carregaFlecha(e: Entity, qual: Flecha | "dourada"): boolean {
     const pos = add(e.location, v);
     let c = flechas.get(e.id);
     if (!c?.m.isValid) {
-      // nos dois primeiros blocos fica só a flecha do jogo, para nada passar pela câmera de quem atirou
       const m = vfx(e.dimension, `segue_flecha_${qual}` as Vfx, pos, v);
       if (!m) return false;
       const novo: Carregado = { m, dim: e.dimension.id, pos, visto: system.currentTick };
@@ -209,7 +208,7 @@ export function estampido(p: Player, T: Tiro, boca: Vector3, dir: Vector3, resta
   const leve = T.auto && resta % 3 !== 0;
   if (T.virote) {
     sound(dim, "crossbow.shoot", boca, 0.8, 1.5);
-    if (!leve && T.modo !== "arpao") gesto(p, T, "atirar");
+    gesto(p, T, "atirar"); // a manivela anda um passo a CADA virote
     return;
   }
   fx(dim, "fendas:burst", boca, { color: corDe(T), count: T.auto ? 4 : 14, speed: 5, size: 0.09 });

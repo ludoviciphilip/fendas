@@ -43,6 +43,7 @@
      "v.vd_b_ant = v.vd_b;",
      "v.vd_t = (v.vd_novo > 0.5 && (v.vd_a == 268)) ? 0.0 : v.vd_t + v.vd_dt;",
      "v.vd_r = (v.vd_novo > 0.5 && (v.vd_a == 269)) ? 0.0 : v.vd_r + v.vd_dt;",
+     "v.vd_r = (v.vd_novo > 0.5 && (v.vd_a == 268)) ? 99.0 : v.vd_r;",
      "v.vd_env = v.vd_r < 3.5 ? math.clamp(math.min((v.vd_r - 0.2) / 0.35, (3.1 - v.vd_r) / 0.35), 0.0, 1.0) : 0.0;"
     ],
     "animate": [

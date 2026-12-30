@@ -43,6 +43,7 @@
      "v.vd_b_ant = v.vd_b;",
      "v.vd_t = (v.vd_novo > 0.5 && (v.vd_a == 260)) ? 0.0 : v.vd_t + v.vd_dt;",
      "v.vd_r = (v.vd_novo > 0.5 && (v.vd_a == 261)) ? 0.0 : v.vd_r + v.vd_dt;",
+     "v.vd_r = (v.vd_novo > 0.5 && (v.vd_a == 260)) ? 99.0 : v.vd_r;",
      "v.vd_n = (v.vd_novo > 0.5 && (v.vd_a == 260)) ? math.min(6.0, v.vd_n + 1.0) : v.vd_n;",
      "v.vd_n = (v.vd_r > 2.2 && v.vd_r < 3.0) ? 0.0 : v.vd_n;",
      "v.vd_ang = (v.vd_novo > 0.5 && (v.vd_a == 260)) ? v.vd_ang + 60.0 : v.vd_ang;",

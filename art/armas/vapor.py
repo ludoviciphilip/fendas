@@ -203,6 +203,8 @@ def besta_manivela():
     m.aro("latao_e", (3.2, 4.2), -5.5, -.4, 3.9, .8, r)
     m.raios("latao_e", (3.2, 4.2), -5.5, -.4, 4.0, 1.0, r, n=2)
     m.b("latao", (3.0, 5.0), (-6.7, -4.3), (-1.6, .8), r)
+    for i in range(8):     # a roda é uma engrenagem: dentes escuros por fora do aro
+        m.b("latao_e", (3.1, 4.3), (-6.1, -4.9), (4.5, 6.0), r, rx=i * 45 + 22.5, pivo=(0, -5.5, -.4))
     m.b("ferro_c", (4.8, 7.4), (-6.0, -5.0), (-.9, .1), r)
     m.b("ferro", (7.0, 8.4), (-6.2, -4.8), (-1.1, 3.2), r)
     m.b("noz_c", (8.3, 11.0), (-6.4, -4.6), (1.8, 3.6), r)
