@@ -274,7 +274,7 @@ def folha(nome, linhas, larg=1560):
 
 
 # o ângulo do alvo: de cima da mata, da frente e um pouco à direita de quem entra, o muro ao fundo à direita
-VISTA_ALVO = ((23, 40, -62), (0, 9, -2), 60)
+VISTA_ALVO = ((23, 40, -62), (0, 5, -7), 62)
 ENTRADA = ((0, 1.6, -37), (0, 6, 16), 70)
 CENTRO = ((0, 1.6, -1), (0, 9.5, 19), 82)
 LONGE = ((-30, 27, -66), (0, 8, 6), 46)

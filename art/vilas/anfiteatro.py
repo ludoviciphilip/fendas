@@ -143,6 +143,8 @@ def zona(u, v):
         return "chao"                               # o pé das escadas é piso
     if _palco(u, v):
         return "palco"
+    if v < 0 and abs(u) <= 9 and r >= FORA - 4:
+        return "fora"                               # recuo da frente: o arco fica solto
     if r < FORA and v <= PALCO_V:
         # parede maciça em volta do palco: sem ela se saltaria do palco para os degraus
         if any(_palco(u + a, v + b) for a in range(-2, 3) for b in range(-2, 3) if a * a + b * b <= 5) or (abs(u) in (19, 20) and v >= 6):
@@ -509,28 +511,41 @@ def luzeiros(m):
 
 
 def entrada(m):
-    """o arco de fora, grande e solto, e o vão de 5 através da arquibancada"""
-    for v in (-32, -31):
+    """o arco solto na frente da arquibancada: vão de 5 x 7, pilares de 3, cornija e o topo partido"""
+    frente, fundo = -32, -31
+    pedra = lambda u, y: "mossy_stone_bricks" if patch(u, y, 3.5, 77) > .66 else "stone_bricks" if patch(u, y, 3, 79) > .5 else "tuff_bricks"
+    for v in (frente, fundo):
+        for u in range(-5, 6):
+            m.set(u, 0, v, "stone"); m.set(u, 1, v, "stone")
         for lado in (-1, 1):
-            for k in (3, 4):
+            for k in (3, 4, 5):
                 u = lado * k
-                h = 11 if not (lado > 0 and k == 4 and v == -27) else 8
-                m.set(u, 0, v, "stone"); m.set(u, 1, v, "stone")
-                for y in range(0, h + 1):
-                    m.set(u, G + y, v, "chiseled_stone_bricks" if y == 7 else pedra_de(u, y, v))
-        for u in range(-3, 4):                  # arco em ponta
-            baixo = (10, 9, 7, 6)[abs(u)]
-            for y in range(baixo, 12):
-                m.set(u, G + y, v, "stone_bricks" if y > 9 else pedra_de(u, y, v))
-        for u in (-4, -3, -1, 0, 2):
-            m.set(u, G + 12, v, "stone_brick_slab", **{"minecraft:vertical_half": "bottom"})
-        for u in (-4, -2, 1):
-            m.set(u, G + 12, v, "stone_bricks")
-    for u in (-4, 4):                       # contrafortes e lanternas do arco
-        for y in range(0, 4):
-            m.set(u, G + y, -33, pedra_de(u, y, -33))
+                for y in range(1, 8):
+                    if k == 4 and v == frente and 1 < y < 7:
+                        m.set(u, G + y, v, "stone_brick_wall")          # o meio do pilar é recuado: duas colunetas
+                    else:
+                        m.set(u, G + y, v, "chiseled_stone_bricks" if y == 5 else pedra(u, y))
+            # o arco: ombros em escada invertida
+            m.set(lado * 2, G + 6, v, "stone_brick_stairs", weirdo_direction=1 if lado < 0 else 0, upside_down_bit=True)
+            m.set(lado * 2, G + 7, v, pedra(lado * 2, 7))
+            m.set(lado, G + 7, v, "stone_brick_stairs", weirdo_direction=1 if lado < 0 else 0, upside_down_bit=True)
+        for u in range(-5, 6):
+            m.set(u, G + 8, v, "chiseled_stone_bricks" if u == 0 else pedra(u, 8))
+        for u in range(-6, 7):                                            # cornija em balanço
+            m.set(u, G + 9, v, "polished_andesite_slab" if abs(u) == 6 else "polished_andesite",
+                  **({"minecraft:vertical_half": "top"} if abs(u) == 6 else {}))
+    # o que sobrou do ático: inteiro à esquerda, partido à direita
+    for u, h in zip(range(-5, 6), (2, 2, 1, 1, 1, 0, 0, 0, 1, 0, 0)):
+        for k in range(h):
+            for v in (frente, fundo) if k == 0 else (fundo,):
+                m.set(u, G + 10 + k, v, pedra(u, 10 + k))
+        if h and u % 2:
+            m.set(u, G + 10 + h, fundo, "stone_brick_slab", **{"minecraft:vertical_half": "bottom"})
+    for u in (-4, 4):                       # as lanternas ao pé do arco
         m.set(u, 0, -33, "stone"); m.set(u, 1, -33, "stone")
-        m.set(u, G + 4, -33, "lantern", hanging=False)
+        m.set(u, G, -33, "stone_bricks")
+        m.set(u, G + 1, -33, "chiseled_stone_bricks")
+        m.set(u, G + 2, -33, "lantern", hanging=False)
 
 
 def ruina(m):

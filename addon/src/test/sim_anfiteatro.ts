@@ -103,7 +103,7 @@ async function run() {
       // ---- peças ----
       const faltam = ANFITEATRO.pecas.filter((p) => !world.structureManager.get("fendas:" + p.id));
       check("as peças existem no pacote", !faltam.length, `${ANFITEATRO.pecas.length - faltam.length}/${ANFITEATRO.pecas.length}`);
-      check("arco da entrada de pé", !VAZIO.test(tipo(em(0, 10, -27))), tipo(em(0, 10, -27)));
+      check("arco da entrada de pé", !VAZIO.test(tipo(no({ ...ANFITEATRO.arco, dy: 7 }))), tipo(no({ ...ANFITEATRO.arco, dy: 7 })));
       check("muro do palco de pé", !VAZIO.test(tipo(em(9, 12, 21))), tipo(em(9, 12, 21)));
       // ---- chão livre ----
       const ocupada: string[] = [];
