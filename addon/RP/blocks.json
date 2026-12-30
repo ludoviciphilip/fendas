@@ -230,5 +230,17 @@
  },
  "fendas:feixe_lp_sombra_base": {
   "sound": "glass"
+ },
+ "fendas:mascara_riso": {
+  "textures": "fendas_mascara_riso",
+  "sound": "stone"
+ },
+ "fendas:mascara_choro": {
+  "textures": "fendas_mascara_choro",
+  "sound": "stone"
+ },
+ "fendas:mascara_furia": {
+  "textures": "fendas_mascara_furia",
+  "sound": "stone"
  }
 }

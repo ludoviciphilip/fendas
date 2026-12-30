@@ -1,0 +1,25 @@
+{
+ "format_version": "1.26.0",
+ "minecraft:block": {
+  "description": {
+   "identifier": "fendas:mascara_riso",
+   "menu_category": {
+    "category": "none"
+   }
+  },
+  "components": {
+   "minecraft:geometry": "minecraft:geometry.full_block",
+   "minecraft:material_instances": {
+    "*": {
+     "texture": "fendas_mascara_riso",
+     "render_method": "opaque",
+     "ambient_occlusion": false,
+     "face_dimming": false
+    }
+   },
+   "minecraft:light_emission": 9,
+   "minecraft:destructible_by_mining": false,
+   "minecraft:destructible_by_explosion": false
+  }
+ }
+}

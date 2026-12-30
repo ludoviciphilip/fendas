@@ -61,6 +61,31 @@ for i in LUZES:
     bj["fendas:" + i] = {"textures": "fendas_vazio", "sound": "glass"}
 w(RP / "blocks.json", bj)
 
+# ---- as máscaras do anfiteatro: blocos cheios que brilham na própria cor (world/anfiteatro.ts troca um pelo outro) ----
+for nome, rgb, cor in (("riso", (255, 196, 58), "#FFC43A"), ("choro", (70, 150, 255), "#4696FF"), ("furia", (255, 98, 24), "#FF6218")):
+    n = "mascara_" + nome
+    img = Image.new("RGBA", (16, 16))
+    for x in range(16):
+        for y in range(16):
+            k = 1 - .28 * (((x - 7.5) ** 2 + (y - 7.5) ** 2) ** .5 / 10.6)
+            img.putpixel((x, y), tuple(max(0, min(255, int(c * k + 90 * (k - .72)))) for c in rgb) + (255,))
+    img.save(RP / f"textures/blocks/fendas_{n}.png")
+    w(RP / f"textures/blocks/fendas_{n}.texture_set.json", {"format_version": "1.16.100", "minecraft:texture_set": {"color": "fendas_" + n, "metalness_emissive_roughness": [0, 200, 255]}})
+    tt["texture_data"]["fendas_" + n] = {"textures": "textures/blocks/fendas_" + n}
+    w(BP / f"blocks/{n}.json", {"format_version": "1.26.0", "minecraft:block": {
+        "description": {"identifier": "fendas:" + n, "menu_category": {"category": "none"}},
+        "components": {
+            "minecraft:geometry": "minecraft:geometry.full_block",
+            "minecraft:material_instances": {"*": {"texture": "fendas_" + n, "render_method": "opaque", "ambient_occlusion": False, "face_dimming": False}},
+            # luz curta: forte demais, lavava a pedra da própria máscara
+            "minecraft:light_emission": 9,
+            "minecraft:destructible_by_mining": False, "minecraft:destructible_by_explosion": False}}})
+    bj["fendas:" + n] = {"textures": "fendas_" + n, "sound": "stone"}
+    loc["fendas:" + n] = {"light_color": cor, "light_type": "static_light"}
+w(RP / "textures/terrain_texture.json", tt)
+w(RP / "blocks.json", bj)
+w(RP / "local_lighting/local_lighting.json", {"format_version": "1.21.120", "minecraft:local_light_settings": loc})
+
 # ---- neblinas: (cor, início, fim, densidade, espalhamento, absorção) ----
 NEBLINA = {
     "shadar": ("#2A1C48", 8, 110, .075, [.30, .20, .55], [.20, .26, .08]),
@@ -84,6 +109,7 @@ NEBLINA = {
     "casa_alquimica": ("#2E3A4A", 22, 150, .045, [.22, .34, .36], [.12, .08, .08]),
     "circulo_druida": ("#2F4250", 30, 180, .035, [.22, .36, .34], [.10, .06, .08]),
     "laboratorio": ("#2F3A38", 24, 160, .045, [.20, .34, .28], [.12, .08, .10]),
+    "anfiteatro": ("#2C3852", 26, 170, .03, [.20, .27, .44], [.10, .08, .05]),
     "coven": ("#38245A", 16, 120, .055, [.30, .18, .52], [.14, .18, .06]),
     "coven_ritual": ("#46296C", 12, 100, .07, [.36, .20, .60], [.15, .21, .06]),
 }

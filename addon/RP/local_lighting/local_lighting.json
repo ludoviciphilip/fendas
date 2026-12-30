@@ -284,6 +284,18 @@
   "fendas:luz_foco_lua_fraca": {
    "light_color": "#D8E2FF",
    "light_type": "static_light"
+  },
+  "fendas:mascara_riso": {
+   "light_color": "#FFC43A",
+   "light_type": "static_light"
+  },
+  "fendas:mascara_choro": {
+   "light_color": "#4696FF",
+   "light_type": "static_light"
+  },
+  "fendas:mascara_furia": {
+   "light_color": "#FF6218",
+   "light_type": "static_light"
   }
  }
 }

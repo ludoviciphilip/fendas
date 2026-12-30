@@ -908,6 +908,8 @@ def dados():
         "mascaras": {n: [local(*p) for p in m.mascaras[n]] for n in ("riso", "choro", "furia")},
         "bau": local(*m.bau),
         "arco": local(0, G + 1, -27),
+        # o que se vê aceso (lanternas e braseiros): se cair, o sim acusa
+        "fontes": sorted([local(*p) for p, _ in fontes_visiveis(m)], key=lambda p: (p["dx"], p["dy"], p["dz"])),
         "luzes": [[-u, y - (G + 1), v, cor] for u, y, v, cor in m.luzes],
         "pecas": [{"id": b.name, "dx": lo[0] - C, "dy": lo[1] - (G + 1), "dz": lo[2] - C, "tam": list(b.size)} for b, lo in pecas()],
     }
@@ -926,7 +928,7 @@ def exportar():
         "/** posição local: dx e dz em blocos a partir do centro da arena; dy = 0 para quem está de pé nele */\n"
         "export interface Local { dx: number; dy: number; dz: number }\n"
         "export const ANFITEATRO: { raio: number; plano: number; altura: number; chefe: Local; assento: Local & { vira: number }; entrada: { de: Local; ate: Local }; chegada: Local; "
-        "mascaras: { riso: Local[]; choro: Local[]; furia: Local[] }; bau: Local; arco: Local; luzes: number[][]; "
+        "mascaras: { riso: Local[]; choro: Local[]; furia: Local[] }; bau: Local; arco: Local; fontes: Local[]; luzes: number[][]; "
         "pecas: (Local & { id: string; tam: number[] })[] } = "
         + json.dumps(d, separators=(",", ":")) + ";\n")
     erros = checar(m)
