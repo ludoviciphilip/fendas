@@ -14,7 +14,7 @@ A ordem é proposta; o Luis pode trocar.
 | 0.16.6 | Conserto: golpes de foice e luvas paravam no meio (fórmula de 1ª pessoa) | publicada no teste em 29/12 |
 | 0.16.7 | Escudos, parry, armas que ocupam as duas mãos e postura rebalanceada | aprovada em 21/21 testes; no servidor de teste |
 | 0.16.8 | Consertos: escudos na mão, Guardião da Tormenta de lado, marca da mira dobrada | em testes |
-| 0.16.9 | Armas à distância, em estilo steampunk | regras e armas aprovadas em 30/12; desenhos em andamento |
+| 0.16.9 | Armas à distância, em estilo steampunk | regras, armas e desenhos aprovados em 30/12; em andamento |
 | 0.16.10 | Famílias de inimigos | desenho para aprovar |
 | 0.16.11 | Chefe que muda de rosto na troca de fase; ajuste geral de chefes | |
 | 0.16.12 | Propósito e equilíbrio de todas as origens (depois dos escudos) | |
@@ -185,5 +185,8 @@ defender até o conserto. Os dois ainda precisam de um lugar no mundo.
 | Morteiro de Mão | granada em arco, lenta, para grupos |
 
 As mais simples têm receita; as melhores vêm de exploração e chefes.
+**Desenhos escolhidos (30/12):** arco 1, besta 1, revólver 1, arpão 1, morteiro 3 (`docs/concept/distancia/escolhido_*.png`); projéteis aprovados
+(`projeteis_fogo_1.jpg`, `projeteis_flechas_1.jpg`), com a bala bem menor no jogo que na folha.
+
 **Projéteis novos em todas as armas** (Luis: "hoje é bem sem graça"): bala, estilhaço, raio, virote, flecha, arpão e granada com modelo próprio.
 **Conferir:** com escudo na mão esquerda, agachar ergue o escudo; a descarga do revólver não pode brigar com isso.
