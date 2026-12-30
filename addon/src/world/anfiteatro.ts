@@ -156,6 +156,8 @@ function registrar(center: Vector3, siteId: string) {
 
 // ---------------- baú do fundo do palco ----------------
 export const bauDe = (s: Sitio) => pontoNoMundo(s, ANFITEATRO.bau);
+/** quem pode abrir o baú: a luta troca `podeAbrir` para reconhecer quem já venceu o ator (sem ela, ninguém) */
+export const gancho: { podeAbrir: (p: Player) => boolean } = { podeAbrir: () => false };
 const chaveBau = (s: Sitio) => `anf_bau_${s.key}`;
 export function saqueDoAnfiteatro(semente: string, p?: Player): ItemStack[] {
   const r = rng(hashStr(semente));
@@ -164,6 +166,10 @@ export function saqueDoAnfiteatro(semente: string, p?: Player): ItemStack[] {
 }
 /** cada jogador leva a sua parte uma vez; true se entregou */
 export function abreBau(p: Player, s: Sitio): boolean {
+  if (!gancho.podeAbrir(p)) {
+    msg(p, "§7A tampa não cede. A peça ainda não acabou.");
+    return false;
+  }
   const ja = worldGet<string[]>(chaveBau(s), []);
   if (ja.includes(p.id)) {
     msg(p, "§7Não há mais nada seu aqui.");
