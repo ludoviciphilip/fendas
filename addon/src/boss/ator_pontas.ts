@@ -1,7 +1,7 @@
 /**
  * Medidas do corpo do Último Ator: clipes, impactos e de onde sai cada golpe. TUDO que depende do modelo mora aqui.
- * As PONTAS são ESTIMATIVAS (o modelo estava sendo feito junto): trocar pelas medidas do art/blockbench/ator no encaixe.
- * Os tempos vêm do contrato e não mudam.
+ * Medidas do art/blockbench/ator (build_ator.py). Se a arte retocar uma pose, é só aqui que se mexe. Os tempos vêm do
+ * contrato e não mudam.
  */
 import { Vector3 } from "@minecraft/server";
 
@@ -25,36 +25,44 @@ export const IMPACTO = {
   tres: [11, 21, 33], mergulho: 29, arremesso: 10, grito: 19, troca: 32,
 } as const;
 
-/** ESTIMATIVA: [blocos à frente, altura, para a direita dele], no instante do impacto. Corpo de 3,0 blocos */
+/** [blocos à frente, altura, para a direita dele] no instante em que se usa; do pé dele, já com o que o clipe anda */
 export const PONTAS = {
-  duplo: [2.5, 1.1, 0.3],
-  finta: [2.5, 1.0, 0.2],
-  estocada: [2.8, 1.4, 0.2],
-  arrasto: [4.6, 0.15, 0],
-  tres: [2.6, 1.2, 0],
   /** ponta da lâmina erguida no preparo da finta: onde o brilho estala */
-  erguida: [0.2, 3.6, 0.5],
-  boca: [0.35, 2.55, 0],
-  cintura: [0.35, 1.25, 0.35],
-  mangas: [0.6, 2.8, 0.8],
-  rosto: [0.35, 2.65, 0],
+  erguida: [0.17, 4.7, 0.83],
+  /** boca no impacto do grito */
+  boca: [0.56, 2.17, 0],
+  cintura: [0.35, 1.3, -0.2],
+  /** a mão esquerda no instante em que as máscaras saem (0,50 s) */
+  mao_e: [1.0, 2.34, -0.2],
+  mangas: [0.3, 2.25, 1.0],
+  rosto: [0.3, 2.3, -0.3],
   alto: [0, 3.2, 0],
 } as const satisfies Record<string, readonly [number, number, number]>;
 export type Ponta = keyof typeof PONTAS;
 
+/** até onde a lâmina desenhada chega, em blocos a partir do pé dele, na varrida de cada corte */
+export const LAMINA = { duplo: 2.4, finta: 2.25, estocada: 3.2, resposta: 2.5, arrasto: 2.5, tres: 2.4 };
+/** altura do rastro de cada corte (a da lâmina no impacto, sem passar muito da cabeça de quem leva) */
+export const ALTURA = { duplo: [1.75, 2.4], finta: 1.0, estocada: 1.9, tres: [1.2, 2.5, 0.6] };
+/** quanto o próprio clipe leva o corpo para a frente: o script desconta */
+export const NO_CLIPE = { estocada: 0.6, mergulho: 0.6 };
+/** altura do salto que o script soma (o clipe já sobe 1,5) */
+export const SALTO = 1.5;
+/** enquanto mira, ele chega até `ate` do alvo, no máximo `passo` blocos por passo do jogo */
+export const APROXIMA = { duplo: { ate: 2.1, passo: 0.2 }, finta: { ate: 2.0, passo: 0.12 }, arrasto: { ate: 2.2, passo: 0.28 }, tres: { ate: 2.1, passo: 0.25 } };
+
 /** quanto o golpe alcança além da ponta desenhada: o corpo do alvo */
 const FOLGA = 0.75;
-const decimo = (n: number) => Math.round(n * 10) / 10;
-const de = (p: Ponta) => decimo(Math.hypot(PONTAS[p][0], PONTAS[p][2]) + FOLGA);
+const de = (p: keyof typeof LAMINA) => Math.round((LAMINA[p] + FOLGA) * 100) / 100;
 export const ALCANCE = {
   duplo: de("duplo"),
   finta: de("finta"),
-  /** além do lugar onde o avanço termina */
+  /** a partir de onde o avanço do script termina (a ponta já conta o que o clipe anda) */
   estocada: de("estocada"),
   arrasto: de("arrasto"),
   tres: de("tres"),
-  /** áreas do contrato e de magia (não dependem do corpo) */
-  resposta: 3.5,
+  resposta: de("resposta"),
+  /** magia: não depende do corpo */
   lagrimas: 1.6,
   mergulho: 2.8,
   grito: 8,

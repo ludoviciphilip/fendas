@@ -11,7 +11,7 @@ import { getRT } from "../combat/state";
 import { add, dealDamage, distXZ, living, mul, now, rand, sound, sub, up } from "../core/util";
 import { Vfx, apaga, vfx } from "../core/vfx";
 import { estica, leva } from "../magia/vfx_segue";
-import { ACAO, ALCANCE, CLIPE, IMPACTO, LEQUE, Ponta, pontaEm } from "./ator_pontas";
+import { ACAO, ALCANCE, ALTURA, APROXIMA, CLIPE, IMPACTO, LEQUE, NO_CLIPE, Ponta, SALTO, pontaEm } from "./ator_pontas";
 import { guinada, rumo } from "./irmas_golpes";
 
 /** dano de tabela (6 a 10); a faixa elite e o Difícil entram antes da armadura. Poça: por segundo, na água */
@@ -188,6 +188,17 @@ function mira(C: Corpo, alvo: Player, trava: number) {
   for (let t = 1; t <= trava; t++) em(C, t, () => living(alvo) && vira(C, alvo.location));
 }
 
+/** chega no alvo durante os primeiros `ticks` da mira (antes de travar): o corpo é curto para o corte */
+function aproxima(C: Corpo, alvo: Player, ticks: number, { ate, passo }: { ate: number; passo: number }) {
+  for (let t = 1; t <= ticks; t++)
+    em(C, t, () => {
+      if (!living(alvo)) return;
+      const d = distXZ(C.e.location, alvo.location);
+      if (d > ate) C.e.teleport(clareia(C, add(C.e.location, mul(rumo(C.e.location, alvo.location), Math.min(passo, d - ate)))));
+      vira(C, alvo.location);
+    });
+}
+
 export interface Golpe {
   /** quanto ele fica ocupado (o maior possível: `faz` pode devolver menos) */
   dura: number;
@@ -216,8 +227,9 @@ function avanco(C: Corpo, alvo: Player) {
   em(C, TRAVA, () => {
     const o = { ...C.e.location },
       d = { ...C.dir };
+    // ALCANCE.estocada conta do lugar onde o script para (a ponta medida já inclui o que o clipe anda)
     let passo = Math.max(0, Math.min(7, (living(alvo) ? distXZ(o, alvo.location) : 0) - ALCANCE.estocada + 1.2));
-    while (passo > 0 && distXZ(add(o, mul(d, passo)), C.centro) > C.raio - 1.2) passo -= 0.5;
+    while (passo > 0 && distXZ(add(o, mul(d, passo + NO_CLIPE.estocada)), C.centro) > C.raio - 1.2) passo -= 0.5;
     passo = Math.max(0, passo);
     const dentro: Zona["dentro"] = (p) => {
       const [r, l] = naLinha(o, d, p);
@@ -227,7 +239,7 @@ function avanco(C: Corpo, alvo: Player) {
     for (let k = 1; k <= 4; k++) em(C, FIM - TRAVA - 4 + k, () => C.e.teleport(clareia(C, add(o, mul(d, (passo * k) / 4)))));
     em(C, FIM - TRAVA, () => {
       voz(C, "item.trident.throw", 1.2, 0.8);
-      desenho(C, `at_estoque_${C.fase === 3 ? "furia" : "riso"}`, up(add(o, mul(d, passo)), 1.3), 1, d);
+      desenho(C, `at_estoque_${C.fase === 3 ? "furia" : "riso"}`, up(add(o, mul(d, passo + NO_CLIPE.estocada)), ALTURA.estocada), 1, d);
       fere(C, dentro, DANO.estocada, "estocada");
     });
   });
@@ -303,7 +315,7 @@ export const GOLPES: Record<string, Golpe> = {
   duplo: {
     dura: CLIPE.duplo,
     aviso: IMPACTO.duplo[0],
-    longe: ALCANCE.duplo,
+    longe: ALCANCE.duplo + 0.4,
     peso: 6,
     brecha: 16,
     faz: (C, alvo) => {
@@ -314,10 +326,11 @@ export const GOLPES: Record<string, Golpe> = {
       const corta = (k: number, trava: number) => {
         const quando = IMPACTO.duplo[k] - (k ? IMPACTO.duplo[0] + 1 : 0);
         mira(C, alvo, trava);
+        aproxima(C, alvo, trava, APROXIMA.duplo);
         em(C, trava, () => zona(C, quando - trava, "duplo", dentro));
         em(C, quando, () => {
           voz(C, "item.trident.throw", 1, 1.3 + k * 0.3);
-          corte(C, ALCANCE.duplo, 1.1, k ? 155 : -20);
+          corte(C, ALCANCE.duplo, ALTURA.duplo[k], k ? 155 : -20);
           fere(C, dentro, DANO.duplo, "duplo");
           if (!k) em(C, 1, () => corta(1, 2));
         });
@@ -329,7 +342,7 @@ export const GOLPES: Record<string, Golpe> = {
   finta: {
     dura: CLIPE.finta_prep + 18 + 6 + 15,
     aviso: CLIPE.finta_prep + 6 + 6,
-    longe: ALCANCE.finta + 0.3,
+    longe: ALCANCE.finta + 0.4,
     peso: 5,
     recarga: 80,
     brecha: 20,
@@ -340,6 +353,7 @@ export const GOLPES: Record<string, Golpe> = {
       toca(C, ACAO.finta_prep);
       voz(C, "item.armor.equip_chain", 1.5, 0.6);
       mira(C, alvo, sinal);
+      aproxima(C, alvo, sinal, APROXIMA.finta);
       em(C, sinal, () => {
         anota("sinal");
         desenho(C, "at_sinal", ponta(C, "erguida"), 1.3);
@@ -349,7 +363,7 @@ export const GOLPES: Record<string, Golpe> = {
         em(C, 6 - IMPACTO.finta_corte, () => mostra(C, ACAO.finta_corte));
         em(C, 6, () => {
           voz(C, "item.trident.throw", 1.2, 0.9);
-          corte(C, ALCANCE.finta, 1.2, 75);
+          corte(C, ALCANCE.finta, ALTURA.finta, 75);
           fere(C, dentro, DANO.finta, "finta");
         });
       });
@@ -420,7 +434,7 @@ export const GOLPES: Record<string, Golpe> = {
   arrasto: {
     dura: CLIPE.arrasto,
     aviso: IMPACTO.arrasto,
-    longe: ALCANCE.arrasto - 0.4,
+    longe: 5,
     peso: 6,
     recarga: 50,
     brecha: 30,
@@ -431,6 +445,7 @@ export const GOLPES: Record<string, Golpe> = {
       voz(C, "item.trident.return", 2, 0.4);
       voz(C, "mob.ghast.moan", 0.7, 1.2);
       mira(C, alvo, 10);
+      aproxima(C, alvo, 10, APROXIMA.arrasto);
       em(C, 10, () => zona(C, IMPACTO.arrasto - 10, "arrasto", dentro));
       em(C, IMPACTO.arrasto, () => {
         voz(C, "item.trident.riptide_1", 1.5, 0.6);
@@ -520,7 +535,7 @@ export const GOLPES: Record<string, Golpe> = {
   tres: {
     dura: 52,
     aviso: 5 + IMPACTO.tres[0],
-    longe: ALCANCE.tres + 0.4,
+    longe: ALCANCE.tres + 0.6,
     peso: 6,
     faz: (C, alvo) => {
       const COMECO = 5;
@@ -537,13 +552,13 @@ export const GOLPES: Record<string, Golpe> = {
             em(C, i, () => {
               if (!living(alvo)) return;
               vira(C, alvo.location);
-              if (distXZ(C.e.location, alvo.location) > 2.4) C.e.teleport(clareia(C, add(C.e.location, mul(C.dir, 0.25))));
+              if (distXZ(C.e.location, alvo.location) > APROXIMA.tres.ate) C.e.teleport(clareia(C, add(C.e.location, mul(C.dir, APROXIMA.tres.passo))));
             });
         });
         em(C, h - 6, () => zona(C, 6, "tres", dentro));
         em(C, h, () => {
           voz(C, "item.trident.throw", 1.5, 0.8 + k * 0.2);
-          corte(C, ALCANCE.tres, 1 + k * 0.25, [-25, 160, 85][k]);
+          corte(C, ALCANCE.tres, ALTURA.tres[k], [-25, 160, 85][k]);
           fere(C, dentro, k === 2 ? DANO.tres3 : DANO.tres, "tres");
         });
       });
@@ -580,12 +595,15 @@ export const GOLPES: Record<string, Golpe> = {
       em(C, TRAVA, () => zona(C, FIM - TRAVA, "mergulho", dentro));
       let de = { ...C.e.location };
       em(C, SOBE, () => (de = { ...C.e.location }));
+      /** onde os pés do script param: o clipe leva o corpo o resto do caminho até a marca */
+      const pe = () => add(q, mul(C.dir, -NO_CLIPE.mergulho));
       for (let t = SOBE + 1; t <= FIM; t++)
         em(C, t, () => {
           const k = (t - SOBE) / (FIM - SOBE);
-          const h = 3 * Math.sin(Math.PI * Math.min(1, k));
+          const h = SALTO * Math.sin(Math.PI * Math.min(1, k));
           const anda = Math.max(0, Math.min(1, (t - TRAVA) / (FIM - TRAVA)));
-          C.e.teleport({ x: de.x + (q.x - de.x) * anda, y: C.chao + (t === FIM ? 0 : h), z: de.z + (q.z - de.z) * anda });
+          const f = pe();
+          C.e.teleport({ x: de.x + (f.x - de.x) * anda, y: C.chao + (t === FIM ? 0 : h), z: de.z + (f.z - de.z) * anda });
           if (t % 4 === 0) desenho(C, "at_asas", up(C.e.location, 1.6), 1.2, C.dir, true);
         });
       em(C, FIM, () => {
