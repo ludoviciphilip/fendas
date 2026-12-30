@@ -41,9 +41,9 @@ DESENHO = {
     "riso": ("..FFFFF..",
              ".RRRFRRR.",
              "FFGFFFGFF",
-             "FGFGRGFGF",
+             "FGGGRGGGF",
              "FFFFRFFFF",
-             "GFFFFFFFG",
+             "FGFFFFFGF",
              "FGGGGGGGF",
              ".FGGGGGF.",
              "..FFFFF.."),
@@ -51,9 +51,9 @@ DESENHO = {
               ".FFRFRFF.",
               "FRRFFFRRF",
               "FFGGRGGFF",
-              "FGGFRFGGF",
-              "FGFFFFFGF",
-              "FGFGGGFGF",
+              "FGGGRGGGF",
+              "FFGFFFGFF",
+              "FFFGGGFFF",
               ".FGFFFGF.",
               "..FFFFF.."),
     "furia": ("..FFGFF..",
@@ -123,6 +123,8 @@ def zona(u, v):
         return "entrada"
     if r < CHAO_R and v <= PALCO_V:
         return "chao"
+    if abs(u) in ESCADA_U and 6 <= v < 15 and r >= CHAO_R:
+        return "chao"                               # o pé das escadas é piso
     if _palco(u, v):
         return "palco"
     if r < FORA and v <= PALCO_V:
@@ -155,7 +157,7 @@ def nivel(u, v):
         h, minimo = 3 + min(4, int((r - 17) // 2)), 3
     # ruína: setores inteiros desabados, com beira dentada
     q = ruido(a + ruido(u, v, 2.2, 61) * 16, r * 2.5, 17, 62)
-    queda = 3 if q > .76 else 2 if q > .66 else 1 if q > .58 else 0
+    queda = 2 if q > .74 else 1 if q > .64 else 0
     if r >= 26:
         q = ruido(a, 0, 9, 63)
         queda = 3 if q > .66 else 1 if q > .48 else -1 if q < .2 else 0
@@ -192,19 +194,19 @@ def chao(m):
 
 # ====================================================================== arquibancada
 def pedra_de(u, y, v):
-    """uma pedra só por mancha: o musgo entra em áreas grandes"""
+    """uma pedra só por mancha: o musgo entra em áreas grandes; o corpo dos degraus é escuro e o assento, claro"""
     musgo = patch(u * 1.0 + y * .4, v - y * .9, 6.0, 23)
     if musgo > .66:
         return "moss_block" if musgo > .76 else "mossy_stone_bricks"
     k = patch(u + y * .6, v + y * .4, 5.0, 29)
-    return "tuff_bricks" if k < .42 else "stone_bricks" if k < .72 else "andesite"
+    return "deepslate_bricks" if k < .38 else "tuff_bricks" if k < .78 else "stone_bricks"
 
 
 def degrau_de(u, v):
-    if patch(u, v, 6.0, 23) > .63:
+    if patch(u, v, 6.0, 23) > .66:
         return "mossy_stone_brick_stairs"
     k = patch(u, v, 5.0, 31)
-    return "andesite_stairs" if k < .4 else "stone_brick_stairs" if k < .75 else "cobblestone_stairs" if False else "stone_stairs"
+    return "andesite_stairs" if k < .45 else "stone_brick_stairs" if k < .8 else "stone_stairs"
 
 
 def alto_de(u, v):
@@ -229,6 +231,9 @@ def arquibancada(m):
                     m.set(u, G + h, v, "stone_bricks" if patch(u, v, 5, 23) < .62 else "mossy_stone_bricks")
                 elif r < 26 and (r - 17) % 2 < 1:
                     m.set(u, G + h, v, degrau_de(u, v), weirdo_direction=alto_de(u, v), upside_down_bit=False)
+                elif r < 26:
+                    # o fundo de cada fileira é escuro: de cima, os anéis se leem
+                    m.set(u, G + h, v, "mossy_stone_bricks" if patch(u, v, 5, 23) > .66 else "deepslate_tiles")
             elif z == "divisa":
                 k = ruido(u, v, 2.4, 71)
                 h = 7 if k < .45 else 8 if k < .7 else 9
@@ -307,13 +312,13 @@ def palco(m):
 
 def topo_muro(u):
     """altura do coroamento: quebrado, mais baixo nas pontas"""
-    k = ruido(u, 3, 2.6, 81)
+    k = ruido(u, 3, 3.4, 81)
     t = 26
     if abs(u) >= 17:
-        t = 22
-    if k > .62:
+        t = 23
+    if k > .72:
         t -= 2
-    if k > .78:
+    if k > .86:
         t -= 3
     if -20 <= u <= -15:
         t -= 3 if u < -17 else 1
@@ -328,18 +333,23 @@ def muro(m):
         for v in range(v0, v1 + 1):
             for y in range(-G, 20):
                 m.set(u, G + y, v, pedra_muro(u, y, v))
-        # arcada de cima: pilares e arcos redondos, com o céu aparecendo
+        # arcada de cima: pilares grossos e arcos redondos, com o céu aparecendo
         for y in range(20, t + 1):
             vao = abs(d) < 2 and y <= 23 or abs(d) < 1 and y <= 24
-            vao = vao or (d == -2 or d == 2) and y <= 22
             for v in (v0, v0 + 1):
                 if not vao:
-                    m.set(u, G + y, v, "stone_bricks" if y >= 24 or abs(d) >= 2 else pedra_muro(u, y, v))
+                    m.set(u, G + y, v, "stone_bricks" if y >= 25 or abs(d) == 2 else pedra_muro(u, y, v))
         if t >= 24 and ruido(u, 9, 1.4, 83) > .6:
             m.set(u, G + t + 1, v0, "stone_brick_wall")
         # cornija que separa as máscaras da arcada
         if abs(u) <= 19:
             m.set(u, G + 19, v0 - 1, "stone_brick_slab", **{"minecraft:vertical_half": "top"})
+    for u in (-18, -12, -6, 0, 6, 12, 18):      # contrafortes nas costas, para não ser uma tábua por trás
+        h = 17 if u % 12 == 0 else 12
+        for y in range(-G, h + 1):
+            m.set(u, G + y, v1 + 1, pedra_muro(u, y, v1 + 1))
+            if y <= h // 2:
+                m.set(u, G + y, v1 + 2, pedra_muro(u, y, v1 + 2))
     for u in (-19, 19):                     # pilastras das pontas
         for y in range(PALCO_Y + 1, 20):
             m.set(u, G + y, PALCO_V, pedra_muro(u, y, 19))
@@ -444,18 +454,18 @@ def entrada(m):
         for lado in (-1, 1):
             for k in (3, 4):
                 u = lado * k
-                h = 10 if not (lado > 0 and k == 4 and v == -27) else 8
+                h = 11 if not (lado > 0 and k == 4 and v == -27) else 8
                 m.set(u, 0, v, "stone"); m.set(u, 1, v, "stone")
                 for y in range(0, h + 1):
                     m.set(u, G + y, v, "chiseled_stone_bricks" if y == 7 else pedra_de(u, y, v))
-        for u in range(-3, 4):
-            baixo = 8 if abs(u) == 3 else 8 if abs(u) == 2 else 9
-            for y in range(baixo, 11):
-                m.set(u, G + y, v, "stone_bricks" if y > 8 else pedra_de(u, y, v))
+        for u in range(-3, 4):                  # arco em ponta
+            baixo = (10, 9, 7, 6)[abs(u)]
+            for y in range(baixo, 12):
+                m.set(u, G + y, v, "stone_bricks" if y > 9 else pedra_de(u, y, v))
         for u in (-4, -3, -1, 0, 2):
-            m.set(u, G + 11, v, "stone_brick_slab", **{"minecraft:vertical_half": "bottom"})
+            m.set(u, G + 12, v, "stone_brick_slab", **{"minecraft:vertical_half": "bottom"})
         for u in (-4, -2, 1):
-            m.set(u, G + 11, v, "stone_bricks")
+            m.set(u, G + 12, v, "stone_bricks")
     for u in (-4, 4):                       # contrafortes e lanternas do arco
         for y in range(0, 4):
             m.set(u, G + y, -29, pedra_de(u, y, -29))
@@ -513,7 +523,7 @@ def heras(m):
                 continue
             if abs(u) <= 3 and y <= 7:
                 continue
-            if patch(u * 1.6, y * .7, 4.0, 97) > .66 and m.get(u, G + y, 20) not in ("air", "stone_brick_wall", "stone_brick_slab"):
+            if patch(u * 1.6, y * .7, 4.0, 97) > (.78 if y >= 19 else .66) and m.get(u, G + y, 20) not in ("air", "stone_brick_wall", "stone_brick_slab"):
                 m.set(u, G + y, v, "vine", vine_direction_bits=1)     # presa ao bloco de +z
 
 
