@@ -215,3 +215,8 @@ cracas, para não lembrar o Afogado do jogo): marujo, arpoador, casco e capitão
 **Pose parada somada ao golpe (medido em 30/12).** O jogo soma o idle por baixo do clipe de ação; clipe com a pose inteira dobra o ângulo. Corrigido no
 Desbotado do Manto e no Carcereiro Besteiro. Ainda têm, em peças menores e sem queixa do Luis: Desbotado Lanceiro (estandarte), Oco Rastejante
 (cabos), Carcereiro Diretor (antebraço direito) e Carcereiro do Escudo (braço esquerdo). Medidor: `addon/scripts/mede_dobra.py <RP>`.
+
+**Distância máxima do raio de bloco (medido no servidor em 30/12, `simsondamira`).** O `maxDistance` de `getBlockFromRay` conta blocos atravessados, não distância
+reta: na diagonal ele para antes e responde "livre" com pedra na frente. Na 0.16.11 a mira travada e as flechas passam a usar `tapado()` de
+`combat/lockon.ts`, que confere a distância. Falta revisar os outros usos com direção livre (magias, chefes, familiares, Cinzas, `rayReach`):
+hoje alguns golpes na diagonal podem atravessar parede. Fazer junto e com bateria própria, na 0.16.12. Raios retos para cima ou para baixo estão certos.
