@@ -1,7 +1,7 @@
 /** Anfiteatro no motor: peças, chão livre, entrada única, assento, luz, baú, as três máscaras e nada caído.
  *  scriptevent fendas:simanfiteatro (SÓ no mundo de teste)
  *  scriptevent fendas:simanfiteatrolugar mede, sem construir, em quantas de 12 regiões ele acharia lugar. */
-import { Dimension, GameMode, Player, Vector3, system, world } from "@minecraft/server";
+import { Dimension, Entity, GameMode, Player, Vector3, system, world } from "@minecraft/server";
 import { spawnSimulatedPlayer } from "@minecraft/server-gametest";
 import { worldGet } from "../core/data";
 import { log } from "../core/util";
@@ -193,7 +193,9 @@ async function run() {
       gancho.podeAbrir = antesDoGancho;
       check("zona sem bandos de fora", noAnfiteatro(c) && !noAnfiteatro({ x: c.x + 200, y: c.y, z: c.z }));
       await wait(60);
-      const itens = dim.getEntities({ type: "minecraft:item", location: c, maxDistance: 70 });
+      // folha de árvore cortada na borda seca e solta muda, graveto ou maçã, como em qualquer mata: só vale fora da construção
+      const daMata = (i: Entity) => /_sapling$|:stick$|:apple$/.test(i.getComponent("minecraft:item")?.itemStack.typeId ?? "") && Math.hypot(i.location.x - bx, i.location.z - bz) > R;
+      const itens = dim.getEntities({ type: "minecraft:item", location: c, maxDistance: 70 }).filter((i) => !daMata(i));
       check("nada caído no chão", !itens.length, itens.map((i) => `${i.getComponent("minecraft:item")?.itemStack.typeId} em ${(i.location.x - bx).toFixed(0)},${(i.location.y - by).toFixed(0)},${(i.location.z - bz).toFixed(0)}`).join("; "));
     });
   } catch (e) {
