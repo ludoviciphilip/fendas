@@ -532,6 +532,30 @@
   },
   "fendas_escudo_lua": {
    "textures": "textures/items/escudo_lua"
+  },
+  "fendas_arco_roldanas": {
+   "textures": "textures/items/arco_longo"
+  },
+  "fendas_besta_manivela": {
+   "textures": "textures/items/arco_curto"
+  },
+  "fendas_revolver_engrenagens": {
+   "textures": "textures/items/pistola"
+  },
+  "fendas_arpao_vapor": {
+   "textures": "textures/items/rifle_bobina"
+  },
+  "fendas_morteiro_mao": {
+   "textures": "textures/items/bacamarte"
+  },
+  "fendas_flecha_fogo": {
+   "textures": "textures/items/celula_raio"
+  },
+  "fendas_flecha_gelo": {
+   "textures": "textures/items/celula_raio"
+  },
+  "fendas_flecha_fumaca": {
+   "textures": "textures/items/bala_chumbo"
   }
  }
 }

@@ -35,8 +35,8 @@ export interface Tiro {
 const BALA = "fendas:bala_chumbo";
 export const TIROS: Record<string, Tiro> = {
   "fendas:arco_curto": { nome: "Arco Curto", pf: "ar", dano: 5, st: 7, postura: 6, puxa: 10, vel: 2.4 },
-  "fendas:arco_longo": { nome: "Arco Longo", pf: "ar", dano: 14, st: 16, postura: 22, puxa: 30, vel: 3 },
-  "fendas:asa_osso": { nome: "Asa e Osso", pf: "ar", dano: 11, st: 11, postura: 14, puxa: 18, vel: 2.9 },
+  "fendas:arco_longo": { nome: "Arco Longo", pf: "ar", dano: 12, st: 16, postura: 22, puxa: 30, vel: 3 },
+  "fendas:asa_osso": { nome: "Asa e Osso", pf: "ar", dano: 9, st: 11, postura: 14, puxa: 18, vel: 2.9 },
   "fendas:arco_roldanas": { nome: "Arco de Roldanas", pf: "ar", dano: 16, st: 16, postura: 22, puxa: 36, vel: 3.2, firme: true },
   "fendas:orgao": { nome: "Órgão da Catedral", pf: "g", dano: 7, st: 8, postura: 12, alcance: 36, municao: BALA, pente: 5, rende: 1, recarga: 44, ritmo: 11, atravessa: true, tipo: "sagrado" },
   "fendas:mosquete": { nome: "Mosquete", pf: "g", dano: 19, st: 14, postura: 30, alcance: 40, municao: BALA, pente: 1, rende: 1, recarga: 44, ritmo: 12 },
@@ -45,7 +45,7 @@ export const TIROS: Record<string, Tiro> = {
   "fendas:rifle_bobina": { nome: "Rifle de Bobina", pf: "g", dano: 10, st: 13, postura: 18, alcance: 44, municao: "fendas:celula_raio", pente: 3, rende: 1, recarga: 44, ritmo: 18, atravessa: true, tipo: "tempestade" },
   "fendas:repetidor": { nome: "Repetidor a Vapor", pf: "g", dano: 2, st: 2.6, postura: 3, alcance: 24, municao: BALA, pente: 24, rende: 4, recarga: 44, ritmo: 4, auto: true },
   "fendas:besta_manivela": { nome: "Besta de Manivela", pf: "g", dano: 5, st: 4, postura: 4, alcance: 28, municao: "minecraft:arrow", pente: 6, rende: 1, recarga: 50, ritmo: 7, auto: true, virote: true },
-  "fendas:revolver_engrenagens": { nome: "Revólver de Engrenagens", pf: "p", dano: 6, st: 5, postura: 7, alcance: 20, municao: BALA, pente: 6, rende: 1, recarga: 60, ritmo: 9, modo: "tambor" },
+  "fendas:revolver_engrenagens": { nome: "Revólver de Engrenagens", pf: "p", dano: 6, st: 5, postura: 7, alcance: 20, municao: BALA, pente: 6, rende: 1, recarga: 60, ritmo: 10, modo: "tambor" },
   "fendas:arpao_vapor": { nome: "Arpão a Vapor", pf: "g", dano: 12, st: 18, postura: 14, alcance: 18, pente: 1, recarga: 120, ritmo: 12, modo: "arpao" },
   "fendas:morteiro_mao": { nome: "Morteiro de Mão", pf: "g", dano: 14, st: 22, postura: 16, alcance: 22, municao: BALA, pente: 1, rende: 0.5, recarga: 70, ritmo: 14, modo: "morteiro" },
 };
@@ -64,6 +64,8 @@ export const CANSA_CHEIO = 0.2;
 export const RITMO_RECARGA = { inicio: 0.5, dura: 7, aviso: 5, resta: 0.35, atraso: 0.2, atrasoMin: 6, carencia: 5, solto: 6 };
 /** tiro na cabeça; `forte` vale em chefe, mini-chefe, elite e jogador */
 export const CABECA_MULT = { dano: 1.4, postura: 1.5, forteDano: 1.2, fortePostura: 1.2 };
+/** soltar no ponto E acertar a cabeça não multiplicam livres: o dano somado para aqui (senão o arco passava o corpo a corpo) */
+export const TETO_BONUS = 1.6;
 /** parte da postura que um tiro tira de chefe e mini-chefe: de longe não se quebra chefe fácil */
 export const POSTURA_TIRO_CHEFE = 0.5;
 /** tambor de uma vez: desvio de cada bala em graus [lado, altura], parte do custo por bala e a espera depois */

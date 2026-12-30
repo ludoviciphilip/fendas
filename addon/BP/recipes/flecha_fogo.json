@@ -1,0 +1,33 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "fendas:flecha_fogo"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      " A ",
+      "AXA",
+      " A "
+    ],
+    "key": {
+      "A": {
+        "item": "minecraft:arrow"
+      },
+      "X": {
+        "item": "minecraft:coal"
+      }
+    },
+    "unlock": [
+      {
+        "item": "minecraft:arrow"
+      }
+    ],
+    "result": {
+      "item": "fendas:flecha_fogo",
+      "count": 4
+    }
+  }
+}

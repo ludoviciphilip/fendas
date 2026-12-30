@@ -1,0 +1,39 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "fendas:revolver_engrenagens"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "CII",
+      "FC ",
+      "L  "
+    ],
+    "key": {
+      "C": {
+        "item": "minecraft:copper_ingot"
+      },
+      "I": {
+        "item": "minecraft:iron_ingot"
+      },
+      "F": {
+        "item": "minecraft:flint_and_steel"
+      },
+      "L": {
+        "item": "minecraft:dark_oak_log"
+      }
+    },
+    "unlock": [
+      {
+        "item": "minecraft:copper_ingot"
+      }
+    ],
+    "result": {
+      "item": "fendas:revolver_engrenagens",
+      "count": 1
+    }
+  }
+}

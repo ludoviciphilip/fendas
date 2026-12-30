@@ -22,7 +22,7 @@ import { guardas } from "./guarda_dados";
 import { aimDir, lockTarget } from "./lockon";
 import { leveza, puxaAte } from "./puxao";
 import { exhausted, getRT, spendSt, naVassoura } from "./state";
-import { ARPAO, CABECA_MULT, CANSA_CHEIO, FLECHAS, FLECHA_DANO, FUMACA, Flecha, MORTEIRO, PONTO, POSTURA_TIRO_CHEFE, RITMO_RECARGA, TAMBOR, TIROS, Tiro, danoFlecha, ehFogo, maoQuente, mirando, posturaFlecha } from "./tiro_dados";
+import { ARPAO, CABECA_MULT, CANSA_CHEIO, FLECHAS, FLECHA_DANO, FUMACA, Flecha, MORTEIRO, PONTO, POSTURA_TIRO_CHEFE, RITMO_RECARGA, TAMBOR, TETO_BONUS, TIROS, Tiro, danoFlecha, ehFogo, maoQuente, mirando, posturaFlecha } from "./tiro_dados";
 
 const nivel = (it: ItemStack | undefined, id: string) => {
   try {
@@ -823,7 +823,7 @@ hurtHooks.push((ev) => {
   const alvo = ev.hurtEntity;
   const cabeca = !x.travada && cabecaNaLinha(alvo, x.pos, norm(x.vel));
   const c = naCabeca(alvo, cabeca);
-  ev.damage *= c.dano;
+  ev.damage *= x.dourada ? Math.min(c.dano, TETO_BONUS / PONTO.dano) : c.dano;
   const post = posturaFlecha.get(flecha.id);
   if (post !== undefined) posturaFlecha.set(flecha.id, posturaEm(alvo, post * c.postura));
   system.run(() => {
