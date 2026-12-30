@@ -15,7 +15,7 @@ A ordem é proposta; o Luis pode trocar.
 | 0.16.7 | Escudos, parry, armas que ocupam as duas mãos e postura rebalanceada | aprovada em 21/21 testes; no servidor de teste |
 | 0.16.8 | Consertos: escudos na mão, Guardião da Tormenta de lado, marca da mira dobrada | no servidor de teste desde 30/12, 01:59 |
 | 0.16.9 | Armas à distância, em estilo steampunk | no servidor de teste desde 30/12, 03:17 |
-| 0.16.10 | Famílias de inimigos | desenhos em andamento |
+| 0.16.10 | Famílias de inimigos | desenhos escolhidos em 30/12; em andamento |
 | 0.16.11 | Chefe que muda de rosto na troca de fase; ajuste geral de chefes | |
 | 0.16.12 | Propósito e equilíbrio de todas as origens (depois dos escudos) | |
 
@@ -195,3 +195,16 @@ As mais simples têm receita; as melhores vêm de exploração e chefes.
 - Arma de fogo longa ocupa as duas mãos e desliga artefato, catalisador e escudo. Pistola e revólver, não.
 
 **Revólver:** agachado + atacar descarrega o tambor; agachado + usar segue sendo a Cinza, e o escudo continua erguendo.
+
+## 0.16.10: famílias de inimigos (escolhas do Luis em 30/12)
+Desenhos em `docs/concept/familias/escolhido_*.png`. Primeiro os cinco que completam os bandos, depois a neve, por fim a costa.
+| Bando | Papel novo | Opção |
+|---|---|---|
+| Desbotados | protege: manto funerário aberto como muro | 2 |
+| Sem-Volta | atira: abutre de bico de osso que cospe | 3 |
+| Quebra-Juras | protege: pétalas murchas que fecham e abrem | 3 |
+| Carcereiros | atira: besta pesada que lança grilhões | 1 |
+| Ocos | atira: catapulta nas costas com brasa em arco | 2 |
+
+**Neve** (aprovada): andarilho, lanterneiro, carregador da porta e líder do sino. **Costa** (aprovada, pele pálida e azulada, mais coral e
+cracas, para não lembrar o Afogado do jogo): marujo, arpoador, casco e capitão.
