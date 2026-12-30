@@ -3,6 +3,10 @@
 Lista única do que só o Luis consegue confirmar jogando (visual, controle, som, ritmo). Sem spoilers.
 Servidor de teste: `192.168.100.197`, porta `19142` (o IP pode mudar; conferir antes). Marcar com [x] e anotar o que ele disse.
 
+## 0.16.8: consertos
+- [ ] Escudos presos ao braço em 3ª pessoa e no canto de baixo em 1ª, nas duas mãos, parado e erguido.
+- [ ] Guardião da Tormenta anda de frente. A marca da mira não dobra ao empurrar o alvo.
+
 ## 0.16.7: escudos, parry, duas mãos e postura
 - [ ] Escudo na mão esquerda, em repouso e erguido, em 1ª e em 3ª pessoa: posição, tamanho, mira livre, agachado e com vestido longo.
 - [ ] Defender, aparar e guarda quebrada: dá para entender só olhando e ouvindo qual dos três aconteceu?
