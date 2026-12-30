@@ -284,7 +284,7 @@ def asa(lado, x0, x1, y0, y1, contorno, escuro=0, seed=0):
 RISO = (
     "233333333", "234444444", "234444444", "233444444", "233444444", "233333443",
     "233222233", "232333323", "233kkkk33", "23kEEEEk3", "2kEEeeEEk", "2kk3333kk",
-    "233333333", "234433332", "233333322", "23333332k",
+    "233333333", "234433332", "233333322", "233333322",
     "2k3333333", "2kk333333", "23kk33333", "233kkkkkk", "2333kkkkk", "233333333",
     "223333333", "223333222", "122333333", "112222222")
 CHORO = (
@@ -350,7 +350,7 @@ def mascara(qual, x0, x1, y0, y1, relevo=0):
             return tons[-1]
         if f == "down":
             return tons[0]
-        return tons[2 if f == "east" else 1]
+        return tons[2]  # lados no mesmo tom: o relevo não vira contorno de caveira
     return p
 
 
@@ -358,11 +358,13 @@ def halo(f, u, v, W, H):
     """só a moldura aparece em volta da máscara; dentes irregulares, sem virar quadro liso."""
     if f != "north":
         return None
-    borda = min(u, W - 1 - u, v, H - 1 - v)
-    d = (1, 2, 0, 1, 2, 1, 0, 2, 1)[(u + v * 3) % 9]
-    if borda > 2 or borda >= d + 1 or v > H - 6:
-        return None
-    return (BRILHO_FURIA[1 if borda == 1 else 0], True)
+    # labaredas curtas e desiguais nas bordas, com vãos: cada número é o comprimento em px
+    topo = (0, 1, 3, 1, 0, 0, 2, 1, 0, 1, 4, 2, 0, 0, 1, 2, 0, 3, 1, 0, 0)
+    lado = (0, 0, 1, 3, 2, 0, 0, 0, 2, 1, 0, 0, 3, 1, 0, 0, 0, 1, 2, 0, 0, 0, 0, 0, 0, 0)
+    for dist, comp in ((v, topo[u % len(topo)]), (u, lado[v % len(lado)]), (W - 1 - u, lado[(v + 9) % len(lado)])):
+        if comp and 3 - comp <= dist < 3 and v < H - 7:
+            return (BRILHO_FURIA[1 if dist == 2 else 0], True)
+    return None
 
 
 def mascarinha(triste):
