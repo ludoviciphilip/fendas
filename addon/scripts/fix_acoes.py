@@ -106,10 +106,10 @@ PASSO = {
     "carcereiro_besteiro": 1.31,
     "sem_volta_abutre": 1.27,
     "oco_catapulta": 0.93,
-    "procissao_andarilho": 1.24,
-    "procissao_lanterneiro": 0.75,
-    "procissao_carregador": 0.46,
-    "procissao_guia": 0.69,
+    "procissao_andarilho": 2.43,
+    "procissao_lanterneiro": 1.13,
+    "procissao_carregador": 0.86,
+    "procissao_guia": 1.20,
 }
 PASSO_MAX = 2.2  # vezes o passo desenhado: acima disso a perna gira depressa demais (o pé desliza um pouco)
 for i, natural in PASSO.items():
