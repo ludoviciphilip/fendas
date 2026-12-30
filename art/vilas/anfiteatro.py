@@ -253,8 +253,6 @@ def nivel(u, v):
         dentro = min(a - a0, a1 - a) + (dente - .5) * 12
         if dentro > 0:
             h = min(h, max(3, cheio - 1 - int(dentro / 2.5) - (dente > .6)))
-    if v > 9:
-        h = min(h, cheio - (v - 9) // 3 - (dente > .55))
     return max(3, h)
 
 
@@ -313,13 +311,20 @@ def degraus_abaixo(u, v, i):
             if zona(u + du, v + dv) == "chao" or math.hypot(u + du, v + dv) < R_ARQ + 2 * i]
 
 
+# um tom por RAIO: anéis pares e ímpares diferem pouco (menos de 10% em valor) e nada no topo foge disso
+TONS = (("polished_andesite", "polished_andesite_stairs", "polished_andesite_slab"),
+        ("stone_bricks", "stone_brick_stairs", "stone_brick_slab"))
+
+
 def arquibancada(m):
-    """anéis concêntricos: a quina de cada degrau é um tom mais escuro (escada ou laje), o assento é claro e um só"""
+    """anéis concêntricos: cada anel tem o topo inteiro de um tom; a quina é escada ou laje do MESMO tom, virada para o
+    centro. O espelho escuro é só a sombra da face do degrau, que de cima não aparece."""
     for u in range(-C, C + 1):
         for v in range(-C, C + 1):
             z = zona(u, v)
             if z == "arquibancada":
                 h, i = nivel(u, v), anel(u, v)
+                cheio, escada, laje = TONS[i % 2]
                 for y in range(1, h):
                     m.set(u, G + y, v, pedra_de(u, y, v))
                 m.set(u, G, v, "stone")
@@ -328,31 +333,34 @@ def arquibancada(m):
                 if h < 2 + i and not (v < 0 and abs(u) < 10):    # desabado
                     m.set(u, G + h, v, "mossy_cobblestone" if patch(u, v, 3, 31) > .52 else "cobblestone")
                 elif i == 0:                        # a mureta em volta do piso
-                    m.set(u, G + h, v, "polished_deepslate" if quina else "polished_andesite")
+                    m.set(u, G + h, v, cheio)
                 elif na_radial(u, v):
                     if quina:
-                        m.set(u, G + h, v, "stone_brick_stairs", weirdo_direction=alto_de(u, v), upside_down_bit=False)
+                        m.set(u, G + h, v, escada, weirdo_direction=alto_de(u, v), upside_down_bit=False)
                     else:
-                        m.set(u, G + h, v, "stone_bricks")
+                        m.set(u, G + h, v, cheio)
                         if i < ANEIS - 1:           # meio degrau
-                            m.set(u, G + h + 1, v, "stone_brick_slab", **{"minecraft:vertical_half": "bottom"})
+                            m.set(u, G + h + 1, v, laje, **{"minecraft:vertical_half": "bottom"})
                 elif quina:                         # escada com o lado alto para fora
                     du, dv = quina[0]
                     lado = (0 if du > 0 else 1) if du else (3 if dv > 0 else 2)
                     if any(a for a, _ in quina) and any(b for _, b in quina):
                         lado = alto_de(u, v)
-                    m.set(u, G + h, v, "polished_deepslate_stairs", weirdo_direction=lado, upside_down_bit=False)
+                    m.set(u, G + h, v, escada, weirdo_direction=lado, upside_down_bit=False)
                 elif diagonal:                      # quina da curva: meia laje
-                    m.set(u, G + h, v, "polished_deepslate_slab", **{"minecraft:vertical_half": "bottom"})
+                    m.set(u, G + h, v, laje, **{"minecraft:vertical_half": "bottom"})
                 else:
-                    m.set(u, G + h, v, "polished_andesite")
+                    m.set(u, G + h, v, cheio)
             elif z == "divisa":
                 k = ruido(u, v, 2.4, 71)
                 h = max(6, 3 + anel(u, v)) + (1 if k > .6 else 0)
-                if abs(u) in (19, 20) and v >= 16:
+                ombreira = abs(u) in (19, 20) and v >= 16
+                if ombreira:
                     h = 13 + (v - 16) + (1 if k > .5 else 0)          # ombreiras que sobem até o muro
                 for y in range(0, h + 1):
                     m.set(u, G + y, v, pedra_de(u, y, v))
+                if not ombreira:                    # o anel continua por cima da parede até encostar no palco
+                    m.set(u, G + h, v, TONS[anel(u, v) % 2][0])
                 if k > .62:
                     m.set(u, G + h + 1, v, "stone_brick_wall")
 
