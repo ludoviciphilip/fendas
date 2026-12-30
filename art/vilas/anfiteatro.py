@@ -108,6 +108,7 @@ class Mundo:
         self.r = random.Random(1611)
         self.luzes = []                 # (u, y, v, cor) 0 = luar, 1 = âmbar
         self.mascaras = {}              # nome -> [(u, y, v)] que acendem
+        self.braseiros = []             # fogo à vista em volta do piso
 
     def ok(self, u, y, v):
         return -C <= u <= C and 0 <= y < H and -C <= v <= C
@@ -483,16 +484,23 @@ def panos(m):
             m.set(u, G + 18, PALCO_V, "dark_oak_log", pillar_axis="x")
 
 
+BRASEIROS = (-102, -80, -58, -36, -16, 16, 36, 58, 80, 102)     # graus, na mureta
+
+
+def braseiro(m, u, y, v):
+    m.set(u, y, v, "campfire", extinguished=False, **{"minecraft:cardinal_direction": "north"})
+    m.braseiros.append((u, y, v))
+
+
 def luzeiros(m):
-    """as luzes que se veem: lanternas na beira, postes sob os panos, braseiros no palco"""
-    for g in range(-168, 169, 24):
+    """as luzes que se veem: braseiros na mureta em toda a volta do piso, postes sob os panos, fogo no palco"""
+    for g in BRASEIROS:
         a = math.radians(g)
-        u, v = round(16.5 * math.sin(a)), round(-16.5 * math.cos(a))
-        cand = [(u + i, v + j) for i, j in ((0, 0), (1, 0), (-1, 0), (0, 1), (0, -1))]
-        for p, q in cand:
-            if zona(p, q) == "arquibancada" and math.hypot(p, q) < 17 and abs(p) > 3:
-                m.set(p, G + 2, q, "chiseled_tuff_bricks")
-                m.set(p, G + 3, q, "lantern", hanging=False)
+        for passo in (16.4, 16.8, 17.2):
+            u, v = round(passo * math.sin(a)), round(-passo * math.cos(a))
+            if zona(u, v) == "arquibancada" and math.hypot(u, v) >= R_ARQ:
+                m.set(u, G + 2, v, "chiseled_tuff_bricks")
+                braseiro(m, u, G + 3, v)
                 break
     for u in (-16, -5, 5, 16):              # postes junto do muro
         for y in (4, 5):
@@ -500,7 +508,11 @@ def luzeiros(m):
         m.set(u, G + 6, 18, "lantern", hanging=False)
     for u in (-13, -5, 5, 13):              # na beira do palco
         v = next(v for v in range(0, 20) if _palco(u, v))
-        m.set(u, G + PALCO_Y + 1, v, "lantern", hanging=False)
+        if abs(u) == 13:
+            m.set(u, G + PALCO_Y, v, "chiseled_tuff_bricks")
+            braseiro(m, u, G + PALCO_Y + 1, v)
+        else:
+            m.set(u, G + PALCO_Y + 1, v, "lantern", hanging=False)
     for u in (-1, 0, 1):                    # o assento do ator, ao pé do muro do palco
         m.set(u, G + 1, ASSENTO_V, "stone_brick_slab", **{"minecraft:vertical_half": "bottom"})
     for u in (-2, 2):                       # as duas lanternas que o iluminam
@@ -835,13 +847,21 @@ def acende_o_chao(m):
     op = grade_opaca(m)
     luz = np.zeros((W, H, D), np.int8)
     espalha(op, fontes_visiveis(m), luz)
+    # reforço colado em cada braseiro da volta, um passo para o lado do piso
+    for u, y, v in m.braseiros:
+        k = 1 - 1.3 / max(1.3, math.hypot(u, v))
+        q = (round(u * k), y + 1, round(v * k))
+        if m.vazio(*q):
+            m.luzes.append((*q, 1))
+            espalha(op, [(q, 15)], luz)
+    m.reforco = len(m.luzes)
     # as máscaras apagadas também precisam ser lidas de noite
     m.luzes.append((0, G + 4, ASSENTO_V - 2, 1))        # o ator sentado: luz quente de frente e de cima
     espalha(op, [((0, G + 4, ASSENTO_V - 2), 13)], luz)
     for u in (-11, 0, 11):
         m.luzes.append((u, G + 14, 13, 0))
         espalha(op, [((u, G + 14, 13), 13)], luz)
-    for alvo, minimo, fontes_y in ((piso, 8, (3, 4)), (todas, 3, (0, 1, 2))):
+    for alvo, minimo, fontes_y in ((piso, 7, (3, 4)), (todas, 1, (0, 1, 2))):
         alvo = sorted(alvo)
         T = np.array(alvo)
         idx = (T[:, 0] + C, T[:, 1], T[:, 2] + C)
@@ -946,7 +966,8 @@ def checar(m):
     diz("blocos além do raio plano", fora)
     n = len({(x, z) for x, y, z in cheios if y > G + 1 and math.hypot(x - C, z - C) <= RAIO})
     diz("algo acima do piso dentro da arena", ["x"] * n)
-    print(f"luzes sem lâmpada: {len(m.luzes)} | peças no layout abaixo")
+    print(f"braseiros: {len(m.braseiros)} | luzes sem lâmpada: {len(m.luzes)} ({m.reforco} coladas nos braseiros, "
+          f"{sum(1 for u, y, v, c in m.luzes if c == 0 and math.hypot(u, v) < 12)} de luar sobre o piso)")
     return erros
 
 
