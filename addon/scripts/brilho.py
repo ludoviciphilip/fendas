@@ -85,7 +85,9 @@ TRATAMENTO = {
     # pedido do dono: o mesmo tratamento aprovado na Sol Morto, em todas as armaduras com passe de brilho
     "armaduras": _t(["armaduras/*_glow"], 100, ALFA_MEDIO, True),
     # olhos e máscaras do Último Ator têm de ler a 15 blocos, de noite
-    "ator": _t(["ator_glow"], 100, ALFA_MEDIO, True),
+    # o friso dourado vem do modelo com alpha 229 (build_ator.py, ALFA_FRISO) e acende fraco; brilho() só mexe em alpha 255,
+    # então o 229 sobrevive e rodar duas vezes dá o mesmo resultado
+    "ator": _t(["ator_glow"], 100, ALFA_MEDIO, True, fraco=(229, 18)),
     # a base não emitia em lugar nenhum
     "experimento": _t(["experimento*_glow"], 100, ALFA_MEDIO, True, origem="experimento"),
     "aroeira": _t(["guardiao_druida_glow"], 40, None, True),  # adorada: discreto, sem mudar cor nem material
@@ -355,6 +357,12 @@ def _so_verde(mer, mascara, verde):
     return Image.merge("RGB", (r, g, b))
 
 
+def _com_verde(mer, onde, verde):
+    r, g, b = mer.split()
+    g.putdata([verde if o else v for v, o in zip(g.tobytes(), onde)])
+    return Image.merge("RGB", (r, g, b))
+
+
 def _sem_outro_uso(uso, p):
     outros = {m for m in uso.get(rel_de(p), set()) if "emissive" not in m}
     if outros:
@@ -409,9 +417,13 @@ def aplica():
                                None if sol else pano_de(nome, cor.size))
             else:
                 mer = material(cor, mer, mascara, [], cfg["verde"])
+            # pixels de brilho fraco, marcados pelo alpha da textura do modelo (lido antes de brilho() regravar)
+            alfa_fraco, verde_fraco = cfg.get("fraco", (None, 0))
+            fraco = [m and a == alfa_fraco for m, a in zip(mascara, img.getchannel("A").tobytes())]
+            mer = _com_verde(mer, fraco, verde_fraco)
             grava_mer(base, mer)
             if cfg["passe"]:
-                grava_mer(p, _so_verde(mer, mascara, cfg["verde"]))
+                grava_mer(p, _com_verde(_so_verde(mer, mascara, cfg["verde"]), fraco, verde_fraco))
             if cfg["alfa"] is not None:
                 _sem_outro_uso(uso, p)
                 brilho(img, cfg["alfa"]).save(p)
