@@ -39,6 +39,10 @@ async function run() {
       log(`[quem] ${(ev.hurtEntity as Player).name} em ${lugar(ev.hurtEntity)} levou ${ev.damage.toFixed(1)} de ${ev.damageSource.cause}, autor ${f?.isValid ? `${f.typeId} em ${lugar(f)} marcas ${f.getTags().join(",")}` : "nenhum"}`);
     } catch {}
   });
+  // creeper e enderman nasciam na plataforma, à noite, no meio da medida
+  const nascia = world.gameRules.doMobSpawning;
+  world.gameRules.doMobSpawning = false;
+  for (const e of dim.getEntities({ location: { x: X, y: Y, z: Z }, maxDistance: 40, families: ["monster"] })) if (!e.hasTag("fendas_teste")) e.remove();
   const vistos = new Set<string>();
   const ronda = system.runInterval(() => {
     try {
@@ -578,6 +582,7 @@ async function run() {
   } catch {}
   world.afterEvents.entityHurt.unsubscribe(feriu);
   system.clearRun(ronda);
+  world.gameRules.doMobSpawning = nascia;
   log(`===== SIM (distancia2) ${fails ? "FALHOU" : "OK"} =====`);
   if (fails) log("[simdistancia2] falhas:", String(fails));
 }
