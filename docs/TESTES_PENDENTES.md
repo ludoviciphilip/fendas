@@ -13,17 +13,18 @@ Servidor de teste: `192.168.100.197`, porta `19142` (o IP pode mudar; conferir a
 
 ## 0.16.9: armas à distância
 - [ ] As cinco armas novas em 1ª e 3ª pessoa: mira livre, mãos no lugar, partes que giram (`/fendas:arsenal`).
-- [ ] Soltar no ponto e recarga com ritmo: o aviso chega a tempo? Também no controle.
+- [x] Soltar no ponto e recarga com ritmo: o aviso chega a tempo. (30/12, teclado e mouse; falta o controle)
 - [ ] Revólver: agachado + atacar descarrega o tambor, sem atrapalhar escudo nem Cinza.
-- [ ] Arpão: puxa o leve; em pesado e chefe puxa você, sem mexer a câmera.
-- [ ] Morteiro: granada em arco, fere o grupo, poupa aliado e bloco.
-- [ ] Flechas de fogo, gelo e fumaça: a primeira da barra é a usada; o modelo acompanha a flecha.
+- [x] (30/12) Arpão: puxa o leve; em pesado e chefe puxa você, sem mexer a câmera.
+- [x] (30/12) Morteiro: granada em arco, fere o grupo, poupa aliado e bloco.
+- [x] (30/12) Flechas de fogo, gelo e fumaça: a primeira da barra é a usada; o modelo acompanha a flecha.
 - [ ] Projéteis novos visíveis em movimento, inclusive a bala das armas antigas.
 - [ ] Se um tiro certeiro não causar dano, anotar arma e inimigo (aconteceu uma vez em teste, sem causa achada).
 
 ## 0.16.8: consertos
-- [ ] Escudos presos ao braço em 3ª pessoa e no canto de baixo em 1ª, nas duas mãos, parado e erguido.
-- [ ] Guardião da Tormenta anda de frente. A marca da mira não dobra ao empurrar o alvo.
+- [x] Escudos presos ao braço em 3ª pessoa e no canto de baixo em 1ª, nas duas mãos, parado e erguido. (30/12: "funcionaram certinho")
+- [x] Guardião da Tormenta anda de frente. (30/12: "funcionaram certinho")
+- [ ] A marca da mira não dobra ao empurrar o alvo.
 
 ## 0.16.7: escudos, parry, duas mãos e postura
 - [ ] Escudo na mão esquerda, em repouso e erguido, em 1ª e em 3ª pessoa: posição, tamanho, mira livre, agachado e com vestido longo.
