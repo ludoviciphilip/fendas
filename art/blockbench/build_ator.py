@@ -17,6 +17,8 @@ import math
 import sys
 
 sys.dont_write_bytecode = True
+from PIL import Image
+
 import bandidos_kit as K
 import build_dis_desbotados as D
 from build_dis_desbotados import FACES, I3, euler, hexc, mmul, mt, mv, unit
@@ -26,17 +28,21 @@ K.SIZE = D.SIZE = 256
 K.FPS = 20  # todos os impactos do contrato caem em quadro inteiro de 1/20 s
 TAU = math.tau
 
-CLIPES = ("idle_riso", "idle_choro", "idle_furia", "move_riso", "move_choro", "move_furia", "intro", "duplo",
+CLIPES = ("idle_riso", "idle_choro", "idle_furia", "move_riso", "move_choro", "move_furia", "espera", "intro", "duplo",
           "finta_prep", "finta_corte", "estocada", "mesura", "resposta", "arrasto", "lagrimas", "poca", "tres",
-          "mergulho", "arremesso", "grito", "troca_choro", "troca_furia", "abalo", "morte", "hit")
+          "mergulho", "arremesso", "grito", "troca_choro", "troca_furia", "abalo", "morte", "hit",
+          "estocada_furia", "arremesso_furia")
 DURA = dict(idle_riso=3.0, idle_choro=3.2, idle_furia=1.6, move_riso=1.0, move_choro=1.6, move_furia=.8, intro=4.0,
             duplo=1.8, finta_prep=.8, finta_corte=1.0, estocada=1.6, mesura=1.0, resposta=1.2, arrasto=2.0,
             lagrimas=2.0, poca=2.2, tres=2.4, mergulho=2.4, arremesso=1.5, grito=2.0, troca_choro=3.0,
-            troca_furia=3.0, abalo=2.6, morte=4.0, hit=.3)
+            troca_furia=3.0, abalo=2.6, morte=4.0, hit=.3, espera=3.0,
+            estocada_furia=1.6, arremesso_furia=1.5)
 IMPACTOS = dict(duplo=(.75, 1.25), finta_corte=(.25,), estocada=(.85,), resposta=(.4,), arrasto=(.95,),
                 lagrimas=(1.0,), poca=(1.1,), tres=(.55, 1.05, 1.65), mergulho=(1.45,), arremesso=(.5,),
-                grito=(.95,), troca_choro=(1.6,), troca_furia=(1.6,))
-LACOS = CLIPES[:6]
+                grito=(.95,), troca_choro=(1.6,), troca_furia=(1.6,),
+                estocada_furia=(.85,), arremesso_furia=(.5,))
+LACOS = CLIPES[:7]
+ASSENTO = 8.0  # altura do assento na espera e no começo da intro (0,5 bloco)
 SEGURA = ("finta_prep", "mesura", "morte")
 # marcha: (curso do pé no apoio em px, fração do ciclo no chão, altura do passo)
 PASSADA = dict(move_riso=(19.0, .55, 4.0), move_choro=(13.0, .65, 1.8), move_furia=(21.0, .45, 6.0))
@@ -280,7 +286,7 @@ def asa(lado, x0, x1, y0, y1, contorno, escuro=0, seed=0):
 RISO = (
     "233333333", "234444444", "234444444", "233444444", "233444444", "233333443",
     "233222233", "232333323", "233kkkk33", "23kEEEEk3", "2kEEeeEEk", "2kk3333kk",
-    "233333333", "234433332", "233333322", "23333332k",
+    "233333333", "234433332", "233333322", "233333322",
     "2k3333333", "2kk333333", "23kk33333", "233kkkkkk", "2333kkkkk", "233333333",
     "223333333", "223333222", "122333333", "112222222")
 CHORO = (
@@ -301,18 +307,97 @@ RACHA = ((0, 6), (1, 6), (2, 7), (3, 7), (4, 8), (5, 8), (6, 7), (0, 7), (13, 4)
 BRASA = ((2, 6), (3, 8), (13, 5), (15, 15), (1, 14))
 
 
+# riso e choro: oval de porcelana. CONTORNO = (linha inicial, linha final, meia largura em px de 9), de cima para baixo;
+# a largura máxima pega os olhos e o queixo afina em quatro degraus, sem peça solta.
+CONTORNO = ((0, 2, 5), (2, 4, 7), (4, 6, 8), (6, 15, 9), (15, 18, 8), (18, 21, 7), (21, 24, 5), (24, 26, 3))
+PORC = hx("e4d8c6", "fbf4e6", "ffffff")  # branco quente: sombra, base, luz
+SOBRANCELHA = hexc("4a3a36")
+
+
+def meia_largura(lin):
+    return next(w for a, b, w in CONTORNO if a <= lin < b)
+
+
+def mapa_oval(qual):
+    """26 linhas x 18 colunas (coluna 0 = +X). s/b/l = tons da louça; o resto como nos outros mapas."""
+    g = [["b"] * 18 for _ in range(26)]
+
+    def par(ch, lin, *cols):
+        for c in cols:
+            g[lin][c] = g[lin][17 - c] = ch
+
+    for lin in (1, 2, 3):
+        par("l", lin, 6, 7, 8)
+    par("l", 2, 4, 5)
+    par("l", 3, 5)
+    for lin in range(14, 26):  # só a borda de baixo escurece, seguindo o contorno
+        par("s", lin, 9 - meia_largura(lin))
+    par("s", 25, 6, 7, 8)
+    for lin in range(8, 15):  # dorso do nariz claro e sombra de um lado só
+        par("l", lin, 8)
+        if lin > 8:
+            g[lin][10] = "s"
+    g[15][9] = g[15][10] = "s"
+    if qual == "riso":
+        par("B", 5, 3, 4, 5)  # sobrancelha fina em arco
+        par("B", 6, 2, 6)
+        par("k", 8, 3, 4, 5)  # meia-lua sorrindo: a pálpebra de baixo sobe no meio
+        par("k", 9, 2, 6)
+        par("E", 9, 3, 4, 5)
+        par("k", 10, 1, 4)
+        par("E", 10, 2, 3, 5, 6)
+        par("k", 11, 2, 6)
+        par("l", 12, 2, 3, 4)  # maçã do rosto
+        par("l", 13, 2, 3)
+        par("s", 14, 2, 3, 4)
+        par("k", 16, 2)  # lábio fino fechado, cantos erguidos
+        par("k", 17, 3)
+        par("k", 18, 4, 5)
+        par("k", 19, 6, 7, 8)
+        par("s", 20, 6, 7, 8)
+        par("l", 23, 7, 8)
+    else:
+        par("B", 5, 6, 7)  # ponta de dentro mais alta
+        par("B", 6, 4, 5)
+        par("B", 7, 2, 3)
+        # olhos e lágrimas: os mesmos pixels de antes
+        for lin, meia in ((9, "kkkkk"), (10, "kEEEee"), (11, "kaAaa"), (12, "aAa"), (13, "aAa"), (14, "aA"), (15, "aa"),
+                          (16, "aA"), (17, "a")):
+            ini = {9: 3, 10: 2, 11: 3, 12: 4, 13: 3, 14: 3, 15: 3, 16: 3, 17: 4}[lin]
+            for i, ch in enumerate(meia[:8 - ini]):
+                par(ch, lin, ini + i)
+        par("a", 18, 4)
+        par("k", 19, 7, 8)  # boca em arco para baixo
+        par("k", 20, 5, 6, 7, 8)
+        par("k", 21, 4, 5)
+        par("k", 22, 3, 4)
+        par("k", 23, 3)
+        par("s", 22, 7, 8)
+    return ["".join(x) for x in g]
+
+
 def louca(qual):
     mapa, tons, brilho = {"riso": (RISO, BRANCO, BRILHO_RISO), "choro": (CHORO, GELO, BRILHO_CHORO),
                           "furia": (FURIA, RUBRO, BRILHO_FURIA)}[qual]
 
+    oval = mapa_oval(qual) if qual != "furia" else None
+
     def em(col, lin):
         col, lin = max(0, min(17, col)), max(0, min(25, lin))
+        if oval:
+            c = oval[lin][col]
+            if c in "sbl":
+                t = PORC if qual == "riso" else GELO[1:]
+                return t["sbl".index(c)]
+            if c == "B":
+                return SOBRANCELHA if qual == "riso" else hexc("34406a")
         if qual == "furia":
             if (col, lin) in BRASA:
                 return (BRILHO_FURIA[0], True)
             if (col, lin) in RACHA:
                 return RUBRO[0]
-        c = mapa[lin][col if col < 9 else 17 - col]
+        if not oval:
+            c = mapa[lin][col if col < 9 else 17 - col]
         if c == "k":
             return BOCA
         if c == "E":
@@ -330,10 +415,14 @@ def louca(qual):
     return em
 
 
+def name_nariz(x0, x1):
+    return x1 - x0 < .8
+
+
 def mascara(qual, x0, x1, y0, y1, relevo=0):
     """cada caixa da máscara lê o mesmo desenho pela posição no mundo; o relevo só muda a luz."""
     em = louca(qual)
-    tons = {"riso": BRANCO, "choro": GELO, "furia": RUBRO}[qual]
+    tons = {"riso": [PORC[0], PORC[0], PORC[1], PORC[2]], "choro": GELO, "furia": RUBRO}[qual]
 
     def p(f, u, v, W, H):
         lin = int((48.4 - (y1 - (v + .5) / H * (y1 - y0))) * 3)
@@ -346,7 +435,43 @@ def mascara(qual, x0, x1, y0, y1, relevo=0):
             return tons[-1]
         if f == "down":
             return tons[0]
-        return tons[2 if f == "east" else 1]
+        if qual != "furia" and name_nariz(x0, x1) and f == "west":
+            return tons[0]  # o nariz tem sombra de um lado só
+        return tons[2]  # lados no mesmo tom: o relevo não vira contorno de caveira
+    return p
+
+
+def halo(f, u, v, W, H):
+    """só a moldura aparece em volta da máscara; dentes irregulares, sem virar quadro liso."""
+    if f != "north":
+        return None
+    # labaredas curtas e desiguais nas bordas, com vãos: cada número é o comprimento em px
+    topo = (0, 1, 3, 1, 0, 0, 2, 1, 0, 1, 4, 2, 0, 0, 1, 2, 0, 3, 1, 0, 0)
+    lado = (0, 0, 1, 3, 2, 0, 0, 0, 2, 1, 0, 0, 3, 1, 0, 0, 0, 1, 2, 0, 0, 0, 0, 0, 0, 0)
+    for dist, comp in ((v, topo[u % len(topo)]), (u, lado[v % len(lado)]), (W - 1 - u, lado[(v + 9) % len(lado)])):
+        if comp and 3 - comp <= dist < 3 and v < H - 7:
+            return (BRILHO_FURIA[1 if dist == 2 else 0], True)
+    return None
+
+
+# peças do casaco que seguram a silhueta de noite (as da fúria, asa_/cauda_/saiote_, ficam como foram aprovadas)
+CASACO_NOITE = ("ombreira_", "gola_", "peito_casaco_", "lapela_", "aba_", "pelerine", "costas")
+FRISO = ("gola_", "peito_casaco_", "lapela_", "aba_")
+ALFA_FRISO = 229  # entity_emissive_alpha: brilho = 1 - alpha; os olhos saem do brilho.py em 109, isto é 18% deles
+VERDE_FRISO = 29  # MER: 18% dos 160 dos olhos
+
+
+def realca(paint, frente):
+    """vinho um degrau mais claro no que olha para cima, na beira de cima e, na frente, na crista das dobras."""
+    claro = VINHO + hx("7e2439")
+
+    def p(f, u, v, W, H):
+        c = paint(f, u, v, W, H)
+        if c in VINHO and f != "down":
+            i = VINHO.index(c)
+            if f == "up" or v <= 1 or (frente and f == "north" and i >= 3):
+                return claro[i + 1]
+        return c
     return p
 
 
@@ -538,27 +663,30 @@ def modelo():
 
         def cx(nome, x0, x1, y0, y1, z0, z1):
             m.B(b, f"{nome}_{qual}", x0, x1, y0, y1, z0, z1, mascara(qual, x0, x1, y0, y1), ppu=3)
-        cx("face", -3.0, 3.0, 42.4, 47.0, -2.65, -1.65)
-        cx("testa", -2.4, 2.4, 47.0, 48.4, -2.55, -1.6)
-        cx("queixo", -2.4, 2.4, 40.9, 42.4, -2.6, -1.65)
-        cx("mento", -1.4, 1.4, 39.8, 40.9, -2.66, -1.8)
-        cx("nariz", -.5, .5, 43.0, 45.4, -3.45, -2.65)
-        if qual == "riso":
-            cx("sobr_d", .5, 2.7, 46.0, 46.7, -3.0, -2.65)
-            cx("sobr_e", -2.7, -.5, 46.0, 46.7, -3.0, -2.65)
-            cx("maca_d", 1.4, 2.8, 43.0, 44.4, -3.0, -2.65)
-            cx("maca_e", -2.8, -1.4, 43.0, 44.4, -3.0, -2.65)
-        elif qual == "choro":
-            cx("sobr_d", .4, 1.6, 46.4, 47.1, -3.05, -2.65)
-            cx("sobr_e", -1.6, -.4, 46.4, 47.1, -3.05, -2.65)
-            cx("sobr_fd", 1.6, 2.8, 45.8, 46.5, -3.05, -2.65)
-            cx("sobr_fe", -2.8, -1.6, 45.8, 46.5, -3.05, -2.65)
+        if qual != "furia":
+            for i, (l0, l1, meia) in enumerate(CONTORNO):
+                frente = -2.65 if 4 <= l0 < 18 else -2.5
+                cx(f"face_{i}", -meia / 3, meia / 3, 48.4 - l1 / 3, 48.4 - l0 / 3, frente, -1.65)
+            cx("nariz", -1 / 3, 1 / 3, 48.4 - 15 / 3, 48.4 - 8 / 3, -3.15, -2.65)
         else:
+            cx("face", -3.0, 3.0, 42.4, 47.0, -2.65, -1.65)
+            cx("testa", -2.4, 2.4, 47.0, 48.4, -2.55, -1.6)
+            cx("queixo", -2.4, 2.4, 40.9, 42.4, -2.6, -1.65)
+            cx("mento", -1.4, 1.4, 39.8, 40.9, -2.66, -1.8)
+            cx("nariz", -.5, .5, 43.0, 45.4, -3.45, -2.65)
+            m.B(b, "halo_furia", -3.45, 3.45, 40.3, 48.8, -1.9, -1.7, halo, ppu=3)
             cx("sobr_d", .3, 1.6, 45.7, 46.6, -3.2, -2.65)
             cx("sobr_e", -1.6, -.3, 45.7, 46.6, -3.2, -2.65)
             cx("sobr_fd", 1.6, 2.9, 46.3, 47.2, -3.2, -2.65)
             cx("sobr_fe", -2.9, -1.6, 46.3, 47.2, -3.2, -2.65)
             cx("labio", -1.2, 1.2, 39.8, 40.6, -3.0, -2.6)
+
+    for i, (x0, x1, y0, y1, ang) in enumerate(((-.2, .2, 45.4, 48.2, 24), (.3, 2.6, 44.9, 45.3, 32),
+                                               (-2.5, -.3, 43.0, 43.4, 38))):
+        b = f"mascara_choro_racha{i}"
+        m.bone(b, "mascara_choro", MASC_C)
+        m.B(b, f"racha_{i}", x0, x1, y0, y1, -2.45, -2.25, solido(BOCA), ppu=3, rot=[0, 0, ang],
+            pivot=[(x0 + x1) / 2, (y0 + y1) / 2, -2.35])
 
     # ---------------------------------------------- casaco fechado: seis abas em dois gomos
     m.bone("casaco_fechado", "quadril", (0, 28.4, 0))
@@ -618,7 +746,35 @@ def modelo():
     for i, (dx, dy) in enumerate(((1.9, -6.0), (-1.4, -9.0), (1.1, -13.0))):
         px, py, pz = dx, MASC_C[1] + dy, -3.6
         m.B("agua", f"gota_m{i}", px - .4, px + .4, py - .9, py + .4, pz - .4, pz + .4, gota, ppu=2)
+    for c in m.cubes:
+        if c["name"].startswith(CASACO_NOITE):
+            c["paint"] = realca(c["paint"], c["name"].startswith(("aba_frente_", "aba_fd", "aba_fe", "lapela_")))
     return m
+
+
+def acende_friso(m):
+    """brilho fraco e contínuo do friso dourado: entra no _glow, no _mer e nas texturas embutidas no .bbmodel."""
+    rects, _ = D.pack(m)
+    pasta = K.HERE / "textures"
+    cor, glow, mer = (Image.open(pasta / f"{STEM}{s}.png").convert("RGBA") for s in ("", "_glow", "_mer"))
+    for i, c in enumerate(m.cubes):
+        if not c["name"].startswith(FRISO):
+            continue
+        for f in FACES:
+            x, y, w, h = rects[(i, f)]
+            for v in range(y, y + h):
+                for u in range(x, x + w):
+                    px = cor.getpixel((u, v))
+                    if px[3] and px[:3] in OURO:
+                        glow.putpixel((u, v), px[:3] + (ALFA_FRISO,))
+                        r, _, b, a = mer.getpixel((u, v))
+                        mer.putpixel((u, v), (r, VERDE_FRISO, b, a))
+    bb = K.HERE / f"{STEM}.bbmodel"
+    doc = json.loads(bb.read_text())
+    for k, (img, s) in ((1, (glow, "_glow")), (2, (mer, "_mer"))):
+        img.save(pasta / f"{STEM}{s}.png")
+        doc["textures"][k]["source"] = D.data_url(img)
+    bb.write_text(json.dumps(doc, separators=(",", ":")))
 
 
 # ================================================================ parâmetros de pose (espaço do personagem)
@@ -631,7 +787,7 @@ RISO_Q = dict(
     md=[10.6, 24.4, -2.6], pd=[1, -.2, .6], mrd=[0, 0, 0], ld=[.52, -.82, -.25], le=[.85, .5, -.1],
     me=[-13.2, 32.6, -4.5], pe=[-.3, -1, .3], mre=[62, 0, -20],
     fd=[.2, 0, 1.4], fe=[.8, 0, -2.4], fyd=-6.0, fye=10.0, fpd=0.0, fpe=0.0, kd=[.1, 0, -1], ke=[-.1, 0, -1],
-    asa=0.0, sobe=0.0, vento=0.0)
+    asa=0.0, sobe=0.0, vento=0.0, assento=0.0)
 
 CHORO_Q = dict(
     RISO_Q, h=[0, -4.6, 1.8], hr=[0, 0, 0], t=[-24, 0, 1], c=[-24, 0, 2], n=[6, 0, 0], hd=[37, 4, -11],
@@ -730,7 +886,7 @@ def q_move(nome, t):
     elif fase == "choro":
         q.update(h=[1.2 * math.sin(k), -5.6 + .9 * b, 1.8], hr=[0, 4 * math.cos(k), 3 * math.sin(k)],
                  c=[-24 - 2.5 * b, -3 * math.cos(k), 2], hd=[37 + 3 * b, 4, -11 + 4 * math.sin(k)],
-                 md=[12.0, 17.6 - .5 * b, -6.4 + 2.2 * math.cos(k)], me=[-12.0, 17.4 - .5 * b, -6.6 - 2.6 * math.cos(k)],
+                 md=[12.0, 17.6 - .5 * b, -6.4 + 2.2 * math.cos(k)], ld=[-.66, -.6, -.45], me=[-12.0, 17.4 - .5 * b, -6.6 - 2.6 * math.cos(k)],
                  vento=-5 + 2 * b)
     else:
         q.update(h=[.8 * math.sin(k), -5.0 + 1.5 * b, -.6], hr=[0, 8 * math.cos(k), 0], t=[-13, -5 * math.cos(k), 0],
@@ -752,11 +908,21 @@ def q_move_furia(t):
     return q_move("move_furia", t)
 
 
-# ---------------------------------------------------------------- intro
+# ---------------------------------------------------------------- espera (acao 20) e intro
+# sentado na beira do palco: o assento tem o topo em y = ASSENTO; o quadril assenta nele, os pés no chão à frente
 SENTA = dict(
-    p=[0, 0, 0], h=[0, -13.4, 3.4], hr=[0, 0, 0], t=[-6, 0, 0], c=[-10, 0, 0], hd=[-12, -10, 8],
-    md=[10.8, 15.4, -6.0], pd=[1, .1, .5], ld=[.55, -.35, -.75], le=[.6, .8, 0], me=[-12.0, 16.4, -7.4], pe=[-1, -.2, .5],
-    mre=[20, 0, 0], fd=[1.6, 0, -9.0], fe=[-.6, 0, -11.0], fyd=-12.0, fye=8.0, kd=[.3, .6, -1], ke=[-.3, .6, -1])
+    RISO_Q, p=[0, 0, 0], h=[0, ASSENTO + 1.2 - 26.0, 3.6], hr=[0, 0, 0], t=[-17, 0, 1], c=[-22, -3, 0], n=[-6, 0, 0],
+    hd=[42, 0, 7], md=[10.4, 16.6, -8.6], pd=[1, .1, .6], ld=[.3, -.69, -.66], le=[.91, 0, .41],
+    me=[-6.6, 15.6, -10.4], pe=[-1, -.1, .4], mre=[24, 0, 12], fd=[1.6, 0, -11.6], fe=[-1.0, 0, -13.0], fyd=-12.0,
+    fye=9.0, fpd=0.0, fpe=0.0, kd=[.35, .7, -1], ke=[-.35, .7, -1], assento=ASSENTO)
+
+
+def q_espera(t):
+    k = TAU * t / DURA["espera"]
+    ar = (1 - math.cos(k)) / 2
+    q = dict(SENTA)
+    q.update(c=[-22 + 2.4 * ar, -3, 0], t=[-17 + .8 * ar, 0, 1], hd=[42 - 2.2 * ar, 3.0 * math.sin(k), 7 + 6.0 * ar])
+    return q
 REVERENCIA = dict(
     h=[0, -3.0, 2.6], hr=[0, -6, 0], t=[-22, 0, 0], c=[-24, -4, 0], n=[-4, 0, 0], hd=[24, 6, 9],
     md=[14.5, 24.0, 2.0], pd=[.4, .2, 1], ld=[.7, -.55, .45], le=[.5, .8, 0], me=[-16.0, 30.0, -7.0], pe=[-.3, -.6, 1],
@@ -764,15 +930,16 @@ REVERENCIA = dict(
 
 
 def q_intro(t):
-    respira = dict(SENTA, c=[-8, 0, 0], hd=[-8, 4, -4])
-    olha = dict(SENTA, hd=[6, 0, 6], c=[-6, 0, 0], me=[-12.6, 18.4, -8.6])
-    impulso = dict(SENTA, h=[0, -12.0, .6], t=[-22, 0, 0], c=[-18, 0, 0], hd=[22, 0, 0], me=[-12.4, 16.4, -10.0],
-                   md=[10.8, 16.0, -7.0])
+    respira = dict(SENTA, c=[-18, -3, 0], hd=[36, 4, -4])
+    olha = dict(SENTA, hd=[30, 0, -8], c=[-12, 0, 0], t=[-12, 0, 0], me=[-13.0, 18.4, -8.6])
+    impulso = dict(SENTA, h=[0, -14.0, .4], t=[-28, 0, 0], c=[-22, 0, 0], hd=[44, 0, 0], me=[-12.4, 16.4, -11.0],
+                   md=[11.2, 17.0, -9.0])
     sobe = dict(NEUTRO_Q, h=[0, -.2, .4], t=[2, 0, 0], c=[4, 0, 0], hd=[0, 0, 4], fd=[1.0, 0, 1.0], fe=[0, 0, -3.0],
                 me=[-12.0, 30.0, -6.0], md=[11.0, 25.0, -3.0])
     abre = dict(sobe, me=[-16.5, 40.0, -3.0], pe=[-.2, -1, .2], md=[14.0, 30.0, -2.0], ld=[.75, -.6, -.2], hd=[6, 0, 6])
     return tk(SENTA, [(0, {}), (.55, respira), (1.0, olha), (1.35, impulso, "io"), (1.95, sobe, "out"), (2.35, abre, "io"),
-                      (2.85, REVERENCIA, "io"), (3.3, dict(REVERENCIA, hd=[20, -8, 12], me=[-16.4, 31.0, -6.0])),
+                      (2.85, dict(NEUTRO_Q, **REVERENCIA), "io"),
+                      (3.3, dict(NEUTRO_Q, **dict(REVERENCIA, hd=[20, -8, 12], me=[-16.4, 31.0, -6.0]))),
                       (4.0, RISO_Q, "io")], t)
 
 
@@ -853,7 +1020,7 @@ def q_estocada(t, fase="riso"):
 
 
 MESURA = dict(
-    h=[0, -5.4, 4.0], hr=[0, -4, 0], t=[-32, 0, 0], c=[-30, -6, 0], n=[-6, 0, 0], hd=[46, 10, 10],
+    h=[0, -8.0, 4.4], hr=[0, -4, 0], t=[-36, 0, 0], c=[-34, -6, 0], n=[-6, 0, 0], hd=[46, 10, 10],
     md=[14.6, 27.0, -3.0], pd=[.4, .4, 1], ld=[.82, -.57, .06], le=[.57, .82, 0], me=[-17.6, 29.0, -7.0], pe=[-.2, -.3, 1],
     mre=[50, 0, -60], fd=[2.6, 0, 7.0], fe=[.2, 0, -5.0], fyd=-30.0, fye=8.0, kd=[.45, 0, -1], ke=[0, 0, -1])
 
@@ -861,7 +1028,7 @@ MESURA = dict(
 def q_mesura(t):
     abre = dict(MESURA, h=[0, -.6, 1.0], t=[2, 0, 0], c=[3, -4, 0], n=[0, 0, 0], hd=[0, 8, 10], me=[-17.0, 41.0, -3.0],
                 md=[15.0, 34.0, -2.0], ld=[.85, -.45, -.25], pe=[-.2, -1, .2], fd=[1.0, 0, 3.0], fe=[.4, 0, -3.0])
-    return tk(RISO_Q, [(0, {}), (.36, abre, "io"), (.82, dict(MESURA, c=[-33, -6, 0]), "io"), (1.0, MESURA, "out")], t)
+    return tk(RISO_Q, [(0, {}), (.36, abre, "io"), (.82, dict(MESURA, c=[-37, -6, 0]), "io"), (1.0, MESURA, "out")], t)
 
 
 RESP_ARMA = dict(
@@ -880,7 +1047,7 @@ def q_resposta(t):
                     (.7, dict(RESP_CORTA, md=[14.0, 30.0, -3.0], ld=[.95, -.2, .2], le=[.2, 0, -1])),
                     (1.2, RISO_Q, "io")], t)
     # o giro inteiro: meia volta até o impacto, o resto depois; sai pelo lado da lâmina
-    giro = [(0, 0), (.26, 24), (.4, -150), (.55, -300), (.72, -360), (1.2, -360)]
+    giro = [(0, 0), (.15, 24), (.4, -300), (.55, -348), (.7, -360), (1.2, -360)]
     for (t0, a), (t1, b) in zip(giro, giro[1:]):
         if t0 - 1e-9 <= t <= t1 + 1e-9:
             q["rr"] = [0, a + (b - a) * (t - t0) / (t1 - t0), 0]
@@ -891,7 +1058,7 @@ def q_resposta(t):
 # arrasto: tudo para um lado só, rente ao chão
 ARRASTO_ARMA = dict(
     h=[2.6, -8.6, .6], hr=[0, -18, 0], t=[-18, -12, -10], c=[-12, -16, -10], hd=[20, 26, -4],
-    md=[17.6, 18.4, 2.0], pd=[.1, .3, 1], ld=[.95, -.3, .1], le=[.3, .95, 0], me=[-3.0, 17.0, -11.6], pe=[-1, .3, 0],
+    md=[17.6, 18.4, 2.0], pd=[.1, .3, 1], ld=[.95, -.3, .1], le=[.3, .95, 0], me=[-3.0, 17.6, -14.2], pe=[-1, .3, 0],
     fd=[6.6, 0, 2.0], fe=[-3.0, 0, -3.0], fyd=-30.0, fye=10.0, kd=[.8, 0, -1], ke=[-.5, 0, -1])
 ARRASTO_BATE = dict(
     h=[0, -10.0, -2.0], hr=[0, 4, 0], t=[-26, 4, 0], c=[-20, 6, 0], hd=[36, -6, 0],
@@ -905,8 +1072,9 @@ def q_arrasto(t):
                 hr=[0, -8, 0], c=[-18, -8, -5], me=[-9.0, 19.0, -10.0], hd=[30, 8, 0])
     segue = dict(ARRASTO_BATE, md=[-9.6, 22.0, -15.6], pd=[.6, -.2, -.8], ld=[-.96, -.24, -.1], le=[-.1, .1, 1],
                  hr=[0, 18, 0], c=[-20, 24, 2], hd=[34, -26, 0], me=[-16.0, 22.0, 6.0])
-    return tk(CHORO_Q, [(0, {}), (.45, ARRASTO_ARMA, "io"), (.72, carrega), (.84, meio, "in"), (.95, ARRASTO_BATE, "lin"),
-                        (1.1, segue, "out"), (1.45, segue), (2.0, CHORO_Q, "io")], t)
+    return tk(CHORO_Q, [(0, {}), (.24, dict(CHORO_Q, me=[-11.0, 19.0, -13.4])), (.36, dict(ARRASTO_ARMA, me=[-6.0, 18.4, -15.2])), (.45, ARRASTO_ARMA, "io"), (.72, carrega), (.84, meio, "in"), (.95, ARRASTO_BATE, "lin"),
+                        (1.1, segue, "out"), (1.45, segue),
+                        (1.74, dict(CHORO_Q, md=[7.6, 27.0, -18.0], ld=[-.5, -.6, -.62], le=[-.7, .72, 0])), (2.0, CHORO_Q, "io")], t)
 
 
 # lágrimas: os dois braços erguidos em V, rosto para o alto
@@ -949,7 +1117,8 @@ def q_poca(t):
     meio = dict(POCA_BATE, md=[14.0, 28.0, -13.0], me=[-14.0, 28.0, -13.0], h=[0, -6.0, .6], c=[-16, 0, 0], t=[-14, 0, 0],
                 ld=[.9, -.3, -.3], hd=[24, 0, 0])
     q = tk(CHORO_Q, [(0, {}), (.3, sai, "io"), (.66, POCA_ARMA, "out"), (.9, topo, "io"), (1.0, meio, "in"),
-                     (1.1, POCA_BATE, "lin"), (1.55, dict(POCA_BATE, h=[0, -13.0, 1.0])), (2.2, CHORO_Q, "io")], t)
+                     (1.1, POCA_BATE, "lin"), (1.55, dict(POCA_BATE, h=[0, -13.0, 1.0])), (1.85, dict(CHORO_Q, me=[-13.6, 17.0, -11.0])),
+                     (2.2, CHORO_Q, "io")], t)
     return q
 
 
@@ -978,7 +1147,7 @@ def q_tres(t):
     m3 = dict(alto, md=[3.4, 46.0, -12.4], ld=[0, .4, -.92], le=[1, 0, 0], c=[-4, 0, 0], h=[0, -4.0, -2.6],
               me=[-12.0, 40.0, -8.0])
     c3 = dict(h=[0, -9.4, -4.6], hr=[0, 0, 0], t=[-24, 0, 0], c=[-20, 2, 0], hd=[34, 0, 0], md=[2.6, 17.6, -16.0],
-              pd=[1, 0, .2], ld=[-.1, -.62, -.78], le=[1, 0, 0], me=[-15.0, 26.0, 6.0], pe=[-.2, -.2, 1],
+              pd=[1, 0, .2], ld=[-.1, -.62, -.78], le=[1, 0, 0], me=[-17.0, 29.0, -3.0], pe=[-.6, -.2, 1],
               mre=[30, 0, -30], fd=[5.4, 0, 2.0], fe=[-4.4, 0, -8.0], asa=-16.0, sobe=14.0, vento=-18.0)
     return tk(FURIA_Q, [(0, {}), (.3, TRES_ARMA, "io"), (.42, dict(TRES_ARMA, c=[1, -15, -11])), (.5, m1, "in"),
                         (.55, c1, "lin"), (.72, a2, "out"), (.9, dict(a2, c=[-14, 26, 7])), (1.0, m2, "in"),
@@ -1000,7 +1169,7 @@ def q_mergulho(t):
                 me=[-14.0, 46.0, -4.0], fd=[3.0, 10.0, -2.0], fe=[-3.0, 8.0, 3.0], sobe=20.0, asa=8.0)
     desce = dict(topo, p=[0, 12.0, -8.0], md=[4.4, 40.0, -13.0], ld=[0, -.5, -.87], c=[-14, 0, 0], hd=[24, 0, 0],
                  sobe=30.0, asa=-6.0, fd=[4.0, 6.0, -3.0], fe=[-4.0, 4.0, 1.0])
-    bate = dict(p=[0, 0, -9.0], h=[0, -12.6, -.6], t=[-24, 0, 0], c=[-20, 0, 0], hd=[38, 0, 0], md=[3.0, 14.4, -15.0],
+    bate = dict(p=[0, 0, -9.0], h=[0, -12.6, -.6], t=[-24, 0, 0], c=[-20, 0, 0], hd=[38, 0, 0], md=[3.0, 14.8, -17.4],
                 pd=[1, .1, .3], ld=[-.05, -.86, -.5], le=[1, 0, 0], me=[-14.0, 14.0, -5.0], pe=[-.8, .2, .8],
                 mre=[0, 0, -30], fd=[6.0, 0, -2.0], fe=[-6.0, 0, 4.0], fpd=0.0, fpe=0.0, fyd=-20.0, fye=20.0,
                 kd=[.8, 0, -1], ke=[-.8, 0, -1], asa=12.0, sobe=8.0)
@@ -1041,7 +1210,22 @@ def q_arremesso(t, fase="choro"):
                  fd=[3.0, 0, 5.0], fe=[-2.0, 0, -7.0], asa=8.0, vento=-8.0)
     cai = dict(solta, me=[1.0, 29.0, -17.0], mre=[30, 0, 20], c=[-18, -26, -2])
     return tk(base, [(0, {}), (.16, saca, "io"), (.36, arma, "out"), (.42, dict(arma, c=[5, 28, 9])), (.5, solta, "in"),
-                     (.64, cai, "out"), (.9, cai), (1.5, base, "io")], t)
+                     (.64, cai, "out"), (.9, cai), (1.22, dict(base, me=[-9.0, 27.0, -17.0], pe=[-1, -.2, .1])), (1.5, base, "io")], t)
+
+
+def abre_asas(q, t, dura):
+    """a mão da lâmina recua por onde a asa está: a asa recolhe para trás e baixa durante o golpe."""
+    k = min(1.0, 2.2 * math.sin(math.pi * min(1.0, t / dura)))
+    q.update(asa=q["asa"] * (1 - k) + 34.0 * k, sobe=q["sobe"] * (1 - k) - 20.0 * k)
+    return q
+
+
+def q_estocada_furia(t):
+    return abre_asas(q_estocada(t, "furia"), t, DURA["estocada_furia"])
+
+
+def q_arremesso_furia(t):
+    return abre_asas(q_arremesso(t, "furia"), t, DURA["arremesso_furia"])
 
 
 # ---------------------------------------------------------------- trocas, abalo, morte, hit
@@ -1054,7 +1238,7 @@ def q_troca_choro(t):
     poe = dict(CHORO_Q, h=[0, -2.0, .8], t=[-10, 0, 0], c=[-10, 0, 0], hd=[12, 0, -5], me=[-7.4, 37.0, -10.4],
                pe=[-1, -.8, 0], mre=[150, 0, -20])
     q = tk(RISO_Q, [(0, {}), (.55, leva, "io"), (.72, leva), (1.0, tira, "out"), (1.18, olha), (1.34, pega, "io"),
-                    (1.6, poe, "io"), (1.9, dict(poe, hd=[20, 0, -9], c=[-16, 0, 0], h=[0, -3.0, 1.2])), (3.0, CHORO_Q, "io")], t)
+                    (1.6, poe, "io"), (1.9, dict(poe, hd=[20, 0, -9], c=[-16, 0, 0], h=[0, -3.0, 1.2])), (2.5, dict(CHORO_Q, me=[-12.6, 22.0, -10.0])), (3.0, CHORO_Q, "io")], t)
     q["_troca"] = "choro"
     return q
 
@@ -1155,8 +1339,13 @@ def pose_de(m, q, prev, nome, t):
         mr = euler(q["mr" + k])
         K.set_rot(m, pose, f"{side}Hand", mr, prev)
         if k == "d":
-            quer = K.orient((0, -1, 0), (1, 0, 0), unit(mv(mt(CM), q["ld"])), unit(mv(mt(CM), q["le"])))
-            K.set_rot(m, pose, "lamina", mmul(mt(mmul(Ml, mr)), quer), prev)
+            ld = list(unit(q["ld"]))
+            for _ in range(40):
+                quer = K.orient((0, -1, 0), (1, 0, 0), unit(mv(mt(CM), ld)), unit(mv(mt(CM), q["le"])))
+                K.set_rot(m, pose, "lamina", mmul(mt(mmul(Ml, mr)), quer), prev)
+                if K.low_of(m, pose, lambda c: c["bone"] == "lamina") >= -.3:
+                    break
+                ld = list(unit([ld[0], ld[1] + .05, ld[2]]))
     # ------------------------------------------------ casaco fechado: segue as pernas, cai, não fura o chão
     w = m.world({k: v for k, v in pose.items() if k != "root"})
     frente, tras = {}, {}
@@ -1182,7 +1371,7 @@ def pose_de(m, q, prev, nome, t):
         pose[f"casaco_fechado_{n}"] = {"r": [-a - incl + vento * .7 - max(0.0, q["c"][0] * -.12), 0, 0]}
         pose[f"casaco_fechado_{n}2"] = {"r": [vento * .5, 0, 0]}
     for n, k, lado in (("ld", "d", 1), ("le", "e", -1)):
-        a = min(60.0, frente["l" + k] * .9)
+        a = min(22.0, frente["l" + k] * .45)
         pose[f"casaco_fechado_{n}"] = {"r": [-incl + vento * .3, 0, lado * a]}
         pose[f"casaco_fechado_{n}2"] = {"r": [vento * .3, 0, lado * max(0, -vento) * .15]}
     # ------------------------------------------------ asas
@@ -1194,8 +1383,22 @@ def pose_de(m, q, prev, nome, t):
 
     # chão: abas e asas sobem o quanto for preciso
     pose["root"].setdefault("p", [0, 0, 0])
+    senta = min(1.0, q["assento"] / ASSENTO)
+    if senta > 0:  # sentado: a cauda deita no palco, os lados dobram, a frente escorre por fora dos joelhos
+        for n, r1, r2, s1 in (("bd", (-64, 0, 4), (-16, 0, 0), 1.0), ("be", (-64, 0, -4), (-16, 0, 0), 1.0),
+                              ("ld", (-12, 0, 24), (0, 0, 30), .34), ("le", (-12, 0, -24), (0, 0, -30), .34),
+                              ("fd", (34, 0, 20), (-30, 0, 6), .9), ("fe", (34, 0, -20), (-30, 0, -6), .9)):
+            for bone, alvo in ((f"casaco_fechado_{n}", r1), (f"casaco_fechado_{n}2", r2)):
+                pose[bone] = {"r": K.lerp(pose[bone]["r"], alvo, senta)}
+            if s1 < 1:
+                pose[f"casaco_fechado_{n}"]["s"] = [1.0, round(1 + (s1 - 1) * senta, 3), 1.0]
     for n in [f"casaco_fechado_{p[0]}" for p in PAINEIS]:
-        assenta(m, pose, n, n + "2")
+        if senta > .6 and n.endswith(("_bd", "_be", "_ld", "_le")):
+            continue  # já assentadas no topo do palco
+        if n.endswith(("_ld", "_le")):
+            dobra(m, pose, n)  # o lado não vira vara esticada: o pano encurta, como dobrado no chão
+        else:
+            assenta(m, pose, n, n + "2")
     for n in ("casaco_asas_cd", "casaco_asas_ce", "casaco_asas_fd", "casaco_asas_fe"):
         assenta(m, pose, n)
     for n in ("casaco_asas_d", "casaco_asas_e"):
@@ -1228,10 +1431,35 @@ def baixo(m, pose, grupo):
     return K.low_of(m, pose, lambda c: c["bone"] in grupo)
 
 
-def assenta(m, pose, bone, filho=None):
-    """aba que entraria no chão levanta a ponta: para a frente se já está à frente, senão para trás."""
+def dobra(m, pose, bone):
+    grupo = {bone, bone + "2"}
+    s = list(pose.get(bone, {}).get("s", (1.0, 1.0, 1.0)))
+    while s[1] > .2 and baixo_s(m, pose, grupo) < -.05:
+        s[1] = round(s[1] - .03, 3)
+        pose.setdefault(bone, {})["s"] = list(s)
+
+
+def baixo_s(m, pose, grupo):
+    """ponto mais baixo contando a escala y dos gomos (o pai é o quadril, quase sempre em pé)."""
+    w = m.world(pose)
+    low = 1e9
+    for c in m.cubes:
+        if c["bone"] in grupo:
+            raiz = c["bone"][:-1] if c["bone"].endswith("2") else c["bone"]
+            sy = pose.get(raiz, {}).get("s", (1, 1, 1))[1]
+            topo = w[raiz][1][1] + mv(w[raiz][0], m.bones[raiz]["pivot"])[1]
+            M, t = w[c["bone"]]
+            for p in m.corners(c):
+                y = sum(M[1][k] * p[k] for k in range(3)) + t[1]
+                low = min(low, topo + (y - topo) * sy)
+    return low
+
+
+def assenta(m, pose, bone, filho=None, piso=0.0):
+    """piso: altura mínima das pontas."""
+    """aba que entraria no chão (ou no assento) levanta a ponta: a da frente para a frente, a de trás para trás."""
     grupo = {bone, filho} if filho else {bone}
-    if baixo(m, pose, grupo) >= -.05:
+    if baixo(m, pose, grupo) >= piso - .05:
         return
     sinal = -1 if bone.endswith(("_bd", "_be", "_cd", "_ce")) else 1  # trás levanta para trás
     r = pose.setdefault(bone, {}).setdefault("r", [0, 0, 0])
@@ -1239,7 +1467,7 @@ def assenta(m, pose, bone, filho=None):
     eixo, s = (2, 1 if bone.endswith("_ld") else -1) if lateral else (0, sinal)
     r2 = pose.setdefault(filho, {}).setdefault("r", [0, 0, 0]) if filho else None
     for _ in range(40):
-        if baixo(m, pose, grupo) >= -.05:
+        if baixo(m, pose, grupo) >= piso - .05:
             return
         if r2 is not None:  # primeiro dobra o gomo de baixo
             if abs(r2[eixo]) < 66:
@@ -1251,7 +1479,7 @@ def assenta(m, pose, bone, filho=None):
 def especiais(m, q, pose, prev, nome, t):
     """máscaras que saem da cara, reservas arremessadas e peças que as trocas escondem."""
     nada = [.001, .001, .001]
-    if nome == "arremesso":
+    if nome.startswith("arremesso"):
         w = m.world(pose)
         HM, _ = w["leftHand"]
         mao = K.xform(w["leftHand"], (-MAO[0], MAO[1], MAO[2]))
@@ -1298,6 +1526,9 @@ def especiais(m, q, pose, prev, nome, t):
     elif troca == "furia":
         antes = t < 1.6
         pose["mascara_riso"] = {"s": list(nada)}
+        for i, quando in enumerate((.55, .95, 1.3)):
+            pose[f"mascara_choro_racha{i}"] = {"p": [0, 0, round(-.7 * min(1.0, max(0.0, (t - quando) / .1)), 3)]} if antes else {
+                "s": list(nada)}
         pose["mascara_choro"] = {} if antes else {"s": list(nada)}
         pose["mascara_furia"] = {"s": list(nada)} if antes else {}
         abre = 0.001 if antes else min(1.0, .35 + (t - 1.6) / .3 * .65)
@@ -1327,11 +1558,11 @@ def especiais(m, q, pose, prev, nome, t):
 
 FUNCOES = {n: globals()["q_" + n] for n in CLIPES}
 # fase em que o clipe começa (medições e folhas)
-FASE = dict(idle_riso="riso", idle_choro="choro", idle_furia="furia", move_riso="riso", move_choro="choro",
+FASE = dict(espera="riso", idle_riso="riso", idle_choro="choro", idle_furia="furia", move_riso="riso", move_choro="choro",
             move_furia="furia", intro="riso", duplo="riso", finta_prep="riso", finta_corte="riso", estocada="riso",
             mesura="riso", resposta="riso", arrasto="choro", lagrimas="choro", poca="choro", tres="furia",
             mergulho="furia", arremesso="choro", grito="furia", troca_choro="riso", troca_furia="choro", abalo="riso",
-            morte="furia", hit="riso")
+            morte="furia", hit="riso", estocada_furia="furia", arremesso_furia="furia")
 
 
 def assar(m, nome):
@@ -1342,9 +1573,13 @@ def assar(m, nome):
             ref = "finta_prep"
         ref = ref if ref in m.clips else "idle_riso"
         prev = dict(m.clips[ref][2][-1 if nome == "finta_corte" else 0][1])
+    if nome == "intro" and "espera" in m.clips:
+        prev = dict(m.clips["espera"][2][0][1])
     for t in K.times(DURA[nome]):
         q = FUNCOES[nome](t)
         pose = pose_de(m, q, prev, nome, t)
+        if nome == "intro" and t == 0 and "espera" in m.clips:
+            pose = m.clips["espera"][2][0][1]  # o mesmo quadro, número por número
         frames.append((t, pose, q))
         prev = pose
     if nome in LACOS:
@@ -1402,6 +1637,7 @@ def gravar(m, nomes):
         for a in anim["animators"].values():
             a["keyframes"] = enxuga(a["keyframes"])
     bb.write_text(json.dumps(doc, separators=(",", ":")))
+    acende_friso(m)
     p = K.HERE / f"{STEM}.json"
     man = json.loads(p.read_text())
     man["generator"] = "gen_ator"

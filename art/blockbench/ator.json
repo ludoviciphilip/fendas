@@ -9,6 +9,7 @@
     "move_riso",
     "move_choro",
     "move_furia",
+    "espera",
     "intro",
     "duplo",
     "finta_prep",
@@ -27,7 +28,9 @@
     "troca_furia",
     "abalo",
     "morte",
-    "hit"
+    "hit",
+    "estocada_furia",
+    "arremesso_furia"
   ],
   "textures": {
     "color": "ator",
