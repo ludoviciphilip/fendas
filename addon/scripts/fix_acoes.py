@@ -98,5 +98,25 @@ if golem.exists():
     d = load(golem)
     d["animations"]["animation.fendas.golem_lua.move"]["anim_time_update"] = "query.anim_time + query.delta_time * 2.05"
     golem.write_text(json.dumps(d, indent=2))
+# famílias (0.16.10): o passo acompanha a velocidade real do corpo, para o pé não deslizar.
+# Valor: velocidade natural do clipe `move` de cada modelo, em blocos/s. Falta medir a maré.
+PASSO = {
+    "desbotado_manto": 1.25,
+    "quebra_jura_casulo": 1.13,
+    "carcereiro_besteiro": 1.31,
+    "sem_volta_abutre": 1.27,
+    "oco_catapulta": 0.93,
+    "procissao_andarilho": 1.24,
+    "procissao_lanterneiro": 0.75,
+    "procissao_carregador": 0.46,
+    "procissao_guia": 0.69,
+}
+PASSO_MAX = 2.2  # vezes o passo desenhado: acima disso a perna gira depressa demais (o pé desliza um pouco)
+for i, natural in PASSO.items():
+    f = RP / "animations" / f"{i}.animation.json"
+    if not f.exists(): continue  # modelo ainda não importado
+    d = load(f)
+    d["animations"][f"animation.fendas.{i}.move"]["anim_time_update"] = f"query.anim_time + query.delta_time * math.min(query.ground_speed / {natural}, {PASSO_MAX})"
+    f.write_text(json.dumps(d, indent=1))
 if erros: sys.exit("ANIMAÇÕES QUEBRADAS:\n" + "\n".join(erros))
 print("ações ok:", sum(map(len, segura.values())), "clipes")
