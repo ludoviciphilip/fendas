@@ -2229,7 +2229,21 @@
    "loop": true,
    "animation_length": 10,
    "bones": {
-    "deita": {
+    "nucleo": {
+     "rotation": [
+      0,
+      0,
+      "query.anim_time * 900"
+     ]
+    },
+    "rasto": {
+     "scale": [
+      1,
+      1,
+      "math.min(1.0, query.anim_time * 52.4)"
+     ]
+    },
+    "mira": {
      "rotation": [
       "query.property('fendas:inclina')",
       0,
@@ -2239,8 +2253,8 @@
     "voa": {
      "position": [
       0,
-      "query.life_time * 2400",
-      0
+      0,
+      "-query.life_time * 2400"
      ],
      "scale": "query.life_time * 2400 < query.property('fendas:longe') * 16.0 ? 1.0 : 0.0"
     }
@@ -2250,7 +2264,21 @@
    "loop": true,
    "animation_length": 10,
    "bones": {
-    "deita": {
+    "nucleo": {
+     "rotation": [
+      0,
+      0,
+      "query.anim_time * 1400"
+     ]
+    },
+    "rasto": {
+     "scale": [
+      1,
+      1,
+      "math.min(1.0, query.anim_time * 84.71)"
+     ]
+    },
+    "mira": {
      "rotation": [
       "query.property('fendas:inclina')",
       0,
@@ -2260,8 +2288,8 @@
     "voa": {
      "position": [
       0,
-      "query.life_time * 1440",
-      0
+      0,
+      "-query.life_time * 1440"
      ],
      "scale": "query.life_time * 1440 < query.property('fendas:longe') * 16.0 ? 1.0 : 0.0"
     }
@@ -2271,7 +2299,35 @@
    "loop": true,
    "animation_length": 10,
    "bones": {
-    "deita": {
+    "nucleo": {
+     "rotation": [
+      0,
+      0,
+      "query.anim_time * 720"
+     ]
+    },
+    "faisca0": {
+     "scale": [
+      "math.sin(query.anim_time * 2900) > 0 ? 1.0 : -1.0",
+      1,
+      1
+     ]
+    },
+    "faisca1": {
+     "scale": [
+      1,
+      "math.sin(query.anim_time * 2300) > 0 ? 1.0 : -1.0",
+      1
+     ]
+    },
+    "rasto": {
+     "scale": [
+      1,
+      1,
+      "math.min(1.0, query.anim_time * 70.96)"
+     ]
+    },
+    "mira": {
      "rotation": [
       "query.property('fendas:inclina')",
       0,
@@ -2281,8 +2337,8 @@
     "voa": {
      "position": [
       0,
-      "query.life_time * 2720",
-      0
+      0,
+      "-query.life_time * 2720"
      ],
      "scale": "query.life_time * 2720 < query.property('fendas:longe') * 16.0 ? 1.0 : 0.0"
     }
@@ -26248,6 +26304,301 @@
    "bones": {
     "raiz": {
      "scale": 1.0
+    }
+   }
+  },
+  "animation.fendas.vfx_tiro_virote_besta": {
+   "loop": true,
+   "animation_length": 10,
+   "bones": {
+    "nucleo": {
+     "rotation": [
+      0,
+      0,
+      "query.anim_time * 600"
+     ]
+    },
+    "rasto": {
+     "scale": [
+      1,
+      1,
+      "math.min(1.0, query.anim_time * 23.33)"
+     ]
+    },
+    "mira": {
+     "rotation": [
+      "query.property('fendas:inclina')",
+      0,
+      0
+     ]
+    },
+    "voa": {
+     "position": [
+      0,
+      0,
+      "-query.life_time * 560"
+     ],
+     "scale": "query.life_time * 560 < query.property('fendas:longe') * 16.0 ? 1.0 : 0.0"
+    }
+   }
+  },
+  "animation.fendas.vfx_tiro_arpao": {
+   "loop": true,
+   "animation_length": 10,
+   "bones": {
+    "elo0": {
+     "position": [
+      "math.sin(query.anim_time * 1400 + 0) * 0.0",
+      "math.cos(query.anim_time * 1100 + 0) * 0.0",
+      0
+     ]
+    },
+    "elo1": {
+     "position": [
+      "math.sin(query.anim_time * 1400 + 55) * 0.06",
+      "math.cos(query.anim_time * 1100 + 70) * 0.05",
+      0
+     ]
+    },
+    "elo2": {
+     "position": [
+      "math.sin(query.anim_time * 1400 + 110) * 0.12",
+      "math.cos(query.anim_time * 1100 + 140) * 0.1",
+      0
+     ]
+    },
+    "elo3": {
+     "position": [
+      "math.sin(query.anim_time * 1400 + 165) * 0.18",
+      "math.cos(query.anim_time * 1100 + 210) * 0.15",
+      0
+     ]
+    },
+    "elo4": {
+     "position": [
+      "math.sin(query.anim_time * 1400 + 220) * 0.24",
+      "math.cos(query.anim_time * 1100 + 280) * 0.2",
+      0
+     ]
+    },
+    "elo5": {
+     "position": [
+      "math.sin(query.anim_time * 1400 + 275) * 0.3",
+      "math.cos(query.anim_time * 1100 + 350) * 0.25",
+      0
+     ]
+    },
+    "elo6": {
+     "position": [
+      "math.sin(query.anim_time * 1400 + 330) * 0.36",
+      "math.cos(query.anim_time * 1100 + 420) * 0.3",
+      0
+     ]
+    },
+    "elo7": {
+     "position": [
+      "math.sin(query.anim_time * 1400 + 385) * 0.42",
+      "math.cos(query.anim_time * 1100 + 490) * 0.35",
+      0
+     ]
+    },
+    "elo8": {
+     "position": [
+      "math.sin(query.anim_time * 1400 + 440) * 0.48",
+      "math.cos(query.anim_time * 1100 + 560) * 0.4",
+      0
+     ]
+    },
+    "elo9": {
+     "position": [
+      "math.sin(query.anim_time * 1400 + 495) * 0.54",
+      "math.cos(query.anim_time * 1100 + 630) * 0.45",
+      0
+     ]
+    },
+    "elo10": {
+     "position": [
+      "math.sin(query.anim_time * 1400 + 550) * 0.6",
+      "math.cos(query.anim_time * 1100 + 700) * 0.5",
+      0
+     ]
+    },
+    "elo11": {
+     "position": [
+      "math.sin(query.anim_time * 1400 + 605) * 0.66",
+      "math.cos(query.anim_time * 1100 + 770) * 0.55",
+      0
+     ]
+    },
+    "rasto": {
+     "scale": [
+      1,
+      1,
+      "math.min(1.0, query.anim_time * 19.1)"
+     ]
+    },
+    "mira": {
+     "rotation": [
+      "query.property('fendas:inclina')",
+      0,
+      0
+     ]
+    },
+    "voa": {
+     "position": [
+      0,
+      0,
+      "-query.life_time * 800"
+     ],
+     "scale": "query.life_time * 800 < query.property('fendas:longe') * 16.0 ? 1.0 : 0.0"
+    }
+   }
+  },
+  "animation.fendas.vfx_segue_granada": {
+   "loop": true,
+   "animation_length": 10,
+   "bones": {
+    "nucleo": {
+     "rotation": [
+      "query.anim_time * 280",
+      0,
+      "query.anim_time * 130"
+     ]
+    },
+    "fagulha0": {
+     "scale": [
+      "1.0 + math.sin(query.anim_time * 2200 + 0) * 0.6",
+      "1.0 + math.sin(query.anim_time * 2200 + 0) * 0.6",
+      "1.0 + math.sin(query.anim_time * 2200 + 0) * 0.6"
+     ]
+    },
+    "fagulha1": {
+     "scale": [
+      "1.0 + math.sin(query.anim_time * 2200 + 90) * 0.6",
+      "1.0 + math.sin(query.anim_time * 2200 + 90) * 0.6",
+      "1.0 + math.sin(query.anim_time * 2200 + 90) * 0.6"
+     ]
+    },
+    "fagulha2": {
+     "scale": [
+      "1.0 + math.sin(query.anim_time * 2200 + 180) * 0.6",
+      "1.0 + math.sin(query.anim_time * 2200 + 180) * 0.6",
+      "1.0 + math.sin(query.anim_time * 2200 + 180) * 0.6"
+     ]
+    },
+    "fagulha3": {
+     "scale": [
+      "1.0 + math.sin(query.anim_time * 2200 + 270) * 0.6",
+      "1.0 + math.sin(query.anim_time * 2200 + 270) * 0.6",
+      "1.0 + math.sin(query.anim_time * 2200 + 270) * 0.6"
+     ]
+    },
+    "mira": {
+     "rotation": [
+      "query.property('fendas:inclina')",
+      0,
+      0
+     ]
+    }
+   }
+  },
+  "animation.fendas.vfx_segue_flecha_comum": {
+   "loop": true,
+   "animation_length": 10,
+   "bones": {
+    "rasto": {
+     "rotation": [
+      0,
+      0,
+      "query.anim_time * 260"
+     ]
+    },
+    "mira": {
+     "rotation": [
+      "query.property('fendas:inclina')",
+      0,
+      0
+     ]
+    }
+   }
+  },
+  "animation.fendas.vfx_segue_flecha_fogo": {
+   "loop": true,
+   "animation_length": 10,
+   "bones": {
+    "rasto": {
+     "rotation": [
+      0,
+      0,
+      "query.anim_time * 260"
+     ]
+    },
+    "mira": {
+     "rotation": [
+      "query.property('fendas:inclina')",
+      0,
+      0
+     ]
+    }
+   }
+  },
+  "animation.fendas.vfx_segue_flecha_gelo": {
+   "loop": true,
+   "animation_length": 10,
+   "bones": {
+    "rasto": {
+     "rotation": [
+      0,
+      0,
+      "query.anim_time * 260"
+     ]
+    },
+    "mira": {
+     "rotation": [
+      "query.property('fendas:inclina')",
+      0,
+      0
+     ]
+    }
+   }
+  },
+  "animation.fendas.vfx_segue_flecha_fumaca": {
+   "loop": true,
+   "animation_length": 10,
+   "bones": {
+    "rasto": {
+     "rotation": [
+      0,
+      0,
+      "query.anim_time * 260"
+     ]
+    },
+    "mira": {
+     "rotation": [
+      "query.property('fendas:inclina')",
+      0,
+      0
+     ]
+    }
+   }
+  },
+  "animation.fendas.vfx_segue_flecha_dourada": {
+   "loop": true,
+   "animation_length": 10,
+   "bones": {
+    "rasto": {
+     "rotation": [
+      0,
+      0,
+      "query.anim_time * 260"
+     ]
+    },
+    "mira": {
+     "rotation": [
+      "query.property('fendas:inclina')",
+      0,
+      0
+     ]
     }
    }
   }

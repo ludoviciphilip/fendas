@@ -1,0 +1,60 @@
+{
+ "format_version": "1.10.0",
+ "minecraft:attachable": {
+  "description": {
+   "identifier": "fendas:morteiro_mao",
+   "materials": {
+    "default": "entity_alphatest",
+    "enchanted": "entity_alphatest_glint"
+   },
+   "textures": {
+    "default": "textures/entity/armas/morteiro_mao",
+    "enchanted": "textures/misc/enchanted_item_glint"
+   },
+   "geometry": {
+    "default": "geometry.fendas_arma_morteiro_mao"
+   },
+   "animations": {
+    "primeira": "animation.fendas_arma.vd_morteiro_mao_75",
+    "mexe": "animation.fendas_vapor.morteiro_mao"
+   },
+   "scripts": {
+    "initialize": [
+     "v.vd_a_ant = -1.0;",
+     "v.vd_b_ant = -1.0;",
+     "v.vd_t = 9.0;",
+     "v.vd_r = 99.0;",
+     "v.vd_d = 9.0;",
+     "v.vd_n = 0.0;",
+     "v.vd_ang = 0.0;",
+     "v.vd_giro = 0.0;",
+     "v.vd_fora = 0.0;",
+     "v.vd_corda = 1.0;",
+     "v.puxa = 0.0;",
+     "v.vd_env = 0.0;",
+     "v.vd_k = 0.0;"
+    ],
+    "pre_animation": [
+     "v.vd_dt = math.min(query.delta_time, 0.05);",
+     "v.vd_a = c.owning_entity -> q.property('fendas:act');",
+     "v.vd_b = c.owning_entity -> q.property('fendas:act_n');",
+     "v.vd_novo = (v.vd_a_ant >= 0.0 && (v.vd_a != v.vd_a_ant || v.vd_b != v.vd_b_ant)) ? 1.0 : 0.0;",
+     "v.vd_a_ant = v.vd_a;",
+     "v.vd_b_ant = v.vd_b;",
+     "v.vd_t = (v.vd_novo > 0.5 && (v.vd_a == 268)) ? 0.0 : v.vd_t + v.vd_dt;",
+     "v.vd_r = (v.vd_novo > 0.5 && (v.vd_a == 269)) ? 0.0 : v.vd_r + v.vd_dt;",
+     "v.vd_env = v.vd_r < 3.5 ? math.clamp(math.min((v.vd_r - 0.2) / 0.35, (3.1 - v.vd_r) / 0.35), 0.0, 1.0) : 0.0;"
+    ],
+    "animate": [
+     {
+      "primeira": "context.is_first_person == 1.0"
+     },
+     "mexe"
+    ]
+   },
+   "render_controllers": [
+    "controller.render.item_default"
+   ]
+  }
+ }
+}

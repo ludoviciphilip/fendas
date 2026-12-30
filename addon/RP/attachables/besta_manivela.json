@@ -1,0 +1,65 @@
+{
+ "format_version": "1.10.0",
+ "minecraft:attachable": {
+  "description": {
+   "identifier": "fendas:besta_manivela",
+   "materials": {
+    "default": "entity_alphatest",
+    "enchanted": "entity_alphatest_glint"
+   },
+   "textures": {
+    "default": "textures/entity/armas/besta_manivela",
+    "enchanted": "textures/misc/enchanted_item_glint"
+   },
+   "geometry": {
+    "default": "geometry.fendas_arma_besta_manivela"
+   },
+   "animations": {
+    "primeira": "animation.fendas_arma.vd_besta_manivela_80",
+    "mexe": "animation.fendas_vapor.besta_manivela"
+   },
+   "scripts": {
+    "initialize": [
+     "v.vd_a_ant = -1.0;",
+     "v.vd_b_ant = -1.0;",
+     "v.vd_t = 9.0;",
+     "v.vd_r = 99.0;",
+     "v.vd_d = 9.0;",
+     "v.vd_n = 0.0;",
+     "v.vd_ang = 0.0;",
+     "v.vd_giro = 0.0;",
+     "v.vd_fora = 0.0;",
+     "v.vd_corda = 1.0;",
+     "v.puxa = 0.0;",
+     "v.vd_env = 0.0;",
+     "v.vd_k = 0.0;"
+    ],
+    "pre_animation": [
+     "v.vd_dt = math.min(query.delta_time, 0.05);",
+     "v.vd_a = c.owning_entity -> q.property('fendas:act');",
+     "v.vd_b = c.owning_entity -> q.property('fendas:act_n');",
+     "v.vd_novo = (v.vd_a_ant >= 0.0 && (v.vd_a != v.vd_a_ant || v.vd_b != v.vd_b_ant)) ? 1.0 : 0.0;",
+     "v.vd_a_ant = v.vd_a;",
+     "v.vd_b_ant = v.vd_b;",
+     "v.vd_t = (v.vd_novo > 0.5 && (v.vd_a == 260)) ? 0.0 : v.vd_t + v.vd_dt;",
+     "v.vd_r = (v.vd_novo > 0.5 && (v.vd_a == 261)) ? 0.0 : v.vd_r + v.vd_dt;",
+     "v.vd_n = (v.vd_novo > 0.5 && (v.vd_a == 260)) ? math.min(6.0, v.vd_n + 1.0) : v.vd_n;",
+     "v.vd_n = (v.vd_r > 2.2 && v.vd_r < 3.0) ? 0.0 : v.vd_n;",
+     "v.vd_ang = (v.vd_novo > 0.5 && (v.vd_a == 260)) ? v.vd_ang + 60.0 : v.vd_ang;",
+     "v.vd_ang_s = (v.vd_ang_s ?? 0.0) + (v.vd_ang - (v.vd_ang_s ?? 0.0)) * math.min(1.0, v.vd_dt * 14.0);",
+     "v.vd_corda = v.vd_t < 0.08 ? 0.0 : math.min(1.0, (v.vd_t - 0.08) / 0.2);",
+     "v.vd_corda = v.vd_r < 2.5 ? math.clamp((v.vd_r - 0.4) / 1.8, 0.0, 1.0) : v.vd_corda;"
+    ],
+    "animate": [
+     {
+      "primeira": "context.is_first_person == 1.0"
+     },
+     "mexe"
+    ]
+   },
+   "render_controllers": [
+    "controller.render.item_default"
+   ]
+  }
+ }
+}

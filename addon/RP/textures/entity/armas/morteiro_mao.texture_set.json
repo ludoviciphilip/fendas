@@ -1,0 +1,7 @@
+{
+ "format_version": "1.16.100",
+ "minecraft:texture_set": {
+  "color": "morteiro_mao",
+  "metalness_emissive_roughness": "morteiro_mao_mer"
+ }
+}

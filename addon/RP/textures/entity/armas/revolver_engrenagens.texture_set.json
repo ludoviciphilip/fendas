@@ -1,0 +1,7 @@
+{
+ "format_version": "1.16.100",
+ "minecraft:texture_set": {
+  "color": "revolver_engrenagens",
+  "metalness_emissive_roughness": "revolver_engrenagens_mer"
+ }
+}

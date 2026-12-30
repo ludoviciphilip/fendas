@@ -2,13 +2,13 @@
  * Desenho das armas à distância (0.16.9): TUDO que aciona um gesto do corpo, um projétil ou um efeito passa por aqui.
  * Quem fizer os modelos, clipes e projéteis troca só este arquivo; as regras (combat/distancia.ts) não mudam.
  * O contrato (nomes, durações, instante do tiro, velocidades) está em CONTRATO_VISUAL.md.
- * Enquanto não há desenho novo, usa os clipes e efeitos que o mod já tem.
+ * As cinco armas a vapor têm clipes próprios (art/blockbench/build_player_vapor.py) e o modelo na mão lê o `sinalDoGesto`.
  */
-import { Dimension, Entity, Player, Vector3 } from "@minecraft/server";
+import { Dimension, Entity, Player, Vector3, system } from "@minecraft/server";
 import { flash } from "../core/light";
 import { RGBA, add, fx, line, mul, norm, sound, sub, up } from "../core/util";
-import { vfx, voa } from "../core/vfx";
-import { playAct } from "./anim";
+import { Vfx, apaga, vfx, voa } from "../core/vfx";
+import { ActName, playAct, sinalDoGesto } from "./anim";
 import type { Flecha, Tiro } from "./tiro_dados";
 
 export const FOGO: RGBA = [1, 0.72, 0.3, 1];
@@ -23,18 +23,33 @@ export const corDaFlecha: Record<Flecha | "dourada", RGBA> = { comum: PENA, fogo
 
 export type Gesto = "puxar" | "soltar" | "recarregar" | "atirar" | "descarregar" | "ritmo_certo" | "ritmo_errado" | "arpao_sai" | "arpao_volta";
 
-/** clipe do corpo de cada gesto (hoje, os que já existem) */
-function clipe(T: Tiro, g: Gesto): string | undefined {
+/** gestos das armas a vapor, pelo nome da arma (o Tiro não traz o id): clipe no corpo + sinal para o modelo na mão */
+const VAPOR: Record<string, Partial<Record<Gesto, ActName>>> = {
+  "Besta de Manivela": { atirar: "vd_bs_tiro", recarregar: "vd_bs_recarga" },
+  "Revólver de Engrenagens": { atirar: "vd_rv_tiro", descarregar: "vd_rv_descarga", recarregar: "vd_rv_recarga" },
+  "Arpão a Vapor": { arpao_sai: "vd_ar_tiro", arpao_volta: "vd_ar_volta", recarregar: "vd_ar_recarga" },
+  "Morteiro de Mão": { atirar: "vd_mo_tiro", recarregar: "vd_mo_recarga" },
+};
+/** clipe do corpo das armas antigas e dos arcos */
+function clipe(T: Tiro, g: Gesto): ActName | undefined {
   if (g === "puxar") return "ar_puxa";
   if (g === "soltar") return "ar_solta";
   if (g === "recarregar") return T.pf === "p" ? "p_recarga" : "g_recarga";
-  if (g === "atirar" || g === "descarregar" || g === "arpao_sai")
-    return T.pf === "p" ? "p_tiro" : T.cone || T.modo === "morteiro" ? "b_tiro" : T.tipo === "sagrado" ? "o_tiro" : "g_tiro";
-  return undefined; // ritmo e volta do arpão: só som por enquanto
+  if (g === "atirar" || g === "descarregar") return T.pf === "p" ? "p_tiro" : T.cone ? "b_tiro" : T.tipo === "sagrado" ? "o_tiro" : "g_tiro";
+  return undefined; // ritmo: só som
 }
 export function gesto(p: Player, T: Tiro, g: Gesto) {
-  const c = clipe(T, g);
-  if (c) playAct(p, c);
+  const v = VAPOR[T.nome];
+  if (!v) {
+    const c = clipe(T, g);
+    if (c) playAct(p, c);
+    return;
+  }
+  const c = v[g];
+  if (!c) return;
+  // a volta do arpão é só do modelo: não há clipe de corpo
+  if (g !== "arpao_volta") playAct(p, c);
+  sinalDoGesto(p, c);
 }
 
 // ------------------------------------------------------------------ avisos de ritmo
@@ -80,8 +95,70 @@ export function flechaSaiu(p: Player, T: Tiro, o: Vector3, dir: Vector3, cheia: 
   fx(p.dimension, "fendas:streak", add(o, mul(dir, 1.2)), { color: corDaFlecha[qual], dir, radius: 1.8, size: 0.1, life: 0.18 });
   if (T.puxa! > 20) vfx(p.dimension, "onda_aco", o, dir, { tam: 0.35 });
 }
+// ------------------------------------------------------------------ modelos carregados pelo script
+/** desligar volta às partículas sobre a flecha do jogo */
+export const DESENHO_FLECHA = { ligado: true };
+interface Carregado {
+  m: Entity;
+  dim: string;
+  pos: Vector3;
+  visto: number;
+}
+/** o modelo some se ninguém o chamar por `folga` ticks (flecha cravada, acertou, sumiu) */
+function vigia(c: Carregado, folga: number, fim: () => void) {
+  system.runTimeout(() => {
+    if (!c.m.isValid || system.currentTick - c.visto >= folga) {
+      apaga(c.m);
+      fim();
+    } else vigia(c, folga, fim);
+  }, folga);
+}
+function leva(c: Carregado, pos: Vector3, dir: Vector3) {
+  c.pos = pos;
+  c.visto = system.currentTick;
+  try {
+    c.m.teleport(pos, { rotation: { x: 0, y: (Math.atan2(-dir.x, dir.z) * 180) / Math.PI } });
+    c.m.setProperty("fendas:inclina", (-Math.atan2(dir.y, Math.hypot(dir.x, dir.z)) * 180) / Math.PI);
+  } catch {}
+}
+const flechas = new Map<string, Carregado>();
+function carregaFlecha(e: Entity, qual: Flecha | "dourada"): boolean {
+  try {
+    const v = e.getVelocity();
+    // um tick à frente: o cliente desenha o modelo teleportado com atraso em relação à flecha
+    const pos = add(e.location, v);
+    let c = flechas.get(e.id);
+    if (!c?.m.isValid) {
+      // nos dois primeiros blocos fica só a flecha do jogo, para nada passar pela câmera de quem atirou
+      const m = vfx(e.dimension, `segue_flecha_${qual}` as Vfx, pos, v);
+      if (!m) return false;
+      const novo: Carregado = { m, dim: e.dimension.id, pos, visto: system.currentTick };
+      flechas.set(e.id, novo);
+      vigia(novo, 2, () => flechas.get(e.id) === novo && flechas.delete(e.id));
+      c = novo;
+    }
+    leva(c, pos, v);
+    return true;
+  } catch {
+    return false;
+  }
+}
+/** as granadas não vêm com id: cada passo casa com o modelo mais perto que ainda não andou neste tick */
+const bombas: Carregado[] = [];
+function bomba(dim: Dimension, pos: Vector3, andou: boolean): Carregado | undefined {
+  let melhor: Carregado | undefined;
+  let d = 2;
+  for (const c of bombas) {
+    if (c.dim !== dim.id || !c.m.isValid || (andou && c.visto === system.currentTick)) continue;
+    const l = Math.hypot(c.pos.x - pos.x, c.pos.y - pos.y, c.pos.z - pos.z);
+    if (l < d) (d = l), (melhor = c);
+  }
+  return melhor;
+}
+
 /** um passo do rastro de uma flecha no ar (a flecha em si é a do jogo) */
 export function rastroFlecha(e: Entity, qual: Flecha | "dourada", guiada: boolean) {
+  if (DESENHO_FLECHA.ligado && carregaFlecha(e, qual)) return;
   if (qual === "comum" && !guiada) return;
   fx(e.dimension, "fendas:mote", e.location, { color: corDaFlecha[qual], size: qual === "comum" ? 0.07 : 0.11, life: 0.3, speed: 0, count: qual === "comum" ? 1 : 2 });
 }
@@ -103,18 +180,9 @@ export function fumaca(dim: Dimension, onde: Vector3, raio: number) {
 
 // ------------------------------------------------------------------ armas de fogo
 export type Projetil = "bala" | "raio" | "estilha" | "virote" | "virote_besta" | "arpao";
-const VOA: Record<Projetil, { qual: "bala" | "raio" | "estilha" | "virote"; tam: number }> = {
-  bala: { qual: "bala", tam: 1 },
-  raio: { qual: "raio", tam: 1 },
-  estilha: { qual: "estilha", tam: 1 },
-  virote: { qual: "virote", tam: 1 },
-  virote_besta: { qual: "virote", tam: 0.7 },
-  arpao: { qual: "virote", tam: 0.8 },
-};
 /** projétil visível; devolve em quantos ticks ele chega */
 export function projetil(dim: Dimension, qual: Projetil, de: Vector3, ate: Vector3, tam = 1): number {
-  const v = VOA[qual];
-  return voa(dim, v.qual, de, ate, v.tam * tam);
+  return voa(dim, qual, de, ate, tam);
 }
 export const projetilDe = (T: Tiro): Projetil => (T.virote ? "virote_besta" : T.tipo === "sagrado" ? "virote" : T.tipo ? "raio" : "bala");
 export function rastroSagrado(dim: Dimension, onde: Vector3) {
@@ -172,7 +240,7 @@ export function descarga(p: Player, T: Tiro, boca: Vector3, dir: Vector3) {
 export function corrente(dim: Dimension, de: Vector3, ate: Vector3) {
   const d = sub(ate, de);
   if (Math.hypot(d.x, d.y, d.z) < 0.5) return;
-  line(dim, "fendas:mote", de, ate, 0.6, { color: [0.7, 0.6, 0.35, 1], size: 0.07, life: 0.12, speed: 0, dir: norm(d) });
+  line(dim, "fendas:mote", de, ate, 0.35, { color: [0.36, 0.38, 0.42, 1], size: 0.09, life: 0.12, speed: 0, dir: norm(d) });
 }
 export function arpaoCravou(dim: Dimension, onde: Vector3) {
   sound(dim, "random.anvil_land", onde, 0.6, 1.2);
@@ -184,18 +252,32 @@ export function arpaoVoltou(p: Player, T: Tiro) {
 }
 
 // ------------------------------------------------------------------ morteiro
-/** um passo da granada no ar (até existir a entidade dela) */
+/** um passo da granada no ar: o modelo dela vai junto */
 export function granadaNoAr(dim: Dimension, pos: Vector3) {
-  fx(dim, "fendas:mote", pos, { color: [0.25, 0.23, 0.22, 1], size: 0.22, life: 0.15, speed: 0, count: 2 });
+  let c = bomba(dim, pos, true);
+  if (!c) {
+    const m = vfx(dim, "segue_granada" as Vfx, pos, { x: 0, y: 0, z: 1 });
+    if (m) {
+      const novo: Carregado = { m, dim: dim.id, pos, visto: system.currentTick };
+      bombas.push(novo);
+      // o aviso do pavio vem a cada 3 ticks: folga maior que isso
+      vigia(novo, 5, () => bombas.includes(novo) && bombas.splice(bombas.indexOf(novo), 1));
+      c = novo;
+    }
+  }
+  if (c) leva(c, pos, { x: 0, y: 0, z: 1 });
   fx(dim, "fendas:smoke", pos, { color: FUMO, count: 1, radius: 0.05, size: 0.2, speed: 0.1 });
 }
 /** aviso de onde vai explodir, a cada poucos ticks do pavio */
 export function granadaAviso(dim: Dimension, pos: Vector3, raio: number) {
+  const c = bomba(dim, pos, false);
+  if (c) leva(c, pos, { x: 0, y: 0, z: 1 });
   fx(dim, "fendas:ring", up(pos, 0.15), { color: [1, 0.3, 0.2, 1], radius: raio, count: 24 });
   fx(dim, "fendas:mote", up(pos, 0.25), { color: FOGO, size: 0.2, life: 0.2, speed: 0, count: 2 });
   sound(dim, "note.hat", pos, 1, 1.8);
 }
 export function granadaExplode(dim: Dimension, pos: Vector3) {
+  apaga(bomba(dim, pos, false)?.m);
   vfx(dim, "explosao", up(pos, 0.3), { x: 0, y: 0, z: 1 }, { tam: 1.4 });
   fx(dim, "fendas:burst", up(pos, 0.4), { color: FOGO, count: 36, speed: 9, size: 0.12 });
   fx(dim, "fendas:smoke", up(pos, 0.4), { color: FUMO, count: 12, radius: 1.2, size: 0.6, speed: 0.8 });

@@ -4,42 +4,28 @@
   {
    "description": {
     "identifier": "geometry.fendas.vfx_tiro_estilha",
-    "texture_width": 24,
-    "texture_height": 64,
+    "texture_width": 128,
+    "texture_height": 128,
     "visible_bounds_width": 100,
     "visible_bounds_height": 100,
     "visible_bounds_offset": [
      0,
-     2,
+     1.5,
      0
     ]
    },
    "bones": [
     {
-     "name": "raiz",
+     "name": "mira",
      "pivot": [
       0,
-      0,
-      0
-     ]
-    },
-    {
-     "name": "deita",
-     "parent": "raiz",
-     "pivot": [
-      0,
-      0,
-      0
-     ],
-     "rotation": [
-      90,
       0,
       0
      ]
     },
     {
      "name": "voa",
-     "parent": "deita",
+     "parent": "mira",
      "pivot": [
       0,
       0,
@@ -47,119 +33,346 @@
      ]
     },
     {
-     "name": "p0",
-     "parent": "voa",
+     "name": "art_raiz",
      "pivot": [
       0,
       0,
       0
      ],
-     "rotation": [
-      0,
-      0,
-      0
+     "parent": "voa"
+    },
+    {
+     "name": "nucleo",
+     "pivot": [
+      0.0,
+      0.0,
+      0.0
      ],
+     "parent": "art_raiz",
      "cubes": [
       {
        "origin": [
-        -1.2,
-        0,
-        0
+        -0.75,
+        -0.45,
+        -1.95
        ],
        "size": [
-        2.4,
-        14,
-        0
+        1.5,
+        0.9,
+        1.9
        ],
        "uv": {
         "north": {
          "uv": [
-          0,
+          26,
           0
          ],
          "uv_size": [
-          24,
-          64
+          -4,
+          3
+         ]
+        },
+        "south": {
+         "uv": [
+          26,
+          0
+         ],
+         "uv_size": [
+          -4,
+          3
+         ]
+        },
+        "west": {
+         "uv": [
+          22,
+          0
+         ],
+         "uv_size": [
+          -6,
+          3
+         ]
+        },
+        "east": {
+         "uv": [
+          22,
+          0
+         ],
+         "uv_size": [
+          -6,
+          3
+         ]
+        },
+        "up": {
+         "uv": [
+          3,
+          0
+         ],
+         "uv_size": [
+          4,
+          6
+         ]
+        },
+        "down": {
+         "uv": [
+          7,
+          0
+         ],
+         "uv_size": [
+          4,
+          6
          ]
         }
-       }
+       },
+       "rotation": [
+        0.0,
+        -0.0,
+        -35.0
+       ],
+       "pivot": [
+        0.0,
+        0.0,
+        -1.0
+       ]
+      },
+      {
+       "origin": [
+        0.0,
+        -0.5,
+        -1.85
+       ],
+       "size": [
+        0.6,
+        1.4,
+        0.9
+       ],
+       "uv": {
+        "north": {
+         "uv": [
+          16,
+          0
+         ],
+         "uv_size": [
+          -2,
+          4
+         ]
+        },
+        "south": {
+         "uv": [
+          16,
+          0
+         ],
+         "uv_size": [
+          -2,
+          4
+         ]
+        },
+        "west": {
+         "uv": [
+          14,
+          0
+         ],
+         "uv_size": [
+          -3,
+          4
+         ]
+        },
+        "east": {
+         "uv": [
+          14,
+          0
+         ],
+         "uv_size": [
+          -3,
+          4
+         ]
+        },
+        "up": {
+         "uv": [
+          26,
+          0
+         ],
+         "uv_size": [
+          2,
+          3
+         ]
+        },
+        "down": {
+         "uv": [
+          26,
+          0
+         ],
+         "uv_size": [
+          2,
+          3
+         ]
+        }
+       },
+       "rotation": [
+        20.0,
+        -0.0,
+        20.0
+       ],
+       "pivot": [
+        0.3,
+        0.2,
+        -1.4
+       ]
       }
      ]
     },
     {
-     "name": "p1",
-     "parent": "voa",
+     "name": "rasto",
      "pivot": [
-      0,
-      0,
-      0
+      0.0,
+      0.0,
+      0.0
      ],
-     "rotation": [
-      0,
-      60,
-      0
-     ],
+     "parent": "art_raiz",
      "cubes": [
       {
        "origin": [
-        -1.2,
-        0,
-        0
+        -0.325,
+        -0.325,
+        -0.233
        ],
        "size": [
-        2.4,
-        14,
-        0
+        0.65,
+        0.65,
+        7.233
        ],
        "uv": {
         "north": {
          "uv": [
-          0,
+          52,
           0
          ],
          "uv_size": [
-          24,
-          64
+          -2,
+          2
+         ]
+        },
+        "south": {
+         "uv": [
+          52,
+          0
+         ],
+         "uv_size": [
+          -2,
+          2
+         ]
+        },
+        "west": {
+         "uv": [
+          50,
+          0
+         ],
+         "uv_size": [
+          -22,
+          2
+         ]
+        },
+        "east": {
+         "uv": [
+          50,
+          0
+         ],
+         "uv_size": [
+          -22,
+          2
+         ]
+        },
+        "up": {
+         "uv": [
+          1,
+          0
+         ],
+         "uv_size": [
+          2,
+          22
+         ]
+        },
+        "down": {
+         "uv": [
+          1,
+          0
+         ],
+         "uv_size": [
+          2,
+          22
          ]
         }
        }
-      }
-     ]
-    },
-    {
-     "name": "p2",
-     "parent": "voa",
-     "pivot": [
-      0,
-      0,
-      0
-     ],
-     "rotation": [
-      0,
-      120,
-      0
-     ],
-     "cubes": [
+      },
       {
        "origin": [
-        -1.2,
-        0,
-        0
+        -0.207,
+        -0.207,
+        6.89
        ],
        "size": [
-        2.4,
-        14,
-        0
+        0.414,
+        0.414,
+        10.11
        ],
        "uv": {
         "north": {
+         "uv": [
+          83,
+          0
+         ],
+         "uv_size": [
+          -1,
+          1
+         ]
+        },
+        "south": {
+         "uv": [
+          83,
+          0
+         ],
+         "uv_size": [
+          -1,
+          1
+         ]
+        },
+        "west": {
+         "uv": [
+          82,
+          0
+         ],
+         "uv_size": [
+          -30,
+          1
+         ]
+        },
+        "east": {
+         "uv": [
+          82,
+          0
+         ],
+         "uv_size": [
+          -30,
+          1
+         ]
+        },
+        "up": {
          "uv": [
           0,
           0
          ],
          "uv_size": [
-          24,
-          64
+          1,
+          30
+         ]
+        },
+        "down": {
+         "uv": [
+          0,
+          0
+         ],
+         "uv_size": [
+          1,
+          30
          ]
         }
        }
