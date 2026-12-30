@@ -51,7 +51,7 @@ ICE = ("4f88a8", "86bbd4", "bfe3f1", "f2fcff")
 RED = ("3f1514", "64211f", "87302b", "a5433a")
 WOOD = ("2c1e12", "4a341f", "68492c", "89653f")
 IRON = ("1c242c", "34414b", "50606b", "73838d")
-FUR = ("2b343a", "44525a", "5f6f78", "83939b")        # lã cinza do carregador
+FUR = ("35434c", "536671", "728794", "9aafba")        # lã cinza do carregador
 GLOW = ("2f9fd0", "63d4f5", "b5f2ff", "ffffff")
 # sequência fixa de dobras (índice do tom: 1 sombra, 2 meio, 3 luz), uma coluna por pixel
 FOLDS = "2223221112222332211222123322111222"
@@ -216,6 +216,9 @@ def planks(f, u, v, W, H):
     d = (6, 8, 5, 3, 2, 1, 3, 2, 1, 1, 2, 3, 1, 2, 4, 3, 5, 9, 7, 4, 2, 1, 2)[u % 23]
     if v < d:
         return ic[0] if v == d - 1 else ic[3] if v == 0 else ic[2]
+    g = (4, 5, 6, 4, 2, 1, 0, 0, 0, 1, 2, 3, 2, 0, 0, 0, 0, 0, 1, 3, 5, 7, 6, 3, 1)[u % 25]
+    if g and v >= H - g:
+        return ic[0] if v == H - g else ic[1] if v < H - 2 else ic[2]
     if u % 5 == 0:
         return c[0]
     k = (2, 1, 3, 2)[(u // 5) % 4]
@@ -1059,8 +1062,237 @@ def lanterneiro():
     return m, P0, extra, rig
 
 
+# ================================================================ 3. CARREGADOR
+def carregador():
+    m = Model("procissao_carregador")
+    d = dict(waist=11.6, neck=(0, 21.2, -3.4), shoulder=(8.0, 20.4, -.4), upper=6.8, fore=6.6, hip=11.0, hipx=3.4,
+             thigh=5.4, shin=5.4, spread=.9, ankle=2.0)
+    rig = Rig(m, d)
+    m.bone("skirtF", "body", (0, 12.0, -3.4))
+    m.bone("skirtB", "body", (0, 12.0, 3.4))
+    m.bone("porta", "root", (0, 0, 0))
+    m.bone("bengalaR", "root", (0, 0, 0))
+    m.bone("bengalaL", "root", (0, 0, 0))
+
+    coat = lambda o, **kw: cloth(FUR, o, **kw)
+    m.box("body", "bacia", (-5.4, 9.6, -3.2), (5.4, 13.4, 3.2), coat(1))
+    m.box("body", "barriga", (-5.8, 12.6, -3.8), (5.8, 17.4, 3.6), coat(4, frost=(1, 0, 1, 2, 0, 0, 1)))
+    m.box("body", "peito", (-6.8, 16.4, -4.2), (6.8, 22.6, 3.8), coat(2))
+    m.box("body", "corcova", (-5.6, 20.0, -1.6), (5.6, 25.4, 4.6), coat(7, frost=(3, 2, 4, 2, 3, 1, 2)),
+          rot=[-10, 0, 0], pivot=[0, 21, 1])
+    m.box("body", "gola", (-4.8, 21.4, -5.2), (4.8, 24.2, -1.0), coat(9, frost=(2, 2, 1, 3, 2, 1)))
+    m.box("body", "faixa", (-5.95, 12.4, -3.95), (5.95, 14.4, 3.75), flat(BONE, 1))
+    for s_, t in ((1, "r"), (-1, "l")):
+        m.cbox("body", f"ombro_{t}", (7.0 * s_, 21.8, -.2), (5.4, 3.6, 7.8),
+               coat(3 + s_, hem=(0, 1, 2, 1, 0, 2), frost=(3, 2, 2, 4, 2, 3, 2)), rot=[0, 0, -10 * s_])
+        m.icicle("body", f"pg_ombro_{t}a", 9.2 * s_, 20.2, -2.8, 3.0, 1.1)
+        m.icicle("body", f"pg_ombro_{t}b", 7.6 * s_, 20.0, -3.8, 2.0, 1.0)
+        # cintas vermelhas cruzando o peito até os ombros
+        m.cbox("body", f"cinta_{t}", (3.4 * s_, 18.6, -4.45), (1.7, 9.4, .6), flat(RED, 2), rot=[0, 0, -22 * s_])
+        m.box("body", f"cinta_ombro_{t}", (5.0 * s_ - .85, 22.6, -4.4), (5.0 * s_ + .85, 23.8, 3.4), flat(RED, 2))
+    m.box("body", "fivela", (-1.2, 14.8, -4.7), (1.2, 17.0, -4.0), flat(IRON, 2))
+
+    m.box("skirtF", "aba_meio", (-2.4, 4.6, -4.4), (2.4, 12.6, -3.7),
+          cloth(WOOL, 2, hem=(2, 0, 1, 3, 0, 1, 4), trim=BONE))
+    for s_, t in ((1, "r"), (-1, "l")):
+        m.box("skirtF", f"aba_{t}", (4.1 * s_ - 1.9, 6.0, -4.1), (4.1 * s_ + 1.9, 12.8, -3.3),
+              coat(5 + s_, hem=(1, 3, 0, 2, 4), frost=(0, 0, 0)))
+        m.box("body", f"aba_lado_{t}", (5.5 * s_ - .5, 7.6, -2.8), (5.5 * s_ + .5, 13.0, 2.8),
+              coat(6 + s_, hem=(2, 0, 3, 1)))
+    m.box("skirtB", "aba_tras", (-5.2, 5.2, 3.0), (5.2, 13.0, 4.0),
+          cloth(WOOL, 6, hem=(1, 3, 0, 2, 4, 1, 0, 3), trim=ICE))
+
+    # cabeça de velho, baixa entre os ombros; barba de gelo
+    eyes = [
+        "..............",
+        "..............",
+        "..............",
+        ".wwwww..wwwww.",
+        ".wwwww..wwwww.",
+        ".dkGkd..dkGkd.",
+        "..sss.nn.sss..",
+        ".....nnnn.....",
+        "....dnnnnd....",
+        "..wwwwwwwwww..",
+        ".wwwwddddwwww.",
+        ".www......www."]
+    pal = {"w": "d3eef8", "d": "3b4a56", "k": "17222c", "G": "9fe8ff", "s": "7a8c9a", "n": "a6b7c2"}
+    skin = flat(SKIN, 2, frost=(3, 2, 2, 2, 1, 2, 2, 3, 2, 2))
+    m.box("head", "cranio", (-3.6, 21.6, -8.4), (3.6, 28.0, -2.2),
+          per(skin, north=face(eyes, pal, skin, "G"), south=flat(SKIN, 1, frost=(4, 6, 3, 5, 7, 4, 3, 6))))
+    m.box("head", "calota", (-3.1, 27.8, -7.9), (3.1, 29.2, -2.8), ice(1))
+    m.box("head", "nariz", (-.8, 23.4, -9.0), (.8, 25.6, -8.2), flat(SKIN, 2))
+    for s_, t in ((1, "r"), (-1, "l")):
+        m.box("head", f"sobrancelha_{t}", (2.0 * s_ - 1.5, 25.8, -9.0), (2.0 * s_ + 1.5, 26.8, -8.2), ice(3 + s_))
+        m.box("head", f"bigode_{t}", (2.0 * s_ - 1.4, 22.2, -9.1), (2.0 * s_ + 1.4, 23.4, -8.3), ice(2))
+        m.box("head", f"orelha_{t}", (3.6 * s_ - .45, 23.6, -5.8), (3.6 * s_ + .45, 26.0, -4.2), flat(SKIN, 2))
+    m.box("head", "barba", (-3.0, 19.4, -8.9), (3.0, 22.4, -6.4), cloth(ICE, 3, hem=(2, 1, 0, 0, 1, 3), fold=False))
+    for i, (x, y, ln) in enumerate(((-2.0, 19.8, 3.2), (.2, 19.7, 4.4), (2.1, 19.9, 2.6))):
+        m.icicle("head", f"pg_barba{i}", x, y, -8.2, ln, 1.2)
+
+    # braços grossos, punhos de lã branca e mãos grandes
+    for s_, side, t in ((1, "right", "r"), (-1, "left", "l")):
+        x = 8.0 * s_
+        a, fa = f"{side}Arm", f"{side}Forearm"
+        m.box(a, f"braco_{t}", (x - 2.4, 13.2, -2.8), (x + 2.4, 21.2, 2.0), coat(8 + s_))
+        m.box(fa, f"antebraco_{t}", (x - 2.2, 8.6, -2.6), (x + 2.2, 14.6, 1.8), coat(10 + s_, frost=(1, 2, 1, 0)))
+        m.box(fa, f"punho_{t}", (x - 2.55, 8.0, -2.95), (x + 2.55, 10.4, 2.15), flat(BONE, 2, frost=(1, 0, 1)))
+        m.box(fa, f"mao_{t}", (x - 1.9, 5.2, -2.3), (x + 1.9, 8.6, 1.5), flat(SKIN, 2))
+
+    # pernas curtas e botas enormes
+    for s_, side, t in ((1, "right", "r"), (-1, "left", "l")):
+        x = 3.4 * s_
+        m.box(f"{side}Leg", f"coxa_{t}", (x - 2.4, 4.8, -2.4), (x + 2.4, 11.2, 2.4), cloth(WOOL, 3 + s_))
+        m.box(f"{side}Shin", f"canela_{t}", (x - 2.2, .4, -2.2), (x + 2.2, 6.2, 2.2), cloth(WOOL, 8 + s_))
+        m.box(f"{side}Shin", f"polaina_{t}", (x - 2.5, 1.2, -2.5), (x + 2.5, 3.8, 2.5),
+              flat(BONE, 1, frost=(1, 2, 0, 1)))
+        m.box(f"{side}Foot", f"bota_{t}", (x - 2.7, -1.7, -4.2), (x + 2.7, 1.6, 2.6), flat(FUR, 1, frost=(1, 0, 1, 1)))
+        m.box(f"{side}Foot", f"sola_{t}", (x - 2.9, -1.8, -4.4), (x + 2.9, -.9, 2.8), flat(WOOD, 1))
+
+    # porta de santuário (origem no centro)
+    beam = flat(WOOD, 2, frost=(2, 1, 1, 3, 1, 2, 1, 1, 2))
+    m.box("porta", "tabuas", (-7.0, -10.6, -.7), (7.0, 10.6, .7), planks, ppu=2)
+    m.box("porta", "batente_topo", (-8.3, 10.0, -1.3), (8.3, 12.6, 1.3), ice_cap(beam))
+    m.box("porta", "batente_base", (-8.3, -11.8, -1.3), (8.3, -9.8, 1.3), beam)
+    for s_, t in ((1, "r"), (-1, "l")):
+        m.box("porta", f"batente_{t}", (7.4 * s_ - 1.0, -10.6, -1.25), (7.4 * s_ + 1.0, 10.6, 1.25),
+              flat(WOOD, 1, frost=(3, 2, 4, 2)))
+        m.box("porta", f"gelo_quina_{t}", (7.6 * s_ - 1.2, 9.2, -1.55), (7.6 * s_ + 1.2, 13.0, 1.55), ice(2 + s_))
+        m.box("porta", f"gancho_lan_{t}", (9.3 * s_ - 1.1, 2.6, -.4), (9.3 * s_ + 1.1, 3.4, .4), flat(IRON, 2))
+        m.box("porta", f"lan_tampa_{t}", (10.0 * s_ - 1.4, .9, -1.4), (10.0 * s_ + 1.4, 2.8, 1.4), flat(IRON, 2, frost=(1, 0)))
+        m.box("porta", f"lan_luz_{t}", (10.0 * s_ - 1.1, -1.9, -1.1), (10.0 * s_ + 1.1, .9, 1.1), glow)
+        m.box("porta", f"lan_base_{t}", (10.0 * s_ - 1.4, -3.0, -1.4), (10.0 * s_ + 1.4, -1.9, 1.4), flat(IRON, 1))
+    for i, y in enumerate((-5.4, 4.2)):
+        m.box("porta", f"tira{i}", (-8.55, y - .9, -1.45), (8.55, y + .9, 1.45), flat(RED, 2))
+    m.box("porta", "travessa", (-6.6, -1.0, -1.0), (6.6, .4, 1.0), flat(WOOD, 2))
+    for i, (x, ln, z) in enumerate(((-5.4, 3.4, -.9), (-2.0, 2.2, .9), (2.6, 2.8, -.9), (5.6, 3.8, .9))):
+        m.icicle("porta", f"pg_porta{i}", x, -11.7, z, ln * .85, 1.1)
+    for i, (x, ln, z) in enumerate(((-4.0, 2.6, -1.4), (1.2, 1.8, 1.4), (4.4, 3.0, -1.4))):
+        m.icicle("porta", f"pg_porta_t{i}", x, 10.1, z, ln, 1.0)
+
+    # duas bengalas (punho na origem)
+    for t, bone in (("r", "bengalaR"), ("l", "bengalaL")):
+        m.box(bone, f"vara_{t}", (-.65, -11.2, -.65), (.65, 4.6, .65), flat(WOOD, 2, seam=False))
+        m.box(bone, f"ponteira_{t}", (-.85, -11.2, -.85), (.85, -9.8, .85), flat(IRON, 2))
+        m.box(bone, f"castao_{t}", (-1.0, 4.4, -1.0), (1.0, 6.4, 1.0), flat(WOOD, 1, frost=(1, 1)))
+        m.box(bone, f"nozinho_{t}", (-.85, 1.8, -.85), (.85, 2.8, .85), flat(RED, 1))
+
+    TILT, MOUNT = -10.0, (0, 24.5, 7.4)
+    P0 = base_params(lean=27, head=(4, 0, 0), hr=(1.4, -6.6, -6.2), hl=(-1.4, -6.6, -6.2),
+                     er=(.6, -.3, 1.0), el=(-.6, -.3, 1.0), fr=(.3, 0, -1.6), fl=(-.3, 0, 1.6),
+                     wr=(-.02, 1, .03), wl=(.02, 1, .03), door=(0, 26.4, .8), drx=-37.0, mount=1.0, grab=0.0,
+                     grip=(7.2, -7.0, -1.8), strap=0.0)
+
+    def door_frame(rg, pose, P, Mr):
+        k = P["mount"]
+        mw = m.point(pose, "body", MOUNT)
+        fw = add(mv(Mr, P["door"]), m.world(pose)["root"][1])
+        W = lerp(fw, mw, k)
+        rx = P["drx"] + (TILT - P["lean"] - P["drx"]) * k
+        M = mmul(Mr, euler((rx, P["twist"] * k, P["roll"] * k)))
+        return M, W
+
+    def extra(rg, pose, P, ctx, prev, stage):
+        Mr = m.world(pose)["root"][0]
+        if stage == "pre":
+            M, W = door_frame(rg, pose, P, Mr)
+            ctx["door"] = (M, W)
+            gx, gy, gz = P["grip"]
+            for s_, side in ((1, "right"), (-1, "left")):
+                ctx[side] = (add(W, mv(M, (gx * s_, gy, gz))), P["grab"])
+            return
+        panels(rg, pose, P, ctx, prev, .8, .7)
+        M, W = ctx["door"]
+        rg.place(pose, "porta", M, W, prev)
+        for s_, side, bone, ax in ((1, "right", "bengalaR", "wr"), (-1, "left", "bengalaL", "wl")):
+            k = P["strap"]
+            hand = add(ctx[f"hand_{side}"], mul(ctx[f"farm_{side}"], -1.2))
+            tied = m.point(pose, "body", (7.4 * s_, 17.0, 3.4))
+            up = m.world(pose)["body"][0]
+            axis = lerp(unit(mv(Mr, P[ax])), mv(up, unit((.22 * s_, 1, .1))), k)
+            rg.place(pose, bone, M_axis(axis, mv(Mr, (0, 0, -1))), lerp(hand, tied, k), prev)
+
+    stance(rig, P0, extra, ("porta", "bengalaR", "bengalaL"))
+
+    def idle(t):
+        a = math.sin(2 * math.pi * t / 3.4)
+        return {**P0, "lean": P0["lean"] + .7 * a, "head": (4 - .5 * a, 0, 0), "sway": .6 * a,
+                "hr": add(P0["hr"], (0, -.12 * a, 0)), "hl": add(P0["hl"], (0, -.12 * a, 0))}
+
+    def move(t):
+        T = 1.6
+        g, s_, c = walk(P0, t, T, 8.0, 1.6, .68)
+        w = 2 * math.pi * t / T
+        return {**P0, **g, "off": (.9 * s_, -.7 + .45 * c, 0), "lean": 29 + 2 * c, "roll": -3.5 * s_,
+                "twist": 4 * s_, "head": (4, -2 * s_, 0),
+                "hr": (1.4, -6.3 + 1.1 * max(0, -math.cos(w)), -6.0 + 2.4 * math.sin(w)),
+                "hl": (-1.4, -6.3 + 1.1 * max(0, math.cos(w)), -6.0 - 2.4 * math.sin(w)), "sway": 3 * c}
+
+    stp = dict(fr=(.8, 0, -3.4), fl=(-.8, 0, 3.0), strap=1.0)
+    reach = dict(stp, off=(0, -1.0, .6), lean=20, grab=1.0, mount=.55, door=(0, 34, 7), drx=-20.0,
+                 grip=(7.2, -8.0, -1.8), head=(12, 0, 0), er=(1, .3, -.6), el=(-1, .3, -.6))
+    high = dict(stp, off=(0, -.6, 1.0), lean=4, grab=1.0, mount=0.0, door=(0, 38.5, 1.0), drx=8.0,
+                grip=(7.4, -9.4, -1.6), head=(-4, 0, 0), er=(1, 0, -1), el=(-1, 0, -1))
+    high2 = dict(high, lean=-4, door=(0, 39.0, 3.0), drx=16.0, off=(0, -.3, 1.6))
+    mid = dict(stp, off=(0, -1.4, -.8), lean=26, grab=1.0, mount=0.0, door=(0, 29, -18.5), drx=-52.0,
+               grip=(7.4, -9.4, -1.6), head=(-2, 0, 0), er=(.6, -1, -.1), el=(-.6, -1, -.1), fr=(.8, 0, -5.0))
+    SLAM = dict(stp, fr=(.8, 0, -5.6), off=(0, -2.1, -2.6), lean=55, grab=1.0, mount=0.0, door=(0, 1.6, -19.0),
+                drx=-90.0, grip=(7.4, -8.6, 1.8), head=(-10, 0, 0), er=(.6, -.6, .8), el=(-.6, -.6, .8))
+    bounce = dict(SLAM, door=(0, 2.4, -19.0), drx=-87.0, lean=52)
+    tired = dict(SLAM, lean=60, off=(0, -2.4, -2.6), head=(8, 0, 0))
+    lift = dict(stp, off=(0, -1.6, -.6), lean=30, grab=1.0, mount=0.0, door=(0, 33, -9), drx=-40.0,
+                grip=(7.4, -9.0, -1.4), head=(6, 0, 0), er=(.7, -1, -.2), el=(-.7, -1, -.2))
+    back = dict(stp, lean=22, grab=.6, mount=.8, door=(0, 34, 5), drx=-22.0, head=(12, 0, 0),
+                er=(1, .3, -.6), el=(-1, .3, -.6), strap=.7)
+
+    wall = dict(fr=(1.4, 0, -3.0), fl=(-1.4, 0, 3.6), off=(0, -2.4, .6), lean=18, grab=1.0, strap=1.0, mount=0.0,
+                door=(0, 15.2, -11.5), drx=0.0, grip=(7.8, .0, 1.9), head=(6, 0, 0),
+                er=(.6, -1, 0), el=(-.6, -1, 0))
+    over = dict(fr=(1.0, 0, -2.6), fl=(-1.0, 0, 2.6), off=(0, -1.4, .4), lean=18, grab=1.0, strap=1.0, mount=0.0,
+                door=(0, 36.0, -5.0), drx=-30.0, grip=(7.6, -8.6, .2), head=(10, 0, 0),
+                er=(1, 0, -1), el=(-1, 0, -1))
+    high_front = dict(over, door=(0, 26.0, -13.0), drx=-20.0, grip=(7.8, -4.0, 1.9), off=(0, -2.0, .5))
+    guard_in = [(0, {}, "lin"), (.1, dict(over, door=(0, 33, 6), drx=-30.0, strap=.8), "io"),
+                (.2, over, "lin"), (.3, high_front, "in"), (.4, wall, "out")]
+
+    def guard(t):
+        a = math.sin(2 * math.pi * t / 2.0)
+        return keyed(P0, [(0, dict(wall, lean=18 + 1.2 * a, door=(0, 15.2 + .15 * a, -11.5), sway=.5 * a), "lin")], 0)
+
+    guard_out = [(0, wall, "lin"), (.1, high_front, "io"), (.2, over, "lin"),
+                 (.3, dict(over, door=(0, 33, 6), drx=-30.0, strap=.8), "io"), (.4, {}, "io")]
+
+    hit = [(0, {}, "lin"), (.09, dict(lean=17, twist=6, head=(-14, 5, 3), off=(0, -.5, 1.0), sway=-5), "out"),
+           (.19, dict(lean=23, twist=3, head=(-6, 3, 2), off=(0, -.6, .7)), "io"), (.35, {}, "io")]
+    death = [(0, {}, "lin"),
+             (.2, dict(lean=14, head=(-18, 0, 8), off=(0, -.6, 1.0), strap=0, wr=(.4, 1, 0), wl=(-.4, 1, 0),
+                       hr=(5, -6, -2), hl=(-5, -6, -2)), "out"),
+             (.55, dict(lean=34, head=(18, 0, -4), off=(0, -5.0, -.6), fr=(.8, 0, 2.6), fl=(-.8, 0, 3.6),
+                        frp=-35, flp=-40, mount=.5, door=(0, 24, 14), drx=10.0, wr=(1, .5, -.3), wl=(-1, .5, -.3),
+                        hr=(4, -8, -4), hl=(-4, -8, -4)), "in"),
+             (.9, dict(lean=58, head=(24, 8, 0), off=(0, -6.6, -2.0), fr=(1.6, 0, 3.6), fl=(-1.6, 0, 4.6),
+                       frp=-60, flp=-60, mount=0, door=(1.0, 2.0, 19.0), drx=90.0, hr=(5, -9, -5), hl=(-5, -9, -5),
+                       wr=(1, .02, -.5), wl=(-1, .02, -.5)), "in"),
+             (1.2, dict(lean=64, head=(28, 12, 0), off=(0, -7.0, -2.4), fr=(1.6, 0, 3.8), fl=(-1.6, 0, 4.8),
+                        frp=-64, flp=-64, mount=0, door=(1.0, 1.6, 19.0), drx=90.0, hr=(5, -9, -5),
+                        hl=(-5, -9, -5), wr=(1, 0, -.5), wl=(-1, 0, -.5)), "out")]
+
+    clips(m, rig, P0, extra, [
+        ("idle", 3.4, "loop", idle, None, False), ("move", 1.6, "loop", move, None, False),
+        ("windup", .9, "hold", [(0, {}, "lin"), (.28, reach, "io"), (.62, high, "io"), (.9, high2, "io")], None, False),
+        ("attack", .35, "hold", [(0, high2, "lin"), (.1, mid, "in"), (.18, SLAM, "lin"), (.24, bounce, "out"),
+                                 (.35, SLAM, "in")], "windup", False),
+        ("recovery", .9, "once", [(0, SLAM, "lin"), (.34, tired, "io"), (.55, lift, "io"), (.72, back, "lin"),
+                                  (.9, {}, "io")], "attack", False),
+        ("guard_in", .4, "hold", guard_in, None, False), ("guard", 2.0, "loop", guard, "guard_in", False),
+        ("guard_out", .4, "once", guard_out, "guard", False),
+        ("hit", .35, "once", hit, None, False),
+        ("death", 1.2, "hold", death, None, True)])
+    return m, P0, extra, rig
+
+
 # ================================================================ main
-CREATURES = {"procissao_andarilho": andarilho, "procissao_lanterneiro": lanterneiro}
+CREATURES = {"procissao_andarilho": andarilho, "procissao_lanterneiro": lanterneiro, "procissao_carregador": carregador}
 
 
 if __name__ == "__main__":
