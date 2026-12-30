@@ -39,7 +39,8 @@ import { dashFeel, dodgeFeel, hitFeel } from "./feel";
 import { speedTrail, swingTrail } from "./trails";
 import { react } from "./reactions";
 import { somDoCorte } from "./peso";
-import { avisaCouraca, couracaDe, passa } from "../realm/faixas";
+import { avisaCouraca, couracaDe, faixaDe, passa } from "../realm/faixas";
+import { APARA_CHEFE, FATOR_CHEFE, QUEDA, RECUPERA, acumula, limite, multDaArma, pesado, quebra } from "./postura_regras";
 import { Tipo, efeitoEm, sente, tiposDoGolpe } from "../realm/afinidades";
 import { WEAPON_SCALING, bonusArma, weaponKind, weaponMult, weaponScaling } from "../build/scaling";
 import { lockTarget, onSneakTap, toqueCancela, toqueComeca, toqueSolta } from "./lockon";
@@ -203,6 +204,9 @@ interface Marks {
   stunUntil: number;
   /** couraça aberta pelo Racha-Couraça */
   rachadaAte?: number;
+  /** resistência das quebras seguidas (postura_regras.ts); some com a marca, nada fica no mundo */
+  degraus?: number;
+  quebrouEm?: number;
 }
 const marks = new Map<string, Marks>();
 export function getMarks(e: Entity): Marks {
@@ -217,41 +221,63 @@ export function forgetMarks(id: string) {
   marks.delete(id);
 }
 
-function postureMax(e: Entity) {
+/** mini-chefes das expedições, que não estão nas faixas */
+const MINICHEFES: Record<string, "elite" | "lendario"> = { guardiao: "elite", colosso: "lendario" };
+/** quanto a barra deste inimigo cresce por ser chefe ou mini-chefe; 0 = comum */
+function fatorChefe(e: Entity): number {
+  try {
+    const kind = e.getDynamicProperty("fendas:kind");
+    const mini = typeof kind === "string" ? MINICHEFES[kind] : undefined;
+    const faixa = mini ?? faixaDe(e);
+    if (faixa === "lendario") return FATOR_CHEFE.lendario;
+    if (faixa === "elite" || e.hasTag("fendas_nomeado") || ["boss", "fendas_boss", "fendas_miniboss"].some((f) => e.matches({ families: [f] }))) return FATOR_CHEFE.elite;
+  } catch {}
+  return 0;
+}
+export const ehChefePostura = (e: Entity) => fatorChefe(e) > 0;
+/** a barra deste inimigo sem a resistência das quebras seguidas */
+export function posturaBase(e: Entity) {
   const v = e.getDynamicProperty("fendas:postmax");
-  return typeof v === "number" ? v : 100;
+  return (typeof v === "number" ? v : 100) * (fatorChefe(e) || 1);
+}
+/** quanto falta juntar, do zero, para quebrar agora */
+export const posturaCheia = (e: Entity) => limite(posturaBase(e), getMarks(e), now());
+
+function quebrou(e: Entity) {
+  system.run(() => {
+    if (!alive(e)) return;
+    try {
+      e.addEffect("slowness", QUEDA.dura, { amplifier: 6, showParticles: false });
+      e.addEffect("weakness", QUEDA.dura, { amplifier: 2, showParticles: false });
+      react(e, "stagger");
+      const c = { ...e.location, y: e.location.y + 1.2 };
+      fx(e.dimension, "fendas:shards", c, { color: COL.sagrado, count: 24, speed: 5, radius: 0.4 });
+      fx(e.dimension, "fendas:ring", c, { color: COL.branco, radius: 2.5, count: 32 });
+      fx(e.dimension, "fendas:orb", c, { color: COL.sagrado, size: 1.5, life: 0.12 });
+      particle(e.dimension, "minecraft:critical_hit_emitter", c);
+      sound(e.dimension, "random.anvil_land", e.location, 0.5, 1.6);
+    } catch {}
+  });
 }
 
 function addPosture(e: Entity, amount: number) {
   if (e.typeId === "minecraft:player") return; // jogador não tem postura: a quebra o deixaria atordoado
-  const m = getMarks(e);
-  const t = now();
-  m.post = Math.max(0, m.post - ((t - m.postT) / 20) * 10);
-  m.postT = t;
-  if (t < m.stunUntil) return;
-  m.post += amount;
-  if (m.post >= postureMax(e)) {
-    m.post = 0;
-    m.stunUntil = t + 40;
-    system.run(() => {
-      if (!alive(e)) return;
-      try {
-        e.addEffect("slowness", 40, { amplifier: 6, showParticles: false });
-        e.addEffect("weakness", 40, { amplifier: 2, showParticles: false });
-        react(e, "stagger");
-        const c = { ...e.location, y: e.location.y + 1.2 };
-        fx(e.dimension, "fendas:shards", c, { color: COL.sagrado, count: 24, speed: 5, radius: 0.4 });
-        fx(e.dimension, "fendas:ring", c, { color: COL.branco, radius: 2.5, count: 32 });
-        fx(e.dimension, "fendas:orb", c, { color: COL.sagrado, size: 1.5, life: 0.12 });
-        particle(e.dimension, "minecraft:critical_hit_emitter", c);
-        sound(e.dimension, "random.anvil_land", e.location, 0.5, 1.6);
-      } catch {}
-    });
-  }
+  const recupera = ehChefePostura(e) ? RECUPERA.chefe : RECUPERA.comum;
+  if (acumula(getMarks(e), now(), amount, posturaBase(e), recupera)) quebrou(e);
 }
 
 export function addPostureExt(e: Entity, amount: number) {
   addPosture(e, amount);
+}
+
+/** gancho do parry (escudos, ainda sem uso): o comum quebra na hora; o chefe perde cerca de um terço da barra */
+export function aparar(e: Entity) {
+  if (e.typeId === "minecraft:player") return;
+  if (ehChefePostura(e)) return addPosture(e, posturaBase(e) * APARA_CHEFE);
+  const m = getMarks(e);
+  if (now() < m.stunUntil) return;
+  quebra(m, now());
+  quebrou(e);
 }
 
 // --------------- ganchos para outros módulos ---------------
@@ -427,9 +453,11 @@ function resolveGolpe(ev: EntityHurtBeforeEvent) {
         r.acertouQuem = target.id;
       }
       const esp = r.especial && t <= r.especial.ate ? r.especial : undefined;
+      // duas mãos (espadona, foice, alabarda): os golpes da própria arma abalam mais
+      const duas = multDaArma(weaponKind(mainhand));
       if (esp) {
         mult *= esp.mult;
-        addPosture(target, esp.postura);
+        addPosture(target, esp.postura * duas);
       }
       const heavy = !esp && t < r.heavyUntil;
       if (heavy) mult *= HEAVY_MULT;
@@ -458,12 +486,13 @@ function resolveGolpe(ev: EntityHurtBeforeEvent) {
         if (comboFam) {
           const idx = Math.min(comboStepUsed, comboFam.dmgMult.length) - 1;
           mult *= comboFam.dmgMult[idx];
-          addPosture(target, comboFam.postureAdd[idx]);
+          addPosture(target, comboFam.postureAdd[idx] * duas);
+          if (comboStepUsed === comboFam.steps) r.finalAte = t + 1;
         }
       } else if (!heavy && !esp) {
-        addPosture(target, 8);
+        addPosture(target, 8 * duas);
       }
-      if (heavy) addPosture(target, 35 + 2 * total(d, "for"));
+      if (heavy) addPosture(target, pesado(total(d, "for")) * duas);
       // bônus de esquiva perfeita: o golpe seguinte sai mais forte
       if (t < r.perfectBonusUntil) {
         mult *= PERFECT_DMG_MULT;

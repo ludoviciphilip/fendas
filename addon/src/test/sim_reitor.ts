@@ -47,6 +47,7 @@ async function run() {
       L.ocupadaAte = 0;
       L.livreEm = system.currentTick + 100000;
       L.cantoEm = L.perguntaEm = system.currentTick + 100000;
+      L.brasa = 0;
       Object.assign(getMarks(L.e), { post: 0, stunUntil: 0 });
       await wait(4);
     };
@@ -105,9 +106,12 @@ async function run() {
       L.velaEm = 0;
       await golpeia(L, p, 3);
       check("golpe fraco não apaga vela", L.velas === 8, `${L.velas}`);
+      L.brasa = 0;
       await golpeia(L, p, 40);
+      check("um golpe forte sozinho não apaga (0.16.7)", L.velas === 8, `${L.velas}`);
+      for (let i = 0; i < 3; i++) await golpeia(L, p, 40);
       await wait(4);
-      check("golpe forte apaga uma vela e abre brecha", L.velas === 7 && L.estado === EST.cansado && L.abertaAte > system.currentTick && L.e.getProperty("fendas:velas") === 7, `${L.velas}, estado ${L.estado}`);
+      check("dano forte juntado apaga uma vela e abre brecha", L.velas === 7 && L.estado === EST.cansado && L.abertaAte > system.currentTick && L.e.getProperty("fendas:velas") === 7, `${L.velas}, estado ${L.estado}`);
       await golpeia(L, p, 40);
       check("outra não apaga na hora", L.velas === 7, `${L.velas}`);
       for (let i = 0; i < 6; i++) (await quieto(L), (L.velaEm = 0), reitorTeste.apaga(L));

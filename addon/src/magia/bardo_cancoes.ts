@@ -119,7 +119,7 @@ defineConjuracao("estrondo", { cor: COL.raio, som: "note.bass", tom: 0.8 });
 def({
   id: "estrondo",
   name: "Estrondo",
-  desc: "Um acorde que estoura à frente: dano de Tempestade em área, quebra postura e empurra os comuns.",
+  desc: "Um acorde que estoura à frente: dano de Tempestade em área, abala a postura e empurra os comuns.",
   mp: 15,
   cd: 160,
   cast: (p) => {
@@ -184,7 +184,7 @@ defineConjuracao("grande_final", { cor: COL.raio, som: "ambient.weather.thunder"
 def({
   id: "grande_final",
   name: "Grande Final",
-  desc: "Três trovões em volta de você, cada um mais longe. Quebram postura, e o último derruba os comuns e os joga para trás.",
+  desc: "Três trovões em volta de você, cada um mais longe. Abalam a postura, e o último derruba os comuns e os joga para trás.",
   mp: 50,
   cd: 600,
   cast: (p) => {

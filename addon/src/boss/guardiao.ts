@@ -7,7 +7,7 @@
  */
 import { MAX_TICKS, marca, solta } from "../magia/duelo";
 import { aponta, move, tira } from "../magia/efeitos";
-import { addPostureExt } from "../combat/combat";
+import { addPostureExt, posturaBase } from "../combat/combat";
 import { Block, Dimension, Entity, Player, Vector3, system } from "@minecraft/server";
 import { chao, empurra } from "../classes/golpe_util";
 import { cinzasTeste } from "../classes/cinzas2";
@@ -384,7 +384,7 @@ function duela(L: Luta, d: Vector3): boolean {
     conta(L, venceu ? "duelo:venceu" : "duelo:perdeu");
     if (venceu) {
       for (const p of noLeque(e, d, 9, 0.82, 1)) acerta(L, p, DANO.sopro, d, 0.3, 0.1, "sopro", GELO);
-    } else addPostureExt(e, 60);
+    } else addPostureExt(e, posturaBase(e) / 5);
     fecha(L, 1, venceu ? 20 : 50, 5);
   };
   const feixe = () => marca({ chave: e.id, dim: e.dimension, boca, dir: d, longe: 8, forca: FORCA_SOPRO + L.fase * 0.1, inimigo: true, porte: 1, fim });

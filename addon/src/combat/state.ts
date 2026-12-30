@@ -68,6 +68,8 @@ export interface RT {
   peloDano: boolean;
   contraAtaque: number;
   especial?: { mult: number; postura: number; ate: number };
+  /** até quando o dano que chega é o do golpe final da sequência (reactions.ts) */
+  finalAte?: number;
 }
 const rts = new Map<string, RT>();
 

@@ -1276,7 +1276,7 @@ dizem quanto cada atributo aumenta o dano (de E até S). Como lutar: <a href="co
 <li><strong>Espadona:</strong> a que mais bate, a mais lenta; todo golpe comum varre a frente.</li>
 <li><strong>Adaga e espada curta:</strong> baratas em stamina e rápidas.</li>
 <li><strong>Luvas:</strong> são vestidas nas mãos, e o punho fecha no soco.</li>
-<li><strong>Alabarda:</strong> alcance longo. <strong>Maça:</strong> quebra postura.</li>
+<li><strong>Alabarda:</strong> alcance longo. <strong>Maça:</strong> a melhor de uma mão para quebrar postura.</li>
 </ul>
 <p>Adaga, alabarda, maça, katana, espadona, espada curta, machadinha e luvas existem em sete materiais:
 veja as <a href="receitas.html#armas">receitas</a>.</p>

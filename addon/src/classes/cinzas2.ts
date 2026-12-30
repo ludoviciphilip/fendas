@@ -219,7 +219,7 @@ def({
 def({
   id: "contra_golpe",
   name: "Contra-Golpe",
-  desc: "Assume uma guarda por pouco mais de 1 s. O próximo ataque que acertaria você não fere, e volta em dobro, quebrando postura.",
+  desc: "Assume uma guarda por pouco mais de 1 s. O próximo ataque que acertaria você não fere, e volta em dobro, abalando muito a postura.",
   st: 20,
   cd: 180,
   cast: (p) => {

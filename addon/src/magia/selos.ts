@@ -13,6 +13,7 @@ import { defineConjuracao, sustenta } from "./conjuracao";
 import { aponta, move, segue, tira } from "./efeitos";
 import { forte } from "./estados";
 import { alcanca, projetil, pulso, toca } from "./formas";
+import { ehChefePostura, posturaCheia } from "../combat/combat";
 import { freios } from "./freios";
 import { registraSinal } from "./sinais";
 import { junto, porte, viajante } from "./vfx_segue";
@@ -374,8 +375,8 @@ def({
         if (pegos.has(e.id) || !alcanca(dim, up(c, 1.4), e)) continue;
         pegos.add(e.id);
         // a postura dos comuns vai de 30 a mais de 200: o pranto pesa o que cada um aguenta
-        const toda = Number(e.getDynamicProperty("fendas:postmax") ?? 100);
-        toca(p, e, { dominio: "sombra", dano: forca, postura: forte(e) ? LAMENTO_POSTURA_FORTE : toda }, c);
+        const toda = posturaCheia(e);
+        toca(p, e, { dominio: "sombra", dano: forca, postura: forte(e) || ehChefePostura(e) ? LAMENTO_POSTURA_FORTE : toda }, c);
         if (alive(e)) vfx(dim, "mg_lamento_quebra", up(e.location, e.getHeadLocation().y - e.location.y + 0.2), FRENTE, { tam: porte(e) });
       }
     });

@@ -6,6 +6,7 @@
  */
 import { Dimension, Entity, EquipmentSlot, Player, Vector3, system, world } from "@minecraft/server";
 import { addPostureExt, hurtHooks } from "../combat/combat";
+import { ARTEFATO } from "../combat/postura_regras";
 import { forcaDeEfeito, sorteDe, sorteExtra } from "../combat/pressagio";
 import { efeitoHostil } from "../combat/pvp";
 import { cura } from "../core/cura";
@@ -47,7 +48,7 @@ export interface Ctx {
 /** um projétil que sai do artefato: quem chama é artefatos.ts, que conhece o lugar dele */
 export type Dispara = (o: { visual: string; dano: number; postura?: number; desvio?: number; alcance?: number; aoTocar?: (e: Entity) => void }) => boolean;
 
-const doJogo = (c: Ctx, dano: number, postura = 8): Golpe => ({ dominio: DOMINIO[c.h], dano: dano * c.k, postura, semFoco: true });
+const doJogo = (c: Ctx, dano: number, postura = 8): Golpe => ({ dominio: DOMINIO[c.h], dano: dano * c.k, postura: postura * ARTEFATO, semFoco: true });
 export const DOMINIO = { tempo: "arcano", maldicao: "sombra", musica: "arcano", vida: "luz", destino: "arcano", almas: "sombra", mascara: "sombra" } as const;
 export const COR: Record<Historia, [number, number, number, number]> = {
   tempo: [1, 0.78, 0.3, 1], maldicao: [0.3, 1, 0.35, 1], musica: [0.6, 0.85, 1, 1], vida: [1, 0.6, 0.8, 1], destino: [1, 0.85, 0.3, 1], almas: [0.55, 1, 0.95, 1], mascara: [0.62, 0.3, 0.95, 1],
@@ -109,9 +110,9 @@ function carta(c: Ctx, e: Entity, naipe: number, sortuda: boolean) {
   else if (naipe === 2) {
     const outro = enemiesNear(e.dimension, e.location, 4, c.p).find((o) => o.id !== e.id && living(o) && isEnemy(o));
     if (outro) toca(c.p, outro, doJogo(c, 2.2 * x));
-    else addPostureExt(e, 8 * x);
+    else addPostureExt(e, 8 * x * ARTEFATO);
   } else if (naipe === 3) {
-    addPostureExt(e, 14 * x);
+    addPostureExt(e, 14 * x * ARTEFATO);
     lento(e, 30 * x, 1);
   } else if (isEnemy(e) && now() >= (curou.get(c.p.id) ?? 0)) {
     curou.set(c.p.id, now() + NUM.carta.descanso);
@@ -142,7 +143,7 @@ function face(c: Ctx, e: Entity, i: number) {
   efeito(e.dimension, `at_face_${FACES[i]}`, up(e.location, 2), 0.8);
   if (!c.cheio || !living(e)) return;
   if (i === 0) {
-    addPostureExt(e, 14);
+    addPostureExt(e, 14 * ARTEFATO);
     lento(e, 30, 1);
   } else if (i === 1) amolece(e);
 }
@@ -356,7 +357,7 @@ function flor(c: Ctx, onde: Vector3, mira?: Entity) {
     toca(p, e, doJogo(c, F.dano, 24), onde);
     efeito(p.dimension, "at_espinhos", e.location, 1.3);
     if (!alive(e) || !living(e)) continue;
-    if (forte(e) || porte(e) > 1.5) addPostureExt(e, 20);
+    if (forte(e) || porte(e) > 1.5) addPostureExt(e, 20 * ARTEFATO);
     else efeitoHostil(e, "slowness", F.prende, { amplifier: 9, showParticles: false });
   }
   for (const q of aliados(p, onde, F.raioCura)) {

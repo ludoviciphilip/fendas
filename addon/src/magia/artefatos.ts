@@ -9,6 +9,7 @@ import { bossHooks } from "../boss/zefira";
 import { VARINHA } from "./varinhas_dados";
 import { CATALYSTS, bonusArma, mainhand } from "../build/scaling";
 import { COST, addPostureExt, cliqueHooks } from "../combat/combat";
+import { ARTEFATO } from "../combat/postura_regras";
 import { viraParaAlvo } from "../combat/camera_acao";
 import { hitFeel } from "../combat/feel";
 import { aimDir, lockTarget } from "../combat/lockon";
@@ -237,7 +238,7 @@ function disparaHistoria(p: Player, a: Artefato, cheio: boolean, alvo: Entity | 
       {
         dominio: a.el as ElementoArtefato,
         dano: o.dano * (cheio ? 1 : CUSTO.semMana) * potencia(p, a.el as ElementoArtefato),
-        postura: o.postura ?? 8,
+        postura: (o.postura ?? 8) * ARTEFATO,
         semFoco: true,
         aoTocar: (e) => {
           if (!p.isValid) return;
@@ -291,7 +292,7 @@ function atira(p: Player, a: Artefato, cheio: boolean, alvo?: Entity): boolean {
     {
       dominio: el,
       dano: DANO_TIRO * (el === "arcano" ? CENTELHA_TIRO : 1) * (cheio ? 1 : CUSTO.semMana) * potencia(p, el),
-      postura: 8,
+      postura: 8 * ARTEFATO,
       semElemento: !cheio,
       semFoco: true,
       aoTocar: (e) => {
@@ -402,7 +403,7 @@ function golpeia(p: Player, a: Artefato, cheio: boolean, dir: Vector3, mira?: En
   const k = potencia(p, el) * (cheio ? 1 : CUSTO.semMana);
   let pago = false;
   const fere = (e: Entity, dano: number, postura: number, origem: Vector3 = p.location) => {
-    toca(p, e, { dominio: el, dano: dano * k, postura, semElemento: !cheio, semFoco: true }, origem);
+    toca(p, e, { dominio: el, dano: dano * k, postura: postura * ARTEFATO, semElemento: !cheio, semFoco: true }, origem);
     if (!pago) {
       pago = true;
       acertou(p, el, e);
@@ -413,7 +414,7 @@ function golpeia(p: Player, a: Artefato, cheio: boolean, dir: Vector3, mira?: En
   else if (a.el === "gelo") for (const e of pegos) fere(e, DANO_FORMA, 18);
   else if (a.el === "arcano") {
     for (const e of pegos) {
-      toca(p, e, { dominio: "arcano", dano: CENTELHA_PULSO * k, postura: 10, empurra: forte(e) || !cheio ? 0 : CENTELHA_EMPURRA, semElemento: !cheio });
+      toca(p, e, { dominio: "arcano", dano: CENTELHA_PULSO * k, postura: 10 * ARTEFATO, empurra: forte(e) || !cheio ? 0 : CENTELHA_EMPURRA, semElemento: !cheio });
     }
     acertou(p, el, principal);
   }
@@ -433,7 +434,7 @@ function golpeia(p: Player, a: Artefato, cheio: boolean, dir: Vector3, mira?: En
     fere(principal, DANO_FORMA, 22);
     if (!alive(principal) || !living(principal)) return;
     // chefe e pesado não são presos nem puxados: só levam mais postura
-    if (pesado) addPostureExt(principal, 20);
+    if (pesado) addPostureExt(principal, 20 * ARTEFATO);
     else if (cheio) agarra(p, principal);
   }
 }
@@ -509,14 +510,14 @@ function golpeiaForte(p: Player, a: Artefato, onde: Vector3, mira?: Entity) {
   // o raio salta mais longe, mas para poucos
   const L = a.el === "raio" ? [principal, ...perto(6).filter((e) => e.id !== principal.id).slice(0, 3)] : pegos;
   L.forEach((e, i) => {
-    toca(p, e, { dominio: el, dano: FORTE.dano * k * (i ? 0.7 : 1), postura: i ? FORTE.postura / 2 : FORTE.postura, semFoco: true }, onde);
+    toca(p, e, { dominio: el, dano: FORTE.dano * k * (i ? 0.7 : 1), postura: (i ? FORTE.postura / 2 : FORTE.postura) * ARTEFATO, semFoco: true }, onde);
     if (a.el === "raio" && i) for (let j = 1; j < 6; j++) fx(dim, "fendas:mote", add(centro, mul(sub(up(e.location, 1), centro), j / 6)), { color: COL.raio, count: 2, speed: 0.3, size: 0.12 });
     acumula(p, el, e);
   });
   acertou(p, el, principal);
   hitFeel(p, "heavy");
   if (a.el !== "sombra" || !alive(principal) || !living(principal)) return;
-  if (forte(principal) || porte(principal) > 1.5) addPostureExt(principal, 20);
+  if (forte(principal) || porte(principal) > 1.5) addPostureExt(principal, 20 * ARTEFATO);
   else agarra(p, principal);
 }
 
