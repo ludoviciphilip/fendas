@@ -16,3 +16,17 @@
   mãos (frente e costas da vista a esqueceram) e tem um grilhão quadrado na ponta, que some depois do tiro e volta na recuperação.
 - **oco_atirador (oco_catapulta):** autômato de cobre oxidado curvado para a frente, braços compridos quase no chão, musgo e cipós, buraco no peito com
   brasa, catapulta de madeira e cobre nas costas. O braço da catapulta tem osso próprio, com o bloco em brasa que some no lançamento.
+
+## Procissão (neve)
+Traço da família: lã verde-petróleo escura e branco-osso endurecida de gelo, pele cinza-azulada, gelo que escorre em dentes, fita vermelha apagada
+como única cor quente. Tristes, não monstruosos.
+- **neve_andarilho (procissao_andarilho):** careca coberto de gelo, magro, descalço, túnica rasgada, fita no braço ESQUERDO dele. Dois machados de
+  gelo, um em cada mão, do tamanho do escolhido (as vistas os encolheram). Corpo sempre inclinado para a frente.
+- **neve_lanterneiro (procissao_lanterneiro):** corcunda, capuz com gelo, manto branco-osso, cinto vermelho. Cajado de gancho na mão DIREITA dele e
+  turíbulo com chama azul pendurado na esquerda. O turíbulo tem osso próprio e balança; no preparo sobe girando, e a luz sai dele.
+- **neve_carregador (procissao_carregador):** enorme e curvado, porta de santuário nas COSTAS com duas cintas vermelhas e duas lanternas azuis
+  pequenas, dois cajados. A porta tem osso próprio: em idle e move vai nas costas; em `guard_in` ele larga o peso à frente e a segura como muro, com os
+  cajados presos ao corpo; em `guard_out` ela volta às costas. No ataque ele a gira por cima e bate com ela no chão à frente.
+- **neve_lider (procissao_guia):** o mais alto, rosto coberto por pingentes de gelo, aro de madeira atrás da cabeça com pingentes, manto longo com
+  estola, cauda de fita vermelha do lado esquerdo dele, barra de gelo no chão. Cajado com sino de gelo na mão DIREITA dele; o sino tem osso próprio e toca em `special_attack`.
+  O caco azul solto no canto do recorte é da figura vizinha: ignorar.
