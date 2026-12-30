@@ -33,6 +33,8 @@ CLIPES = [("intro", 4.0, False), ("duplo", 1.8, False), ("finta_prep", .8, True)
           ("tres", 2.4, False), ("mergulho", 2.4, False), ("arremesso", 1.5, False), ("grito", 2.0, False), ("troca_choro", 3.0, False),
           ("troca_furia", 3.0, False), ("abalo", 2.6, False), ("morte", 4.0, True), ("hit", .3, False)]
 LACOS = [f"{t}_{m}" for m in MASCARAS for t in ("idle", "move")]
+# clipes que o modelo também traz com o casaco em asas (fendas_mascara == 2)
+FURIA = ("estocada", "arremesso")
 # impacto de cada clipe (só para o boneco provisório)
 IMPACTOS = {"duplo": .75, "finta_corte": .25, "estocada": .85, "resposta": .4, "arrasto": .95, "lagrimas": 1.0, "poca": 1.1,
             "tres": .55, "mergulho": 1.45, "arremesso": .5, "grito": .95, "troca_choro": 1.6, "troca_furia": 1.6}
@@ -72,19 +74,31 @@ def entidade():
 
 
 def controlador():
-    """um estado por laço (máscara x parado/andando) e um por clipe; `estado` -> condição que leva até ele"""
+    """um estado por laço (máscara x parado/andando) e um por clipe. Os clipes de ação são a pose INTEIRA: nada de idle/move
+    por baixo; só o `hit` (aditivo) toca por cima do laço. Estocada e arremesso têm a variante de fúria, pela máscara."""
     acao, masc, anda = "query.property('fendas:acao')", "query.property('fendas:mascara')", "query.property('fendas:anda')"
-    estados = {}
+    estados, toca = {}, {}
+    lacos = []
     for i, m in enumerate(MASCARAS):
-        estados[f"idle_{m}"] = f"{acao} == 0 && {masc} == {i} && !{anda}"
-        estados[f"move_{m}"] = f"{acao} == 0 && {masc} == {i} && {anda}"
+        for tipo, cond in (("idle", f"!{anda}"), ("move", anda)):
+            estados[f"{tipo}_{m}"] = f"{acao} == 0 && {masc} == {i} && {cond}"
+            toca[f"{tipo}_{m}"] = [f"{tipo}_{m}"]
+            lacos.append({f"{tipo}_{m}": f"{masc} == {i} && " + cond})
     for i, (c, _, _) in enumerate(CLIPES):
-        estados[c] = f"{acao} == {i + 1}"
-    estados["espera"] = f"{acao} == {len(CLIPES) + 1}"
+        cond = f"{acao} == {i + 1}"
+        if c == "hit":
+            estados[c], toca[c] = cond, lacos + [c]
+        elif c in FURIA:
+            estados[c], toca[c] = f"{cond} && {masc} != 2", [c]
+            estados[f"{c}_furia"], toca[f"{c}_furia"] = f"{cond} && {masc} == 2", [f"{c}_furia"]
+        else:
+            estados[c], toca[c] = cond, [c]
+    estados["espera"], toca["espera"] = f"{acao} == {len(CLIPES) + 1}", ["espera"]
     nome = f"controller.animation.{NOME}.estado"
+    # sem mistura na passagem: os clipes começam na pose do laço, e a troca esconde peças por escala (misturar as mostraria)
     w(RP / "animation_controllers" / f"{NOME}.ac.json", {"format_version": "1.10.0", "animation_controllers": {nome: {
         "initial_state": "espera",
-        "states": {s: {"animations": [s], "blend_transition": .15,
+        "states": {s: {"animations": toca[s], "blend_transition": 0,
                        "transitions": [{o: cond} for o, cond in estados.items() if o != s]} for s in estados}}}})
     return nome
 
@@ -93,7 +107,7 @@ def cliente():
     manifesto = ARTE / f"{NOME}.json"
     geo = json.loads(manifesto.read_text(encoding="utf-8")).get("geometry_identifier") if manifesto.exists() else None
     ac = controlador()
-    nomes = LACOS + [c for c, _, _ in CLIPES] + ["espera"]
+    nomes = LACOS + [c for c, _, _ in CLIPES] + [f"{c}_furia" for c in FURIA] + ["espera"]
     descricao = {"identifier": f"fendas:{NOME}", "geometry": {"default": geo or f"geometry.fendas.{NOME}"},
                  "animations": {**{c: f"animation.fendas.{NOME}.{c}" for c in nomes}, "estado": ac},
                  "scripts": {"animate": ["estado"]}}
@@ -150,6 +164,9 @@ def provisorio():
     cor.save(RP / f"textures/entity/{NOME}.png")
     luz.save(RP / f"textures/entity/{NOME}_glow.png")
     anims = {f"animation.fendas.{NOME}.{n}": clipe(n, d, hold) for n, d, hold in CLIPES}
+    for n, d, hold in CLIPES:
+        if n in FURIA:
+            anims[f"animation.fendas.{NOME}.{n}_furia"] = clipe(n, d, hold)
     for m in MASCARAS:
         curva = 22 if m == "choro" else 0
         passo = "math.sin(query.anim_time * 360) * 28"
