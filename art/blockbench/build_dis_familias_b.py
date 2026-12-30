@@ -196,6 +196,40 @@ def mantle_panel(var):
     return p
 
 
+def plume(var):
+    """camada de penas vista de perfil: penas de larguras desiguais, ponta própria e barra em dentes fundos."""
+    widths = ((3, 2, 3, 2), (2, 3, 2, 3), (3, 3, 2, 2), (2, 2, 3, 3))[var % 4]
+    drops = (.02, .34, .12, .46, .20, .06, .40)
+    knees = (.52, .30, .68, .40, .60)
+
+    def p(f, u, v, W, H):
+        if f in ("up", "down"):
+            return FEATHER[1] if f == "up" else None
+        if f in ("north", "south"):
+            return FEATHER[0] if v < H * .55 else None
+        x = u if f == "east" else W - 1 - u
+        acc, n = 0, 0
+        while x >= acc + widths[n % 4]:
+            acc += widths[n % 4]
+            n += 1
+        w, at = widths[n % 4], x - acc
+        cut = int(H * drops[(n * 2 + var) % len(drops)])
+        point = 0 if (n + var) % 2 else w - 1
+        cut += 0 if at == point else 2 + (abs(at - point) > 1)
+        if v >= H - cut:
+            return None
+        i = 0 if at == 0 else 2 if n % 2 else 1
+        r = int(H * knees[(n + var) % len(knees)]) + at
+        if v == r:
+            i = 0
+        elif v == r - 1 and at:
+            i = 2
+        if v >= H - cut - 2 and at == point:
+            i = 3
+        return FEATHER[i]
+    return p
+
+
 def ribcage(f, u, v, W, H):
     base = flat(SKIN, 1)(f, u, v, W, H)
     if f in ("north", "east", "west") and H > 4:
@@ -231,7 +265,8 @@ def papo_mat(var):
         if f == "up":
             return PAPO[3] if (u + 2 * var) % 5 else PAPO[2]
         y = (v + .5) / H
-        base = PAPO[3] if y < .14 else PAPO[2] if y < .52 else PAPO[1] if y < .86 else PAPO[0]
+        r = math.hypot((u + .5) / W - .38, y - .30)
+        base = PAPO[3] if r < .24 else PAPO[2] if r < .50 else PAPO[1] if r < .74 else PAPO[0]
         c = rows[min(len(rows) - 1, int(y * len(rows)))][min(9, int((u + .5) / W * 10))]
         if c == "v":
             return VEIN
@@ -498,7 +533,9 @@ def min_y(m, pose, pick=lambda c: True):
         if not pick(c):
             continue
         M, t = w[c["bone"]]
-        for p in m.corners(c):
+        sc, piv = pose.get(c["bone"], {}).get("s", (1, 1, 1)), m.bones[c["bone"]]["pivot"]
+        for q in m.corners(c):
+            p = [piv[k] + (q[k] - piv[k]) * sc[k] for k in range(3)]
             best = min(best, sum(M[1][k] * p[k] for k in range(3)) + t[1])
     return best
 
@@ -694,6 +731,8 @@ def walk_foot(u, duty, stride, lift, toe):
 
 # ================================================================ 1. ABUTRE SEM-VOLTA
 AB_ANKLE = (3.4, 2.0, 1.1)
+NAPE_A, NAPE_B = (0, 28.0, .9), (0, 32.4, -4.8)
+GULLET_A, GULLET_B = (0, 26.6, -1.4), (0, 31.6, -6.2)
 
 
 def abutre():
@@ -705,7 +744,10 @@ def abutre():
     m.bone("neck", "chest", (0, 29.6, .6), rest=(10, 0, 0))
     m.bone("head", "neck", (0, 31.4, -2.6), rest=(14, 0, 0))
     m.bone("jaw", "head", (0, 30.6, -4.8))
-    m.bone("papo", "chest", (0, 28.4, -.6), rest=(12, 0, 0))
+    m.bone("papo", "chest", (0, 27.6, .2))
+    # nuca e gorja: nascem dentro do peito e esticam até a cabeça em todo quadro (ver abutre_clips)
+    m.bone("nape", "chest", NAPE_A)
+    m.bone("gullet", "chest", GULLET_A)
     m.bone("mantle", "chest", (0, 28.8, 3.6), rest=(15, 0, 0))
     m.bone("mantleLow", "mantle", (0, 20.5, 5.6), rest=(-9, 0, 0))
     for side, s in SIDES:
@@ -733,7 +775,6 @@ def abutre():
     bx(m, "chest", "corcova", -3.2, 3.2, 27.4, 31.0, 2.2, 5.0, mantle_panel(3))
 
     # ---- pescoço e crânio
-    m.seg("neck", "pescoco", (0, 29.0, 1.0), (0, 32.0, -5.0), 1.7, 1.9, flat(SKIN, 4, 2), .5)
     bx(m, "head", "cranio", -2.2, 2.2, 30.6, 34.2, -5.0, -1.2, flat(BONE, 0, 2))
     bx(m, "head", "cocuruto", -1.7, 1.7, 34.1, 35.0, -4.6, -1.6, flat(BONE, 2, 2))
     bx(m, "head", "nuca_osso", -1.8, 1.8, 31.0, 33.6, -1.4, -.5, per(flat(BONE, 3, 1), south=lines(
@@ -758,17 +799,25 @@ def abutre():
     m.seg("jaw", "mandibula_ponta", (0, 29.1, -8.3), (0, 27.9, -9.6), .85, .7, flat(BEAK, 4, 0), .2)
     bx(m, "jaw", "goela", -.9, .9, 29.6, 30.5, -5.2, -3.0, flat(PAPO, 2, 2))
 
-    # ---- papo: volume redondo em degraus
-    bx(m, "papo", "papo", -2.4, 2.4, 23.5, 28.0, -5.5, -.9, papo_mat(0))
-    bx(m, "papo", "papo_frente", -1.9, 1.9, 24.1, 27.3, -6.3, -5.4, papo_mat(1))
-    bx(m, "papo", "papo_bojo", -1.1, 1.1, 24.7, 26.7, -6.8, -6.2, papo_mat(2))
-    bx(m, "papo", "papo_baixo", -1.8, 1.8, 22.8, 23.6, -4.9, -1.6, papo_mat(2))
-    bx(m, "papo", "papo_alto", -1.9, 1.9, 27.8, 28.8, -4.8, -1.0, flat(PAPO, 3, 2))
-    for side, s in SIDES:
-        bx(m, "papo", f"papo_{side}", 2.3 * s, 3.4 * s, 24.4, 27.0, -4.7, -1.7, papo_mat(0 if s > 0 else 2))
+    # ---- papo: bolsa redonda que sai de dentro do peito (fundo sempre enterrado, em qualquer escala)
+    bx(m, "papo", "papo", -3.2, 3.2, 23.2, 27.3, -5.6, .4, papo_mat(0))
+    bx(m, "papo", "papo_frente", -2.2, 2.2, 23.3, 27.0, -6.5, -5.5, papo_mat(1))
+    bx(m, "papo", "papo_bojo", -1.2, 1.2, 23.9, 26.2, -7.1, -6.4, papo_mat(2))
+    bx(m, "papo", "papo_baixo", -2.3, 2.3, 22.0, 23.3, -5.3, .3, papo_mat(2))
+    bx(m, "papo", "papo_fundo", -1.3, 1.3, 21.2, 22.1, -4.7, -.2, papo_mat(1))
+    bx(m, "papo", "papo_alto", -2.3, 2.3, 27.2, 28.6, -4.8, .3, papo_mat(0))
 
     resize(m, ("head", "jaw"), m.bones["head"]["pivot"], 1.12, (0, .5, -2.6))
-    resize(m, ("papo",), m.bones["papo"]["pivot"], 1.08, (0, .1, -.8))
+    for bone, start, anchor, name, hw, hd, paint in (
+            ("nape", NAPE_A, NAPE_B, "pescoco", 1.0, 1.1, shin_skin(0)),
+            ("gullet", GULLET_A, GULLET_B, "gorja", 1.8, 1.3, papo_mat(1))):
+        M, t = m.world({})["chest"]
+        way = [q - o for q, o in zip(mv(mt(M), [e - f for e, f in zip(m.point({}, "head", anchor), t)]), start)]
+        length = math.hypot(*way)
+        x, y, z = start
+        m.bones[bone]["tip"] = [x, y + length, z]
+        m.bones[bone]["rest"] = [round(math.degrees(math.atan2(way[2], way[1])), 3), 0, 0]
+        bx(m, bone, name, -hw, hw, y - .8, y + length + .2, z - hd, z + hd, paint)
 
     # ---- braços, garras e penas dos braços
     for side, s in SIDES:
@@ -787,12 +836,12 @@ def abutre():
         # penas do braço: (x, topo, z, largura, comprimento, abertura, deita, variante)
         for i, (x, y, z, w, ln, rz, rx, var) in enumerate((
                 (5.2, 28.2, 1.9, 2.6, 8.6, 9, -6, 0), (6.6, 26.4, 2.6, 2.2, 10.4, 15, -12, 1),
-                (4.8, 26.8, 3.1, 2.4, 11.6, 3, -10, 2), (6.0, 22.8, 2.2, 1.8, 9.4, 26, -4, 3))):
+                (4.8, 26.8, 3.1, 2.4, 11.6, 3, -10, 2))):
             bx(m, side + "Wing", f"asa_{side}{i}", (x - w * .65) * s, (x + w * .65) * s, y - ln, y, z - .3, z + .3,
                feather(var + (s < 0)), [rx, 0, rz * s], [x * s, y, z])
         for i, (x, y, z, w, ln, rz, rx, var) in enumerate((
                 (6.9, 21.8, 2.3, 2.2, 9.8, 6, -4, 2), (7.7, 19.8, 1.9, 1.6, 8.0, 16, 2, 1),
-                (6.2, 19.0, 2.9, 2.0, 11.2, -2, -8, 3), (7.2, 16.6, 1.5, 1.5, 7.0, 11, -2, 0))):
+                (6.2, 19.0, 2.9, 2.0, 11.2, -2, -8, 3))):
             bx(m, side + "Tip", f"rem_{side}{i}", (x - w * .68) * s, (x + w * .68) * s, y - ln, y, z - .25, z + .25,
                feather(var + (s > 0), FEATHER_W if i % 2 else FEATHER), [rx, 0, rz * s], [x * s, y, z])
 
@@ -802,21 +851,29 @@ def abutre():
     bx(m, "mantle", "manto_l", -5.8, -2.4, 17.6, 29.0, 3.0, 3.7, mantle_panel(4), [-3, 0, -8], [-3.0, 29, 3.2])
     bx(m, "mantleLow", "manto_baixo", -3.6, 3.0, 9.6, 21.0, 4.9, 5.5, mantle_panel(5), [-6, 0, 0], [0, 21, 5.2])
     # (x, topo, z, largura, comprimento, abertura, deita, variante)
-    high = ((-3.9, 30.8, 3.2, 2.2, 5.6, -26, -18, 0), (-2.2, 32.0, 4.2, 2.6, 6.4, -12, -30, 1),
-            (.5, 31.6, 4.7, 2.2, 7.2, 3, -34, 2), (2.9, 32.0, 4.0, 2.4, 5.8, 17, -28, 3),
-            (4.1, 30.4, 3.0, 2.0, 6.2, 28, -16, 1), (-4.8, 28.4, 1.9, 1.8, 6.0, -30, -4, 2))
-    mid = ((-3.9, 28.0, 4.7, 2.3, 9.4, -16, -14, 3), (-1.2, 27.4, 5.4, 2.7, 8.2, -5, -18, 0),
-           (1.7, 28.2, 5.0, 2.0, 10.6, 6, -12, 1), (3.9, 26.8, 4.4, 2.4, 8.6, 18, -12, 2),
-           (-5.4, 23.4, 3.5, 1.9, 10.8, -28, -6, 1), (5.5, 22.8, 3.4, 1.7, 10.6, 27, -6, 3),
-           (.2, 24.8, 5.7, 1.8, 7.6, -2, -14, 2))
-    low = ((-4.3, 20.4, 5.4, 2.0, 10.4, -18, -8, 2), (-2.0, 21.4, 6.2, 2.4, 13.6, -6, -10, 3),
-           (.6, 19.0, 6.6, 2.0, 9.2, 4, -14, 0), (2.7, 21.0, 6.0, 2.6, 12.2, 9, -10, 1),
-           (4.5, 19.6, 4.8, 1.8, 9.0, 24, -6, 0), (-.7, 15.6, 6.9, 1.6, 8.8, -3, -12, 1),
-           (1.6, 14.4, 6.3, 1.4, 7.0, 13, -8, 2), (-3.4, 14.8, 5.9, 1.5, 7.6, -14, -6, 0))
+    high = ((-3.9, 30.8, 3.2, 2.2, 5.6, -26, -10, 0), (-1.6, 32.0, 4.2, 2.8, 6.4, -9, -16, 1),
+            (1.6, 31.4, 4.6, 2.6, 7.4, 8, -20, 2), (4.1, 30.4, 3.0, 2.0, 6.2, 28, -8, 1))
+    mid = ((-3.9, 28.0, 4.7, 2.3, 9.4, -16, -8, 3), (-.8, 27.0, 5.4, 2.9, 8.4, -4, -12, 0),
+           (2.6, 28.0, 5.0, 2.4, 10.8, 10, -6, 1), (-5.0, 23.4, 3.9, 1.9, 10.8, -26, -4, 1),
+           (5.1, 22.8, 3.8, 1.7, 10.2, 25, -4, 3))
+    low = ((-4.3, 20.4, 5.4, 2.0, 10.4, -18, -6, 2), (-1.7, 21.4, 6.2, 2.6, 13.6, -6, -8, 3),
+           (2.0, 20.2, 6.3, 2.8, 11.0, 7, -12, 1), (4.3, 19.0, 5.2, 1.8, 9.0, 22, -5, 0))
     for bone, tag, rows in (("mantle", "alta", high), ("mantle", "meio", mid), ("mantleLow", "baixa", low)):
         for i, (x, y, z, w, ln, rz, rx, var) in enumerate(rows):
             bx(m, bone, f"pena_{tag}{i}", x - w * .68, x + w * .68, y - ln, y, z - .3, z + .3,
                feather(var, FEATHER_W if (var == 2 and tag != "alta") else FEATHER), [rx, 0, rz], [x, y, z])
+
+    # ---- camadas de perfil (finas em X): comprimento, ângulo e fundo diferentes, barra em dentes
+    for side, s in SIDES:
+        k = 0 if s > 0 else 3
+        # (osso, x, topo, z, largura em z, comprimento, deita, abre, variante)
+        for i, (bone, x, y, z, w, ln, rx, rz, var) in enumerate((
+                ("mantle", 4.9, 31.0, 3.8, 4.6, 7.4, -52, 10, 0), ("mantle", 6.1, 27.8, 4.8, 4.8, 10.8, -30, 7, 1),
+                ("mantle", 5.5, 23.8, 5.6, 5.4, 10.0, -42, 4, 2), ("mantleLow", 4.6, 19.8, 6.0, 4.8, 11.6, -20, 5, 4),
+                (side + "Wing", 6.1, 27.4, 2.2, 3.0, 9.8, -21, 8, 3), (side + "Tip", 6.7, 20.6, 2.4, 2.6, 10.4, -12, 6, 5))):
+            ln, rx = ln + (s < 0) * (1.0 if i % 2 else -1.0), rx + (s < 0) * (6 if i % 2 else -5)
+            bx(m, bone, f"leque_{side}{i}", x * s - .2, x * s + .2, y - ln, y, z - w / 2, z + w / 2,
+               plume(var + k), [rx, 0, rz * s], [x * s, y, z])
 
     # ---- pernas de ave
     for side, s in SIDES:
@@ -852,7 +909,7 @@ def abutre_clips(m):
         m.bones[a]["tip"], m.bones[f]["tip"] = m.bones[f]["pivot"], m.bones[h]["pivot"]
         m.bones[h]["tip"] = [q - (4.0 if i == 1 else 0) for i, q in enumerate(m.bones[h]["pivot"])]
     base = dict(by=0.0, bz=0.0, bx=0.0, byaw=0.0, broll=0.0, hips=0.0, chest=0.0, cyaw=0.0, neck=0.0, head=0.0,
-                hyaw=0.0, hroll=0.0, jaw=0.0, papo=1.0, papoz=0.0, neckz=0.0,
+                hyaw=0.0, hroll=0.0, jaw=0.0, papo=1.0, papow=1.0, papod=0.0, neckz=0.0, lunge=0.0, ly=25.0, lz=-15.5,
                 armR=(0.0, 0.0, 0.0), armL=(0.0, 0.0, 0.0), foreR=(0.0, 0.0), foreL=(0.0, 0.0), hand=0.0,
                 wing=0.0, tipw=0.0, mantle=0.0, low=0.0,
                 footR=(0.0, 0.0, 0.0, 0.0), footL=(0.0, 0.0, 0.0, 0.0), fall=0.0, tip=0.0)
@@ -864,7 +921,7 @@ def abutre_clips(m):
                 "neck": {"r": [p["neck"], 0, 0], "p": [0, 0, p["neckz"]]},
                 "head": {"r": [p["head"], p["hyaw"], p["hroll"]]},
                 "jaw": {"r": [-p["jaw"], 0, 0]},
-                "papo": {"s": [p["papo"]] * 3, "p": [0, -(p["papo"] - 1) * 1.2, max(0, p["papo"] - 1) * 1.8 + p["papoz"]]},
+                "papo": {"s": [p["papo"] * p["papow"], p["papo"], p["papo"]], "p": [0, -p["papod"], 0]},
                 "mantle": {"r": [p["mantle"], 0, 0]}, "mantleLow": {"r": [p["low"], 0, 0]}}
         for side, s, key, fk in (("right", 1, "armR", "foreR"), ("left", -1, "armL", "foreL")):
             ax, ay, az = p[key]  # az+ abre o braço para fora nos dois lados
@@ -874,6 +931,11 @@ def abutre_clips(m):
             pose[side + "Hand"] = {"r": [p["hand"], 0, 0]}
             pose[side + "Wing"] = {"r": [0, 0, -p["wing"] * s]}
             pose[side + "Tip"] = {"r": [0, 0, -p["tipw"] * s]}
+        if p["lunge"]:
+            nat = m.point(pose, "head", m.bones["head"]["pivot"])
+            M, _t = m.world(pose)["chest"]
+            way = mv(mt(M), [(t - n) * p["lunge"] for t, n in zip((0, p["ly"], p["lz"]), nat)])
+            pose["neck"]["p"] = [o + q for o, q in zip(pose["neck"]["p"], way)]
         # o quadril carrega as pernas (são filhas da raiz)
         hipw = m.point(pose, "body", [0, 17, 1.8])
         for side in ("right", "left"):
@@ -896,7 +958,7 @@ def abutre_clips(m):
         pose["root"]["r"] = [p["tip"], 0, 0]
         pose["root"]["p"][2] = -p["tip"] * -.17
         g = min(1, p["tip"] / -74) ** 2
-        loose = ("Wing", "Tip") + (("Arm", "Forearm", "Hand", "head", "jaw", "papo") if g > .3 else ())
+        loose = ("Wing", "Tip", "nape", "gullet") + (("Arm", "Forearm", "Hand", "head", "jaw", "papo") if g > .3 else ())
         low = min_y(m, pose, lambda c: not c["bone"].endswith(loose) and c["bone"] not in ("mantle", "mantleLow"))
         if k or low < -.02:
             pose["root"]["p"][1] = -low if k >= .5 else max(0, -low)
@@ -927,6 +989,27 @@ def abutre_clips(m):
                     before = [a + b for a, b in zip(prev.get(bone, {}).get("r", (0, 0, 0)), rest)]
                     new_r = [a - b for a, b in zip(to_euler(R, before), rest)]
                     pose[bone] = {"r": list(lerp(old, unwrap(new_r, old), g))}
+        def lift(bone):
+            for _ in range(2):
+                sink = min_y(m, pose, lambda c: c["bone"] == bone)
+                if sink >= -.02:
+                    break
+                M, _t = m.world(pose)[m.bones[bone]["parent"]]
+                old = pose.setdefault(bone, {}).get("p", (0, 0, 0))
+                pose[bone]["p"] = [o + q for o, q in zip(old, mv(mt(M), [0, -sink, 0]))]
+
+        for side in ("right", "left"):
+            for part in ("Arm", "Forearm", "Hand", "Wing", "Tip"):
+                lift(side + part)
+        for bone in ("mantle", "mantleLow", "papo", "head", "jaw"):
+            lift(bone)
+        for bone, anchor in (("nape", NAPE_B), ("gullet", GULLET_B)):
+            rest_len = math.dist(m.bones[bone]["pivot"], m.bones[bone]["tip"])
+            start = m.point(pose, "chest", m.bones[bone]["pivot"])
+            end = m.point(pose, "head", anchor)
+            before = [x + y for x, y in zip(prev.get(bone, {}).get("r", (0, 0, 0)), m.bones[bone]["rest"])]
+            m.aim(pose, bone, [e - b for e, b in zip(end, start)], before)
+            pose[bone]["s"] = [1, math.dist(start, end) / rest_len, 1]
         return pose
 
     def idle(a):
@@ -963,17 +1046,19 @@ def abutre_clips(m):
     crouch = dict(by=-2.6, chest=-14, neck=-4, head=8, papo=1.06, armR=(-6, 0, 14), armL=(-6, 0, 14),
                   foreR=(18, 0), foreL=(18, 0), wing=4, mantle=-4)
     # inchado: tronco levantado, asas abertas e altas, cabeça recolhida para trás e por cima do papo
-    swell = dict(by=-.4, bz=1.6, chest=30, neck=16, head=-30, neckz=1.6, papo=1.40, papoz=.2, jaw=8,
+    swell = dict(by=-.4, bz=1.6, chest=30, neck=16, head=-30, neckz=1.6, papo=1.36, jaw=8,
                  armR=(-14, 0, 104), armL=(-14, 0, 104), foreR=(10, 34), foreL=(10, 34), hand=-20,
                  wing=62, tipw=92, mantle=-10, low=-6, footR=(.9, 0, -2.6, 0), footL=(.9, 0, 2.2, 0))
-    peak = {**swell, "chest": 34, "neck": 19, "head": -34, "papo": 1.46, "armR": (-18, 0, 112),
+    peak = {**swell, "chest": 34, "neck": 19, "head": -34, "papo": 1.42, "armR": (-18, 0, 112),
             "armL": (-18, 0, 112), "jaw": 16, "by": .2, "bz": 2.0}
-    spit = dict(by=-3.6, bz=-3.4, hips=-6, chest=-34, neck=-16, head=86, neckz=-2.8, jaw=60, papo=.66, papoz=.5,
-                armR=(-52, 0, 40), armL=(-52, 0, 40), foreR=(16, 12), foreL=(16, 12), hand=14, wing=24, tipw=34,
-                mantle=20, low=16, footR=(.9, 0, -4.6, 0), footL=(.9, 0, 3.0, 0))
-    drool = {**spit, "by": -3.9, "chest": -37, "head": 48, "jaw": 36, "papo": .74, "mantle": -6, "low": -10,
-             "armR": (-30, 0, 26), "armL": (-30, 0, 26), "hand": 0}
-    spent = dict(by=-3.0, bz=-1.6, chest=-24, neck=-14, head=4, neckz=-1.0, jaw=34, papo=.70,
+    # cuspe: o pescoço dispara para a frente na altura do jogador; o tronco só passa 19 graus do repouso
+    spit = dict(by=-1.8, bz=-2.4, hips=-3, chest=-16, neck=-8, head=52, lunge=1.0, ly=24.6, lz=-15.5, jaw=60,
+                papo=1.14, papow=1.45, papod=2.4, armR=(-40, 0, 42), armL=(-40, 0, 42), foreR=(16, 12), foreL=(16, 12), hand=14, wing=28,
+                tipw=38, mantle=12, low=10, footR=(.9, 0, -4.6, 0), footL=(.9, 0, 3.0, 0))
+    drool = {**spit, "by": -2.0, "chest": -17, "head": 46, "jaw": 38, "papo": .72, "papow": 1.5, "papod": 1.9, "lunge": .92, "ly": 24.0,
+             "mantle": -5, "low": -8, "armR": (-24, 0, 28), "armL": (-24, 0, 28), "hand": 0}
+    spent = dict(by=-2.2, bz=-1.4, chest=-14, neck=-10, head=20, neckz=-1.0, lunge=.5, ly=23.0, lz=-14.0, jaw=34,
+                 papo=.70, papow=1.1, papod=.4,
                  armR=(2, 0, 8), armL=(2, 0, 8), foreR=(20, 0), foreL=(20, 0), wing=4, mantle=2, low=3,
                  footR=(.5, 0, -3.0, 0), footL=(.5, 0, 2.0, 0))
     flinch = dict(by=-1.2, bz=2.0, chest=17, cyaw=-12, neck=12, head=16, hroll=16, jaw=34, papo=1.14,
@@ -990,13 +1075,14 @@ def abutre_clips(m):
         "idle": (2.4, "loop", idle_keys),
         "move": (.9, "loop", move_keys),
         "windup": (1.0, "once", [k(0, "", i0), k(.18, "out", crouch), k(.62, "", swell), k(.86, "out", peak),
-                                 k(.93, "", {**peak, "papo": 1.40, "head": -30}), k(1.0, "", peak)]),
-        "attack": (.3, "once", [k(0, "", peak), k(.05, "lin", {**peak, "chest": 22, "head": -18, "papo": 1.30,
-                                                              "neckz": .4}),
-                                k(.1, "in", spit), k(.2, "out", {**spit, "head": 80, "jaw": 52, "papo": .63}),
-                                k(.3, "", drool)]),
+                                 k(.93, "", {**peak, "papo": 1.36, "head": -30}), k(1.0, "", peak)]),
+        "attack": (.3, "once", [
+            k(0, "", peak), k(.05, "lin", {**peak, "chest": 8, "head": 4, "neck": 2, "papo": 1.32, "neckz": 0,
+                                          "lunge": .45, "ly": 27.0, "lz": -13.0, "papow": 1.2, "papod": 1.0}),
+            k(.1, "in", spit), k(.2, "out", {**spit, "head": 50, "jaw": 52, "papo": .88, "papod": 2.0}), k(.3, "", drool)]),
         "recovery": (.7, "once", [k(0, "", drool), k(.3, "", spent),
-                                  k(.46, "", {**spent, "papo": .88, "head": 14, "hyaw": 10}), k(.7, "", i0)]),
+                                  k(.46, "", {**spent, "papo": .86, "head": 14, "hyaw": 10, "lunge": .2}),
+                                  k(.7, "", i0)]),
         "hit": (.35, "once", [k(0, "", i0), k(.075, "out", flinch), k(.15, "lin", flinch), k(.35, "", i0)]),
         "death": (1.2, "hold", [
             k(0, "", i0), k(.18, "out", flinch),
