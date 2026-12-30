@@ -332,40 +332,65 @@ def palco(m):
             m.set(u, G + y, v, "nether_wart_block" if y > 1 else "red_nether_brick")
 
 
+# arcada de cima: (meio, topo do vão, lado que ruiu: 0 = inteiro). Inteira à esquerda do centro, caindo para os dois lados.
+ARCOS = ((-15, 25, -1), (-10, 26, 0), (-5, 27, 0), (0, 27, 0), (5, 26, 0), (10, 25, 1), (15, 25, 0))
+PEITORIL = 19               # primeira fileira aberta dos arcos
+
+
 def topo_muro(u):
-    """altura do coroamento: quebrado, mais baixo nas pontas"""
-    k = ruido(u, 3, 3.4, 81)
-    t = 26
-    if abs(u) >= 17:
-        t = 23
-    if k > .72:
-        t -= 2
-    if k > .86:
-        t -= 3
-    if -20 <= u <= -15:
-        t -= 3 if u < -17 else 1
-    return t
+    """altura do coroamento nesta coluna: cada arco tem a sua lombada; as pontas descem em degraus"""
+    for cu, ot, _ in ARCOS:
+        if abs(u - cu) <= 2:
+            return ot + (2, 1, 0)[abs(u - cu)]
+    if u < -17:
+        return (23, 21, 20)[min(2, -18 - u)]
+    if u > 17:
+        return (22, 20, 19)[min(2, u - 18)]
+    return min(ot for cu, ot, _ in ARCOS if abs(u - cu) <= 3)
 
 
 def muro(m):
     v0, v1 = MURO_V
     for u in range(-20, 21):
-        t = topo_muro(u)
-        d = ((u + 3) % 6) - 3               # -3..2; 3 de distância = pilar
         for v in range(v0, v1 + 1):
-            for y in range(-G, 20):
+            for y in range(-G, PEITORIL):
                 m.set(u, G + y, v, pedra_muro(u, y, v))
-        # arcada de cima: pilares grossos e arcos redondos, com o céu aparecendo
-        for y in range(20, t + 1):
-            vao = abs(d) < 2 and y <= 23 or abs(d) < 1 and y <= 24
+        t = topo_muro(u)
+        arco = next(((cu, ot, ruiu) for cu, ot, ruiu in ARCOS if abs(u - cu) <= 1), None)
+        for y in range(PEITORIL, t + 1):
+            bloco, st = ("stone_bricks" if any(abs(u - c) <= 2 and y >= o - 1 for c, o, _ in ARCOS) else pedra_muro(u, y, v0)), {}
+            if arco:
+                cu, ot, _ = arco
+                if y <= ot - 2 or (u == cu and y <= ot - 1):
+                    continue
+                if y == ot - 1:                  # os ombros do arco, em escada invertida
+                    bloco, st = "stone_brick_stairs", {"weirdo_direction": 1 if u < cu else 0, "upside_down_bit": True}
+                elif y == ot and u == cu:
+                    bloco, st = "stone_brick_slab", {"minecraft:vertical_half": "top"}
             for v in (v0, v0 + 1):
-                if not vao:
-                    m.set(u, G + y, v, "stone_bricks" if y >= 25 or abs(d) == 2 else pedra_muro(u, y, v))
-        if t >= 24 and ruido(u, 9, 1.4, 83) > .6:
-            m.set(u, G + t + 1, v0, "stone_brick_wall")
-        # cornija que separa as máscaras da arcada
-        if abs(u) <= 19:
-            m.set(u, G + 19, v0 - 1, "stone_brick_slab", **{"minecraft:vertical_half": "top"})
+                m.set(u, G + y, v, bloco, **st)
+    # dois arcos partidos ao meio: a metade de fora caiu, a de dentro fica no ar até o fecho
+    for cu, ot, ruiu in ARCOS:
+        if not ruiu:
+            continue
+        for du, sobra in ((0, ot + 1), (1, PEITORIL + 4), (2, PEITORIL + 2)):
+            u = cu + du * ruiu
+            corte = sobra if du else ot + 9
+            for y in range(corte, ot + 4):
+                for v in (v0, v0 + 1):
+                    m.set(u, G + y, v, "air")
+    # colunetas finas na frente dos pilares, com capitel
+    for cu, ot, ruiu in ARCOS:
+        for lado in (-1, 1):
+            alto = PEITORIL + 2 if lado == ruiu else ot - 3
+            u = cu + 2 * lado
+            for y in range(PEITORIL, alto + 1):
+                m.set(u, G + y, v0 - 1, "stone_brick_wall")
+            if lado != ruiu:
+                m.set(u, G + alto + 1, v0 - 1, "stone_brick_slab", **{"minecraft:vertical_half": "bottom"})
+    # cornija que separa as máscaras da arcada
+    for u in range(-19, 20):
+        m.set(u, G + PEITORIL - 1, v0 - 1, "stone_brick_slab", **{"minecraft:vertical_half": "top"})
     for u in (-18, -12, -6, 0, 6, 12, 18):      # contrafortes nas costas, para não ser uma tábua por trás
         h = 17 if u % 12 == 0 else 12
         for y in range(-G, h + 1):
@@ -373,7 +398,7 @@ def muro(m):
             if y <= h // 2:
                 m.set(u, G + y, v1 + 2, pedra_muro(u, y, v1 + 2))
     for u in (-19, 19):                     # pilastras das pontas
-        for y in range(PALCO_Y + 1, 20):
+        for y in range(PALCO_Y + 1, PEITORIL):
             m.set(u, G + y, PALCO_V, pedra_muro(u, y, 19))
     # vãos cegos escuros atrás, como nichos, sob o riso e a fúria
     for cu in (-13, 13):
@@ -524,17 +549,33 @@ def ruina(m):
                     m.set(u, G + 1, v, "mossy_cobblestone" if k > .78 else "cobblestone")
 
 
+def na_mascara(u, y, folga=0):
+    return any(abs(u - cu) <= 4 + folga and base - folga <= y < base + len(DESENHO[n]) + folga for n, cu, base in MASCARAS)
+
+
 def heras(m):
-    """hera em manchas na face do muro (e nada sobre as máscaras)"""
-    for u in range(-19, 20):
-        for y in range(PALCO_Y + 1, 26):
-            v = 19
-            if not m.vazio(u, G + y, v) or m.vazio(u, G + y, 20) or any(abs(u - cu) <= 5 and base - 1 <= y <= base + 9 for _, cu, base in MASCARAS):
-                continue
-            if abs(u) <= 3 and y <= 7:
-                continue
-            if patch(u * 1.6, y * .7, 4.0, 97) > (.78 if y >= 19 else .66) and m.get(u, G + y, 20) not in ("air", "stone_brick_wall", "stone_brick_slab"):
-                m.set(u, G + y, v, "vine", vine_direction_bits=1)     # presa ao bloco de +z
+    """hera pendurada em massas: copa de folhas no alto e cortinas de cipó descendo"""
+    r = random.Random(41)
+    for cu, topo, queda, meia in ((-18, 23, 11, 2), (-8, 26, 8, 1), (8, 27, 11, 1), (18, 22, 12, 2)):
+        for du in range(-meia - 1, meia + 2):
+            u = cu + du
+            alto = min(topo, max((y for y in range(PEITORIL - 1, 30) if not m.vazio(u, G + y, 20)), default=topo) + 1)
+            n = int(queda * (1 - abs(du) / (meia + 2))) + r.randint(-1, 2)
+            for k in range(max(1, n)):
+                y = alto - k
+                if na_mascara(u, y) or y <= PALCO_Y + 1:
+                    break
+                if not m.vazio(u, G + y, 19):
+                    continue
+                if k < 3 and abs(du) <= meia and not m.vazio(u, G + y, 20):
+                    m.set(u, G + y, 19, "azalea_leaves" if (u + y) % 3 else "dark_oak_leaves")
+                elif not m.vazio(u, G + y, 20):
+                    m.set(u, G + y, 19, "vine", vine_direction_bits=1)     # presa ao bloco de +z
+        for du in range(-meia, meia + 1):
+            y = max((k for k in range(PEITORIL - 1, 30) if not m.vazio(cu + du, G + k, 20)), default=0)
+            if y and y >= topo - 4:
+                if du <= 0:
+                    m.set(cu + du, G + y + 1, 20, "azalea_leaves")
 
 
 def mata(m):
