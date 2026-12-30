@@ -16,7 +16,7 @@ import { voando } from "./antiaereo";
 import { guinada, rumo } from "./irmas_golpes";
 import { Arena, Mascara, acendeMascara, anfiteatros, arenaDe, gancho } from "./ator_arena";
 import { ACAO, CLIPE, IMPACTO } from "./ator_pontas";
-import { Corpo, GOLPES, REPERTORIO, TOM, anota, clareia, conduzPoca, desenho, em, mostra, secaPoca, solo, toca, vira } from "./ator_golpes";
+import { Corpo, GOLPES, REPERTORIO, TOM, anota, clareia, conduzPoca, conduzVoo, desenho, recolheVoo, em, mostra, secaPoca, solo, toca, vira } from "./ator_golpes";
 import { abreNevoa, registraForma, vigiaArena } from "./nevoa";
 
 export const TAG = "fendas_ator";
@@ -225,6 +225,8 @@ function limpaTudo(L: Luta) {
   corta(L);
   L.fila = [];
   secaPoca(L);
+  recolheVoo(L);
+  L.idaAte = 0;
   L.zonas = [];
   for (const e of L.vivos) apaga(e);
   L.vivos = [];
@@ -282,7 +284,8 @@ function corta(L: Luta) {
   L.golpe = undefined;
   L.mesura = undefined;
   L.ocupadaAte = 0;
-  L.zonas = L.zonas.filter((z) => z.oque === "poca_agua");
+  // a água e as máscaras no ar não são do golpe: seguem
+  L.zonas = L.zonas.filter((z) => z.oque === "poca_agua" || (!!L.voo && z.oque === "arremesso"));
   for (const e of L.marcas) apaga(e);
   L.marcas = [];
   L.fila = L.fila.filter((s) => s.vez === -1);
@@ -308,11 +311,11 @@ export function usa(L: Luta, g: string, alvo: Player) {
   if (G.recarga) L.recarga[g] = now() + G.recarga;
   const dura = G.faz(L, alvo) || G.dura;
   L.ocupadaAte = now() + dura;
-  L.livreEm = L.ocupadaAte + REGRAS.respiro[L.fase];
+  L.livreEm = Math.max(L.ocupadaAte + REGRAS.respiro[L.fase], L.idaAte ?? 0);
   em(L, dura, () => {
     L.golpe = undefined;
     mostra(L, ACAO.livre);
-    const t = L.fase === 3 ? REGRAS.brechaFuria : G.brecha;
+    const t = L.fase === 3 ? (G.solto ? 0 : REGRAS.brechaFuria) : G.brecha;
     if (t) brecha(L, t);
   });
 }
@@ -325,7 +328,7 @@ function responde(L: Luta, quem: Player) {
 const DE_LONGE = ["arremesso", "lagrimas", "poca"];
 function escolheGolpe(L: Luta, alvo: Player): string | undefined {
   const d = distXZ(alvo.location, L.e.location);
-  let op = REPERTORIO[L.fase].filter((g) => now() >= (L.recarga[g] ?? 0) && d <= GOLPES[g].longe && d >= (GOLPES[g].minimo ?? 0) && !(L.poca && GOLPES[g].chao));
+  let op = REPERTORIO[L.fase].filter((g) => now() >= (L.recarga[g] ?? 0) && d <= GOLPES[g].longe && d >= (GOLPES[g].minimo ?? 0) && !(L.poca && GOLPES[g].chao) && !(L.voo && g === "arremesso"));
   // nunca o último de novo: espera o outro recarregar ou chega mais perto. Só depois de 5 s sem nada é que vale repetir
   const novo = op.filter((g) => g !== L.historia[0]);
   if (novo.length || now() < L.livreEm + 100) op = novo;
@@ -342,7 +345,7 @@ function ataca(L: Luta, alvo: Player): boolean {
   if (punido) {
     const d = distXZ(punido.location, L.e.location);
     const lista = L.fase === 3 && d < 3 ? [...CASTIGOS[3]].reverse() : CASTIGOS[L.fase];
-    const op = lista.filter((g) => d <= GOLPES[g].longe && !(L.poca && GOLPES[g].chao));
+    const op = lista.filter((g) => d <= GOLPES[g].longe && !(L.poca && GOLPES[g].chao) && !(L.voo && g === "arremesso"));
     if (!op.length) return false; // primeiro chega mais perto
     const outros = op.filter((g) => g !== L.historia[0]);
     // o último golpe só se repete se a máscara não tiver outro castigo
@@ -441,6 +444,7 @@ function conduz(L: Luta) {
     anota("quebrado");
     const dura = Math.max(CLIPE.abalo, m.stunUntil - t);
     corta(L);
+    recolheVoo(L);
     anda(L, false);
     toca(L, ACAO.abalo);
     L.abertaAte = L.ocupadaAte = L.livreEm = t + dura;
@@ -454,7 +458,7 @@ function conduz(L: Luta) {
   if (!alvo) return;
   if (atorTeste.pausa) return void (anda(L, false), mostra(L, t < L.sentiuAte ? ACAO.hit : ACAO.livre));
   const alto = L.gente.find((p) => p.location.y > L.chao + 3.5 || voando(p));
-  if (alto && t >= L.livreEm && L.historia[0] !== "arremesso") return usa(L, "arremesso", alto);
+  if (alto && t >= L.livreEm && !L.voo && L.historia[0] !== "arremesso") return usa(L, "arremesso", alto);
   const d = distXZ(alvo.location, L.e.location);
   const cacando = L.historia.length > 1 && DE_LONGE.includes(L.historia[0]) && DE_LONGE.includes(L.historia[1]) && d > 5 && t < L.livreEm + REGRAS.cacando;
   if (t >= L.livreEm && (!cacando || L.castigo)) {
@@ -520,6 +524,7 @@ function passo(L: Luta) {
   corre(L);
   if (L.fim) return;
   conduzPoca(L);
+  conduzVoo(L);
   L.zonas = L.zonas.filter((z) => z.ate > t);
   const o = L.e.location;
   if (L.golpe !== "mergulho" && (distXZ(o, L.centro) > L.raio - 0.4 || Math.abs(o.y - L.chao) > 2) && t >= L.intocavelAte) L.e.teleport(clareia(L, o));
@@ -596,6 +601,7 @@ function senta(dim: Dimension, A: Arena, vazio: boolean) {
   e.setProperty("fendas:acao", ACAO.espera);
   e.setProperty("fendas:mascara", 0);
   e.setProperty("fendas:anda", false);
+  e.setProperty("fendas:sem_mascaras", false);
 }
 /** quem chega perto vê a figura; quem pisa na arena começa o espetáculo */
 function cuida() {

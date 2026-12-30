@@ -20,11 +20,14 @@ export const DANO = {
   tres: 6, tres3: 7, mergulho: 8.8, grito: 8,
 };
 /** quantas lágrimas no máximo acertam a mesma pessoa numa vez */
-export const LAGRIMAS = { n: 4, entre: 10, queda: 20, acertos: 2 };
+/** `avanco`: quanto do caminho até "onde vai estar" a marca adianta; com 1, quem segue andando reto não tem saída */
+export const LAGRIMAS = { n: 4, entre: 10, queda: 20, acertos: 2, avanco: 0.5 };
 /** `variantes`: onde o meio de uma faixa pode cair, ao lado do centro; são as folhas de AT_POCA_S0 no gen_vfx.py */
 export const POCA = { periodo: 14, meia: 3.5, dura: 100, aviso: 22, dano: 20, variantes: [1.75, 3.5, 5.25, 7, 8.75, 10.5, 12.25] };
 /** o aviso da resposta: passos até o dano; o clipe começa em (isto - impacto) */
 export const RESPOSTA_AVISO = 12;
+/** passos até o fogo: andando (0,215 por passo) e reagindo em 6, sai-se de qualquer ponto do leque; o clipe começa em (isto - impacto) */
+export const GRITO_AVISO = 30;
 export const TETO_VIVOS = { aviso: 40, enfeite: 32 };
 
 export type Tom = "riso" | "choro" | "furia";
@@ -65,6 +68,10 @@ export interface Corpo {
   /** curvado na mesura: golpe de perto provoca a resposta */
   mesura?: { ate: number };
   poca?: Poca;
+  /** as máscaras no ar */
+  voo?: { desenhos: Entity[]; passo: () => void };
+  /** fim da ida: antes disso ele não começa outro golpe */
+  idaAte?: number;
 }
 
 export const registro: [string, number, number?][] = [];
@@ -212,6 +219,8 @@ export interface Golpe {
   brecha?: number;
   /** desenha área no chão: nunca junto da poça */
   chao?: boolean;
+  /** segue sozinho depois do clipe: a fúria não para depois dele */
+  solto?: boolean;
   faz: (C: Corpo, alvo: Player) => number | void;
 }
 
@@ -246,14 +255,36 @@ function avanco(C: Corpo, alvo: Player) {
 }
 
 // ------------------------------------------------------------------ fúria / choro: as máscaras
-/** ida e volta das máscaras, em passos: de 0,50 a 1,40 s do clipe */
-const VOO = 18;
-/** as duas máscaras da cintura vão e voltam; uma na pessoa, outra aberta para um lado */
+/** blocos por passo na ida e na volta; `recolhe` = passos finais em que a máscara entorta para onde a mão está agora */
+export const MASCARAS_VOO = { ida: 0.8, volta: 0.9, recolhe: 4 };
+function semMascaras(C: Corpo, sim: boolean) {
+  if (C.e.isValid) C.e.setProperty("fendas:sem_mascaras", sim);
+}
+/** tira as máscaras do ar e devolve as da cintura (golpe cortado, fase, morte, luta desfeita) */
+export function recolheVoo(C: Corpo) {
+  for (const e of C.voo?.desenhos ?? []) apaga(e);
+  C.voo = undefined;
+  C.zonas = C.zonas.filter((z) => z.oque !== "arremesso");
+  semMascaras(C, false);
+}
+/** chamado a cada passo pela luta: o voo não é do golpe, ele anda e até emenda outro enquanto elas voltam */
+export function conduzVoo(C: Corpo) {
+  C.voo?.passo();
+}
+/** a faixa de um voo reto, de `a` até `b` */
+function corredor(a: Vector3, b: Vector3): Zona["dentro"] {
+  const h = Math.hypot(b.x - a.x, b.z - a.z) || 1;
+  const d = { x: (b.x - a.x) / h, y: 0, z: (b.z - a.z) / h };
+  return (p) => {
+    const [r, s] = naLinha(a, d, p);
+    return r > 0 && r <= h + 0.5 && Math.abs(s) <= 1;
+  };
+}
+/** as duas máscaras da cintura vão e voltam; uma na pessoa, outra aberta para o lado de onde ela NÃO está indo */
 function mascaras(C: Corpo, alvo: Player): number {
-  // o clipe solta em 0,50 s (some da cintura) e as máscaras voltam à cintura entre 1,3 e 1,5 s: o voo cabe aí
   const SOLTA = 16,
     TRAVA = 10,
-    idas = VOO / 2;
+    { ida: V, volta: VV, recolhe } = MASCARAS_VOO;
   const tom = TOM[C.fase];
   aviso("arremesso");
   mira(C, alvo, TRAVA);
@@ -261,47 +292,68 @@ function mascaras(C: Corpo, alvo: Player): number {
   clarao(C, ponta(C, "cintura"), 0.8);
   em(C, SOLTA - IMPACTO.arremesso, () => toca(C, ACAO.arremesso));
   const d0 = living(alvo) ? distXZ(C.e.location, alvo.location) : 8;
-  const V = Math.min(18, d0 + 5) / idas;
+  const idas = Math.ceil(Math.min(18, d0 + 5) / V);
+  // nenhum outro golpe antes de a ida terminar
+  C.idaAte = now() + SOLTA + idas;
   em(C, TRAVA, () => {
     const de = ponta(C, "mao_e");
     const mira3 = living(alvo) ? up(alvo.location, 1) : add(de, mul(C.dir, 8));
-    const lado = rand.next() < 0.5 ? 1 : -1;
     const reto = sub(mira3, de);
     const l = Math.hypot(reto.x, reto.y, reto.z) || 1;
     const u = mul(reto, 1 / l);
+    const anda = C.vel.get(alvo.id) ?? { x: 0, y: 0, z: 0 };
+    const paraLado = -u.z * anda.x + u.x * anda.z;
+    const lado = Math.abs(paraLado) > 0.02 ? -Math.sign(paraLado) : rand.next() < 0.5 ? 1 : -1;
     const caminhos = [u, { ...gira({ x: u.x, y: 0, z: u.z }, 24 * lado), y: u.y }];
-    const perto: Zona["dentro"] = (p) =>
-      caminhos.some((v) => {
-        const h = Math.hypot(v.x, v.z) || 1;
-        const [r, s] = naLinha(de, { x: v.x / h, y: 0, z: v.z / h }, p);
-        return r > 0 && r <= idas * V * h + 0.5 && Math.abs(s) <= 1;
-      });
-    zona(C, SOLTA - TRAVA + idas * 2, "arremesso", perto);
-    const ida = new Set<string>(),
-      volta = new Set<string>();
+    const longes = caminhos.map((v) => add(de, mul(v, V * idas)));
+    for (const q of longes) zona(C, SOLTA - TRAVA + idas, "arremesso", corredor(de, q));
     em(C, SOLTA - TRAVA, () => {
       voz(C, "item.trident.throw", 2, 1.2);
-      for (const v of caminhos) {
-        const e = desenho(C, `at_mascara_${tom}`, de, 1, v);
-        const onde = (k: number) => add(de, mul(v, V * (k <= idas ? k : idas * 2 - k)));
-        for (let k = 1; k <= idas * 2; k++)
-          em(C, k, () => {
-            const q = onde(k),
-              antes = onde(k - 1),
-              voltando = k > idas;
-            estica(e, q, add(q, voltando ? mul(v, -1) : v), false);
-            const ja = voltando ? volta : ida;
+      semMascaras(C, true);
+      const t0 = now();
+      const es = caminhos.map((v) => desenho(C, `at_mascara_${tom}`, de, 1, v));
+      const onde = [de, de];
+      const ja = [new Set<string>(), new Set<string>()];
+      let volta: { mao: Vector3; passos: number; dirs: Vector3[]; tam: number[] } | undefined;
+      C.voo = {
+        desenhos: es.filter((e): e is Entity => !!e),
+        passo: () => {
+          const k = now() - t0;
+          if (k < 1) return;
+          const voltando = k > idas;
+          // na virada a direção da volta trava, rumo à mão de agora: quem sai da linha escapa
+          if (voltando && !volta) {
+            const mao = ponta(C, "mao_e");
+            const retos = longes.map((q) => sub(mao, q));
+            const tam = retos.map((r) => Math.hypot(r.x, r.y, r.z) || 1);
+            volta = { mao, tam, dirs: retos.map((r, i) => mul(r, 1 / tam[i])), passos: Math.ceil(Math.max(...tam) / VV) };
+            for (const q of longes) zona(C, volta.passos, "arremesso", corredor(q, mao));
+          }
+          const j = k - idas;
+          caminhos.forEach((v, i) => {
+            const antes = onde[i];
+            let q = add(de, mul(v, V * k));
+            if (volta) {
+              const w = Math.max(0, Math.min(1, (j - (volta.passos - recolhe)) / recolhe));
+              q = add(add(longes[i], mul(volta.dirs[i], Math.min(volta.tam[i], VV * j))), mul(sub(ponta(C, "mao_e"), volta.mao), w));
+            }
+            onde[i] = q;
+            estica(es[i], q, add(q, volta ? volta.dirs[i] : v), false);
+            const n = voltando ? 1 : 0;
             for (const p of C.gente) {
-              if (ja.has(p.id) || !encosta(antes, q, p.location)) continue;
-              if (acerta(C, p, voltando ? DANO.volta : DANO.arremesso, voltando ? "arremesso_volta" : "arremesso")) ja.add(p.id);
+              if (ja[n].has(p.id) || !encosta(antes, q, p.location)) continue;
+              if (acerta(C, p, voltando ? DANO.volta : DANO.arremesso, voltando ? "arremesso_volta" : "arremesso")) ja[n].add(p.id);
             }
             if (k === idas) impacto(C, q, 0.9), voz(C, "random.glass", 0.6, 1.6, q);
           });
-        em(C, idas * 2 + 1, () => apaga(e), true);
-      }
+          // chegaram: somem as de voo e, no mesmo passo, voltam as da cintura
+          if (volta && j >= volta.passos) recolheVoo(C);
+        },
+      };
     });
   });
-  return SOLTA + idas * 2 + 4;
+  // o golpe dura o clipe; as máscaras seguem sozinhas
+  return SOLTA - IMPACTO.arremesso + CLIPE.arremesso;
 }
 /** o trecho a->b passa pelo corpo (dos pés à cabeça) de quem está em `p` */
 function encosta(a: Vector3, b: Vector3, p: Vector3): boolean {
@@ -458,7 +510,7 @@ export const GOLPES: Record<string, Golpe> = {
       });
     },
   },
-  /** quatro gotas grandes onde a pessoa vai estar, uma a cada meio segundo */
+  /** quatro gotas grandes no rumo da pessoa, uma a cada meio segundo */
   lagrimas: {
     dura: LAGRIMAS.n * LAGRIMAS.entre + LAGRIMAS.queda,
     aviso: LAGRIMAS.queda,
@@ -477,7 +529,7 @@ export const GOLPES: Record<string, Golpe> = {
       const vezes = new Map<string, number>();
       for (let i = 0; i < LAGRIMAS.n; i++)
         em(C, i * LAGRIMAS.entre, () => {
-          const lugares = C.gente.map((p) => adiante(C, p, LAGRIMAS.queda));
+          const lugares = C.gente.map((p) => adiante(C, p, LAGRIMAS.queda, LAGRIMAS.avanco));
           const dentro: Zona["dentro"] = (p) => lugares.some((q) => distXZ(p, q) <= ALCANCE.lagrimas);
           zona(C, LAGRIMAS.queda, "lagrimas", dentro);
           for (const q of lugares) marcado(C, desenho(C, "at_gota_marca", rente(C, q), ALCANCE.lagrimas), LAGRIMAS.queda);
@@ -532,7 +584,8 @@ export const GOLPES: Record<string, Golpe> = {
     },
   },
   // ---------------- choro e fúria ----------------
-  arremesso: { dura: 16 + VOO + 4, aviso: 16, longe: 18, minimo: 4, peso: 4, recarga: 110, brecha: 16, faz: mascaras },
+  // na fúria não há parada depois: as máscaras no ar são a pausa, e ele pode emendar durante a volta
+  arremesso: { dura: 16 - IMPACTO.arremesso + CLIPE.arremesso, aviso: 16, longe: 18, minimo: 4, peso: 4, recarga: 110, brecha: 16, solto: true, faz: mascaras },
   // ---------------- fúria: você mantém a calma? ----------------
   /** três golpes avançando; o terceiro demora mais */
   tres: {
@@ -619,8 +672,8 @@ export const GOLPES: Record<string, Golpe> = {
   },
   /** fogo pela boca, em leque: dá-se a volta */
   grito: {
-    dura: CLIPE.grito,
-    aviso: IMPACTO.grito,
+    dura: GRITO_AVISO - IMPACTO.grito + CLIPE.grito,
+    aviso: GRITO_AVISO,
     longe: ALCANCE.grito - 1,
     peso: 5,
     recarga: 120,
@@ -628,12 +681,12 @@ export const GOLPES: Record<string, Golpe> = {
     faz: (C, alvo) => {
       const TRAVA = 4;
       aviso("grito");
-      toca(C, ACAO.grito);
+      em(C, GRITO_AVISO - IMPACTO.grito, () => toca(C, ACAO.grito));
       voz(C, "mob.blaze.breathe", 2, 0.6);
       voz(C, "mob.ravager.roar", 1.5, 0.8);
       clarao(C, ponta(C, "boca"), 1.2);
       mira(C, alvo, TRAVA);
-      const marca = marcado(C, desenho(C, "at_grito_aviso", rente(C, C.e.location), ALCANCE.grito / 2), IMPACTO.grito);
+      const marca = marcado(C, desenho(C, "at_grito_aviso", rente(C, C.e.location), ALCANCE.grito / 2), GRITO_AVISO);
       for (let t = 1; t <= TRAVA; t++) em(C, t, () => leva(marca, rente(C, C.e.location), C.dir));
       const dentro: Zona["dentro"] = (p) => {
         const l = distXZ(p, C.e.location);
@@ -642,8 +695,8 @@ export const GOLPES: Record<string, Golpe> = {
         const r = rumo(C.e.location, p);
         return (Math.acos(Math.max(-1, Math.min(1, C.dir.x * r.x + C.dir.z * r.z))) * 180) / Math.PI <= LEQUE.grito;
       };
-      em(C, TRAVA, () => zona(C, IMPACTO.grito - TRAVA, "grito", dentro));
-      em(C, IMPACTO.grito, () => {
+      em(C, TRAVA, () => zona(C, GRITO_AVISO - TRAVA, "grito", dentro));
+      em(C, GRITO_AVISO, () => {
         voz(C, "mob.ghast.fireball", 2, 0.7);
         const boca = ponta(C, "boca");
         const d = { ...C.dir };

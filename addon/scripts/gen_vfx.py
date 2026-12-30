@@ -5196,7 +5196,7 @@ for _i, _s0 in enumerate(AT_POCA_S0):
 _at_chao("mergulho_aviso", at_alvo_furia(), 32, 34, 64, 200, laco=12)
 _at_chao("mergulho", at_queda(), 32, 11, 96, 220, y=.6)
 _at_vivo("asas", at_trapos(), 36, 64, 64, 10, 2, 90)
-_at_chao("grito_aviso", at_leque(), 64, 22, 128, 190, laco=10)
+_at_chao("grito_aviso", at_leque(), 64, 32, 128, 190, laco=10)
 _at_voa("labareda", at_labareda(), 16, 48, 32, 96, 10, 255, laco=14)
 for _f, _seed in (("riso", 2061), ("choro", 2062), ("furia", 2063)):
     _at_vivo(f"troca_{_f}", at_estouro(_f, 96, 14, 16, _seed, anel=True), 52, 96, 96, 20, 3)

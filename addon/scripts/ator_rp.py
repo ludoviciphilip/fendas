@@ -8,7 +8,8 @@ O gerador (gen_ator.py), ao montar a entidade cliente, faz:
 
 Geometria, clipes, textura, _glow, _mer e texture_set vêm do bb_import.py (art/blockbench/ator.*). Aqui só se diz o que
 aparece em cada máscara (propriedade fendas:mascara: 0 riso, 1 choro, 2 fúria), pelos ossos de nome fixo do contrato.
-Um render controller só liga e desliga: o osso `lamina` e as `reserva_a`/`reserva_b` não são tocados (os clipes mandam).
+Um render controller só liga e desliga: o osso `lamina` não é tocado (os clipes mandam); `reserva_a`/`reserva_b` somem
+enquanto as máscaras de voo existem (fendas:sem_mascaras).
 """
 import json
 from pathlib import Path
@@ -23,7 +24,9 @@ def visiveis():
     troca = "q.property('fendas:acao') == 15 || q.property('fendas:acao') == 16"
     partes = {"mascara_riso*": f"{M} == 0", "mascara_choro*": f"{M} == 1", "mascara_furia*": f"{M} == 2",
               "casaco_fechado*": f"{M} != 2", "casaco_asas*": f"{M} == 2", "agua*": f"{M} == 1"}
-    return [{"*": True}] + [{parte: f"{cond} || {troca}"} for parte, cond in partes.items()]
+    # as da cintura: os clipes mexem nelas, e some-as quem sabe se as de voo ainda existem
+    cintura = [{osso: "!q.property('fendas:sem_mascaras')"} for osso in ("reserva_a", "reserva_b")]
+    return [{"*": True}] + [{parte: f"{cond} || {troca}"} for parte, cond in partes.items()] + cintura
 
 
 def gera_rp(rp):

@@ -321,12 +321,12 @@ Tempos em ticks (20 = 1 s). Dano de tabela / com ferro completo (ferro é estima
 | 1 e 3 | Estocada (dupla na 3) | 17 | 8,5 / 9,5 | passo de lado |
 | 1 | Reverência | observe antes de atacar | 8 / 8,7 | |
 | 2, até 33% | Arrasto | 19 | 8,5 / 9,5 | pular ou esquivar |
-| | Lágrimas (no máximo 2 acertos por pessoa) | 20 | 6 / 6 | sair da marca |
+| | Lágrimas (no máximo 2 acertos por pessoa) | 20 | 6 / 6 | sair da marca, seguir andando |
 | | Poça (duas faixas, 5 s; deixa lento, não prende) | 22 | 1,5 por segundo | ir para a faixa seca |
-| 2 e 3 | Máscaras atiradas | 16 | 7 e 6 na volta | sair da linha |
+| 2 e 3 | Máscaras atiradas (voltam à mão; ele anda enquanto voam) | 16 | 7 e 6 na volta | sair da linha, andando |
 | 3 | Três golpes | 16, 26, 38 | 6, 6 e 7 | recuar |
 | | Mergulho | 29 | 8,8 / 10 | sair do círculo |
-| | Grito (leque de 70°) | 19 | 8 / 8,7 | dar a volta |
+| | Grito (leque de 70°) | 30 | 8 / 8,7 | dar a volta |
 
 Nenhum golpe isolado passa de 13 com ferro completo. **Nível recomendado: 16 (de 15 a 17), ferro completo.** Com 16 de vida
 (mago), a sequência de três golpes e a estocada dupla paradas derrubam. Meta de 2 a 3 min sozinho (conta, não medido no jogo).

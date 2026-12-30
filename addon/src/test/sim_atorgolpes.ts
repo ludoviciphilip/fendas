@@ -4,6 +4,7 @@
 import { Player, system, world } from "@minecraft/server";
 import { Luta, atorTeste } from "../boss/ator";
 import { GOLPES, REPERTORIO, TETO_VIVOS, Zona, contagem, registro } from "../boss/ator_golpes";
+import { getMarks } from "../combat/combat";
 import { ACAO } from "../boss/ator_pontas";
 import { setClass } from "../combat/state";
 import { getRT } from "../combat/state";
@@ -71,7 +72,7 @@ async function run() {
         await wait(12);
       };
       const prepara = async (d: number) => {
-        await ate(() => system.currentTick >= L.ocupadaAte && !L.fila.length && !L.poca, 400);
+        await ate(() => system.currentTick >= L.ocupadaAte && !L.fila.length && !L.poca && !L.voo, 400);
         L.e.teleport({ x: c.x, y: c.y, z: c.z + 3 });
         p.teleport({ x: c.x + 0.3, y: c.y, z: c.z + 3 - d });
         health(L.e)!.resetToMaxValue();
@@ -90,7 +91,7 @@ async function run() {
         registro.length = 0;
         let t0 = system.currentTick;
         atorTeste.usa(L, g, p);
-        const fim = () => system.currentTick >= L.ocupadaAte && !L.fila.length && !L.poca;
+        const fim = () => system.currentTick >= L.ocupadaAte && !L.fila.length && !L.poca && !L.voo;
         await ate(fim, 300);
         await wait(2);
         check(`${nome}: parado apanha`, soma > 0, soma.toFixed(2));
@@ -142,6 +143,92 @@ async function run() {
         await wait(2);
         check(`${nome}: esquivar evita`, soma === 0, soma.toFixed(2));
       }
+      // ---- andando (4,3 blocos/s, de lado), a partir de 6 passos depois do aviso ----
+      const CAMINHADAS: [string, number, number[]][] = [
+        ["arremesso", 2, [5, 9, 14]], ["arremesso", 3, [5, 9, 14]], ["estocada", 1, [3.5, 6, 9]], ["estocada", 3, [3.5, 6, 9]],
+        ["mergulho", 3, [4, 8, 12]], ["grito", 3, [3, 5, 6.6]], ["lagrimas", 2, [5, 9, 14]],
+      ];
+      // arena larga só aqui: andando até o golpe acabar, o boneco sairia da de 14 e deixaria de contar
+      const raio = L.raio;
+      L.raio = L.arena.raio = 30;
+      for (const [g, f, distancias] of CAMINHADAS) {
+        await muda(f);
+        for (const d of distancias) {
+          const levou: string[] = [];
+          // lado 0 = parado: prova que à mesma distância o golpe pega
+          for (const lado of [0, 1, -1]) {
+            await prepara(7);
+            L.e.teleport({ x: c.x, y: c.y, z: c.z + d / 2 });
+            p.teleport({ x: c.x, y: c.y, z: c.z - d / 2 });
+            await wait(12);
+            cura([p]);
+            L.vel.clear();
+            maior = soma = primeiro = 0;
+            atorTeste.usa(L, g, p);
+            let longe = 0;
+            for (let t = 0; t < 300 && !(t > 2 && system.currentTick >= L.ocupadaAte && !L.fila.length && !L.voo); t++) {
+              if (lado && t >= 6) p.teleport({ x: c.x + lado * 0.215 * (t - 5), y: c.y, z: c.z - d / 2 });
+              longe = Math.max(longe, Math.hypot(p.location.x - c.x, p.location.z - c.z));
+              await wait(1);
+            }
+            await wait(2);
+            if (lado === 0) check(`${g} (fase ${f}) a ${d}: parado apanha`, soma > 0, soma.toFixed(2));
+            else {
+              check(`${g} (fase ${f}) a ${d}: andando para ${lado > 0 ? "um lado" : "o outro"} escapa`, soma === 0 && longe < 21, `${soma.toFixed(2)}, até ${longe.toFixed(1)} do meio`);
+              levou.push(soma.toFixed(1));
+            }
+          }
+        }
+      }
+      L.raio = L.arena.raio = raio;
+      // ---- as máscaras da cintura ----
+      const fora = () => L.e.getProperty("fendas:sem_mascaras") === true;
+      const noAr = () => world.getDimension("overworld").getEntities({ location: c, maxDistance: 60 }).filter((e) => e.typeId.startsWith("fendas:vfx_at_mascara_")).length;
+      const atira = async () => {
+        await prepara(9);
+        atorTeste.usa(L, "arremesso", p);
+        await wait(20);
+      };
+      await muda(2);
+      await atira();
+      check("no ar: as duas da cintura somem", fora() && noAr() === 2, `${fora()} ${noAr()}`);
+      // !L.golpe e não ocupadaAte: a parada que vem depois (brecha) também ocupa, e o voo acabaria nela
+      await ate(() => !L.golpe, 60);
+      await wait(2);
+      check("o clipe acaba antes e ele segue sem elas", !!L.voo && fora() && !L.golpe, `${!!L.voo} ${fora()} ${L.golpe}`);
+      let chegou = -1,
+        voltou = -1;
+      for (let t = 0; t < 90 && voltou < 0; t++) {
+        if (chegou < 0 && !noAr()) chegou = t;
+        if (!fora()) voltou = t;
+        await wait(1);
+      }
+      // setProperty só é lido de volta no passo seguinte
+      check("reaparecem no passo em que as de voo chegam", chegou > 0 && voltou - chegou >= 0 && voltou - chegou <= 1, `${chegou} ${voltou}`);
+      await atira();
+      atorTeste.muda(L, (fase = 3));
+      await wait(2);
+      check("troca de fase no meio do voo: tudo de volta", !fora() && !L.voo && noAr() === 0, `${fora()} ${!!L.voo} ${noAr()}`);
+      await ate(() => system.currentTick > L.intocavelAte, 90);
+      await atira();
+      Object.assign(getMarks(L.e), { stunUntil: system.currentTick + 40 });
+      atorTeste.pausa = false;
+      await wait(3);
+      atorTeste.pausa = true;
+      check("postura quebrada no meio do voo: tudo de volta", !fora() && !L.voo && noAr() === 0);
+      await ate(() => system.currentTick >= L.ocupadaAte, 90);
+      // na fúria emenda na volta, e os acertos nunca vêm a menos de 10 passos
+      await prepara(5);
+      registro.length = 0;
+      atorTeste.usa(L, "arremesso", p);
+      await ate(() => system.currentTick >= L.ocupadaAte, 60);
+      const emVoo = !!L.voo;
+      p.teleport({ x: L.e.location.x, y: c.y, z: L.e.location.z - 2.5 });
+      atorTeste.usa(L, "tres", p);
+      check("fúria: emenda corpo a corpo com as máscaras no ar", emVoo && !!L.voo && fora());
+      await ate(() => system.currentTick >= L.ocupadaAte && !L.voo, 200);
+      const quando = registro.filter((x) => x[0].startsWith("acerto:")).map((x) => x[1]);
+      check("nunca dois acertos a menos de 10 passos", quando.length > 1 && quando.every((t, i) => !i || t - quando[i - 1] >= 10), quando.join());
       // ---- a mesura ----
       await muda(1);
       const curva = async () => {
@@ -225,13 +312,21 @@ async function run() {
         await muda(f);
         await prepara(d);
         atorTeste.usa(L, g, p);
-        await ate(() => system.currentTick >= L.ocupadaAte && !L.fila.length && !L.poca, 300);
+        await ate(() => system.currentTick >= L.ocupadaAte && !L.fila.length && !L.poca && !L.voo, 300);
         await wait(2);
         log(`[simatorgolpes] frágil ${g} (fase ${f}): maior ${maior.toFixed(2)}, soma ${soma.toFixed(2)} de 16`);
         check(`frágil ${g} (fase ${f}): nenhum acerto passa de ${TETO_UM}`, maior > 0 && maior <= TETO_UM, maior.toFixed(2));
       }
       for (const s of somas) log("[simatorgolpes] ferro, guerreiro:", s);
       check("desenhos vivos com teto, nenhum cortado", contagem.maior <= TETO_VIVOS.aviso && !contagem.cortados, `pico ${contagem.maior}, cortados ${contagem.cortados}`);
+      // ---- cortado pelo fim da luta e pela morte ----
+      await muda(2);
+      await prepara(9);
+      atorTeste.usa(L, "arremesso", p);
+      await wait(20);
+      health(L.e)!.setCurrentValue(1);
+      await wait(4);
+      check("morte no meio do voo: tudo de volta", L.caiu !== undefined && L.e.getProperty("fendas:sem_mascaras") === false && !L.voo);
       atorTeste.acaba(L);
       check("desfeita, nada sobra", !atorTeste.lutas.size && !L.e.isValid);
     } finally {

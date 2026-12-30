@@ -9,6 +9,7 @@ Contrato (entidade fendas:ator, frente para -z):
   fendas:acao    -> 0 laços (idle_/move_ da máscara), 1 a 19, o clipe (lista CLIPES), e 20 espera (sentado, laço)
   fendas:mascara -> 0 riso, 1 choro, 2 fúria
   fendas:anda    -> no laço, andando ou parado (o corpo é levado por teleporte: o cliente não sabe a velocidade)
+  fendas:sem_mascaras -> as duas da cintura estão no ar (arremesso): escondidas
 """
 import json
 import os
@@ -48,7 +49,8 @@ def entidade():
     w(BP / "entities" / f"{NOME}.json", {"format_version": "1.26.0", "minecraft:entity": {
         "description": {"identifier": ident, "is_spawnable": False, "is_summonable": True, "is_experimental": False,
                         "properties": {"fendas:acao": inteiro(len(CLIPES) + 1), "fendas:mascara": inteiro(2),
-                                       "fendas:anda": {"type": "bool", "default": False, "client_sync": True}}},
+                                       "fendas:anda": {"type": "bool", "default": False, "client_sync": True},
+                                       "fendas:sem_mascaras": {"type": "bool", "default": False, "client_sync": True}}},
         "components": {
             "minecraft:collision_box": {"width": 0.9, "height": 1.9},
             "minecraft:physics": {},
