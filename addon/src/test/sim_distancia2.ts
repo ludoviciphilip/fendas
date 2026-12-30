@@ -30,6 +30,25 @@ async function run() {
   const dim = world.getDimension("overworld");
   const [X, Y, Z] = [TEST_ZONE_X + 960, 220, TEST_ZONE_Z + 500];
   const bonecos: Player[] = [];
+  // quem fere os jogadores e quem aparece sem ser chamado: as falhas que vão e vêm têm de ter autor
+  const lugar = (e: Entity) => `${(e.location.x - X).toFixed(1)}/${(e.location.y - Y).toFixed(1)}/${(e.location.z - Z).toFixed(1)}`;
+  const feriu = world.afterEvents.entityHurt.subscribe((ev) => {
+    try {
+      if (!bonecos.some((b) => b.id === ev.hurtEntity.id)) return;
+      const f = ev.damageSource.damagingEntity;
+      log(`[quem] ${(ev.hurtEntity as Player).name} em ${lugar(ev.hurtEntity)} levou ${ev.damage.toFixed(1)} de ${ev.damageSource.cause}, autor ${f?.isValid ? `${f.typeId} em ${lugar(f)} marcas ${f.getTags().join(",")}` : "nenhum"}`);
+    } catch {}
+  });
+  const vistos = new Set<string>();
+  const ronda = system.runInterval(() => {
+    try {
+      for (const e of dim.getEntities({ location: { x: X, y: Y, z: Z }, maxDistance: 26 })) {
+        if (vistos.has(e.id) || e.typeId === "minecraft:player" || e.hasTag("fendas_teste") || !e.getComponent("minecraft:health")) continue;
+        vistos.add(e.id);
+        log(`[intruso] ${e.typeId} em ${lugar(e)} marcas ${e.getTags().join(",")}`);
+      }
+    } catch {}
+  }, 5);
   try {
     await withArea(dim, "simdist2", { x: X - 20, y: Y - 2, z: Z - 20 }, { x: X + 20, y: Y + 10, z: Z + 20 }, async () => {
       await wait(20);
@@ -557,6 +576,8 @@ async function run() {
     for (const e of dim.getEntities({ tags: ["fendas_teste"], location: { x: X, y: Y, z: Z }, maxDistance: 48 })) e.remove();
     for (const b of bonecos) (b as unknown as { disconnect(): void }).disconnect();
   } catch {}
+  world.afterEvents.entityHurt.unsubscribe(feriu);
+  system.clearRun(ronda);
   log(`===== SIM (distancia2) ${fails ? "FALHOU" : "OK"} =====`);
   if (fails) log("[simdistancia2] falhas:", String(fails));
 }
