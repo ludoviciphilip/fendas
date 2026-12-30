@@ -13,10 +13,11 @@ A ordem é proposta; o Luis pode trocar.
 | 0.16.5 | Cinco Cinzas próprias da foice | no servidor de teste desde 29/12, 18:25 |
 | 0.16.6 | Conserto: golpes de foice e luvas paravam no meio (fórmula de 1ª pessoa) | publicada no teste em 29/12 |
 | 0.16.7 | Escudos, parry, armas que ocupam as duas mãos e postura rebalanceada | aprovada em 21/21 testes; no servidor de teste |
-| 0.16.8 | Armas à distância e gancho de escalada | desenho para aprovar |
-| 0.16.9 | Famílias de inimigos | desenho para aprovar |
-| 0.16.10 | Chefe que muda de rosto na troca de fase; ajuste geral de chefes | |
-| 0.16.11 | Propósito e equilíbrio de todas as origens (depois dos escudos) | |
+| 0.16.8 | Consertos: escudos na mão, Guardião da Tormenta de lado, marca da mira dobrada | no servidor de teste desde 30/12, 01:59 |
+| 0.16.9 | Armas à distância, em estilo steampunk | regras, armas e desenhos aprovados em 30/12; em andamento |
+| 0.16.10 | Famílias de inimigos | desenho para aprovar |
+| 0.16.11 | Chefe que muda de rosto na troca de fase; ajuste geral de chefes | |
+| 0.16.12 | Propósito e equilíbrio de todas as origens (depois dos escudos) | |
 
 **Fora da 0.16 (Luis, 29/12):** o portal do Arquipélago e os serviços do Santuário no Overworld vão para a versão do próprio
 Arquipélago. "nem faz sentido mexermos no arquipélago agora, já que ele vai ganhar um update próprio".
@@ -166,3 +167,31 @@ vela e o deixa 3 s caído, a cada 10 s. Precisa exigir bem mais, sem tirar das v
 **Medido em 29/12:** o escudo do jogo, com o jogador agachado, anula todo golpe de frente antes do nosso evento e não informa o desgaste.
 Por isso ele vira Broquel em qualquer das mãos, e o Guerreiro começa com o de Cavaleiro. Portão e Meia-Lua nunca somem: gastos, param de
 defender até o conserto. Os dois ainda precisam de um lugar no mundo.
+
+## 0.16.9: armas à distância (aprovado pelo Luis em 30/12)
+"nada muito moderno, algo mais steampunk". O gancho de escalada saiu da 0.16 e vai para a versão do Arquipélago.
+1. **Soltar no ponto:** soltar a flecha assim que a corda chega ao fim dá um tiro mais forte.
+2. **Recarga com ritmo:** um segundo clique na hora certa recarrega mais rápido; errar atrasa um pouco.
+3. **Tiro na cabeça:** mais dano e mais postura.
+4. **Mãos:** arma de fogo longa ocupa as duas; a pistola e o revólver, uma só, e combinam com escudo.
+5. **Flechas especiais:** fogo, gelo e fumaça, feitas na bancada.
+
+| Arma | Como joga |
+|---|---|
+| Arco de Roldanas | demora a puxar, mas segura a mira sem cansar |
+| Besta de Manivela | vários virotes seguidos, fracos e rápidos |
+| Revólver de Engrenagens | seis tiros; agachado, descarrega todos de uma vez |
+| Arpão a Vapor | puxa o inimigo leve, ou puxa o jogador até o pesado |
+| Morteiro de Mão | granada em arco, lenta, para grupos |
+
+As mais simples têm receita; as melhores vêm de exploração e chefes.
+**Desenhos escolhidos (30/12):** arco 1, besta 1, revólver 1, arpão 1, morteiro 3 (`docs/concept/distancia/escolhido_*.png`); projéteis aprovados
+(`projeteis_fogo_1.jpg`, `projeteis_flechas_1.jpg`), com a bala bem menor no jogo que na folha.
+
+**Projéteis novos em todas as armas** (Luis: "hoje é bem sem graça"): bala, estilhaço, raio, virote, flecha, arpão e granada com modelo próprio.
+**Aprovado pelo Luis em 30/12** ("fazem bastante sentido"):
+- Arco Longo com dano base 12 (era 14) e Asa e Osso com 9 (era 11), porque o tiro no ponto e na cabeça somam por cima.
+- Segurar a corda cheia gasta stamina nos arcos do mod, menos no de Roldanas.
+- Arma de fogo longa ocupa as duas mãos e desliga artefato, catalisador e escudo. Pistola e revólver, não.
+
+**Revólver:** agachado + atacar descarrega o tambor; agachado + usar segue sendo a Cinza, e o escudo continua erguendo.
