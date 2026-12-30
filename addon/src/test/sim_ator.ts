@@ -3,7 +3,7 @@
  *  scriptevent fendas:simator (SÓ no mundo de teste) */
 import { BlockVolume, GameMode, Player, Vector3, system, world } from "@minecraft/server";
 import { spawnSimulatedPlayer } from "@minecraft/server-gametest";
-import { Luta, REGRAS, RETALHO, TAG, atorTeste, vidaPara } from "../boss/ator";
+import { Luta, REGRAS, RETALHO, TAG, TAG_SENTADO, atorTeste, vidaPara } from "../boss/ator";
 import type { Arena } from "../boss/ator_arena";
 import { registro } from "../boss/ator_golpes";
 import { ACAO, CLIPE } from "../boss/ator_pontas";
@@ -26,6 +26,7 @@ export interface Palco {
   novo: (nome: string, dx: number, dz: number) => Promise<Player>;
   check: (n: string, ok: boolean, x?: string) => void;
   chefes: () => import("@minecraft/server").Entity[];
+  sentados: () => import("@minecraft/server").Entity[];
   /** começa e devolve a luta já com a intro terminada */
   comeca: (p: Player) => Promise<Luta | undefined>;
 }
@@ -71,7 +72,7 @@ export async function palco(nome: string, dx: number, corre: (P: Palco) => Promi
         await ate(() => system.currentTick > L.intocavelAte, CLIPE.intro + 40);
         return L;
       };
-      await corre({ dim, A, c, novo, check, comeca, chefes: () => perto({ tags: [TAG] }) });
+      await corre({ dim, A, c, novo, check, comeca, chefes: () => perto({ tags: [TAG] }), sentados: () => perto({ tags: [TAG_SENTADO] }) });
     });
   } catch (e) {
     fails++;
@@ -82,6 +83,7 @@ export async function palco(nome: string, dx: number, corre: (P: Palco) => Promi
   for (const L of [...atorTeste.lutas.values()]) if (L.key === A.key) atorTeste.acaba(L);
   atorTeste.arenas.length = 0;
   atorTeste.acorda(A.key);
+  for (const e of perto({ tags: [TAG_SENTADO] })) e.remove();
   system.clearRun(varre);
   world.setTimeOfDay(horaAntes);
   for (const p of gente) {
@@ -106,7 +108,7 @@ async function golpeia(L: Luta, p: Player, dano: number): Promise<number> {
 const tem = (s: string) => registro.some((x) => x[0] === s);
 
 async function run() {
-  await palco("ator", 500, async ({ A, c, novo, check, chefes, comeca }) => {
+  await palco("ator", 500, async ({ dim, A, c, novo, check, chefes, sentados, comeca }) => {
     const p = await novo("Ronda", 0, -16);
     const q = await novo("Vigia", 2, -16);
     const gente = [p, q];
@@ -131,6 +133,20 @@ async function run() {
       atorTeste.cuida();
       await wait(25);
       check("fora da arena nada começa", !luta() && chefes().length === 0);
+      const figura = sentados()[0];
+      check("quem se aproxima vê um só, sentado no palco (ação 20)", sentados().length === 1 && figura.getProperty("fendas:acao") === ACAO.espera && Math.hypot(figura.location.x - A.inicio.x, figura.location.z - A.inicio.z) < 0.5, `${sentados().length}`);
+      atorTeste.cuida();
+      await wait(4);
+      check("cuidar de novo não duplica", sentados().length === 1);
+      const v0 = health(figura)!.currentValue;
+      dealDamage(figura, 30, p, "entityAttack");
+      await wait(4);
+      check("sentado, não apanha e nada começa", figura.isValid && health(figura)!.currentValue >= v0 && !luta());
+      const copia = dim.spawnEntity("fendas:ator", A.inicio);
+      for (const t of figura.getTags()) copia.addTag(t);
+      atorTeste.cuida();
+      await wait(4);
+      check("uma figura repetida (queda do servidor) é varrida", sentados().length === 1);
       p.teleport({ x: c.x, y: c.y, z: c.z - 9 });
       q.teleport({ x: c.x + 2, y: c.y, z: c.z - 9 });
       registro.length = 0;
@@ -138,7 +154,7 @@ async function run() {
       await wait(2);
       let L = luta()!;
       atorTeste.auto = false;
-      check("pisar na arena começa a luta, um ator só", !!L && chefes().length === 1, `${chefes().length}`);
+      check("pisar na arena começa a luta, um ator só", !!L && chefes().length === 1 && sentados().length === 0, `${chefes().length}/${sentados().length}`);
       check("com nome, máscara do riso e a de pedra acesa", chefes()[0].nameTag.includes("Ator") && L.e.getProperty("fendas:mascara") === 0 && tem("mascara:riso"));
       check("começa pela intro (ação 1)", L.e.getProperty("fendas:acao") === ACAO.intro);
       check("em cena não leva golpe", (await golpeia(L, p, 30)) === 0);
@@ -182,8 +198,14 @@ async function run() {
       for (const j of gente) (j.setGameMode(GameMode.Creative), j.teleport({ x: c.x, y: c.y + 1, z: c.z - 40 }));
       await ate(() => !luta(), REGRAS.abandono + 100);
       check("sem ninguém de pé por 10 s a luta se desfaz", !luta() && chefes().length === 0 && !nevoaTeste.arenas.has(L.id), `${chefes().length}`);
+      atorTeste.cuida();
+      await wait(2);
+      // ninguém por perto neste instante não faz mal: senta quando alguém chega
       for (const [i, j] of gente.entries()) (j.setGameMode(GameMode.Survival), j.teleport({ x: c.x + i * 2, y: c.y, z: c.z - 8 }));
       await wait(20);
+      atorTeste.cuida();
+      await wait(4);
+      check("voltou ao começo: senta de novo, com vida cheia", sentados().length === 1 && health(sentados()[0])!.currentValue >= health(sentados()[0])!.effectiveMax - 0.01);
       // ---- a queda de todos ----
       L = (await comeca(p))!;
       check("volta na hora, com vida cheia e do começo", !!L && health(L.e)!.currentValue >= health(L.e)!.effectiveMax - 0.01 && L.fase === 1 && L.e.getProperty("fendas:mascara") === 0);
@@ -213,6 +235,12 @@ async function run() {
       nevoaTeste.arenas.delete(L.id);
       await wait(4);
       check("depois de um reinício nada sobra", chefes().length === 0);
+      atorTeste.cuida();
+      await wait(4);
+      atorTeste.esquece();
+      atorTeste.cuida();
+      await wait(4);
+      check("recarregar o mundo não duplica a figura", sentados().length === 1 && chefes().length === 0, `${sentados().length}`);
       // ---- vitória ----
       for (const j of gente) j.getComponent("minecraft:inventory")!.container!.clearAll();
       // os dois ainda não têm o Rosto do Último Ato
@@ -240,7 +268,7 @@ async function run() {
       atorTeste.auto = true;
       atorTeste.cuida();
       await wait(25);
-      check("vencido, não volta antes de 10 min", !luta() && chefes().length === 0);
+      check("vencido, não volta antes de 10 min: lugar vazio", !luta() && chefes().length === 0 && sentados().length === 0, `${sentados().length}`);
       atorTeste.acorda(A.key);
       atorTeste.cuida();
       await wait(4);

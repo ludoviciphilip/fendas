@@ -84,6 +84,8 @@ def _t(texturas, verde, alfa=None, passe=False, **k):
 TRATAMENTO = {
     # pedido do dono: o mesmo tratamento aprovado na Sol Morto, em todas as armaduras com passe de brilho
     "armaduras": _t(["armaduras/*_glow"], 100, ALFA_MEDIO, True),
+    # olhos e máscaras do Último Ator têm de ler a 15 blocos, de noite
+    "ator": _t(["ator_glow"], 100, ALFA_MEDIO, True),
     # a base não emitia em lugar nenhum
     "experimento": _t(["experimento*_glow"], 100, ALFA_MEDIO, True, origem="experimento"),
     "aroeira": _t(["guardiao_druida_glow"], 40, None, True),  # adorada: discreto, sem mudar cor nem material

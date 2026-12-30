@@ -9,6 +9,8 @@ import { Vector3 } from "@minecraft/server";
 export const ACAO = {
   livre: 0, intro: 1, duplo: 2, finta_prep: 3, finta_corte: 4, estocada: 5, mesura: 6, resposta: 7, arrasto: 8, lagrimas: 9,
   poca: 10, tres: 11, mergulho: 12, arremesso: 13, grito: 14, troca_choro: 15, troca_furia: 16, abalo: 17, morte: 18, hit: 19,
+  /** sentado na beira do palco (laço) */
+  espera: 20,
 } as const;
 
 /** duração dos clipes, em passos do jogo (20 = 1 s) */

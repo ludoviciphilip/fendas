@@ -5,13 +5,17 @@ Roda no build.sh ANTES do bb_import. Quando existir art/blockbench/ator.bbmodel 
 geometria, clipes e texturas; os materiais e o que aparece em cada máscara vêm do ator_rp.py. Sem o modelo, sai um boneco
 de caixas com os ossos e os clipes do contrato, para a luta já se ler.
 
+`gen_ator.py espera` roda DEPOIS do bb_import: se o modelo não trouxer o clipe `espera`, faz um laço parado com o
+primeiro quadro da intro (que é ele sentado). Com o clipe no modelo, não mexe em nada.
+
 Contrato (entidade fendas:ator, frente para -z):
-  fendas:acao    -> 0 laços (idle_/move_ da máscara) e 1 a 19, o clipe (lista CLIPES)
+  fendas:acao    -> 0 laços (idle_/move_ da máscara), 1 a 19, o clipe (lista CLIPES), e 20 espera (sentado, laço)
   fendas:mascara -> 0 riso, 1 choro, 2 fúria
   fendas:anda    -> no laço, andando ou parado (o corpo é levado por teleporte: o cliente não sabe a velocidade)
 """
 import json
 import os
+import sys
 from pathlib import Path
 
 from PIL import Image
@@ -45,7 +49,7 @@ def entidade():
     # sem comportamento do jogo (a IA não tem alvo): quem anda, vira e golpeia é o script (boss/ator.ts)
     w(BP / "entities" / f"{NOME}.json", {"format_version": "1.26.0", "minecraft:entity": {
         "description": {"identifier": ident, "is_spawnable": False, "is_summonable": True, "is_experimental": False,
-                        "properties": {"fendas:acao": inteiro(len(CLIPES)), "fendas:mascara": inteiro(2),
+                        "properties": {"fendas:acao": inteiro(len(CLIPES) + 1), "fendas:mascara": inteiro(2),
                                        "fendas:anda": {"type": "bool", "default": False, "client_sync": True}}},
         "components": {
             "minecraft:collision_box": {"width": 0.9, "height": 1.9},
@@ -76,9 +80,10 @@ def controlador():
         estados[f"move_{m}"] = f"{acao} == 0 && {masc} == {i} && {anda}"
     for i, (c, _, _) in enumerate(CLIPES):
         estados[c] = f"{acao} == {i + 1}"
+    estados["espera"] = f"{acao} == {len(CLIPES) + 1}"
     nome = f"controller.animation.{NOME}.estado"
     w(RP / "animation_controllers" / f"{NOME}.ac.json", {"format_version": "1.10.0", "animation_controllers": {nome: {
-        "initial_state": "idle_riso",
+        "initial_state": "espera",
         "states": {s: {"animations": [s], "blend_transition": .15,
                        "transitions": [{o: cond} for o, cond in estados.items() if o != s]} for s in estados}}}})
     return nome
@@ -88,7 +93,7 @@ def cliente():
     manifesto = ARTE / f"{NOME}.json"
     geo = json.loads(manifesto.read_text(encoding="utf-8")).get("geometry_identifier") if manifesto.exists() else None
     ac = controlador()
-    nomes = LACOS + [c for c, _, _ in CLIPES]
+    nomes = LACOS + [c for c, _, _ in CLIPES] + ["espera"]
     descricao = {"identifier": f"fendas:{NOME}", "geometry": {"default": geo or f"geometry.fendas.{NOME}"},
                  "animations": {**{c: f"animation.fendas.{NOME}.{c}" for c in nomes}, "estado": ac},
                  "scripts": {"animate": ["estado"]}}
@@ -100,8 +105,8 @@ def cliente():
 VINHO, PRETO, OURO, ACO = (102, 24, 40), (26, 22, 26), (196, 156, 62), (112, 116, 128)
 # (osso, origem, tamanho, cor, brilho)
 CAIXAS = [
-    ("perna_d", [-3.5, 0, -1.5], [3, 22, 3], PRETO, None), ("perna_e", [.5, 0, -1.5], [3, 22, 3], PRETO, None),
-    ("corpo", [-4, 22, -2], [8, 17, 4], PRETO, None),
+    ("rightLeg", [-3.5, 0, -1.5], [3, 22, 3], PRETO, None), ("leftLeg", [.5, 0, -1.5], [3, 22, 3], PRETO, None),
+    ("tronco", [-4, 22, -2], [8, 17, 4], PRETO, None),
     ("casaco_fechado", [-5, 8, -2.5], [10, 31, 1], VINHO, None), ("casaco_fechado", [-5, 8, 1.5], [10, 31, 1], VINHO, None),
     ("casaco_asas", [-18, 14, 1.5], [13, 22, 1], VINHO, None), ("casaco_asas", [5, 14, 1.5], [13, 22, 1], VINHO, None),
     ("braco_d", [-7, 20, -1.5], [3, 18, 3], VINHO, None), ("braco_e", [4, 20, -1.5], [3, 18, 3], VINHO, None),
@@ -112,11 +117,11 @@ CAIXAS = [
     ("agua", [-7, 14, -1], [1, 5, 1], (60, 90, 180), None), ("agua", [6, 12, -1], [1, 6, 1], (60, 90, 180), None),
     ("reserva_a", [-4.5, 22, -3.5], [3, 4, 1], (226, 218, 200), None), ("reserva_b", [1.5, 22, -3.5], [3, 4, 1], (196, 208, 232), None),
 ]
-OSSOS = {"root": ([0, 0, 0], None), "perna_d": ([-2, 22, 0], "root"), "perna_e": ([2, 22, 0], "root"), "corpo": ([0, 22, 0], "root"),
-         "casaco_fechado": ([0, 38, 0], "corpo"), "casaco_asas": ([0, 38, 2], "corpo"), "braco_d": ([-5.5, 37, 0], "corpo"),
-         "braco_e": ([5.5, 37, 0], "corpo"), "lamina": ([-5.5, 19, 0], "braco_d"), "mascara_riso": ([0, 39, 0], "corpo"),
-         "mascara_choro": ([0, 39, 0], "corpo"), "mascara_furia": ([0, 39, 0], "corpo"), "agua": ([0, 20, 0], "corpo"),
-         "reserva_a": ([-3, 24, -3], "corpo"), "reserva_b": ([3, 24, -3], "corpo")}
+OSSOS = {"root": ([0, 0, 0], None), "rightLeg": ([-2, 22, 0], "root"), "leftLeg": ([2, 22, 0], "root"), "tronco": ([0, 22, 0], "root"), "cabeca": ([0, 39, 0], "tronco"),
+         "casaco_fechado": ([0, 38, 0], "tronco"), "casaco_asas": ([0, 38, 2], "tronco"), "braco_d": ([-5.5, 37, 0], "tronco"),
+         "braco_e": ([5.5, 37, 0], "tronco"), "lamina": ([-5.5, 19, 0], "braco_d"), "mascara_riso": ([0, 39, 0], "cabeca"),
+         "mascara_choro": ([0, 39, 0], "cabeca"), "mascara_furia": ([0, 39, 0], "cabeca"), "agua": ([0, 20, 0], "tronco"),
+         "reserva_a": ([-3, 24, -3], "tronco"), "reserva_b": ([3, 24, -3], "tronco")}
 LADO = 256
 
 
@@ -148,9 +153,9 @@ def provisorio():
     for m in MASCARAS:
         curva = 22 if m == "choro" else 0
         passo = "math.sin(query.anim_time * 360) * 28"
-        anims[f"animation.fendas.{NOME}.idle_{m}"] = {"loop": True, "animation_length": 2.0, "bones": {"corpo": {"rotation": [f"{curva} + math.sin(query.anim_time * 180) * 2", 0, 0]}}}
+        anims[f"animation.fendas.{NOME}.idle_{m}"] = {"loop": True, "animation_length": 2.0, "bones": {"tronco": {"rotation": [f"{curva} + math.sin(query.anim_time * 180) * 2", 0, 0]}}}
         anims[f"animation.fendas.{NOME}.move_{m}"] = {"loop": True, "animation_length": 1.0, "bones": {
-            "corpo": {"rotation": [curva + 6, 0, 0]}, "perna_d": {"rotation": [passo, 0, 0]}, "perna_e": {"rotation": [f"-({passo})", 0, 0]}}}
+            "tronco": {"rotation": [curva + 6, 0, 0]}, "rightLeg": {"rotation": [passo, 0, 0]}, "leftLeg": {"rotation": [f"-({passo})", 0, 0]}}}
     w(RP / "animations" / f"{NOME}.animation.json", {"format_version": "1.8.0", "animations": anims})
 
 
@@ -161,15 +166,41 @@ def clipe(nome, dur, segura):
     braco = {t(0): [0, 0, 0], t(ri - .2): [-150, 0, 20], t(ri): [-45, 0, -20], t(dur): [-45, 0, -20] if segura else [0, 0, 0]}
     ossos = {"braco_d": {"rotation": braco}}
     if nome in ("intro", "mesura"):
-        ossos = {"corpo": {"rotation": {t(0): [0, 0, 0], t(dur * .7): [45, 0, 0], t(dur): [45 if segura else 0, 0, 0]}},
+        ossos = {"tronco": {"rotation": {t(0): [0, 0, 0], t(dur * .7): [45, 0, 0], t(dur): [45 if segura else 0, 0, 0]}},
                  "braco_e": {"rotation": [0, 0, -70]}}
+    if nome == "intro":  # sentado na beira do palco, levanta aos 1,2 s
+        sentado = lambda v: {"rotation" if v == -90 else "position": {t(0): [v, 0, 0] if v == -90 else [0, v, 0], t(.6): [v, 0, 0] if v == -90 else [0, v, 0], t(1.2): [0, 0, 0]}}
+        ossos.update({"root": sentado(-11), "rightLeg": sentado(-90), "leftLeg": sentado(-90)})
     elif nome == "finta_prep":
         ossos = {"braco_d": {"rotation": {t(0): [0, 0, 0], t(dur): [-165, 0, 15]}}}
     elif nome == "morte":
         ossos = {"root": {"rotation": {t(0): [0, 0, 0], t(1.5): [12, 0, 0], t(3.0): [-88, 0, 0], t(dur): [-90, 0, 0]}}}
     elif nome == "abalo":
-        ossos = {"corpo": {"rotation": {t(0): [0, 0, 0], t(.4): [40, 0, 0], t(2.0): [40, 0, 0], t(dur): [0, 0, 0]}}}
+        ossos = {"tronco": {"rotation": {t(0): [0, 0, 0], t(.4): [40, 0, 0], t(2.0): [40, 0, 0], t(dur): [0, 0, 0]}}}
     return {"loop": "hold_on_last_frame" if segura else False, "animation_length": dur, "bones": ossos}
+
+
+def primeiro(v):
+    """o valor de um canal no começo do clipe"""
+    if isinstance(v, dict):
+        if "post" in v or "pre" in v:
+            v = v.get("pre", v.get("post"))
+        else:
+            v = v[min(v, key=float)]
+            return primeiro(v)
+    return v
+
+
+def espera():
+    arq = RP / "animations" / f"{NOME}.animation.json"
+    d = json.loads(arq.read_text(encoding="utf-8"))
+    nome = f"animation.fendas.{NOME}.espera"
+    if nome in d["animations"]:
+        return print("ator: espera vem do modelo")
+    ossos = {o: {c: primeiro(v) for c, v in canais.items()} for o, canais in d["animations"][f"animation.fendas.{NOME}.intro"].get("bones", {}).items()}
+    d["animations"][nome] = {"loop": True, "animation_length": 3.0, "bones": ossos}
+    w(arq, d)
+    print("ator: espera feita do primeiro quadro da intro")
 
 
 def material():
@@ -206,4 +237,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    espera() if "espera" in sys.argv[1:] else main()

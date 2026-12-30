@@ -21,7 +21,10 @@ export const DANO = {
 };
 /** quantas lágrimas no máximo acertam a mesma pessoa numa vez */
 export const LAGRIMAS = { n: 4, entre: 10, queda: 20, acertos: 2 };
-export const POCA = { periodo: 14, meia: 3.5, dura: 100, aviso: 22, dano: 20 };
+/** `variantes`: onde o meio de uma faixa pode cair, ao lado do centro; são as folhas de AT_POCA_S0 no gen_vfx.py */
+export const POCA = { periodo: 14, meia: 3.5, dura: 100, aviso: 22, dano: 20, variantes: [1.75, 3.5, 5.25, 7, 8.75, 10.5, 12.25] };
+/** o aviso da resposta: passos até o dano; o clipe começa em (isto - impacto) */
+export const RESPOSTA_AVISO = 12;
 export const TETO_VIVOS = { aviso: 40, enfeite: 32 };
 
 export type Tom = "riso" | "choro" | "furia";
@@ -129,11 +132,6 @@ function marcado(C: Corpo, e: Entity | undefined, ticks: number) {
   return e;
 }
 const rente = (C: Corpo, p: Vector3, h = 0.06): Vector3 => ({ x: p.x, y: C.chao + h, z: p.z });
-function mede(e: Entity | undefined, longe: number) {
-  try {
-    e?.setProperty("fendas:longe", Math.max(0, Math.min(64, longe)));
-  } catch {}
-}
 export const clarao = (C: Corpo, onde: Vector3, tam = 1) => desenho(C, `at_clarao_${TOM[C.fase]}`, onde, tam, C.dir, true);
 const impacto = (C: Corpo, pos: Vector3, tam = 1) => desenho(C, `at_impacto_${TOM[C.fase]}`, pos, tam, C.dir, true);
 /** o rastro da lâmina: `rola` tomba o corte */
@@ -396,20 +394,21 @@ export const GOLPES: Record<string, Golpe> = {
   },
   /** só sai da mesura (boss/ator.ts) */
   resposta: {
-    dura: 24,
-    aviso: IMPACTO.resposta,
+    dura: RESPOSTA_AVISO - IMPACTO.resposta + CLIPE.resposta,
+    aviso: RESPOSTA_AVISO,
     longe: ALCANCE.resposta,
     peso: 0,
     brecha: 24,
     faz: (C) => {
       const dentro: Zona["dentro"] = (p) => distXZ(p, C.e.location) <= ALCANCE.resposta;
       aviso("resposta");
-      toca(C, ACAO.resposta);
+      // até o clipe começar ele segue curvado
+      em(C, RESPOSTA_AVISO - IMPACTO.resposta, () => toca(C, ACAO.resposta));
       voz(C, "random.click", 3, 1.2);
       voz(C, "item.trident.return", 2, 1.8);
       clarao(C, ponta(C, "rosto"), 1);
-      zona(C, IMPACTO.resposta, "resposta", dentro);
-      em(C, IMPACTO.resposta, () => {
+      zona(C, RESPOSTA_AVISO, "resposta", dentro);
+      em(C, RESPOSTA_AVISO, () => {
         voz(C, "item.trident.throw", 1.5, 0.7);
         desenho(C, "at_resposta", rente(C, C.e.location, 1), ALCANCE.resposta / 2);
         fere(C, dentro, DANO.resposta, "resposta");
@@ -490,38 +489,19 @@ export const GOLPES: Record<string, Golpe> = {
       voz(C, "bubble.down", 3, 0.5);
       clarao(C, ponta(C, "mangas"), 1.2);
       // as faixas correm no rumo dele para a pessoa (sai-se de lado) e uma delas passa por ela
-      const d = { ...C.dir },
-        n = { x: -d.z, y: 0, z: d.x };
-      const [, s] = naLinha(C.centro, d, alvo.location);
-      const s0 = s + rand.int(-15, 15) / 10;
-      const R = C.raio;
-      const dentro: Zona["dentro"] = (p) => {
-        const l = naLinha(C.centro, d, p)[1] - s0 + POCA.meia;
-        return distXZ(p, C.centro) <= R && ((l % POCA.periodo) + POCA.periodo) % POCA.periodo < POCA.meia * 2;
-      };
-      const faixas: [number, number][] = [];
-      for (let k = -3; k <= 3; k++) {
-        const a = Math.max(-R, s0 + k * POCA.periodo - POCA.meia),
-          b = Math.min(R, s0 + k * POCA.periodo + POCA.meia);
-        if (b - a > 0.2) faixas.push([a, b]);
-      }
-      /** cada faixa em tiras de até 1,75, cada uma do comprimento da corda da arena ali */
+      const d = { ...C.dir };
+      const R = C.raio,
+        k = R / 14;
+      const quer = naLinha(C.centro, d, alvo.location)[1] / k + rand.int(-10, 10) / 10;
+      const volta = (x: number) => ((x % POCA.periodo) + POCA.periodo) % POCA.periodo;
+      const falta = (v: number) => Math.min(volta(v - quer), volta(quer - v));
+      const i = POCA.variantes.reduce((m, v, j) => (falta(v) < falta(POCA.variantes[m]) ? j : m), 0);
+      const s0 = POCA.variantes[i];
+      const dentro: Zona["dentro"] = (p) => distXZ(p, C.centro) <= R && volta(naLinha(C.centro, d, p)[1] / k - s0 + POCA.meia) < POCA.meia * 2;
+      /** uma folha só, do tamanho da arena */
       const pinta = (qual: "at_poca" | "at_poca_aviso", h: number) => {
-        const out: Entity[] = [];
-        const poe = (q: Vfx, lado: number, meia: number, onde: number) => {
-          const corda = 2 * Math.sqrt(Math.max(0, R * R - onde * onde));
-          if (corda < 1) return;
-          const e = desenho(C, q, rente(C, add(add(C.centro, mul(n, lado)), mul(d, -corda / 2)), h), meia, d);
-          mede(e, corda / meia);
-          if (e) out.push(e);
-        };
-        for (const [a, b] of faixas) {
-          const k = Math.max(1, Math.ceil((b - a) / 1.75 - 0.01));
-          const w = (b - a) / k;
-          for (let i = 0; i < k; i++) poe(qual, a + w * (i + 0.5), w / 2, a + w * (i + 0.5));
-          for (const borda of [a, b]) if (Math.abs(borda) < R - 0.5) poe("at_borda", borda, 0.2, borda);
-        }
-        return out;
+        const e = desenho(C, `${qual}_${i}` as Vfx, rente(C, C.centro, h), k, d);
+        return e ? [e] : [];
       };
       zona(C, POCA.aviso, "poca", dentro);
       for (const e of pinta("at_poca_aviso", 0.05)) marcado(C, e, POCA.aviso);

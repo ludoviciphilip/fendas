@@ -4,7 +4,7 @@
  * boss/ator_golpes.ts, medidas do corpo em boss/ator_pontas.ts, arena em boss/ator_arena.ts. A IA do jogo não tem alvo: quem
  * anda e vira o corpo é o script. Depois de um reinício o que sobrou é varrido; só o descanso de 10 min fica gravado.
  */
-import { Entity, GameMode, ItemStack, Player, Vector3, system, world } from "@minecraft/server";
+import { Dimension, Entity, GameMode, ItemStack, Player, Vector3, system, world } from "@minecraft/server";
 import { depoisDasBarreiras, getMarks } from "../combat/combat";
 import { xpDeChefe } from "../combat/xp";
 import { saveData, worldGet, worldSet } from "../core/data";
@@ -13,13 +13,15 @@ import { apaga } from "../core/vfx";
 import { spawnMob } from "../realm/mobs";
 import { entregaDoLugar } from "../magia/artefatos_dados";
 import { voando } from "./antiaereo";
-import { rumo } from "./irmas_golpes";
+import { guinada, rumo } from "./irmas_golpes";
 import { Arena, Mascara, acendeMascara, anfiteatros, arenaDe } from "./ator_arena";
 import { ACAO, CLIPE, IMPACTO } from "./ator_pontas";
 import { Corpo, GOLPES, REPERTORIO, TOM, anota, clareia, conduzPoca, desenho, em, mostra, secaPoca, toca, vira } from "./ator_golpes";
 import { abreNevoa, registraForma, vigiaArena } from "./nevoa";
 
 export const TAG = "fendas_ator";
+/** a figura sentada no palco, à espera: sem barra, sem família, intocável */
+export const TAG_SENTADO = "fendas_ator_sentado";
 export const RETALHO = "fendas:retalho_do_ator";
 
 export const REGRAS = {
@@ -148,6 +150,7 @@ export function comeca(A: Arena, dimensao = "overworld"): string | Luta {
   if (!dim.isChunkLoaded(A.center)) return "O lugar ainda está adormecido.";
   const gente = daArena(A, dimensao);
   if (!gente.length) return "Entre no anfiteatro.";
+  for (const q of sentados(dim, A)) q.remove();
   const grupo = Math.max(1, Math.min(6, gente.length));
   const e = spawnMob(dim, "ator", A.inicio, { name: NOME });
   if (!e) return "Alguma coisa emperrou.";
@@ -520,11 +523,12 @@ function passo(L: Luta) {
  * o dano bruto descontado. A vida dele é `L.vida`, lida fora do evento a cada passo e descontada aqui golpe a golpe.
  */
 depoisDasBarreiras.push((ev) => {
-  if (!lutas.size) return;
   const alvo = ev.hurtEntity;
-  const autor = ev.damageSource.damagingEntity;
   const causa = ev.damageSource.cause as string;
   if (causa === "override" || causa === "selfDestruct" || causa === "void") return;
+  if (alvo.hasTag(TAG_SENTADO)) return void (ev.cancel = true); // sentado, nada o toca
+  if (!lutas.size) return;
+  const autor = ev.damageSource.damagingEntity;
   if (!alvo.hasTag(TAG)) {
     for (const L of lutas.values()) if (autor?.id === L.e.id) L.ultimoDano = now();
     return;
@@ -562,13 +566,34 @@ depoisDasBarreiras.push((ev) => {
 
 // ------------------------------------------------------------------ quando começa
 export const todasAsArenas = (): Arena[] => [...atorTeste.arenas, ...anfiteatros().map(arenaDe)];
-/** alguém pisou na arena e ele está descansado: o espetáculo começa */
+const marcaDe = (A: Arena) => `ator_palco:${A.key}`;
+const sentados = (dim: Dimension, A: Arena) => dim.getEntities({ tags: [marcaDe(A), TAG_SENTADO] });
+/** uma figura só por arena: senta se falta, sai se há luta ou descanso; a que sobrou (mundo recarregado) é reaproveitada */
+function senta(dim: Dimension, A: Arena, vazio: boolean) {
+  const [quem, ...mais] = sentados(dim, A);
+  mais.forEach((e) => e.remove());
+  if (vazio) return void quem?.remove();
+  let e = quem;
+  if (!e) {
+    e = dim.spawnEntity("fendas:ator", A.inicio);
+    e.addTag(TAG_SENTADO);
+    e.addTag(marcaDe(A));
+  } else if (distXZ(e.location, A.inicio) > 0.3 || Math.abs(e.location.y - A.inicio.y) > 1.5) e.teleport(A.inicio);
+  e.setRotation(guinada(rumo(A.inicio, A.center)));
+  e.setProperty("fendas:acao", ACAO.espera);
+  e.setProperty("fendas:mascara", 0);
+  e.setProperty("fendas:anda", false);
+}
+/** quem chega perto vê a figura; quem pisa na arena começa o espetáculo */
 function cuida() {
-  if (!atorTeste.auto) return;
   const dim = world.getDimension("overworld");
+  varre();
   for (const A of todasAsArenas()) {
     try {
-      if (lutas.has(A.key) || !dim.isChunkLoaded(A.center) || quietoAte(A.key) > world.getAbsoluteTime()) continue;
+      if (!dim.isChunkLoaded(A.inicio) || !dim.getPlayers({ location: A.inicio, maxDistance: 96 }).length) continue;
+      const vazio = lutas.has(A.key) || quietoAte(A.key) > world.getAbsoluteTime();
+      senta(dim, A, vazio);
+      if (vazio || !atorTeste.auto) continue;
       const entrou = daArena(A, "overworld").some((p) => p.getGameMode() !== GameMode.Spectator && distXZ(p.location, A.center) <= A.raio - 2 && Math.abs(p.location.y - A.center.y) < 3);
       if (entrou) comeca(A);
     } catch (e) {
@@ -576,10 +601,13 @@ function cuida() {
     }
   }
 }
-/** sem luta (mundo recarregado, chunk que voltou) o que sobrou de pé sai */
+/** sem luta (mundo recarregado, chunk que voltou) o que sobrou de pé sai; figura de arena que sumiu, também */
 function varre() {
+  const dim = world.getDimension("overworld");
   const meus = new Set([...lutas.values()].map((L) => L.e.id));
-  for (const e of world.getDimension("overworld").getEntities({ tags: [TAG] })) if (!meus.has(e.id)) e.remove();
+  for (const e of dim.getEntities({ tags: [TAG] })) if (!meus.has(e.id)) e.remove();
+  const palcos = new Set(todasAsArenas().map(marcaDe));
+  for (const e of dim.getEntities({ tags: [TAG_SENTADO] })) if (!e.getTags().some((m) => palcos.has(m))) e.remove();
 }
 
 let ligado = false;

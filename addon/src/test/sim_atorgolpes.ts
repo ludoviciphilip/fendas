@@ -165,7 +165,8 @@ async function run() {
       registro.length = 0;
       soma = 0;
       dealDamage(L.e, 3, p, "entityAttack");
-      await wait(3);
+      // reage tarde: só recua 8 passos depois da pancada que provocou
+      await wait(8);
       p.teleport({ x: c.x, y: c.y, z: c.z - 1.5 });
       await ate(() => !L.golpe, 60);
       check("mesura: quem recua no aviso escapa", registro.some((x) => x[0] === "usa:resposta") && soma === 0, soma.toFixed(2));
@@ -175,6 +176,10 @@ async function run() {
       const chao = () => [-6, -2, 2, 6].map((k) => `${world.getDimension("overworld").getBlock({ x: c.x + k, y: c.y - 1, z: c.z })?.typeId}${world.getDimension("overworld").getBlock({ x: c.x + k, y: c.y, z: c.z })?.typeId}`).join();
       const antes = chao();
       atorTeste.usa(L, "poca", p);
+      await wait(2);
+      const folha = L.marcas[0];
+      check("poça: aviso numa folha só, no meio da arena", L.marcas.length === 1 && !!folha && /at_poca_aviso_[0-6]$/.test(folha.typeId) && Math.hypot(folha.location.x - c.x, folha.location.z - c.z) < 0.1, `${L.marcas.length} ${folha?.typeId}`);
+      check("poça: a faixa passa pela pessoa", L.zonas.some((z) => z.oque === "poca" && z.dentro(p.location)));
       await ate(() => !!L.poca, 40);
       check("poça: alaga depois do aviso", !!L.poca);
       await ate(() => system.currentTick >= L.ocupadaAte, 60);

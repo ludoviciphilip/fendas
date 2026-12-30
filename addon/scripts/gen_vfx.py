@@ -4907,31 +4907,91 @@ def at_subida(T=64, N=11):
     return quadros + [Image.new("RGBA", (T, T))]
 
 
-def at_agua(cheia, W=32, H=128, N=8):
-    """a faixa da poça, sem borda própria (tiras coladas não podem mostrar emenda): no aviso, pontilhado e setas que sobem
-    do chão; alagada, água escura com cristas que correm"""
-    y, x = np.mgrid[0:H, 0:W]
+# A poça é UMA folha do tamanho da arena (28 x 28 blocos, 8 px por bloco): sem ladrilho, nada se repete. As duas faixas
+# (7 de largura, a cada 14) têm 7 posições, as mesmas de POCA.variantes em boss/ator_golpes.ts. Coluna = direita da
+# entidade, alto da textura = frente dela (o lado da pessoa): a mesma convenção do rt_arco.
+AT_POCA_S0 = (1.75, 3.5, 5.25, 7.0, 8.75, 10.5, 12.25)
+AT_POCA_PX = 224
+
+
+def _at_campo(seed, passo, px=AT_POCA_PX):
+    """ruído liso 0..1, com manchas de uns `passo` px"""
+    rng = np.random.default_rng(seed)
+    n = int(px / passo) + 4
+    g = Image.fromarray((rng.random((n, n)) * 255).astype(np.uint8)).resize((int(n * passo), int(n * passo)), Image.BICUBIC)
+    return np.asarray(g, dtype=float)[:px, :px] / 255.0
+
+
+def _at_silhueta(s0):
+    """a área que molha: distância (px) até a beira, para dentro positiva; e o quanto a frente está adiante do meio"""
+    S = AT_POCA_PX
+    y, x = np.mgrid[0:S, 0:S] + .5
+    u, t = (x - S / 2) / 8, (S / 2 - y) / 8
+    l = np.mod(u - s0 + 3.5, 14)
+    faixa = np.where(l < 7, np.minimum(l, 7 - l), -np.minimum(l - 7, 14 - l))
+    return np.minimum(faixa, 14 - np.hypot(u, t)) * 8, t
+
+
+def at_poca(s0, N=12):
+    """água funda meio transparente: três tons em manchas grandes, ondulação lenta, brilhos raros e espuma na beira"""
+    S = AT_POCA_PX
+    y, x = np.mgrid[0:S, 0:S].astype(float)
+    dist, _ = _at_silhueta(s0)
+    a, b, crista = _at_campo(2101, 30), _at_campo(2102, 15), _at_campo(2103, 22)
+    largura, torto, recorte = _at_campo(2104, 11), _at_campo(2105, 4), _at_campo(2107, 14)
+    rng = np.random.default_rng(2106)
+    brilhos = [(rng.integers(4, S - 8), rng.integers(4, S - 8), rng.uniform(0, 1), rng.integers(2, 5)) for _ in range(95)]
+    quadros, mers = [], []
+    for k in range(N):
+        f = math.tau * k / N
+        # a mesma ondulação desloca tudo: fecha o ciclo sem salto
+        ix = np.clip(x + 4 * np.sin(y / 17 + f) + 2 * np.sin((x + y) / 29 - f), 0, S - 1).astype(int)
+        iy = np.clip(y + 4 * np.sin(x / 21 - f) + 2 * np.sin(y / 33 + f), 0, S - 1).astype(int)
+        m = a[iy, ix] * .72 + b[iy, ix] * .28
+        im = np.zeros((S, S, 4), np.uint8)
+        im[...] = (14, 34, 82, 168)
+        im[m < .43] = (8, 20, 56, 180)
+        im[m > .57] = (24, 56, 116, 164)
+        im[(np.abs(crista[iy, ix] - .5) < .016) & (a[ix, iy] > .56)] = (34, 74, 136, 170)
+        verde = np.full((S, S), 14, np.uint8)
+        for bx, by, fase, comp in brilhos:
+            u_ = (k / N + fase) % 1
+            if u_ < .28 and dist[by, bx] > 6:
+                im[by, bx:bx + comp] = (168, 214, 244, 225) if u_ > .07 else (96, 150, 204, 205)
+                verde[by, bx:bx + comp] = 170
+        # espuma: 1 a 3 px, serrilhada meio px, sem traço regular; um fio escuro por dentro a destaca
+        d = dist + (recorte - .5) * 3 + (torto - .5) * 1.4
+        w_ = np.clip(1.5 + (largura - .5) * 4 + .4 * np.sin(f + x / 13 + y / 19), 1, 3)
+        im[(d >= w_) & (d < w_ + 2)] = (6, 14, 40, 190)
+        espuma = (d >= 0) & (d < w_)
+        im[espuma] = (214, 236, 250, 240)
+        verde[espuma] = 120
+        fora = d < 0
+        im[fora] = 0
+        verde[fora] = 0
+        quadros.append(Image.fromarray(im))
+        mers.append(Image.merge("RGB", (Image.new("L", (S, S), 0), Image.fromarray(verde), Image.new("L", (S, S), 40))))
+    return quadros, mers
+
+
+def at_poca_aviso(s0, N=11):
+    """a mesma silhueta: contorno claro contínuo (com um fio escuro fora, para a pedra clara) e um enchimento fraco que
+    avança do lado da pessoa para o fundo, isto é, de baixo para cima na tela dela"""
+    S = AT_POCA_PX
+    dist, t = _at_silhueta(s0)
     quadros = []
     for k in range(N):
-        fase = math.tau * k / N
-        if cheia:
-            c = np.where((x + y) % 2 == 0, .36, 0)
-            c = np.maximum(c, np.where((x % 4 == 1) & (y % 4 == 2), .2, c))
-            onda_ = np.sin((y + k * 24 / N) * math.tau / 24 + np.sin(x * math.tau / 32) * 2)
-            c = np.maximum(c, np.where(onda_ > .93, .68, 0))
-            c = np.maximum(c, np.where((onda_ < -.985) & ((x + k) % 3 == 0), .9, 0))
-        else:
-            c = np.where(((x + 2 * y) % 8 == 0), .34, 0)
-            bolha = ((y + k * 16 / N).astype(int) % 16 < 2) & ((x % 8) < 3)
-            c = np.maximum(c, np.where(bolha, .72, 0))
-        quadros.append(pinta(c, AT_PAL["choro"]))
+        frente = 14 - 28 * (k + 1) / N
+        dentro = dist >= 0
+        im = np.zeros((S, S, 4), np.uint8)
+        im[dentro] = (60, 120, 220, 34)
+        cheio = dentro & (t >= frente)
+        im[cheio] = (52, 118, 226, 92)
+        im[dentro & (np.abs(t - frente) < .22)] = (150, 208, 255, 200)
+        im[(dist < 0) & (dist >= -1.6)] = (6, 16, 48, 225)
+        im[dentro & (dist < 2.4)] = (208, 240, 255, 255)
+        quadros.append(Image.fromarray(im))
     return quadros
-
-
-def at_borda(W=32, H=128, N=8):
-    y, x = np.mgrid[0:H, 0:W]
-    u = np.abs(x + .5 - W / 2) / (W / 2)
-    return [pinta(np.where((u < .55) & ((y + k * 16 // N) % 16 < 11), .95, np.where(u < .95, .45, 0)), AT_PAL["choro"]) for k in range(N)]
 
 
 def at_alvo_furia(T=64, N=8):
@@ -5128,9 +5188,11 @@ _at_chao("arrasto", at_arrasto(), 96, 11, 96, 150)
 _at_chao("gota_marca", at_gota_marca(), 32, 22, 48, 190, laco=12)
 _at_vivo("gota", at_gota(), 16, 32, 64, 13, 2, 140, laco=12, anim={"raiz": {"position": [0, "math.lerp(120.0, 16.0, math.min(1.0, query.life_time / 0.55))", 0]}})
 _at_vivo("subida", at_subida(), 40, 64, 64, 14, 3, 150)
-EFEITOS["at_poca_aviso"] = {**_rt_faixa(at_agua(False), 30), "mer": [0, 160, 220]}
-EFEITOS["at_poca"] = {**_rt_faixa(at_agua(True), 106), "mer": [0, 60, 40]}
-EFEITOS["at_borda"] = {**_rt_faixa(at_borda(), 106), "mer": [0, 190, 200]}
+for _i, _s0 in enumerate(AT_POCA_S0):
+    _folha = [RAIZ, plano("a", 448, AT_POCA_PX, y=.7, pai="raiz")]
+    _q, _m = at_poca(_s0)
+    _at(f"poca_{_i}", _q, (AT_POCA_PX, AT_POCA_PX), 106, _folha, laco=5, longo=True, material="entity_alphablend", claro=True, mers=_m)
+    _at(f"poca_aviso_{_i}", at_poca_aviso(_s0), (AT_POCA_PX, AT_POCA_PX), 22, _folha, 150, longo=True, material="entity_alphablend", claro=True)
 _at_chao("mergulho_aviso", at_alvo_furia(), 32, 34, 64, 200, laco=12)
 _at_chao("mergulho", at_queda(), 32, 11, 96, 220, y=.6)
 _at_vivo("asas", at_trapos(), 36, 64, 64, 10, 2, 90)
