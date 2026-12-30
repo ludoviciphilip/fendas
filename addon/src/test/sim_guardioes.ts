@@ -82,6 +82,28 @@ async function run() {
       check(`${tipo}: aproxima-se de 16 blocos`, perto <= (tipo === "tormenta" ? 4 : 11), perto.toFixed(1));
       check(`${tipo}: fica na altura de quem persegue`, Math.abs(e.location.y - p.location.y) <= 1.5, (e.location.y - p.location.y).toFixed(2));
 
+      // o jogador anda em volta: o corpo tem de apontar para ele, sem trocar de lado a cada instante (vídeo do Luis, 30/12)
+      {
+        let fora = 0, n = 0, pulos = 0, pior = 0, ant: number | undefined;
+        const dif = (a: number, b: number) => Math.abs(((((a - b + 180) % 360) + 360) % 360) - 180);
+        for (let i = 0; i < 160; i++) {
+          s().fase = "livre";
+          s().prox = now() + 100000;
+          vai(Math.sin(i / 25) * 6, Math.cos(i / 25) * 6);
+          cura();
+          await wait(1);
+          const y = e.getRotation().y;
+          const quer = (Math.atan2(-(p.location.x - e.location.x), p.location.z - e.location.z) * 180) / Math.PI;
+          if (i < 10) continue;
+          n++;
+          pior = Math.max(pior, dif(y, quer));
+          if (dif(y, quer) > 25) fora++;
+          if (ant !== undefined && dif(y, ant) > 25) pulos++;
+          ant = y;
+        }
+        check(`${tipo}: anda de frente para o jogador`, fora <= n * 0.05 && pulos <= 3, `${fora} de ${n} fora, ${pulos} viradas bruscas, pior ${pior.toFixed(0)} graus`);
+      }
+
       for (const g of DO_GUARDA[tipo] as GolpeGuarda[]) {
         const d = g === "garra" ? 2.5 : g === "lamento" ? 3 : 8;
         const arma = async () => {

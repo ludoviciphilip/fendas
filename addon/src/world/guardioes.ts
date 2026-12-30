@@ -261,6 +261,10 @@ function passo(e: Entity, tipo: Guarda) {
   if (!s) {
     estados.set(e.id, (s = novo()));
     acao(e, 0);
+    // sem alvo próprio: a IA do jogo virava o corpo para o lado enquanto o script o virava para o jogador
+    try {
+      e.triggerEvent("fendas:vira_guarda");
+    } catch {}
   }
   const t = now();
   // quem anda é o script: a IA do jogo não puxa o corpo para outro lado

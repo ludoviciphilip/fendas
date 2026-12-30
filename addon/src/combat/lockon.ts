@@ -430,7 +430,33 @@ export function alturaDe(e: Entity): number {
   } catch {}
   return alto + (e.typeId === "minecraft:player" || e.nameTag ? 0.35 : 0);
 }
-const marcas = new Map<string, { alvo: string; desde: number; visto: number }>();
+interface Marca {
+  alvo: string;
+  desde: number;
+  visto: number;
+  /** onde a marca está, a velocidade dela e a do alvo (blocos por tick), e onde o alvo estava */
+  p?: Vector3;
+  v: Vector3;
+  va: Vector3;
+  ant?: Vector3;
+}
+const marcas = new Map<string, Marca>();
+/**
+ * A marca nova nasce exatamente onde a anterior chegou, e a velocidade é que corrige o rumo. Antes cada uma nascia no alvo e seguia um
+ * palpite: num empurrão ou num passo dado pelo script, duas apareciam lado a lado.
+ */
+export function segueMarca(s: Marca, a: Vector3): { p: Vector3; v: Vector3 } {
+  const longe = !!s.p && Math.hypot(a.x - s.p.x, a.y - s.p.y, a.z - s.p.z) > 4;
+  if (!s.p || longe) (s.p = { ...a }), (s.v = { x: 0, y: 0, z: 0 }), (s.va = { x: 0, y: 0, z: 0 }), (s.ant = undefined);
+  else s.p = { x: s.p.x + s.v.x, y: s.p.y + s.v.y, z: s.p.z + s.v.z };
+  const eixo = (k: "x" | "y" | "z") => {
+    if (s.ant) s.va[k] += (a[k] - s.ant[k] - s.va[k]) * 0.3;
+    s.v[k] = s.va[k] + (a[k] - s.p![k]) * 0.35;
+  };
+  eixo("x"), eixo("y"), eixo("z");
+  s.ant = { ...a };
+  return { p: s.p, v: s.v };
+}
 /** onde e como a marca é desenhada neste tick: cresce com a distância; ao travar, desce com as asas abrindo */
 export function marcaEm(p: Player, e: Entity, idade: number) {
   const dist = Math.hypot(e.location.x - p.location.x, e.location.y - p.location.y, e.location.z - p.location.z);
@@ -445,22 +471,18 @@ function marker(p: Player, e: Entity) {
   try {
     const t = system.currentTick;
     let s = marcas.get(p.id);
-    if (!s || s.alvo !== e.id || t - s.visto > 2) marcas.set(p.id, (s = { alvo: e.id, desde: t, visto: t }));
+    if (!s || s.alvo !== e.id || t - s.visto > 2) marcas.set(p.id, (s = { alvo: e.id, desde: t, visto: t, v: { x: 0, y: 0, z: 0 }, va: { x: 0, y: 0, z: 0 } }));
     s.visto = t;
     const { y, meia, quadro } = marcaEm(p, e, t - s.desde);
-    // a partícula anda com o alvo até a próxima chegar, para não tremer nem deixar rastro
-    let v = { x: 0, y: 0, z: 0 };
-    try {
-      v = e.getVelocity();
-    } catch {}
+    const { p: onde, v } = segueMarca(s, { x: e.location.x, y, z: e.location.z });
     const m = new MolangVariableMap();
     m.setFloat("variable.size", meia);
     m.setFloat("variable.quadro", quadro);
     m.setFloat("variable.vx", v.x * 20);
-    m.setFloat("variable.vy", Math.abs(v.y) > 0.1 ? v.y * 20 : 0);
+    m.setFloat("variable.vy", v.y * 20);
     m.setFloat("variable.vz", v.z * 20);
     // só o jogador que travou vê o marcador
-    p.spawnParticle("fendas:marca_trava", { x: e.location.x, y, z: e.location.z }, m);
+    p.spawnParticle("fendas:marca_trava", onde, m);
   } catch {}
 }
 

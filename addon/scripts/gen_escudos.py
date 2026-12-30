@@ -27,19 +27,23 @@ ACTS = re.findall(r'"([a-z0-9_]+)"', re.sub(r"//.*", "", re.search(r"export cons
 assert len(ACTS) == len(set(ACTS))
 ACT = {a: ACTS.index(f"esc_{a}") for a in ("ergue", "segura", "parry", "quebra")}
 TEX = "textures/entity/escudos"
-PEGA = {"": np.array([-6., 13.5, 0]), "_l": np.array([6., 13.5, 0])}
+# "" = rightItem; _l = leftItem, só em 3ª pessoa; _p = mão esquerda em 1ª pessoa, osso SOLTO (sem pai no jogador), como nos artefatos:
+# preso ao leftItem, o cliente leva o escudo para o alto da tela, atrás das barras (visto na 0.16.7)
+PEGA = {"": np.array([-6., 13.5, 0]), "_l": np.array([6., 13.5, 0]), "_p": np.array([6., 13.5, 0])}
+DESVIO = .42    # no cliente tudo o que se segura aparece .21 da altura da tela mais baixo que na conta (gen_artefatos.DESVIO), em meias alturas
 CAM = np.array([-1.054, 22.617, -2.584])     # a mesma de confere_1a_pessoa.py
 R = lambda r: rot_matrix(-r[0], r[1], -r[2])
 
 # repouso = altura do centro acima do punho; saia = quanto sai a mais para o lado com vestido até o chão;
 # erguido = (x, y, z) do centro sobre a guarda; alt = altura na tela em meias alturas (repouso, erguido); y = altura do centro
 CFG = {
-    "broquel":   {"repouso": 2.0,  "saia": 0.0, "erguido": (-.7, 1.5, 0),   "agacha": 0, "sobe": 0, "alt": (.56, .82), "y": (-.70, -.50)},
-    "cavaleiro": {"repouso": 3.5,  "saia": 1.0, "erguido": (-1.5, .5, 0),    "agacha": 0, "sobe": 0, "alt": (.76, 1.05), "y": (-.68, -.52)},
-    "torre":     {"repouso": -.5,  "saia": 2.5, "erguido": (-2, -.5, 0),  "agacha": 0.25, "sobe": 0.35, "alt": (.98, 1.55), "y": (-.70, -.34)},
-    "portao":    {"repouso": -1.3, "saia": 2.5, "erguido": (-2, 0, 0),   "agacha": 0.5, "sobe": 0.5, "alt": (.95, 1.45), "y": (-.70, -.38)},
-    "lua":       {"repouso": 2.5,  "saia": 1.0, "erguido": (-1.5, 1.0, 0),   "agacha": 0, "sobe": 0, "alt": (.66, 1.05), "y": (-.70, -.50)},
+    "broquel":   {"repouso": 2.0,  "saia": 0.0, "erguido": (-.7, 1.5, 0),   "agacha": 0, "sobe": 0, "alt": (0.76, 1.00), "y": (-.70, -.50)},
+    "cavaleiro": {"repouso": 3.5,  "saia": 0.0, "erguido": (-1.5, .5, 0),    "agacha": 0, "sobe": 0, "alt": (1.03, 1.28), "y": (-.68, -.52)},
+    "torre":     {"repouso": -.5,  "saia": 0.0, "erguido": (-2, -.5, -.6),  "agacha": 0.25, "sobe": 0.35, "alt": (1.32, 1.89), "y": (-.70, -.34)},
+    "portao":    {"repouso": -1.3, "saia": 0.0, "erguido": (-2, 0, -.6),   "agacha": 0.5, "sobe": 0.5, "alt": (1.28, 1.77), "y": (-.70, -.38)},
+    "lua":       {"repouso": 2.5,  "saia": 0.0, "erguido": (-1.5, 1.0, 0),   "agacha": 0, "sobe": 0, "alt": (0.89, 1.28), "y": (-.70, -.50)},
 }
+RENTE = 2.4      # do meio do braço (2 px até a pele) às costas da placa: a alça fica em volta do antebraço, sem vão
 DIR_1P = 13.0, 12.0   # distância do centro à câmera: repouso, erguido
 
 
@@ -161,12 +165,12 @@ def ossos(D, cubos):
          {"name": "leftArm", "parent": "body", "pivot": [5, 22, 0]}, {"name": "leftItem", "parent": "leftArm", "pivot": [6, 15, 1]}]
     g = D["g"]
     nomes = list(dict.fromkeys(o for o, _ in cubos if o != "esc_c"))
-    for suf, pai in (("", "rightItem"), ("_l", "leftItem")):
+    for suf, pai in (("", "rightItem"), ("_l", "leftItem"), ("_p", None)):
         P = PEGA[suf]
         move = lambda c: {**c, "origin": [r4(c["origin"][k] + P[k]) for k in range(3)]}
         ant = pai
         for o in ("esc_mao", "esc_pose", "esc", "esc_c"):
-            B.append({"name": o + suf, "parent": ant, "pivot": [r4(x) for x in P]})
+            B.append({"name": o + suf, **({"parent": ant} if ant else {}), "pivot": [r4(x) for x in P]})
             ant = o + suf
         B[-1]["cubes"] = [move(c) for o, c in cubos if o == "esc_c"]
         for n in nomes:
@@ -183,8 +187,8 @@ def euler(M):
 
 def encaixe(suf, centro, giro):
     """posição e giro de esc_pose para o centro do escudo cair em `centro` com o giro `giro` no mundo"""
-    if suf == "_l":     # o braço esquerdo não tem pose de 1ª pessoa: só o leftItem recua 1 px
-        M, T = np.eye(3), np.array([0, 0, -1.])
+    if suf == "_p":     # osso solto: já está no espaço do modelo
+        M, T = np.eye(3), np.zeros(3)
     else:
         M, piv = R((95, -45, 115)), np.array([-5., 22, 0])
         T = piv - M @ piv + np.array([13.5, -10, 12]) + M @ np.array([0, 0, -1.])
@@ -204,8 +208,8 @@ def poses_1p(nome, D):
     js, is_ = np.where(np.logical_or.reduce([q["m"] for q in D["partes"] if q["osso"] != "inteira"]))
     alt, larg = (js.max() - js.min() + 1) * g.v, (is_.max() - is_.min() + 1) * g.v
     out = {}
-    for suf in ("", "_l"):
-        lado = 1 if suf == "_l" else -1
+    for suf in ("", "_p"):
+        lado = 1 if suf == "_p" else -1
         estados = {}
         for est, i, gr in (("repouso", 0, (4, -42, -6)), ("erguido", 1, (0, -158, -3))):
             d = DIR_1P[i]
@@ -224,7 +228,7 @@ def poses_1p(nome, D):
             estados = {k: estados["repouso"] for k in estados}
         res = {}
         for k, (x, y, dist, gr, e) in estados.items():
-            pos, rot = encaixe(suf, na_tela(x, y, dist), gr)
+            pos, rot = encaixe(suf, na_tela(x, y + DESVIO, dist), gr)
             res[k] = (pos, np.array(rot), e)
         for k in ("erguido", "segura", "parry", "quebra"):    # o mesmo giro pelo caminho curto
             res[k] = (res[k][0], res["repouso"][1] + (res[k][1] - res["repouso"][1] + 180) % 360 - 180, res[k][2])
@@ -270,7 +274,7 @@ def anim_3p(nome):
     C = CFG[nome]
     ex, ey, ez = C["erguido"]
     dx, dy, dz = endireita()
-    rz = lambda: f"-3.0 - {C['saia']} * {V}saia"
+    rz = lambda: f"-{RENTE} - {C['saia']} * {V}saia"
     return {"loop": True, "bones": {
         # o contrário do que o jogo faz no braço (segurar, andar, agachar): o escudo fica a prumo
         "esc_pose": {"rotation": [f"{V}braco_d", 0, 0]},
@@ -279,7 +283,7 @@ def anim_3p(nome):
         "esc_l": {"rotation": [0, -90, 0]},
         "esc_c": {"position": [0, f"{C['repouso']} + {V}agacha * {C['agacha']}", rz()]},
         "esc_c_l": {"position": [mistura(0, [(ex, "k")]), f"{C['repouso']} + {r4(ey - C['repouso'])} * {V}k + {V}agacha * ({C['agacha']} * (1.0 - {V}k) + {C['sobe']} * {V}k)",
-                                 f"(-3.0 - {C['saia']} * {V}saia) * (1.0 - {V}k) + {r4(-3 + ez)} * {V}k - {r4(C['sobe'] * 5.5)} * math.min(1.0, {V}r * 2.0) * {V}agacha / 5.7"]}}}
+                                 f"(-{RENTE} - {C['saia']} * {V}saia) * (1.0 - {V}k) + {r4(-RENTE + ez)} * {V}k - {r4(C['sobe'] * 5.5)} * math.min(1.0, {V}r * 2.0) * {V}agacha / 5.7"]}}}
 
 
 # ------------------------------------------------------------------ estado no cliente
@@ -330,7 +334,8 @@ def rc_portao():
 def main():
     ini, pre = estados()
     anims = {"animation.fendas_escudo.lado": {"loop": True, "bones": {"esc_mao": {"scale": "context.item_slot == 'main_hand' ? 1.0 : 0.0"},
-                                                                      "esc_mao_l": {"scale": "context.item_slot == 'off_hand' ? 1.0 : 0.0"}}}}
+                                                                      "esc_mao_l": {"scale": "(context.item_slot == 'off_hand' && !context.is_first_person) ? 1.0 : 0.0"},
+                                                                      "esc_mao_p": {"scale": "(context.item_slot == 'off_hand' && context.is_first_person) ? 1.0 : 0.0"}}}}
     grava(RP / "render_controllers/fendas_escudo.rc.json", {"format_version": "1.10.0", "render_controllers": {
         "controller.render.fendas_escudo_glow": {"geometry": "Geometry.default", "materials": [{"*": "Material.glow"}], "textures": ["Texture.glow"]}, **rc_portao()}})
     medidas = {}
@@ -359,7 +364,7 @@ def main():
         anima = ["lado", {"primeira": "context.is_first_person == 1.0"}, {"terceira": "context.is_first_person != 1.0"}]
         if D.get("voa"):
             g, B = D["g"], {}
-            for suf in ("", "_l"):
+            for suf in PEGA:
                 for n, (x, y) in D["voa"].items():    # os pedaços correm para o centro: os vãos fecham
                     B[n + suf] = {"position": [f"{r4(-x * g.v * .24)} * {V}j", f"{r4(y * g.v * .24)} * {V}j", 0]}
                 B["inteira" + suf] = {"scale": f"{V}j > 0.6 ? 1.0 : 0.0"}
