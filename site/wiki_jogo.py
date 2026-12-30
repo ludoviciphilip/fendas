@@ -106,7 +106,7 @@ MC = {
     "sweet_berries": "Bagas doces", "carrot": "Cenoura", "potato": "Batata", "wheat": "Trigo", "compass": "Bússola", "map": "Mapa",
     "cookie": "Biscoito", "mushroom_stew": "Ensopado de cogumelos", "pumpkin_pie": "Torta de abóbora", "clock": "Relógio",
     "spyglass": "Luneta", "bucket": "Balde", "flint": "Pederneira", "obsidian": "Obsidiana", "quartz": "Quartzo",
-    "ice": "Gelo", "packed_ice": "Gelo compactado", "blue_ice": "Gelo azul", "nautilus_shell": "Concha de náutilo",
+    "snowball": "Bola de neve", "dark_oak_planks": "Tábuas de carvalho escuro", "ice": "Gelo", "packed_ice": "Gelo compactado", "blue_ice": "Gelo azul", "nautilus_shell": "Concha de náutilo",
     "totem_of_undying": "Totem da imortalidade", "anvil": "Bigorna", "crossbow": "Besta", "fishing_rod": "Vara de pesca",
     "raw_copper": "Cobre bruto", "raw_iron": "Ferro bruto", "raw_gold": "Ouro bruto", "amethyst_cluster": "Aglomerado de ametista",
     "lantern": "Lanterna", "soul_lantern": "Lanterna das almas", "campfire": "Fogueira", "cobweb": "Teia",
@@ -118,7 +118,7 @@ TIPO_DANO = {"fisico": "Físico", "distancia": "À distância", "sagrado": "Sagr
              "gelo": "Gelo", "tempestade": "Tempestade", "arcano": "Arcano"}
 FAMILIA = {"sword": "Espada", "axe": "Machado", "dagger": "Adaga", "katana": "Katana", "greatsword": "Espadona",
            "shortsword": "Espada curta", "hatchet": "Machadinha", "gauntlet": "Luvas", "halberd": "Alabarda",
-           "mace": "Maça", "spear": "Lança", "trident": "Tridente", "fists": "Punhos", "bow": "Arco", "gun": "Arma de fogo",
+           "mace": "Maça", "scythe": "Foice", "spear": "Lança", "trident": "Tridente", "fists": "Punhos", "bow": "Arco", "gun": "Arma de fogo",
            "melee": "Qualquer arma corpo a corpo"}
 CHEFE = {"rei_sitiado": ("O Rei Sitiado", "Castelo em Ruínas"), "capitao_bandido": ("Capitão Bandido", "Forte de Bandidos"),
          "cleriga_corrompida": ("Clériga Corrompida", "Cripta Afundada"), "guardiao_gelo": ("Guardião de Gelo", "Cripta de Neve"),
@@ -503,11 +503,19 @@ def especiais() -> dict:
 # ======================================================================================
 # Contexto
 # ======================================================================================
+A_DESCOBRIR = {"fendas:ultimo_sineiro": "tres_badaladas"}
+
+
 class Jogo:
     def __init__(self):
         self.itens, self.blocos, self.receitas = gerados()
         self.hab = habilidades()
         self.skills = skills()
+        # prêmios que se descobrem jogando: nem o item nem a técnica dele aparecem na wiki
+        for item, tecnica in A_DESCOBRIR.items():
+            self.itens.pop(item, None)
+            self.skills.pop(tecnica, None)
+            self.hab.pop(tecnica, None)
         self.arm = armaduras()
         for i, c in self.arm["conj"].items():
             if c.get("roupa"):
@@ -731,8 +739,9 @@ def pagina_receitas(j: Jogo) -> str:
     pocoes = bloco([i for i in R if i.startswith("pocao_")])
     inst = bloco([i for i in R if re.match(r"(violino|tambores|sinos|harpa)_", i)])
     trajes = bloco([i for i in sorted(R) if i.startswith("mago_")])
-    tiro = bloco(["arco_curto", "arco_longo", "pistola", "mosquete", "bacamarte", "repetidor", "rifle_bobina", "bala_chumbo", "celula_raio"])
+    tiro = bloco(["arco_curto", "arco_longo", "besta_manivela", "flecha_fogo", "flecha_gelo", "flecha_fumaca", "revolver_engrenagens", "pistola", "mosquete", "bacamarte", "repetidor", "rifle_bobina", "bala_chumbo", "celula_raio"])
     transporte = bloco(["item_vassoura_bruxa"])
+    escudos = bloco(["escudo_broquel", "escudo_cavaleiro", "escudo_torre"])
     resto = sorted(i for i in R if i not in usadas)
     blocos = bloco(resto)
     for i in resto:
@@ -746,12 +755,13 @@ def pagina_receitas(j: Jogo) -> str:
 <p>Os itens básicos do Fendas são feitos na bancada. São <strong>{len(R)} receitas</strong>. O que não tem receita está na
 tabela <a href="#como-conseguir">Como conseguir</a>. Passe o mouse num ícone para ver o nome do item.</p>
 <p class="leva">Ícones de itens do Minecraft: Mojang, exibidos a partir do repositório oficial. O Fendas não é um produto oficial do Minecraft.</p>
-{chips([("essenciais", "Essenciais"), ("catalisadores", "Catalisadores"), ("instrumentos", "Instrumentos"), ("trajes", "Traje do Viajante"), ("transporte", "Transporte"), ("pocoes", "Poções"), ("armas", "Armas"), ("netherite", "Netherite"), ("tiro", "Tiro e munição"), ("blocos", "Blocos"), ("como-conseguir", "Como conseguir")])}
+{chips([("essenciais", "Essenciais"), ("catalisadores", "Catalisadores"), ("instrumentos", "Instrumentos"), ("trajes", "Traje do Viajante"), ("escudos", "Escudos"), ("transporte", "Transporte"), ("pocoes", "Poções"), ("armas", "Armas"), ("netherite", "Netherite"), ("tiro", "Tiro e munição"), ("blocos", "Blocos"), ("como-conseguir", "Como conseguir")])}
 <h2 id="essenciais">Itens essenciais</h2>{essenciais}
 <h2 id="catalisadores">Catalisadores básicos</h2>
 <p>Só os básicos têm receita. Os outros estão em <a href="catalisadores.html">Catalisadores e artefatos</a>.</p>{catal}
 <h2 id="instrumentos">Instrumentos</h2>{inst}
 <h2 id="trajes">Traje do Viajante</h2><p>O resto sobre os trajes está em <a href="armaduras.html#trajes">Armaduras</a>.</p>{trajes}
+<h2 id="escudos">Escudos</h2><p>Agache com o escudo na mão esquerda para se defender.</p>{escudos}
 <h2 id="transporte">Transporte</h2><p>As outras vassouras estão em <a href="catalisadores.html#vassouras">Vassouras</a>.</p>{transporte}
 <h2 id="pocoes">Poções</h2><p>O efeito de cada uma está em <a href="catalisadores.html#pocoes">Poções</a>.</p>{pocoes}
 <h2 id="armas">Armas, por material</h2>
@@ -1316,7 +1326,8 @@ def pagina_itens(j: Jogo) -> str:
             k = "Armas por material"
         elif base.startswith("arm_"):
             k = "Armaduras"
-        elif i in j.especiais or base in ("arco_curto", "arco_longo", "mosquete", "bacamarte", "pistola", "rifle_bobina", "repetidor"):
+        elif i in j.especiais or base in ("arco_curto", "arco_longo", "mosquete", "bacamarte", "pistola", "rifle_bobina", "repetidor", "arco_roldanas",
+                                               "besta_manivela", "revolver_engrenagens", "arpao_vapor", "morteiro_mao"):
             k = "Armas especiais e de tiro"
         else:
             k = "Materiais, poções e outros"

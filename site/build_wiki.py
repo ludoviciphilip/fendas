@@ -1480,6 +1480,10 @@ def ler_fontes() -> tuple[bool, dict, dict]:
     return ligada, fontes, lugares
 
 
+# o nome e o efeito aparecem; o lugar fica para descobrir jogando
+LUGAR_A_DESCOBRIR = {"Lua Minguante", "Hora Marcada", "Espantalho", "Sulco", "Última Safra"}
+
+
 def como_conquistar(f: dict, lugares: dict, cinza: bool) -> str:
     """Só o lugar, em termos gerais: a tarefa e a pista do registro ficam para o jogo."""
     if f["destino"] == "mercador" and f.get("preco") is not None:
@@ -1526,6 +1530,8 @@ def aplicar_conquistas(pages: dict, j, fontes: dict, lugares: dict):
             if f["surpresa"]:
                 return '<article class="card magia"><h3>Conquista a descobrir</h3><p class="leva">Procure pelo mundo.</p></article>'
             como = como_conquistar(f, lugares, j.skills[ident]["art"])
+            if j.hab.get(ident, {}).get("name") in LUGAR_A_DESCOBRIR:
+                como = '<p class="leva">Onde se conquista. A descobrir, explorando o mundo.</p>'
             if slug == "magias":
                 miolo, n = re.subn(r'<p class="leva">Onde aprender: .*?</p>', lambda _: como, miolo, flags=re.S)
             else:
