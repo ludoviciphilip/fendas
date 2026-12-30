@@ -25,3 +25,12 @@ O dano sai no impacto marcado, em segundos depois do começo do clipe de ataque.
 Altura DESENHADA: líderes 2,5 blocos; carregador, casco e manto 2,3; catapulta 2,2 sem a brasa; os outros 1,9 a 2,1. A caixa fica em 1,9.
 Costa: pele cinza-azulada pálida, NÃO verde, com coral e cracas (não pode lembrar o Afogado do jogo).
 O capitão arrasta a âncora numa corrente; o recorte corta parte dela, ver `docs/concept/familias/familia_costa_1.jpg`.
+
+## Acréscimo de 30/12, 03h40: segundo golpe dos líderes
+Alcance 3, ações 9 e 10; ao terminar segue para `recovery`.
+| id | swipe_windup / swipe_attack | impacto | dano | gesto |
+|---|---|---|---|---|
+| procissao_guia | 0,5 / 0,35 | 0,15 | 6 | estocada curta com a ponta do cajado |
+| mare_capitao | 0,55 / 0,4 | 0,18 | 7 | soco com o punho enrolado na corrente |
+
+Sem os clipes `guard_*` o protetor não ergue guarda; sem `special_*` e `swipe_*` o líder perde golpes. Todos são obrigatórios.
