@@ -81,6 +81,7 @@ export interface Luta extends Corpo {
   fim?: boolean;
   castigo?: string;
   castigoEm: number;
+  ultimoCastigo?: string;
   distancias: number[];
   curaDe: Map<string, number>;
   antes: Map<string, Vector3>;
@@ -325,28 +326,35 @@ const DE_LONGE = ["arremesso", "lagrimas", "poca"];
 function escolheGolpe(L: Luta, alvo: Player): string | undefined {
   const d = distXZ(alvo.location, L.e.location);
   let op = REPERTORIO[L.fase].filter((g) => now() >= (L.recarga[g] ?? 0) && d <= GOLPES[g].longe && d >= (GOLPES[g].minimo ?? 0) && !(L.poca && GOLPES[g].chao));
-  // nada de repetir o último; se não sobrar nada há 2 s, vale o que houver
+  // nunca o último de novo: espera o outro recarregar ou chega mais perto. Só depois de 5 s sem nada é que vale repetir
   const novo = op.filter((g) => g !== L.historia[0]);
-  if (novo.length || now() < L.livreEm + 40) op = novo;
+  if (novo.length || now() < L.livreEm + 100) op = novo;
   const peso = (g: string) => GOLPES[g].peso * (d > 6 && (g === "estocada" || g === "mergulho" || g === "arremesso") ? 2 : 1);
   let s = rand.next() * op.reduce((x, g) => x + peso(g), 0);
   for (const g of op) if ((s -= peso(g)) <= 0) return g;
   return undefined;
 }
-/** o castigo de quem ficou longe ou se curou: chega junto (no choro ele não tem avanço: manda as máscaras) */
+/** com que ele castiga em cada máscara (no choro não há avanço: máscaras ou lágrimas, alternando) */
+const CASTIGOS: Record<number, string[]> = { 1: ["estocada"], 2: ["arremesso", "lagrimas"], 3: ["mergulho", "estocada"] };
+/** o castigo de quem ficou longe ou se curou: chega junto */
 function ataca(L: Luta, alvo: Player): boolean {
   const punido = L.castigo ? L.gente.find((p) => p.id === L.castigo) : undefined;
   if (punido) {
     const d = distXZ(punido.location, L.e.location);
-    const g = L.fase === 1 ? "estocada" : L.fase === 2 ? "arremesso" : d >= 3 ? "mergulho" : "estocada";
-    if (d <= GOLPES[g].longe) {
+    const lista = L.fase === 3 && d < 3 ? [...CASTIGOS[3]].reverse() : CASTIGOS[L.fase];
+    const op = lista.filter((g) => d <= GOLPES[g].longe && !(L.poca && GOLPES[g].chao));
+    if (!op.length) return false; // primeiro chega mais perto
+    const outros = op.filter((g) => g !== L.historia[0]);
+    // o último golpe só se repete se a máscara não tiver outro castigo
+    const g = outros.find((x) => x !== L.ultimoCastigo) ?? outros[0] ?? (lista.length === 1 ? op[0] : undefined);
+    if (g) {
       L.castigo = undefined;
       L.castigoEm = now() + REGRAS.castigoEspera;
+      L.ultimoCastigo = g;
       anota("castigo:" + g);
       usa(L, g, punido);
       return true;
     }
-    return false; // primeiro chega mais perto
   }
   const g = escolheGolpe(L, alvo);
   if (g) usa(L, g, alvo);
