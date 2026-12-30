@@ -64,7 +64,8 @@ def formas(n, st):
         return [(0, 4, 2, 4, 0, 4) if st.get("minecraft:vertical_half") == "top" else (0, 4, 0, 2, 0, 4)]
     if n.endswith("_stairs"):
         alto = {0: (2, 4, 0, 4), 1: (0, 2, 0, 4), 2: (0, 4, 2, 4), 3: (0, 4, 0, 2)}[st.get("weirdo_direction", 0)]
-        return [(0, 4, 0, 2, 0, 4), (alto[0], alto[1], 2, 4, alto[2], alto[3])]
+        base, topo = ((2, 4), (0, 2)) if st.get("upside_down_bit") else ((0, 2), (2, 4))
+        return [(0, 4, *base, 0, 4), (alto[0], alto[1], *topo, alto[2], alto[3])]
     if n.endswith("_wall") or n.endswith("_fence"):
         return [(1, 3, 0, 4, 1, 3)]
     if n == "lantern":

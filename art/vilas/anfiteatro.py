@@ -25,7 +25,11 @@ G = 2                       # camada do chão
 PLANO = 34                  # raio que o jogo deixa plano; todo o desenho cabe nele
 CHAO_R = 16.0               # piso da arena: células com distância menor que isto
 RAIO = 15                   # raio livre anunciado
-FORA = 27.5                 # borda de fora da arquibancada
+R_ARQ = 16.0                # a arquibancada começa onde o piso acaba, no mesmo centro
+ANEIS = 7                   # degraus de 2 de fundo e 1 de altura
+FORA = R_ARQ + 2 * ANEIS    # borda de fora
+BRECHAS = ((-112, -92), (56, 72))    # graus a partir da entrada (0) rumo ao muro (180)
+RADIAIS = (-50, 44)         # as duas escadas radiais, de 2 blocos
 PALCO_Y = 3                 # altura do palco acima do chão
 PALCO_V = 19                # fundo do palco
 MURO_V = (20, 22)
@@ -119,7 +123,7 @@ def zona(u, v):
     r = math.hypot(u, v)
     if abs(u) <= 20 and MURO_V[0] <= v <= MURO_V[1]:
         return "parede"
-    if v < 0 and abs(u) <= ENTRADA_MEIA and r >= CHAO_R and v >= -31:
+    if v < 0 and abs(u) <= ENTRADA_MEIA and r >= CHAO_R and v >= -33:
         return "entrada"
     if r < CHAO_R and v <= PALCO_V:
         return "chao"
@@ -128,12 +132,11 @@ def zona(u, v):
     if _palco(u, v):
         return "palco"
     if r < FORA and v <= PALCO_V:
-        if any(_palco(u + a, v + b) for a in (-1, 0, 1) for b in (-1, 0, 1)) or (abs(u) in (19, 20) and v >= 6):
+        # parede maciça em volta do palco: sem ela se saltaria do palco para os degraus
+        if any(_palco(u + a, v + b) for a in range(-2, 3) for b in range(-2, 3) if a * a + b * b <= 5) or (abs(u) in (19, 20) and v >= 6):
             return "divisa"
         return "arquibancada"
     return "fora"
-
-
 ESCADA_U = (7, 8, 9)        # as duas escadas cavadas no palco
 
 
@@ -143,27 +146,28 @@ def _palco(u, v):
     return not (abs(u) in ESCADA_U and v < 15)
 
 
+def anel(u, v):
+    return max(0, min(ANEIS - 1, int((math.hypot(u, v) - R_ARQ) // 2)))
+
+
+def angulo(u, v):
+    return math.degrees(math.atan2(u, -v))
+
+
 def nivel(u, v):
-    """altura (blocos acima do chão) da arquibancada nesta coluna"""
-    r = math.hypot(u, v)
-    a = math.degrees(math.atan2(u, -v))
-    # ao lado do palco a arquibancada sobe: do palco se saltaria para a beirada baixa
-    perto = any(_palco(u + i, v + j) for i in range(-5, 6) for j in range(-5, 6) if i * i + j * j <= 26)
-    if r < 17:
-        return 6 if perto else 2
-    if r >= 26:
-        h, minimo = 8, 5
-    else:
-        h, minimo = 3 + min(4, int((r - 17) // 2)), 3
-    # ruína: setores inteiros desabados, com beira dentada
-    q = ruido(a + ruido(u, v, 2.2, 61) * 16, r * 2.5, 17, 62)
-    queda = 2 if q > .74 else 1 if q > .64 else 0
-    if r >= 26:
-        q = ruido(a, 0, 9, 63)
-        queda = 3 if q > .66 else 1 if q > .48 else -1 if q < .2 else 0
-    if perto:
-        return max(6, h - queda)
-    return max(minimo, h - queda)
+    """altura (blocos acima do chão) da arquibancada nesta coluna: o anel inteiro, menos nas brechas e nas pontas"""
+    i, a = anel(u, v), angulo(u, v)
+    h = cheio = 2 + i
+    if i == 0:
+        return h
+    dente = ruido(u, v, 2.2, 61)
+    for a0, a1 in BRECHAS:
+        dentro = min(a - a0, a1 - a) + (dente - .5) * 12
+        if dentro > 0:
+            h = min(h, max(3, cheio - 1 - int(dentro / 2.5) - (dente > .6)))
+    if v > 9:
+        h = min(h, cheio - (v - 9) // 3 - (dente > .55))
+    return max(3, h)
 
 
 # ====================================================================== chão
@@ -202,13 +206,6 @@ def pedra_de(u, y, v):
     return "deepslate_bricks" if k < .38 else "tuff_bricks" if k < .78 else "stone_bricks"
 
 
-def degrau_de(u, v):
-    if patch(u, v, 6.0, 23) > .66:
-        return "mossy_stone_brick_stairs"
-    k = patch(u, v, 5.0, 31)
-    return "andesite_stairs" if k < .45 else "stone_brick_stairs" if k < .8 else "stone_stairs"
-
-
 def alto_de(u, v):
     """weirdo_direction com o lado alto para fora do centro (no jogo x = -u)"""
     x, z = -u, v
@@ -217,26 +214,53 @@ def alto_de(u, v):
     return 2 if z > 0 else 3
 
 
+def na_radial(u, v):
+    r, a = math.hypot(u, v), angulo(u, v)
+    return any(abs(r * math.sin(math.radians(a - a0))) <= 1.0 and abs(a - a0) < 60 for a0 in RADIAIS)
+
+
+def degraus_abaixo(u, v, i):
+    """vizinhos (du, dv) que ficam um degrau mais para o centro"""
+    return [(du, dv) for du, dv in ((1, 0), (-1, 0), (0, 1), (0, -1))
+            if zona(u + du, v + dv) == "chao" or math.hypot(u + du, v + dv) < R_ARQ + 2 * i]
+
+
 def arquibancada(m):
+    """anéis concêntricos: a quina de cada degrau é um tom mais escuro (escada ou laje), o assento é claro e um só"""
     for u in range(-C, C + 1):
         for v in range(-C, C + 1):
             z = zona(u, v)
-            r = math.hypot(u, v)
             if z == "arquibancada":
-                h = nivel(u, v)
-                for y in range(1, h + 1):
+                h, i = nivel(u, v), anel(u, v)
+                for y in range(1, h):
                     m.set(u, G + y, v, pedra_de(u, y, v))
                 m.set(u, G, v, "stone")
-                if r < 17:
-                    m.set(u, G + h, v, "stone_bricks" if patch(u, v, 5, 23) < .62 else "mossy_stone_bricks")
-                elif r < 26 and (r - 17) % 2 < 1:
-                    m.set(u, G + h, v, degrau_de(u, v), weirdo_direction=alto_de(u, v), upside_down_bit=False)
-                elif r < 26:
-                    # o fundo de cada fileira é escuro: de cima, os anéis se leem
-                    m.set(u, G + h, v, "mossy_stone_bricks" if patch(u, v, 5, 23) > .66 else "deepslate_tiles")
+                quina = degraus_abaixo(u, v, i)
+                diagonal = not quina and any(math.hypot(u + a, v + b) < R_ARQ + 2 * i for a in (-1, 1) for b in (-1, 1))
+                if h < 2 + i:                       # desabado
+                    m.set(u, G + h, v, "mossy_cobblestone" if patch(u, v, 3, 31) > .52 else "cobblestone")
+                elif i == 0:                        # a mureta em volta do piso
+                    m.set(u, G + h, v, "polished_deepslate" if quina else "polished_andesite")
+                elif na_radial(u, v):
+                    if quina:
+                        m.set(u, G + h, v, "stone_brick_stairs", weirdo_direction=alto_de(u, v), upside_down_bit=False)
+                    else:
+                        m.set(u, G + h, v, "stone_bricks")
+                        if i < ANEIS - 1:           # meio degrau
+                            m.set(u, G + h + 1, v, "stone_brick_slab", **{"minecraft:vertical_half": "bottom"})
+                elif quina:                         # escada com o lado alto para fora
+                    du, dv = quina[0]
+                    lado = (0 if du > 0 else 1) if du else (3 if dv > 0 else 2)
+                    if any(a for a, _ in quina) and any(b for _, b in quina):
+                        lado = alto_de(u, v)
+                    m.set(u, G + h, v, "polished_deepslate_stairs", weirdo_direction=lado, upside_down_bit=False)
+                elif diagonal:                      # quina da curva: meia laje
+                    m.set(u, G + h, v, "polished_deepslate_slab", **{"minecraft:vertical_half": "bottom"})
+                else:
+                    m.set(u, G + h, v, "polished_andesite")
             elif z == "divisa":
                 k = ruido(u, v, 2.4, 71)
-                h = 7 if k < .45 else 8 if k < .7 else 9
+                h = max(6, 3 + anel(u, v)) + (1 if k > .6 else 0)
                 if abs(u) in (19, 20) and v >= 16:
                     h = 13 + (v - 16) + (1 if k > .5 else 0)          # ombreiras que sobem até o muro
                 for y in range(0, h + 1):
@@ -251,25 +275,23 @@ def borda_de_fora(m):
         a = math.radians(g)
         if abs(g) < 20:
             continue
-        for passo in (27.6, 28.4):
+        for passo in (FORA + .4, FORA + 1.2):
             u, v = round(passo * math.sin(a)), round(-passo * math.cos(a))
             if zona(u, v) != "fora" or v > 14:
                 continue
-            h = 6 if passo < 28 else 3
+            h = 5 if passo < FORA + 1 else 3
             for y in range(1 - G, h + 1):
                 m.set(u, G + y, v, pedra_de(u, y, v) if y < h else "stone_brick_wall")
-    for du in range(-2, 3):
+    for du in range(-1, 3):
         for dv in range(-2, 3):
-            u, v = -23 + du, -13 + dv
-            if abs(du) == 2 and abs(dv) == 2:
-                continue
-            h = 14 if (du <= -1 and dv >= 0) else 12 if du <= 0 else 9 + (dv > 0)
-            if abs(du) < 2 and abs(dv) < 2:
+            u, v = -29 + du, -12 + dv
+            h = 17 if (du <= 0 and dv >= 0) else 15 if du <= 1 else 12 + (dv > 0)
+            if du in (0, 1) and abs(dv) < 2:
                 h -= 1
             for y in range(0, h + 1):
                 m.set(u, G + y, v, pedra_de(u, y, v))
-    for du, dv in ((-2, -1), (-2, 1), (-1, 2), (1, -2)):
-        m.set(-23 + du, G + (15 if du < 0 and dv >= 0 else 13 if du < 0 else 10), -13 + dv, "stone_brick_wall")
+    for du, dv in ((-1, -1), (-1, 1), (0, 2)):
+        m.set(-29 + du, G + (18 if dv >= 0 else 16), -12 + dv, "stone_brick_wall")
 
 
 # ====================================================================== palco e muro
@@ -450,7 +472,7 @@ def luzeiros(m):
 
 def entrada(m):
     """o arco de fora, grande e solto, e o vão de 5 através da arquibancada"""
-    for v in (-28, -27):
+    for v in (-32, -31):
         for lado in (-1, 1):
             for k in (3, 4):
                 u = lado * k
@@ -468,50 +490,38 @@ def entrada(m):
             m.set(u, G + 12, v, "stone_bricks")
     for u in (-4, 4):                       # contrafortes e lanternas do arco
         for y in range(0, 4):
-            m.set(u, G + y, -29, pedra_de(u, y, -29))
-        m.set(u, 0, -29, "stone"); m.set(u, 1, -29, "stone")
-        m.set(u, G + 4, -29, "lantern", hanging=False)
+            m.set(u, G + y, -33, pedra_de(u, y, -33))
+        m.set(u, 0, -33, "stone"); m.set(u, 1, -33, "stone")
+        m.set(u, G + 4, -33, "lantern", hanging=False)
 
 
 def ruina(m):
-    """entulho, colunas caídas e mato, só na borda (arquibancada e do lado de fora)"""
-    r = m.r
-    # arbustos em tufos grandes sobre os degraus
+    """mato nas brechas e nas pontas, entulho baixo do lado de fora"""
     for u in range(-C, C + 1):
         for v in range(-C, C + 1):
-            if zona(u, v) != "arquibancada" or math.hypot(u, v) < 18.5:
+            if zona(u, v) != "arquibancada":
                 continue
-            k = patch(u, v, 4.2, 53)
-            if k < .66:
+            h, i = nivel(u, v), anel(u, v)
+            if h >= 2 + i or i < 1:
                 continue
-            h = nivel(u, v)
-            m.set(u, G + h + 1, v, "azalea_leaves" if patch(u, v, 3, 55) > .5 else "spruce_leaves")
-            if k > .76:
-                m.set(u, G + h + 2, v, "spruce_leaves")
-    # colunas tombadas nos degraus
-    for cu, cv, du, dv, n in ((19, -9, 0, 1, 5), (-12, -19, 1, 0, 4), (15, -17, 1, 0, 3), (-22, 5, 0, 1, 4)):
-        for i in range(n):
-            u, v = cu + du * i, cv + dv * i
-            if zona(u, v) != "arquibancada" or i == 2 and n == 5:
-                continue
-            y = max(nivel(cu + du * k, cv + dv * k) for k in range(n))
-            for k in range(1, y + 1):
-                if m.vazio(u, G + k, v):
-                    m.set(u, G + k, v, pedra_de(u, k, v))
-            m.set(u, G + y + 1, v, "polished_andesite")
-    # entulho do lado de fora (baixo: não vira degrau para a borda)
+            k = patch(u, v, 3.4, 53)
+            if k > .6:
+                m.set(u, G + h + 1, v, "azalea_leaves" if patch(u, v, 3, 55) > .5 else "spruce_leaves")
+                if k > .74:
+                    m.set(u, G + h + 2, v, "spruce_leaves")
     for u in range(-C, C + 1):
         for v in range(-C, C + 1):
             d = math.hypot(u, v)
-            if zona(u, v) != "fora" or not FORA <= d < FORA + 3.5 or (v < -18 and abs(u) < 9):
+            if zona(u, v) != "fora" or not FORA <= d < FORA + 3 or (v < -18 and abs(u) < 9):
                 continue
             if abs(u) <= 21 and 18 <= v <= 25:
                 continue
             k = patch(u, v, 2.6, 57)
-            if k > .7:
+            if k > .72:
                 m.set(u, 0, v, "stone"); m.set(u, 1, v, "stone")
                 m.set(u, G, v, "mossy_cobblestone")
-                m.set(u, G + 1, v, "mossy_cobblestone" if k > .76 else "cobblestone")
+                if m.vazio(u, G + 1, v):
+                    m.set(u, G + 1, v, "mossy_cobblestone" if k > .78 else "cobblestone")
 
 
 def heras(m):
@@ -532,7 +542,7 @@ def mata(m):
     r = random.Random(77)
     postas = []
     for _ in range(900):
-        g, raio = r.uniform(-180, 180), r.uniform(30.5, 33)
+        g, raio = r.uniform(-180, 180), r.uniform(FORA + 1.6, FORA + 3.6)
         u, v = round(raio * math.sin(math.radians(g))), round(-raio * math.cos(math.radians(g)))
         if (v < 0 and abs(u) < 12) or (abs(u) <= 23 and 15 <= v <= 25) or any(math.hypot(u - a, v - b) < 5.5 for a, b in postas):
             continue
@@ -548,7 +558,7 @@ def mata(m):
             for du in range(-3, 4):
                 for dv in range(-3, 4):
                     a, b = u + du, v + dv
-                    if math.hypot(du, dv) <= rf and zona(a, b) == "fora" and 28.6 < math.hypot(a, b) <= PLANO and m.vazio(a, G + alt + dy, b):
+                    if math.hypot(du, dv) <= rf and zona(a, b) == "fora" and FORA + .6 < math.hypot(a, b) <= PLANO and m.vazio(a, G + alt + dy, b):
                         m.set(a, G + alt + dy, b, folha)
 
 
@@ -907,7 +917,7 @@ def dados():
         "chegada": local(0, G + 1, -33),
         "mascaras": {n: [local(*p) for p in m.mascaras[n]] for n in ("riso", "choro", "furia")},
         "bau": local(*m.bau),
-        "arco": local(0, G + 1, -27),
+        "arco": local(0, G + 1, -31),
         # o que se vê aceso (lanternas e braseiros): se cair, o sim acusa
         "fontes": sorted([local(*p) for p, _ in fontes_visiveis(m)], key=lambda p: (p["dx"], p["dy"], p["dz"])),
         "luzes": [[-u, y - (G + 1), v, cor] for u, y, v, cor in m.luzes],
