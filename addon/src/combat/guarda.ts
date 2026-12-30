@@ -33,6 +33,8 @@ const DEFENDE = new Set<string>([
 const SO_ESQUIVA = new Set<string>([EntityDamageCause.entityExplosion, EntityDamageCause.blockExplosion, EntityDamageCause.sonicBoom, EntityDamageCause.fireworks]);
 
 const avisados = new Set<string>();
+/** só a sonda da sim: a guarda não age, para medir o que o jogo faz sozinho com o escudo dele */
+const parados = new Set<string>();
 
 export function estadoDe(p: Player): EstadoEscudo {
   let e = guardas.get(p.id);
@@ -91,7 +93,7 @@ export function atualiza(p: Player): EstadoEscudo {
   const agachado = p.isSneaking;
   if (agachado && !e.agachado) e.apertou = t;
   e.agachado = agachado;
-  const esc = agachado ? escudoDe(p) : undefined;
+  const esc = agachado && !parados.has(p.id) ? escudoDe(p) : undefined;
   const pode = !!esc && !impede(p, t);
   if (pode && !e.erguido) {
     // parry só para quem acabou de apertar: voltar a erguer depois de um golpe ou de uma quebra não dá janela de graça
@@ -364,7 +366,7 @@ function passo() {
       const esc = e.erguido ? escudoDe(p) : undefined;
       if (esc?.dados.peso && t % 2 === 0) p.addEffect("slowness", 6, { amplifier: esc.dados.peso - 1, showParticles: false });
       const off = maoEsquerdaReal(p);
-      if (off && ehDaMaoEsquerda(off.typeId) && ocupaAsDuas(mainhand(p))) {
+      if (off && !parados.has(p.id) && ehDaMaoEsquerda(off.typeId) && ocupaAsDuas(mainhand(p))) {
         if (off.typeId === "minecraft:shield" && t % 20 === 0) calaEscudoDoJogo(p, 25);
         if (!avisados.has(p.id)) {
           avisados.add(p.id);
@@ -399,4 +401,4 @@ export function startGuarda() {
   world.afterEvents.playerSpawn.subscribe((ev) => repousa(ev.player));
   for (const p of world.getAllPlayers()) repousa(p);
 }
-export const guardaTeste = { atualiza, defende, avisados, esquece };
+export const guardaTeste = { atualiza, defende, avisados, parados, esquece };
