@@ -88,6 +88,7 @@ for f, ids in segura.items():
     for i in ids:
         # a corrida no jogo é mais rápida que a passada do clipe (~9,5 blocos/s): acelera o galope para as patas não deslizarem
         if i.endswith(".charge"): d["animations"][i]["anim_time_update"] = "query.anim_time + query.delta_time * 1.15"
+        if i.endswith(".guard"): d["animations"][i]["loop"] = True  # a guarda é laço: não segura a última pose
         if d["animations"][i].get("loop") is not True: d["animations"][i]["loop"] = "hold_on_last_frame"
     f.write_text(json.dumps(d, indent=1))
 # golem da Rainha: o script o leva a 3 blocos/s (0,3 a cada 2 ticks) e a passada desenhada anda 1,46; o passo toca mais

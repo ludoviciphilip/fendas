@@ -1,0 +1,59 @@
+{
+ "format_version": "1.10.0",
+ "minecraft:client_entity": {
+  "description": {
+   "identifier": "fendas:vfx_fm_poca",
+   "materials": {
+    "default": "entity_emissive_alpha"
+   },
+   "textures": {
+    "q0": "textures/entity/vfx/fm_poca_0",
+    "q1": "textures/entity/vfx/fm_poca_1",
+    "q2": "textures/entity/vfx/fm_poca_2",
+    "q3": "textures/entity/vfx/fm_poca_3",
+    "q4": "textures/entity/vfx/fm_poca_4",
+    "q5": "textures/entity/vfx/fm_poca_5",
+    "q6": "textures/entity/vfx/fm_poca_6",
+    "q7": "textures/entity/vfx/fm_poca_7",
+    "q8": "textures/entity/vfx/fm_poca_8",
+    "q9": "textures/entity/vfx/fm_poca_9",
+    "q10": "textures/entity/vfx/fm_poca_10",
+    "q11": "textures/entity/vfx/fm_poca_11",
+    "q12": "textures/entity/vfx/fm_poca_12",
+    "q13": "textures/entity/vfx/fm_poca_13",
+    "q14": "textures/entity/vfx/fm_poca_14",
+    "q15": "textures/entity/vfx/fm_poca_15",
+    "q16": "textures/entity/vfx/fm_poca_16",
+    "q17": "textures/entity/vfx/fm_poca_17",
+    "q18": "textures/entity/vfx/fm_poca_18",
+    "q19": "textures/entity/vfx/fm_poca_19",
+    "q20": "textures/entity/vfx/fm_poca_20",
+    "q21": "textures/entity/vfx/fm_poca_21",
+    "q22": "textures/entity/vfx/fm_poca_22",
+    "q23": "textures/entity/vfx/fm_poca_23",
+    "q24": "textures/entity/vfx/fm_poca_24",
+    "q25": "textures/entity/vfx/fm_poca_25",
+    "q26": "textures/entity/vfx/fm_poca_26",
+    "q27": "textures/entity/vfx/fm_poca_27",
+    "q28": "textures/entity/vfx/fm_poca_28",
+    "q29": "textures/entity/vfx/fm_poca_29",
+    "q30": "textures/entity/vfx/fm_poca_30"
+   },
+   "geometry": {
+    "default": "geometry.fendas.vfx_fm_poca"
+   },
+   "animations": {
+    "vive": "animation.fendas.vfx_fm_poca"
+   },
+   "scripts": {
+    "scale": "query.property('fendas:tam')",
+    "animate": [
+     "vive"
+    ]
+   },
+   "render_controllers": [
+    "controller.render.fendas_vfx_fm_poca"
+   ]
+  }
+ }
+}

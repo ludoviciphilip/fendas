@@ -100,6 +100,26 @@ export function puxaAte(p: Player, e: Entity, blocos: number) {
   if (alive(e) && podeMover(e)) puxa(p, e, blocos, 0.9);
 }
 
+/** um inimigo puxa o jogador (âncora do Capitão da Maré): só até onde há chão e não há parede, num tranco que não mexe na
+ *  câmera; devolve quantos blocos ele pediu */
+export function puxaJogador(e: Entity, p: Player, blocos: number): number {
+  const dx = e.location.x - p.location.x, dz = e.location.z - p.location.z, d = Math.hypot(dx, dz);
+  const max = Math.min(blocos, d - PARA_A);
+  if (max < 0.3) return 0;
+  let livre = 0;
+  let y = p.location.y;
+  while (livre < max) {
+    const a = Math.min(max, livre + PASSO);
+    const q = apoio(p.dimension, p.location.x + (dx / d) * a, y, p.location.z + (dz / d) * a);
+    if (q === undefined) break;
+    y = q;
+    livre = a;
+  }
+  if (livre < 0.3) return 0;
+  p.applyKnockback({ x: (dx / d) * livre * 0.3, z: (dz / d) * livre * 0.3 }, 0.05);
+  return livre;
+}
+
 /** o que o golpe `act` da foice faz com o corpo de `alvo`, depois de `espera` ticks de parada */
 export function arrasta(p: Player, alvo: Entity, act: string, espera: number, fator = 1) {
   // estacas, velas e outros objetos (família inanimate) a foice não arrasta
