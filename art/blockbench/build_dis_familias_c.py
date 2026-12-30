@@ -466,14 +466,14 @@ def stance(rig, P0, extra, weapons):
 ENDS_ON_GUARD = ("recovery", "special_recovery", "guard_out", "hit")
 
 
-def close_on_guard(m, frames):
-    """a volta termina nos números do descanso: onde a curva deu a volta pelo outro Euler (ou 360 graus),
+def close_on(m, frames, target):
+    """o clipe termina nos números de `target` (vazio = descanso): onde a curva deu a volta pelo outro Euler (ou 360 graus),
     troca de forma numa chave só (pre/post), sem interpolar. Devolve {osso: (t, valor depois)}."""
     out = {}
     for bone in m.bones:
         rest = m.bones[bone]["rest"]
         vals = [(t, ps.get(bone, {}).get("r", (0, 0, 0))) for t, ps in frames]
-        ref, new = (0, 0, 0), {}
+        ref, new = target.get(bone, {}).get("r", (0, 0, 0)), {}
         for t, v in reversed(vals):
             a = [x + y for x, y in zip(v, rest)]
             opts = []
@@ -506,7 +506,11 @@ def bake(rig, P0, extra, name, length, fn, prev0, extra_t=(), ground=False, loop
         low_all = min(low_all, low)
         worst = max(worst, ctx["short_right"], ctx["short_left"])
         frames.append((t, pose))
-    switch = close_on_guard(m, frames) if name in ENDS_ON_GUARD else {}
+    switch = {}
+    if name in ENDS_ON_GUARD:
+        switch = close_on(m, frames, {})
+    elif name == "swipe_attack":  # também emenda no recovery, que parte do fim do attack
+        switch = close_on(m, frames, m.frames["attack"][-1][1])
     tracks = {}
     for bone in m.bones:
         for ch in ("r", "p"):
@@ -1291,8 +1295,314 @@ def carregador():
     return m, P0, extra, rig
 
 
+# ================================================================ 4. GUIA
+def guia():
+    m = Model("procissao_guia")
+    d = dict(waist=17.0, neck=(0, 26.4, 0), shoulder=(5.4, 25.2, 0), upper=7.0, fore=7.0, hip=16.0, hipx=2.2,
+             thigh=7.6, shin=7.6, spread=.6, ankle=1.6)
+    rig = Rig(m, d)
+    m.bone("skirtF", "body", (0, 17.4, -2.6))
+    m.bone("skirtB", "body", (0, 17.4, 2.6))
+    m.bone("skirtS", "body", (0, 17.4, 0))
+    m.bone("aro", "body", (0, 32.6, 3.4))
+    m.bone("fita1", "body", (-5.6, 19.0, 1.0))
+    m.bone("fita2", "fita1", (-7.0, 13.6, 1.2))
+    m.bone("fita3", "fita2", (-8.0, 8.4, 1.4))
+    m.bone("cajado", "root", (0, 0, 0))
+    m.bone("sino", "root", (0, 0, 0))
+
+    def tip_glow(f, u, v, W, H):
+        return (hexc(GLOW[2]), True) if v >= H - 1 and f != "up" else icicle_mat(f, u, v, W, H)
+
+    drip = (3, 2, 2, 4, 6, 3, 2, 5, 2, 3, 7, 4, 2, 2, 5, 3)
+    m.box("body", "bacia", (-4.2, 14.4, -2.6), (4.2, 18.4, 2.6), cloth(WOOL, 1))
+    m.box("body", "tronco", (-4.0, 18.0, -2.5), (4.0, 22.6, 2.5), cloth(WOOL, 4))
+    m.box("body", "peito", (-4.9, 21.8, -2.9), (4.9, 26.6, 2.9), cloth(WOOL, 2))
+    m.box("body", "cinto", (-4.35, 17.6, -2.95), (4.35, 19.0, 2.95), flat(RED, 2))
+    m.box("body", "gola", (-4.4, 25.4, -3.4), (4.4, 27.4, 3.4), cloth(BONE, 2, frost=(1, 0, 2, 1, 0, 1)))
+    m.box("body", "corda", (-3.6, 24.4, -4.2), (3.6, 25.8, -3.3), flat(WOOD, 3, frost=(1, 0, 0, 1)))
+    for s_, t in ((1, "r"), (-1, "l")):
+        m.cbox("body", f"corda_{t}", (3.9 * s_, 25.9, -3.5), (1.3, 3.2, 1.2), flat(WOOD, 2), rot=[0, 0, -35 * s_])
+        m.cbox("body", f"romeira_{t}", (4.6 * s_, 25.2, 0), (4.6, 2.8, 7.2),
+               cloth(BONE, 3 + s_, hem=(0, 2, 1, 0, 3, 1), frost=(2, 1, 1, 2, 1, 3, 1, 1)), rot=[0, 0, -14 * s_])
+        m.icicle("body", f"pg_romeira_{t}a", 6.2 * s_, 23.4, -2.6, 3.4, 1.0)
+        m.icicle("body", f"pg_romeira_{t}b", 4.6 * s_, 23.8, -3.4, 2.2, .9)
+        # estola: duas faixas branco-osso até quase o chão
+        m.box("body", f"estola_{t}", (2.3 * s_ - .95, 17.0, -3.45), (2.3 * s_ + .95, 25.8, -2.95),
+              cloth(BONE, 4 + s_, frost=(1, 2, 1, 1)))
+        m.box("skirtF", f"estola_baixo_{t}", (2.35 * s_ - .95, 5.0, -4.3), (2.35 * s_ + .95, 17.6, -3.75),
+              cloth(BONE, 4 + s_, hem=(2, 0, 1, 3), trim=("6f6a55", "86bbd4", "bfe3f1", "f2fcff")))
+
+    # manto em sino: três degraus, o de baixo com barra de gelo
+    for bone, z0, z1, tag in (("skirtF", -3.3, -2.6, "f"), ("skirtB", 2.6, 3.3, "b")):
+        sg = -1 if tag == "f" else 1
+        m.box(bone, f"manto_a_{tag}", (-4.4, 10.4, z0), (4.4, 17.8, z1), cloth(WOOL, 3 if tag == "f" else 8))
+        za, zb = sorted((z0 if sg > 0 else z1, (z1 if sg > 0 else z0) + sg * 1.3))
+        m.box(bone, f"manto_b_{tag}", (-6.0, 4.8, za), (6.0, 11.2, zb),
+              cloth(WOOL, 5 if tag == "f" else 2, hem=(0, 1, 0, 0, 2, 1), frost=(2, 1, 3, 1, 1, 2, 4, 1)))
+        za, zb = sorted(((z1 if sg > 0 else z0) + sg * 1.2, (z1 if sg > 0 else z0) + sg * 2.8))
+        m.box(bone, f"manto_c_{tag}", (-7.4, 1.4, za), (7.4, 6.0, zb),
+              cloth(WOOL, 9 if tag == "f" else 6, frost=drip, hem=(0, 0, 1, 0, 0, 0, 2)))
+        for i, (x, w, h) in enumerate(((-5.9, 3.4, 3.4), (-2.3, 3.8, 2.2), (1.6, 3.2, 3.9), (5.6, 3.8, 2.6))):
+            zc = (za + zb) / 2 + sg * .35
+            m.box(bone, f"barra_{tag}{i}", (x - w / 2, .9, zc - .8), (x + w / 2, .9 + h, zc + .8), ice(i))
+    for s_, t in ((1, "r"), (-1, "l")):
+        for k, (x, y0, y1, hw) in enumerate(((4.45, 10.4, 17.8, 2.9), (5.9, 4.8, 11.2, 4.4), (7.3, 1.4, 6.0, 5.9))):
+            m.box("skirtS", f"manto_lado_{t}{k}", (x * s_ - .4, y0, -hw), (x * s_ + .4, y1, hw),
+                  cloth(WOOL, k * 3 + s_ + 2, frost=drip if k == 2 else (1, 2, 1, 1) if k == 1 else None))
+        m.box("skirtS", f"barra_lado_{t}", (7.8 * s_ - 1.1, .9, -4.6), (7.8 * s_ + 1.1, 3.8, -.4), ice(2))
+        m.box("skirtS", f"barra_lado2_{t}", (7.6 * s_ - 1.0, .9, 1.0), (7.6 * s_ + 1.0, 4.8, 5.2), ice(3))
+        m.box("skirtS", f"aba_clara_{t}", (5.0 * s_ - .45, 9.0, -.2), (5.0 * s_ + .45, 17.0, 3.0),
+              cloth(BONE, 6 + s_, hem=(1, 3, 0, 4, 2), trim=("6f6a55", "86bbd4", "bfe3f1", "f2fcff")))
+
+    # capuz e rosto tomado de pingentes
+    face_rows = [
+        "............",
+        "............",
+        "............",
+        "............",
+        "..GG....GG..",
+        "..kk....kk..",
+        "............",
+        "....kkkk....",
+        "............",
+        "............"]
+    dark = flat(("0d1a22", "152834", "1e3644", "2a4756"), 2)
+    m.box("head", "rosto", (-3.0, 27.0, -2.8), (3.0, 33.4, 2.4),
+          per(dark, north=face(face_rows, {"k": "060c10", "G": "8fe6ff"}, dark, "G")))
+    hood = cloth(WOOL, 5, frost=(2, 3, 2, 1, 2, 4, 2, 3))
+    m.box("head", "capuz_topo", (-4.2, 33.2, -3.9), (4.2, 34.9, 3.2), ice_cap(hood))
+    m.box("head", "capuz_bico", (-2.6, 34.7, -2.2), (2.6, 36.0, 2.4), ice_cap(hood))
+    for s_, t in ((1, "r"), (-1, "l")):
+        m.box("head", f"capuz_lado_{t}", (3.55 * s_ - .65, 26.4, -3.7), (3.55 * s_ + .65, 33.4, 2.6),
+              cloth(WOOL, 6 + s_, frost=(3, 5, 2, 4, 2, 6, 3)))
+    m.box("head", "capuz_nuca", (-3.8, 26.2, 2.0), (3.8, 33.4, 3.2),
+          per(cloth(WOOL, 1), south=cloth(WOOL, 1, frost=(3, 2, 2, 4, 2, 1, 3, 5, 3, 2))))
+    for i, (x, ln, w) in enumerate(((-2.7, 6.0, 1.0), (-1.9, 2.6, .7), (-.3, 7.4, 1.1), (.55, 3.0, .7),
+                                    (2.0, 2.4, .7), (2.8, 5.4, 1.0))):
+        top = 33.4
+        m.icicle("head", f"pg_rosto{i}", x, top, -3.4 - .15 * (i % 2), ln, w)
+
+    # aro de madeira atrás da cabeça
+    wood = flat(WOOD, 3, frost=(1, 1, 0, 2, 1, 0))
+    R, cy, z = 7.9, 32.2, 3.9
+    n = 12
+    seg = 2 * R * math.tan(math.pi / n) + .5
+    for i in range(n):
+        a = 2 * math.pi * i / n
+        c = (R * math.sin(a), cy + R * math.cos(a), z + (.06 if i % 2 else -.06))
+        m.cbox("aro", f"aro{i}", c, (seg, 1.8, 1.4), wood if i in (0, 1, n - 1) else flat(WOOD, 2 + (i % 2)),
+               rot=[0, 0, round(-math.degrees(a), 2)])
+    m.box("aro", "aro_haste", (-.8, 24.0, 3.2), (.8, 26.2, 4.2), flat(WOOD, 1))
+    for i, (x, ln) in enumerate(((-4.6, 2.4), (-2.8, 4.0), (-.9, 2.0), (1.1, 4.6), (3.0, 2.6), (4.7, 3.2))):
+        y = cy + math.sqrt((R - .7) ** 2 - x * x)
+        m.icicle("aro", f"pg_aro{i}", x, y + .3, 3.9, ln, .9)
+        m.cubes[-1]["paint"] = tip_glow
+
+    # fita vermelha comprida do lado esquerdo
+    m.box("fita1", "fita_a", (-7.0, 13.2, .7), (-4.6, 19.2, 1.5), cloth(RED, 1))
+    m.box("fita2", "fita_b", (-8.3, 8.0, .9), (-6.2, 14.0, 1.7), cloth(RED, 4))
+    m.box("fita3", "fita_c", (-9.2, 3.0, 1.1), (-7.4, 8.8, 1.9), cloth(RED, 7, hem=(3, 1, 0)))
+
+    # mangas largas, mãos
+    for s_, side, t in ((1, "right", "r"), (-1, "left", "l")):
+        x = 5.4 * s_
+        a, fa = f"{side}Arm", f"{side}Forearm"
+        m.box(a, f"manga_{t}", (x - 1.6, 17.8, -1.7), (x + 1.6, 25.8, 1.7), cloth(WOOL, 9 + s_, frost=(3, 2, 4, 2, 3, 5, 2)))
+        m.box(fa, f"boca_manga_{t}", (x - 2.0, 13.0, -2.1), (x + 2.0, 19.0, 2.1),
+              cloth(WOOL, 11 + s_, hem=(0, 1, 2, 3, 1), trim=BONE))
+        m.box(fa, f"mao_{t}", (x - 1.15, 10.2, -1.25), (x + 1.15, 12.8, 1.05), flat(SKIN, 2))
+        m.icicle(fa, f"pg_manga_{t}", x + 1.4 * s_, 14.4, .8, 3.0, .9)
+    for s_, side, t in ((1, "right", "r"), (-1, "left", "l")):
+        x = 2.2 * s_
+        m.box(f"{side}Leg", f"perna_{t}", (x - 1.5, 8.0, -1.5), (x + 1.5, 16.2, 1.5), cloth(WOOL, 2))
+        m.box(f"{side}Shin", f"canela_{t}", (x - 1.35, 1.0, -1.35), (x + 1.35, 8.8, 1.35), cloth(WOOL, 7))
+        m.box(f"{side}Foot", f"pe_{t}", (x - 1.5, -.8, -3.2), (x + 1.5, 1.3, 1.5), flat(FUR, 1, frost=(1, 0, 1)))
+
+    # cajado: punho na origem, sino num braço para +X, ponta de gelo embaixo
+    m.box("cajado", "haste", (-.65, -12.6, -.65), (.65, 18.4, .65), flat(WOOD, 2, seam=False))
+    m.box("cajado", "ponta_gelo_a", (-.9, -14.4, -.9), (.9, -12.4, .9), ice(1))
+    m.box("cajado", "ponta_gelo_b", (-.5, -16.6, -.5), (.5, -14.2, .5), edged(ice(2)))
+    m.box("cajado", "no_meio", (-.95, 7.0, -.95), (.95, 8.6, .95), flat(RED, 2))
+    m.box("cajado", "braco_sino", (-.6, 17.4, -.6), (4.4, 18.8, .6), flat(WOOD, 2, frost=(1, 1, 0)))
+    m.box("cajado", "mao_francesa", (.6, 15.4, -.45), (2.2, 17.6, .45), flat(WOOD, 1))
+    m.box("cajado", "topo_cajado", (-.9, 18.6, -.9), (.9, 20.6, .9), ice_cap(flat(WOOD, 2)))
+    m.icicle("cajado", "pg_braco", 1.4, 17.4, 0, 2.4, .8)
+
+    # sino de gelo (suspensão na origem): três degraus e aro grosso
+    def rim(f, u, v, W, H):
+        if f == "down":
+            return (hexc(GLOW[1]), True) if 1 < u < W - 2 and 1 < v < H - 2 else hexc(ICE[0])
+        if v == H - 1:
+            return (hexc(GLOW[2]), True)
+        return ice(1)(f, u, v, W, H)
+    m.box("sino", "argola_s", (-.5, -1.0, -.35), (.5, .5, .35), flat(IRON, 2))
+    m.box("sino", "coroa_s", (-1.3, -2.2, -1.3), (1.3, -.8, 1.3), ice_cap(ice(2)))
+    m.box("sino", "corpo_s", (-1.8, -4.6, -1.8), (1.8, -2.0, 1.8), ice(0))
+    m.box("sino", "saia_s", (-2.3, -5.6, -2.3), (2.3, -4.4, 2.3), ice(2))
+    m.box("sino", "aro_s", (-2.8, -6.8, -2.8), (2.8, -5.4, 2.8), rim)
+    m.box("sino", "badalo", (-.6, -7.8, -.6), (.6, -6.6, .6), glow)
+
+    P0 = base_params(lean=4, head=(5, 0, 0), hr=(3.4, -9.0, -3.8), hl=(-1.6, -10.6, -2.6),
+                     er=(1.0, -.2, .6), el=(-1.0, -.2, .6), fr=(.4, 0, -1.4), fl=(-.4, 0, 1.2),
+                     wr=(.02, 1, -.01), we=(0, 0, -1), bell=(0.0, 0.0), two=0.0, grip=-6.0, ribbon=0.0)
+
+    def extra(rg, pose, P, ctx, prev, stage):
+        Mr = m.world(pose)["root"][0]
+        if stage == "pre":
+            return
+        panels(rg, pose, P, ctx, prev, .4, .4)
+        rg.local(pose, "skirtS", mmul(Mr, euler((0, 0, 0))), prev)
+        sw = P["sway"]
+        for n in ("skirtF", "skirtB", "skirtS"):  # o manto não entra no chão quando ele agacha
+            pose.setdefault(n, {})["p"] = [0, max(0, -P["off"][1]) * .95, 0]
+        rg.local(pose, "fita1", mmul(Mr, euler((-6 - P["ribbon"], 0, -13 - sw))), prev)
+        rg.local(pose, "fita2", mmul(Mr, euler((-8 - P["ribbon"] * 1.6, 0, -11 - sw * 1.8))), prev)
+        rg.local(pose, "fita3", mmul(Mr, euler((-6 - P["ribbon"] * 2.0, 0, -7 - sw * 2.4))), prev)
+        W = add(ctx["hand_right"], mul(ctx["farm_right"], -1.0))
+        M = M_axis(mv(Mr, P["wr"]), mv(Mr, P["we"]))
+        rg.place(pose, "cajado", M, W, prev)
+        hook = add(W, mv(M, (3.8, 17.6, 0)))
+        bx, bz = P["bell"]
+        rg.place(pose, "sino", mmul(Mr, euler((bx, 0, bz))), hook, prev)
+
+    # a mão esquerda pega a haste quando `two` > 0: resolve em duas passagens
+    def extra2(rg, pose, P, ctx, prev, stage):
+        if stage == "pre" and P["two"] > 1e-6:
+            tmp = {k: {c: list(x) for c, x in v.items()} for k, v in pose.items()}
+            keep = dict(prev)
+            sh = m.point(tmp, "rightArm", m.bones["rightArm"]["pivot"])
+            Mr = m.world(tmp)["root"][0]
+            end, axis, _ = rg.limb(tmp, "rightArm", "rightForearm", sh, add(sh, mv(Mr, P["hr"])), d["upper"],
+                                   d["fore"], unit(mv(Mr, P["er"])), -1, keep)
+            W = add(end, mul(axis, -1.0))
+            ctx["left"] = (add(W, mul(unit(mv(Mr, P["wr"])), P["grip"])), P["two"])
+            return
+        extra(rg, pose, P, ctx, prev, stage)
+
+    stance(rig, P0, extra2, ("cajado", "sino"))
+
+    def idle(t):
+        a = math.sin(2 * math.pi * t / 3.6)
+        b = math.sin(2 * math.pi * t / 3.6 - 1.4)
+        return {**P0, "lean": P0["lean"] + .6 * a, "head": (5 - .5 * a, 0, 0), "bell": (2.0 * b, 3.0 * b),
+                "sway": 1.2 * b, "hl": add(P0["hl"], (0, .2 * a, 0))}
+
+    def move(t):
+        T = 1.4
+        g, s_, c = walk(P0, t, T, 10.6, 1.8, .68)
+        w = 2 * math.pi * t / T
+        return {**P0, **g, "off": (.5 * s_, -1.0 + .35 * c, 0), "lean": 9 + 1.5 * c, "twist": 4 * s_,
+                "roll": -2 * s_, "head": (8, -3 * s_, 0),
+                "hr": (3.4, -7.6 + .9 * max(0, math.cos(w)), -4.4 - 2.2 * math.sin(w)),
+                "wr": (.02, 1, -.14 * math.sin(w)), "hl": (-1.8, -10.4, -2.4 + 2.6 * math.sin(w)),
+                "bell": (14 * math.sin(2 * w - 1.0), 9 * math.sin(w - .8)), "sway": 4 * s_, "ribbon": 14 + 4 * c}
+
+    stp = dict(fr=(1.0, 0, -3.0), fl=(-1.0, 0, 3.0))
+    # varrida: cajado deitado para o lado direito, sino longe
+    w1 = dict(stp, off=(.8, -1.8, .4), lean=8, twist=-38, head=(6, 28, 0), hr=(9.6, -3.6, 2.0), er=(.3, -1, .4),
+              wr=(.97, .14, .22), we=(0, 0, -1), two=1.0, grip=-7.0, el=(-.2, -1, -.4), bell=(0, -22), ribbon=6)
+    mid = dict(stp, off=(.2, -2.4, -1.4), lean=20, twist=-12, head=(6, 8, 0), hr=(7.0, -6.4, -7.4), er=(.8, -.7, .3),
+               wr=(.75, .04, -.66), we=(-.66, 0, -.75), two=1.0, grip=-7.0, el=(-.6, -1, 0), bell=(10, -28))
+    HIT = dict(stp, fr=(1.0, 0, -4.8), off=(-.2, -2.8, -2.6), lean=27, twist=16, head=(4, -8, 0),
+               hr=(-1.0, -7.4, -11.0), er=(1, -.5, .2), wr=(-.12, .02, -1), we=(-1, 0, .12), two=1.0, grip=-7.0,
+               el=(-1, -.6, .2), bell=(24, -14), ribbon=18, sway=-6)
+    END = dict(HIT, off=(-.6, -2.8, -2.2), lean=28, twist=34, head=(6, -24, 0), hr=(-8.0, -8.6, -7.4),
+               wr=(-.94, -.04, -.34), we=(-.34, 0, .94), bell=(8, 26), sway=-10)
+    low = dict(END, off=(-.4, -3.4, -1.6), lean=34, twist=24, head=(22, -12, 0), hr=(-6.4, -6.4, -6.2),
+               wr=(-.94, -.04, -.34), bell=(-6, -18), sway=2, ribbon=4)
+
+    # estocada: cajado deitado sobre o ombro direito, ponta para a frente
+    j1 = dict(fr=(.8, 0, 2.0), fl=(-1.0, 0, -4.2), off=(.4, -1.8, 1.2), lean=-4, twist=-30, head=(4, 26, 0),
+              hr=(4.6, 3.4, 1.6), er=(1, -.6, -.1), wr=(.6, .5, .62), we=(0, .8, -.6), two=0.0,
+              hl=(-1.0, -1.2, -12.4), el=(-1, -.6, .1), bell=(-16, 6), ribbon=4)
+    JAB = dict(fr=(1.0, 0, -5.4), fl=(-1.0, 0, 3.8), off=(-.2, -2.8, -3.6), lean=30, twist=24, head=(-4, -16, 0),
+               hr=(-1.2, -3.4, -12.8), er=(1, -.6, .2), wr=(.02, .02, 1), we=(0, 1, 0), two=0.0,
+               hl=(-7.4, -7.4, 4.0), el=(-1, .1, .5), bell=(30, 0), ribbon=24)
+
+    # sino: cajado erguido a prumo acima do aro, com as duas mãos
+    U = dict(fr=(2.2, 0, -1.0), fl=(-2.2, 0, 1.0), off=(0, -.8, .4), lean=-6, head=(-14, 0, 0),
+             hr=(-2.6, 10.6, -6.4), er=(1, -.3, .2), wr=(0, 1, .04), we=(0, 0, -1), two=1.0, grip=-6.0,
+             el=(-1, -.3, .2), ribbon=10)
+
+    def special_windup(t):
+        P = keyed(P0, [(0, {}, "lin"), (.18, dict(off=(0, -2.4, 0), lean=14, head=(16, 0, 0), two=1.0,
+                                                  hr=(-1.0, -7.0, -8.0), bell=(10, 0)), "io"),
+                       (.66, U, "io"), (1.4, dict(U, lean=-9, off=(0, -.4, .8), hr=(-2.6, 11.2, -5.4)), "io")], t)
+        if t > .4:
+            k = min(1, (t - .4) / .5)
+            P = {**P, "bell": (0, 46 * k * math.sin(2 * math.pi * (t - .4) / .5)),
+                 "sway": 3 * math.sin(2 * math.pi * t / .5)}
+        return P
+
+    UE = special_windup(1.4)
+    UEo = {k: v for k, v in UE.items() if v != P0[k]}
+    STRIKE = dict(fr=(2.4, 0, -3.6), fl=(-2.4, 0, 2.4), off=(0, -4.6, -1.0), lean=26, head=(10, 0, 0),
+                  hr=(-3.0, -2.2, -9.6), er=(1, -.6, .1), wr=(0, 1, -.05), we=(0, 0, -1), two=1.0, grip=-5.0,
+                  el=(-1, -.6, .1), bell=(0, 52), ribbon=26, sway=7)
+
+    def ring(base, t, amp, per_=.34):
+        return {**base, "bell": (0, amp * math.sin(2 * math.pi * t / per_ + math.pi / 2))}
+
+    def special_attack(t):
+        P = keyed(P0, [(0, UEo, "lin"), (.1, STRIKE, "in"), (.4, dict(STRIKE, off=(0, -4.9, -1.0), lean=28), "out")], t)
+        if t > .1:
+            P = ring(P, t - .1, 52 - 60 * (t - .1))
+        return P
+
+    SE = special_attack(.4)
+    SEo = {k: v for k, v in SE.items() if v != P0[k]}
+    SPENT = dict(STRIKE, off=(0, -5.4, -1.0), lean=38, head=(26, 0, 6), hr=(-3.0, -2.4, -9.4), ribbon=2, sway=0)
+
+    def special_recovery(t):
+        P = keyed(P0, [(0, SEo, "lin"), (.3, SPENT, "out"), (.72, dict(SPENT, lean=35, head=(20, 0, -5)), "io"),
+                       (1.1, {}, "io")], t)
+        if t < .8:
+            k = (1 - t / .8) ** 1.5
+            P = {**P, "bell": (0, SE["bell"][1] * k * math.cos(2 * math.pi * t / .4))}
+        return P
+
+    hit = [(0, {}, "lin"), (.09, dict(lean=-7, twist=8, head=(-14, 6, 5), off=(0, -.6, 1.2), bell=(-24, 14),
+                                      sway=-6, ribbon=-4), "out"),
+           (.2, dict(lean=-2, twist=5, head=(-6, 3, 2), off=(0, -.6, .8), bell=(16, -8), sway=3), "io"),
+           (.35, {}, "io")]
+    death = [(0, {}, "lin"),
+             (.2, dict(lean=-9, head=(-24, 0, 8), off=(0, -.6, 1.0), hr=(6, -4, -2), hl=(-6, -4, -1),
+                       wr=(.4, 1, 0), bell=(-20, 34), ribbon=8), "out"),
+             (.6, dict(lean=12, head=(26, 0, -10), off=(0, -8.6, -.6), fr=(.6, 0, 3.0), fl=(-.6, 0, 4.6),
+                       frp=-55, flp=-55, hr=(6, -9, -4), hl=(-4, -10, -4), wr=(.85, .55, -.2), bell=(14, -30),
+                       ribbon=26), "in"),
+             (.95, dict(lean=58, head=(26, 14, 0), off=(0, -10.6, -3.4), fr=(1.4, 0, 4.4), fl=(-1.4, 0, 5.8),
+                        frp=-70, flp=-70, hr=(7.5, -6, -8), hl=(-7, -7, -7), er=(1, .4, .2), el=(-1, .4, .2),
+                        wr=(1, .02, -.4), we=(0, 1, 0), bell=(0, -70), ribbon=40), "in"),
+             (1.2, dict(lean=70, head=(30, 22, 0), off=(0, -11.4, -4.0), fr=(1.4, 0, 4.6), fl=(-1.4, 0, 6.0),
+                        frp=-74, flp=-74, hr=(8, -6, -8), hl=(-7.5, -7, -7), er=(1, .4, .2), el=(-1, .4, .2),
+                        wr=(1, 0, -.45), we=(0, 1, 0), bell=(0, -80), ribbon=30), "out")]
+
+    clips(m, rig, P0, extra2, [
+        ("idle", 3.6, "loop", idle, None, False), ("move", 1.4, "loop", move, None, False),
+        ("windup", .9, "hold", [(0, {}, "lin"), (.55, w1, "io"),
+                                 (.9, dict(w1, twist=-44, hr=(9.9, -3.0, 2.8)), "io")], None, False),
+        ("attack", .35, "hold", [(0, dict(w1, twist=-44, hr=(9.9, -3.0, 2.8)), "lin"), (.09, mid, "in"),
+                                  (.18, HIT, "lin"), (.23, HIT, "lin"), (.35, END, "out")], "windup", False),
+        ("recovery", .8, "once", [(0, END, "lin"), (.26, low, "out"), (.5, dict(low, head=(26, -8, 0)), "io"),
+                                   (.8, {}, "io")], "attack", False),
+        ("swipe_windup", .5, "hold", [(0, {}, "lin"), (.34, j1, "io"),
+                                       (.5, dict(j1, off=(.5, -2.0, 1.7), hr=(4.8, 3.8, 2.4)), "io")], None, False),
+        ("swipe_attack", .35, "hold", [(0, dict(j1, off=(.5, -2.0, 1.7), hr=(4.8, 3.8, 2.4)), "lin"),
+                                        (.15, JAB, "in"), (.24, JAB, "lin"),
+                                        (.35, END, "io")], "swipe_windup", False),
+        ("special_windup", 1.4, "hold", special_windup, None, False),
+        ("special_attack", .4, "hold", special_attack, "special_windup", False),
+        ("special_recovery", 1.1, "once", special_recovery, "special_attack", False),
+        ("hit", .35, "once", hit, None, False),
+        ("death", 1.2, "hold", death, None, True)])
+    return m, P0, extra2, rig
+
+
 # ================================================================ main
-CREATURES = {"procissao_andarilho": andarilho, "procissao_lanterneiro": lanterneiro, "procissao_carregador": carregador}
+CREATURES = {"procissao_andarilho": andarilho, "procissao_lanterneiro": lanterneiro, "procissao_carregador": carregador,
+             "procissao_guia": guia}
 
 
 if __name__ == "__main__":

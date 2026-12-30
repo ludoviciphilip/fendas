@@ -1,0 +1,24 @@
+{
+  "entity": "procissao_guia",
+  "generator": "art_enemies",
+  "geometry_identifier": "geometry.fendas.procissao_guia",
+  "animations": [
+    "idle",
+    "move",
+    "windup",
+    "attack",
+    "recovery",
+    "swipe_windup",
+    "swipe_attack",
+    "special_windup",
+    "special_attack",
+    "special_recovery",
+    "hit",
+    "death"
+  ],
+  "textures": {
+    "color": "procissao_guia",
+    "glow": "procissao_guia_glow",
+    "mer": "procissao_guia_mer"
+  }
+}
