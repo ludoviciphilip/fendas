@@ -14,4 +14,4 @@ O alvo é `escolhido_ator_fases.jpg`; as vistas só explicam lado e costas. Corr
 - As máscaras de reserva ficam na cintura, do lado esquerdo dele.
 
 ## Arena (`teatro_*.jpg`)
-Três propostas, à espera da escolha do Luis: `salao` (fechado, luar no palco), `aberto` (anfiteatro na floresta), `afundado` (no lago).
+Escolhido pelo Luis em 30/12: `aberto`, o anfiteatro na floresta. As três máscaras da parede acendem conforme a fase. `salao` e `afundado` ficam de reserva.
