@@ -28,7 +28,7 @@ import {
 } from "../core/util";
 import { custoPossivel, getRT, maxMp, maxSt, spendMp, spendSt, total, naVassoura } from "../combat/state";
 import { semFoice } from "../combat/foice_base";
-import { addPostureExt, aoEsquivar, getMarks, hurtHooks } from "../combat/combat";
+import { addPostureExt, aoEsquivar, ehChefePostura, getMarks, hurtHooks, posturaBase, posturaCheia } from "../combat/combat";
 import { playAct as anim } from "../combat/anim";
 import { launch } from "../combat/projectiles";
 import { speedTrail } from "../combat/trails";
@@ -53,7 +53,7 @@ import { emAula, saiuSemConjurar } from "../magia/aula";
 import { PROPRIAS, SKILLS, propriaDe, canUse, migrate, weaponArt, weaponOk } from "../build/memory";
 import { DE_PRESSAGIO, forcaDeEfeito } from "../combat/pressagio";
 import { antesDaMagia, duraPraga, ecoArcano, herdaPraga, morreuMaldito, novaPraga } from "../magia/passivas";
-import { CATALYSTS, catalystFor, fits, mainhand, weaponKind, weaponMult } from "../build/scaling";
+import { CATALYSTS, catalystFor, fits, mainhand, maoEsquerda, weaponKind, weaponMult } from "../build/scaling";
 import { efeitoHostil } from "../combat/pvp";
 import { dura, larga, nomeDaMagia } from "../magia/favores";
 import { acende } from "../core/camadas";
@@ -364,7 +364,7 @@ def({
 def({
   id: "palma",
   name: "Palma Trovejante",
-  desc: "Um soco que arremessa o alvo e quebra a postura dele. Causa 6 de dano, mais 0,4 por ponto de Destreza.",
+  desc: "Um soco que arremessa o alvo, quebra a postura dos comuns e abala muito a dos chefes. Causa 6 de dano, mais 0,4 por ponto de Destreza.",
   st: 30,
   cd: 160,
   cast: (p) => {
@@ -381,7 +381,7 @@ def({
     try {
       t.applyKnockback({ x: dir.x * 2.2, z: dir.z * 2.2 }, 0.45);
     } catch {}
-    addPostureExt(t, 9999);
+    addPostureExt(t, ehChefePostura(t) ? posturaBase(t) / 3 : posturaCheia(t));
     const hit = up(t.location, 1);
     fx(dim, "fendas:orb", hit, { color: COL.sagrado, size: 1.4, life: 0.1 });
     fx(dim, "fendas:ring", hit, { color: COL.vento, radius: 2.2, count: 30 });
@@ -1138,7 +1138,7 @@ def({
 def({
   id: "combo_cem_maos",
   name: "Combo das Cem Mãos",
-  desc: "6 socos automáticos rápidos (0,15 s cada); o último quebra postura.",
+  desc: "6 socos automáticos rápidos (0,15 s cada); o último abala a postura.",
   st: 60,
   cd: 200,
   cast: (p) => {
@@ -1254,7 +1254,7 @@ export function handSet(p: Player): { set: HandSet; kind: string } | undefined {
   // mão principal vazia + catalisador na secundária: vale o catalisador (o clique usa a mão secundária)
   if (!it) {
     try {
-      const off = CATALYSTS[p.getComponent("minecraft:equippable")?.getEquipment(EquipmentSlot.Offhand)?.typeId ?? ""];
+      const off = CATALYSTS[maoEsquerda(p)?.typeId ?? ""];
       if (off) return { set: conjuntoDoFoco(off.kind), kind: off.kind };
     } catch {}
   }
@@ -1310,7 +1310,7 @@ export function abilitiesFor(p: Player, hs = handSet(p)): Ability[] {
   // v0.10.3: arma na principal + catalisador na secundária (estilo Elden Ring): as magias dele entram na lista da arma
   if (hs.set === "arma") {
     try {
-      const off = CATALYSTS[p.getComponent("minecraft:equippable")?.getEquipment(EquipmentSlot.Offhand)?.typeId ?? ""];
+      const off = CATALYSTS[maoEsquerda(p)?.typeId ?? ""];
       if (off) {
         for (const id of equip) {
           const m = SKILLS[id];

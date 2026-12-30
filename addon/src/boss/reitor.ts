@@ -55,8 +55,14 @@ export const REGRAS = {
   /** velas acesas no começo de cada fase e o mínimo a que os golpes a levam */
   velas: [0, 8, 4, 0],
   velasMin: [0, 5, 1, 0],
-  /** golpe forte: carregado, técnica, ou que tire ao menos esta fração da vida */
+  /** golpe forte: pesado, carregado, técnica, ou que tire ao menos esta fração da vida */
   forte: 0.015,
+  /** uma vela só se apaga com dano juntado (0.16.7): esta fração da vida; um golpe conta no máximo `velaTeto` */
+  velaDano: 0.1,
+  velaTeto: 0.03,
+  /** golpe fraco junta só esta parte; parado este tempo sem feri-lo, o juntado se perde */
+  velaFraco: 0.5,
+  velaSolta: 160,
   velaEspera: 200,
   /** por vela apagada na fase, ele sofre tanto a mais */
   porVela: 0.06,
@@ -132,6 +138,9 @@ export interface Luta extends Corpo {
   fase: number;
   velas: number;
   velaEm: number;
+  /** dano juntado para a próxima vela (fração da vida) e quando entrou o último */
+  brasa: number;
+  brasaEm: number;
   /** em canto: até quando e quanto já tiraram dele nele */
   canto?: { ate: number; dano: number };
   cantoEm: number;
@@ -254,6 +263,8 @@ export function comeca(s: Sitio, dimensao = "overworld"): string | Luta {
     fase: 1,
     velas: 8,
     velaEm: t + 60,
+    brasa: 0,
+    brasaEm: 0,
     cantoEm: 0,
     perguntaEm: t + REGRAS.perguntaPrimeira,
     atordoado: 0,
@@ -519,6 +530,7 @@ function anda(L: Luta, para: Vector3, vel: number): boolean {
 /** uma vela se apaga: ele sente, e há uma brecha */
 function apaga(L: Luta): boolean {
   if (L.velas <= REGRAS.velasMin[L.fase] || L.caiu !== undefined) return false;
+  L.brasa = 0;
   acende(L, L.velas - 1);
   anota("vela:apagada", L.velas);
   L.velaEm = now() + REGRAS.velaEspera;
@@ -647,6 +659,7 @@ function muda(L: Luta, fase: number) {
   L.fila = [];
   L.pergunta = undefined;
   L.fase = fase;
+  L.brasa = 0;
   L.recarga = {};
   L.historia = [];
   L.distancias = [];
@@ -836,7 +849,11 @@ depoisDasBarreiras.push((ev) => {
     else if (autor?.typeId === "minecraft:player" && t >= L.velaEm && t >= L.abertaAte && !L.pergunta && L.velas > REGRAS.velasMin[L.fase]) {
       const r = getRT(autor as Player);
       const forte = t <= r.heavyUntil || (r.especial !== undefined && t <= r.especial.ate) || golpe >= max * REGRAS.forte;
-      if (forte) {
+      if (t - L.brasaEm > REGRAS.velaSolta) L.brasa = 0;
+      L.brasaEm = t;
+      L.brasa += Math.min(REGRAS.velaTeto, golpe / max) * (forte ? 1 : REGRAS.velaFraco);
+      if (L.brasa >= REGRAS.velaDano) {
+        L.brasa = 0;
         L.velaEm = t + REGRAS.velaEspera;
         system.run(() => !L.fim && apaga(L));
       }

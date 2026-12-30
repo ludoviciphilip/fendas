@@ -85,7 +85,11 @@ const curto = (id: string) => id.replace(/^minecraft:/, "");
 /** tudo o que distingue um item do outro */
 function assinatura(it: ItemStack): string {
   const e = encantosDoItem(it).map((x) => `${curto(x.type.id)}:${x.level}`).sort();
-  return JSON.stringify([it.typeId, it.nameTag ?? "", it.getLore(), e, it.getComponent("minecraft:durability")?.damage ?? 0]);
+  let gasto = 0;
+  try {
+    gasto = it.getComponent("minecraft:durability")?.damage ?? 0;
+  } catch {} // o escudo do jogo não informa o desgaste
+  return JSON.stringify([it.typeId, it.nameTag ?? "", it.getLore(), e, gasto]);
 }
 
 // ---------------- gravar ----------------

@@ -12,6 +12,7 @@ import { cinzasTeste } from "../classes/cinzas2";
 import { getRT } from "../combat/state";
 import { flash } from "../core/light";
 import { RGBA, add, dealDamage, distXZ, fx, health, line, living, log, mul, norm, now, playersNear, rand, showTitle, sound, sub, up } from "../core/util";
+import { defendeu, golpe } from "../combat/guarda_dados";
 import { vfx } from "../core/vfx";
 import { spawnMob } from "../realm/mobs";
 
@@ -111,7 +112,7 @@ function fecha(e: Entity, L: Luta, t: number, acao: number, brecha: number) {
 function acerta(e: Entity, p: Player, d: number, dir: Vector3, forca: number, alto: number, oque: string): boolean {
   // o jogo responde "acertou" mesmo quando a esquiva ou o Contra-Golpe cancelam o dano: quem se safou não é empurrado
   const safou = now() < getRT(p).dodgeUntil || now() < (cinzasTeste.espera.get(p.id)?.ate ?? 0);
-  if (!dealDamage(p, d, e, "entityAttack") || safou) return false;
+  if (!golpe("rei:" + oque, () => dealDamage(p, d, e, "entityAttack")) || safou || defendeu(p)) return false;
   conta("acerto:" + oque);
   empurra(p, dir, forca, alto);
   fx(e.dimension, "fendas:burst", up(p.location, 1), { color: SANGUE, count: 16, speed: 5, size: 0.09 });

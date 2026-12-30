@@ -50,7 +50,7 @@ const FAZ: Record<string, string> = {
   "Tempestade Viva": "água e raio. Uma nuvem que molha e fulmina quem está embaixo.",
   "Eclipse": "luz e sombra. Puxa todos para o escuro e explode em luz.",
   "Nevasca": "água e gelo. Neve em volta do alvo, que congela os inimigos.",
-  "Choque Térmico": "fogo e gelo. Um estouro que quebra a postura.",
+  "Choque Térmico": "fogo e gelo. Um estouro que abala muito a postura.",
   "Gêiser": "água e fogo. Jatos fervendo que jogam os inimigos para o alto.",
 };
 

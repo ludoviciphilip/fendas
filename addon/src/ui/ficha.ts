@@ -216,7 +216,7 @@ const LORE_ITEM: Record<string, [string, string?]> = {
   ...Object.fromEntries(VARINHAS.map((v): [string, [string]] => [v.id, [v.lore]])),
   "fendas:violino_tempestade": ["As cordas foram trocadas por fios de chuva.", "Golpe: um acorde em cone, rápido. O terceiro no ritmo salta para quem está perto. Agachar e golpear prepara o acorde forte. Dá para fazer na bancada."],
   "fendas:tambores_tempestade": ["Couro esticado numa noite sem vento. O vento foi parar dentro.", "Golpe: uma onda em volta que empurra; no ritmo, derruba os comuns. Agachar e golpear prepara a onda maior. Dá para fazer na bancada."],
-  "fendas:sinos_carrilhao": ["Da torre que caiu, só a voz ficou de pé.", "Golpe: uma badalada à frente que quebra a postura e atordoa os comuns. Agachar e golpear prepara a badalada forte."],
+  "fendas:sinos_carrilhao": ["Da torre que caiu, só a voz ficou de pé.", "Golpe: uma badalada à frente que abala muito a postura e atordoa os comuns. Agachar e golpear prepara a badalada forte."],
   "fendas:harpa_fiandeira": ["Cada corda está amarrada a alguém que ela já conheceu.", "Golpe: fios que ligam inimigos, deixam lentos e dividem o dano entre eles; no ritmo, um comum adormece. Agachar e golpear liga e adormece mais."],
   "fendas:cajado_aprendiz": ["As marcas no cabo são de dentes. Todo aprendiz fica nervoso."],
   "fendas:selo_sagrado": ["Gasto no centro, onde gerações apoiaram o polegar para pedir a mesma coisa."],

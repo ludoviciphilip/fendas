@@ -10,6 +10,7 @@ function randomAsh(p: Player) {
 }
 import { Dimension, Entity, ItemStack, Player, Vector3, system, world } from "@minecraft/server";
 import { showTitle } from "../core/util";
+import { defendeu, golpe } from "../combat/guarda_dados";
 import { worldGet, worldSet } from "../core/data";
 import {
   COL,
@@ -182,7 +183,7 @@ function rajada(st: State) {
       if (d > 9) continue;
       const n = norm({ x: to.x, y: 0, z: to.z });
       if (dot(n, { x: fwd.x, y: 0, z: fwd.z }) < 0.5) continue;
-      if (dealDamage(p, 4, e, "entityAttack")) {
+      if (golpe("zefira:rajada", () => dealDamage(p, 4, e, "entityAttack")) && !defendeu(p)) {
         try {
           p.applyKnockback({ x: n.x * 1.6, z: n.z * 1.6 }, 0.35);
         } catch {}
@@ -223,7 +224,7 @@ function plumas(st: State) {
         },
         hits: "jogadores",
         onHit: (_pos, target) => {
-          if (target) dealDamage(target, 3, e, "projectile");
+          if (target) golpe("zefira:plumas", () => dealDamage(target, 3, e, "projectile"));
         },
       });
     }
@@ -264,7 +265,7 @@ function olho(st: State) {
       for (const p of arenaPlayers()) {
         const to = sub(p.location, e.location);
         if (Math.hypot(to.x, to.z) > 5) continue;
-        if (dealDamage(p, 8, e, "entityExplosion")) {
+        if (golpe("zefira:olho", () => dealDamage(p, 8, e, "entityExplosion")) && !defendeu(p)) {
           const n = norm({ x: to.x, y: 0, z: to.z });
           try {
             p.applyKnockback({ x: n.x * 1.4, z: n.z * 1.4 }, 0.5);

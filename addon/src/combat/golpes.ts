@@ -4,6 +4,7 @@
 import { Entity, EquipmentSlot, GameMode, ItemStack, Player, system, world } from "@minecraft/server";
 import { COL, dealDamage, enemiesNear, fx, log, now, sound } from "../core/util";
 import { weaponKind } from "../build/scaling";
+import { guardaErguida } from "./guarda_dados";
 import { actNow } from "./anim";
 import { aimDir, lockTarget } from "./lockon";
 import { RT, exhausted, getRT } from "./state";
@@ -26,6 +27,8 @@ export interface Especial {
   abertura: number;
   /** quanto do dano os outros inimigos na frente recebem */
   area?: number;
+  /** golpe de resposta do escudo */
+  resposta?: boolean;
 }
 interface TipoArma {
   alcance: number;
@@ -361,7 +364,9 @@ export function agendaImpacto(p: Player, fam: string, act: string, esp: Especial
       }
       if (area)
         for (const e of L.filter((q) => q.id !== alvo?.id && !(jaAcertou && q.id === r.acertouQuem)).slice(0, 4)) {
+          r.deLado = true;
           bate(e, (base + bonusContra(item, e)) * area);
+          r.deLado = false;
           // a foice leva junto todos os que o arco pegou
           if (fam === "scythe") arrasta(p, e, act, PARADA[act] ?? 1);
         }
@@ -373,6 +378,7 @@ export function agendaImpacto(p: Player, fam: string, act: string, esp: Especial
     } catch (e) {
       log("impacto do golpe falhou", String(e));
     } finally {
+      r.deLado = false;
       r.doMod = false;
     }
   }, g.fim - t0);
@@ -388,7 +394,7 @@ export function startGolpes() {
         if (p.isSprinting) r.correuEm = t;
         const luta = !!lockTarget(p) || t - r.lastCombat < 140 || t - r.lastSwingTick < 140;
         const a = actNow.get(p.id);
-        const pode = p.isSneaking && luta && !semFoice(p) && !exhausted(p) && (!a || t >= a.until) && !!TIPOS[weaponKind(mao(p))]?.especiais.carregado;
+        const pode = p.isSneaking && !guardaErguida(p) && luta && !semFoice(p) && !exhausted(p) && (!a || t >= a.until) && !!TIPOS[weaponKind(mao(p))]?.especiais.carregado;
         r.carga = pode ? r.carga + 1 : 0;
         if (r.carga === CARGA) {
           fx(p.dimension, "fendas:twinkle", { ...p.location, y: p.location.y + 1.9 }, { color: COL.sagrado, count: 5, radius: 0.35 });

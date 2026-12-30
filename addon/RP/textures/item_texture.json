@@ -517,6 +517,21 @@
   },
   "fendas_ultimo_sineiro": {
    "textures": "textures/items/ultimo_sineiro"
+  },
+  "fendas_escudo_broquel": {
+   "textures": "textures/items/escudo_broquel"
+  },
+  "fendas_escudo_cavaleiro": {
+   "textures": "textures/items/escudo_cavaleiro"
+  },
+  "fendas_escudo_torre": {
+   "textures": "textures/items/escudo_torre"
+  },
+  "fendas_escudo_portao": {
+   "textures": "textures/items/escudo_portao"
+  },
+  "fendas_escudo_lua": {
+   "textures": "textures/items/escudo_lua"
   }
  }
 }

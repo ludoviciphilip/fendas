@@ -78,7 +78,7 @@ def({
 def({
   id: "investida",
   name: "Investida Brutal",
-  desc: "Avança uns 6 blocos (rumo ao alvo travado) atropelando inimigos no caminho e quebra a postura.",
+  desc: "Avança uns 6 blocos (rumo ao alvo travado) atropelando inimigos no caminho e abala a postura.",
   st: 28,
   cd: 140,
   cast: (p) => {
@@ -231,7 +231,7 @@ def({
 def({
   id: "lamina_vendaval",
   name: "Lâmina do Vendaval",
-  desc: "3 cortes rapidíssimos avançando, ignorando a janela do combo. Cada corte 0,6× dano da arma; o 3º quebra postura.",
+  desc: "3 cortes rapidíssimos avançando, ignorando a janela do combo. Cada corte 0,6× dano da arma; o 3º abala a postura.",
   st: 32,
   cd: 280,
   cast: (p) => {

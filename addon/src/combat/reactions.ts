@@ -9,8 +9,10 @@ import { TIPOS, mao } from "./golpes";
 import { weaponKind } from "../build/scaling";
 import { weaponStyle } from "./weaponfx";
 import { flash } from "../core/light";
-import { cede, startCede } from "./cede";
+import { cede, golpeForte, startCede } from "./cede";
 
+/** dano a partir do qual uma magia joga o alvo para trás; o tiro de artefato fica abaixo */
+export const MAGIA_FORTE = 12;
 const stagUntil = new Map<string, number>();
 /** para o teste: os últimos recuos antigos (react) tocados */
 export const reactTeste = { tocadas: [] as { alvo: string; kind: string }[] };
@@ -51,9 +53,10 @@ export function startReactions() {
     if (!(src instanceof Player) || tgt.typeId === "minecraft:player") return;
     const melee = ev.damageSource.cause === EntityDamageCause.entityAttack;
     const r = getRT(src);
-    const big = (melee && now() < r.heavyUntil) || ev.damage >= 9;
+    // o que joga o corpo para trás: golpe pesado ou magia forte. Só o dano alto fazia golpe comum parecer quebra (0.16.7)
+    const big = (melee && now() < r.heavyUntil) || (ev.damageSource.cause === EntityDamageCause.magic && ev.damage >= MAGIA_FORTE);
     // o corpo cede pelo lado do golpe (cede.ts); cambaleando, ou sem clipe próprio, fica o recuo de sempre
-    if ((stagUntil.get(tgt.id) ?? 0) > now() || !cede(src, tgt, ev.damageSource.cause, big)) react(tgt, big ? "heavy" : "flinch");
+    if ((stagUntil.get(tgt.id) ?? 0) > now() || !cede(src, tgt, ev.damageSource.cause, big)) react(tgt, golpeForte(src, ev.damageSource.cause, big) || now() <= (r.finalAte ?? 0) ? "heavy" : "flinch");
     if (!melee) return;
     // lança, tridente e punhos ainda acertam no clique: sem parada, mas com o som e o tremor do acerto
     if (!r.doMod && !TIPOS[weaponKind(mao(src))]) hitFeel(src, big ? "heavy" : "light");

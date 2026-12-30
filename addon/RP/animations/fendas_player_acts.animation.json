@@ -498581,6 +498581,757 @@
      }
     }
    }
+  },
+  "animation.fendas.esc_ergue": {
+   "animation_length": 0.25,
+   "bones": {
+    "leftArm": {
+     "rotation": {
+      "0.0": [
+       0.0,
+       0.0,
+       "v.is_first_person ? 0.0 : (0.0)"
+      ],
+      "0.15": [
+       "v.is_first_person ? 0.0 : (-48.0)",
+       "v.is_first_person ? 0.0 : (25.0)",
+       "v.is_first_person ? 0.0 : (0.0)"
+      ],
+      "0.25": [
+       "v.is_first_person ? 0.0 : (-37.0)",
+       "v.is_first_person ? 0.0 : (22.0)",
+       "v.is_first_person ? 0.0 : (0.0)"
+      ]
+     }
+    },
+    "leftItem": {
+     "rotation": {
+      "0.0": [
+       0.0,
+       0.0,
+       "v.is_first_person ? 0.0 : (0.0)"
+      ],
+      "0.15": [
+       "v.is_first_person ? 0.0 : (73.79)",
+       "v.is_first_person ? 0.0 : (16.68)",
+       "v.is_first_person ? 0.0 : (45.7)"
+      ],
+      "0.25": [
+       "v.is_first_person ? 0.0 : (67.26)",
+       "v.is_first_person ? 0.0 : (29.83)",
+       "v.is_first_person ? 0.0 : (48.63)"
+      ]
+     },
+     "position": {
+      "0.0": [
+       0.0,
+       "v.is_first_person ? 0.0 : (0.0)",
+       "v.is_first_person ? 0.0 : (0.0)"
+      ],
+      "0.15": [
+       "v.is_first_person ? 0.0 : (1.21)",
+       "v.is_first_person ? 0.0 : (1.14)",
+       "v.is_first_person ? 0.0 : (-0.33)"
+      ],
+      "0.25": [
+       "v.is_first_person ? 0.0 : (0.75)",
+       "v.is_first_person ? 0.0 : (0.74)",
+       "v.is_first_person ? 0.0 : (-0.72)"
+      ]
+     }
+    },
+    "body": {
+     "rotation": {
+      "0.0": [
+       0.0,
+       0.0,
+       "v.is_first_person ? 0.0 : (0.0)"
+      ],
+      "0.15": [
+       "v.is_first_person ? 0.0 : (-1.0)",
+       "v.is_first_person ? 0.0 : (17.0)",
+       "v.is_first_person ? 0.0 : (0.0)"
+      ],
+      "0.25": [
+       "v.is_first_person ? 0.0 : (2.0)",
+       "v.is_first_person ? 0.0 : (13.0)",
+       "v.is_first_person ? 0.0 : (0.0)"
+      ]
+     }
+    },
+    "head": {
+     "rotation": {
+      "0.0": [
+       0.0,
+       0.0,
+       "v.is_first_person ? 0.0 : (0.0)"
+      ],
+      "0.15": [
+       "v.is_first_person ? 0.0 : (0.5)",
+       "v.is_first_person ? 0.0 : (-14.45)",
+       "v.is_first_person ? 0.0 : (0.0)"
+      ],
+      "0.25": [
+       "v.is_first_person ? 0.0 : (-1.0)",
+       "v.is_first_person ? 0.0 : (-11.05)",
+       "v.is_first_person ? 0.0 : (0.0)"
+      ]
+     }
+    }
+   }
+  },
+  "animation.fendas.esc_segura": {
+   "animation_length": 0.35,
+   "bones": {
+    "leftArm": {
+     "rotation": {
+      "0.0": [
+       "v.is_first_person ? 0.0 : (-37.0)",
+       "v.is_first_person ? 0.0 : (22.0)",
+       "v.is_first_person ? 0.0 : (0.0)"
+      ],
+      "0.06": [
+       "v.is_first_person ? 0.0 : (-28.0)",
+       "v.is_first_person ? 0.0 : (26.0)",
+       "v.is_first_person ? 0.0 : (0.0)"
+      ],
+      "0.14": [
+       "v.is_first_person ? 0.0 : (-28.0)",
+       "v.is_first_person ? 0.0 : (26.0)",
+       "v.is_first_person ? 0.0 : (0.0)"
+      ],
+      "0.35": [
+       "v.is_first_person ? 0.0 : (-37.0)",
+       "v.is_first_person ? 0.0 : (22.0)",
+       "v.is_first_person ? 0.0 : (0.0)"
+      ]
+     }
+    },
+    "leftItem": {
+     "rotation": {
+      "0.0": [
+       "v.is_first_person ? 0.0 : (67.26)",
+       "v.is_first_person ? 0.0 : (29.83)",
+       "v.is_first_person ? 0.0 : (48.63)"
+      ],
+      "0.06": [
+       "v.is_first_person ? 0.0 : (62.87)",
+       "v.is_first_person ? 0.0 : (35.68)",
+       "v.is_first_person ? 0.0 : (47.93)"
+      ],
+      "0.14": [
+       "v.is_first_person ? 0.0 : (62.87)",
+       "v.is_first_person ? 0.0 : (35.68)",
+       "v.is_first_person ? 0.0 : (47.93)"
+      ],
+      "0.35": [
+       "v.is_first_person ? 0.0 : (67.26)",
+       "v.is_first_person ? 0.0 : (29.83)",
+       "v.is_first_person ? 0.0 : (48.63)"
+      ]
+     },
+     "position": {
+      "0.0": [
+       "v.is_first_person ? 0.0 : (0.75)",
+       "v.is_first_person ? 0.0 : (0.74)",
+       "v.is_first_person ? 0.0 : (-0.72)"
+      ],
+      "0.06": [
+       "v.is_first_person ? 0.0 : (0.04)",
+       "v.is_first_person ? 0.0 : (0.89)",
+       "v.is_first_person ? 0.0 : (-0.39)"
+      ],
+      "0.14": [
+       "v.is_first_person ? 0.0 : (0.04)",
+       "v.is_first_person ? 0.0 : (0.89)",
+       "v.is_first_person ? 0.0 : (-0.39)"
+      ],
+      "0.35": [
+       "v.is_first_person ? 0.0 : (0.75)",
+       "v.is_first_person ? 0.0 : (0.74)",
+       "v.is_first_person ? 0.0 : (-0.72)"
+      ]
+     }
+    },
+    "body": {
+     "rotation": {
+      "0.0": [
+       "v.is_first_person ? 0.0 : (2.0)",
+       "v.is_first_person ? 0.0 : (13.0)",
+       "v.is_first_person ? 0.0 : (0.0)"
+      ],
+      "0.06": [
+       "v.is_first_person ? 0.0 : (-5.0)",
+       "v.is_first_person ? 0.0 : (7.0)",
+       "v.is_first_person ? 0.0 : (0.0)"
+      ],
+      "0.14": [
+       "v.is_first_person ? 0.0 : (-5.0)",
+       "v.is_first_person ? 0.0 : (7.0)",
+       "v.is_first_person ? 0.0 : (0.0)"
+      ],
+      "0.35": [
+       "v.is_first_person ? 0.0 : (2.0)",
+       "v.is_first_person ? 0.0 : (13.0)",
+       "v.is_first_person ? 0.0 : (0.0)"
+      ]
+     }
+    },
+    "head": {
+     "rotation": {
+      "0.0": [
+       "v.is_first_person ? 0.0 : (-1.0)",
+       "v.is_first_person ? 0.0 : (-11.05)",
+       "v.is_first_person ? 0.0 : (0.0)"
+      ],
+      "0.06": [
+       "v.is_first_person ? 0.0 : (8.0)",
+       "v.is_first_person ? 0.0 : (-4.0)",
+       "v.is_first_person ? 0.0 : (0.0)"
+      ],
+      "0.14": [
+       "v.is_first_person ? 0.0 : (8.0)",
+       "v.is_first_person ? 0.0 : (-4.0)",
+       "v.is_first_person ? 0.0 : (0.0)"
+      ],
+      "0.35": [
+       "v.is_first_person ? 0.0 : (-1.0)",
+       "v.is_first_person ? 0.0 : (-11.05)",
+       "v.is_first_person ? 0.0 : (0.0)"
+      ]
+     }
+    },
+    "rightLeg": {
+     "rotation": {
+      "0.0": [
+       0.0,
+       0.0,
+       "v.is_first_person ? 0.0 : (0.0)"
+      ],
+      "0.06": [
+       "v.is_first_person ? 0.0 : (8.0)",
+       0.0,
+       "v.is_first_person ? 0.0 : (0.0)"
+      ],
+      "0.14": [
+       "v.is_first_person ? 0.0 : (8.0)",
+       0.0,
+       "v.is_first_person ? 0.0 : (0.0)"
+      ],
+      "0.35": [
+       0.0,
+       0.0,
+       "v.is_first_person ? 0.0 : (0.0)"
+      ]
+     }
+    },
+    "root": {
+     "position": {
+      "0.0": [
+       0.0,
+       "v.is_first_person ? 0.0 : (0.0)",
+       "v.is_first_person ? 0.0 : (0.0)"
+      ],
+      "0.06": [
+       0.0,
+       "v.is_first_person ? 0.0 : (0.0)",
+       "v.is_first_person ? 0.0 : (0.8)"
+      ],
+      "0.14": [
+       0.0,
+       "v.is_first_person ? 0.0 : (0.0)",
+       "v.is_first_person ? 0.0 : (0.8)"
+      ],
+      "0.35": [
+       0.0,
+       "v.is_first_person ? 0.0 : (0.0)",
+       "v.is_first_person ? 0.0 : (0.0)"
+      ]
+     }
+    }
+   }
+  },
+  "animation.fendas.esc_parry": {
+   "animation_length": 0.5,
+   "bones": {
+    "leftArm": {
+     "rotation": {
+      "0.0": [
+       "v.is_first_person ? 0.0 : (-37.0)",
+       "v.is_first_person ? 0.0 : (22.0)",
+       "v.is_first_person ? 0.0 : (0.0)"
+      ],
+      "0.08": [
+       "v.is_first_person ? 0.0 : (-30.0)",
+       "v.is_first_person ? 0.0 : (34.0)",
+       "v.is_first_person ? 0.0 : (0.0)"
+      ],
+      "0.16": [
+       "v.is_first_person ? 0.0 : (-64.0)",
+       "v.is_first_person ? 0.0 : (-20.0)",
+       "v.is_first_person ? 0.0 : (0.0)"
+      ],
+      "0.28": [
+       "v.is_first_person ? 0.0 : (-64.0)",
+       "v.is_first_person ? 0.0 : (-20.0)",
+       "v.is_first_person ? 0.0 : (0.0)"
+      ],
+      "0.5": [
+       "v.is_first_person ? 0.0 : (-37.0)",
+       "v.is_first_person ? 0.0 : (22.0)",
+       "v.is_first_person ? 0.0 : (0.0)"
+      ]
+     }
+    },
+    "leftItem": {
+     "rotation": {
+      "0.0": [
+       "v.is_first_person ? 0.0 : (67.26)",
+       "v.is_first_person ? 0.0 : (29.83)",
+       "v.is_first_person ? 0.0 : (48.63)"
+      ],
+      "0.08": [
+       "v.is_first_person ? 0.0 : (58.22)",
+       "v.is_first_person ? 0.0 : (34.25)",
+       "v.is_first_person ? 0.0 : (39.1)"
+      ],
+      "0.16": [
+       "v.is_first_person ? 0.0 : (98.21)",
+       "v.is_first_person ? 0.0 : (17.87)",
+       "v.is_first_person ? 0.0 : (85.32)"
+      ],
+      "0.28": [
+       "v.is_first_person ? 0.0 : (98.21)",
+       "v.is_first_person ? 0.0 : (17.87)",
+       "v.is_first_person ? 0.0 : (85.32)"
+      ],
+      "0.5": [
+       "v.is_first_person ? 0.0 : (67.26)",
+       "v.is_first_person ? 0.0 : (29.83)",
+       "v.is_first_person ? 0.0 : (48.63)"
+      ]
+     },
+     "position": {
+      "0.0": [
+       "v.is_first_person ? 0.0 : (0.75)",
+       "v.is_first_person ? 0.0 : (0.74)",
+       "v.is_first_person ? 0.0 : (-0.72)"
+      ],
+      "0.08": [
+       "v.is_first_person ? 0.0 : (0.19)",
+       "v.is_first_person ? 0.0 : (0.99)",
+       "v.is_first_person ? 0.0 : (-0.73)"
+      ],
+      "0.16": [
+       "v.is_first_person ? 0.0 : (-4.08)",
+       "v.is_first_person ? 0.0 : (-2.65)",
+       "v.is_first_person ? 0.0 : (0.61)"
+      ],
+      "0.28": [
+       "v.is_first_person ? 0.0 : (-4.08)",
+       "v.is_first_person ? 0.0 : (-2.65)",
+       "v.is_first_person ? 0.0 : (0.61)"
+      ],
+      "0.5": [
+       "v.is_first_person ? 0.0 : (0.75)",
+       "v.is_first_person ? 0.0 : (0.74)",
+       "v.is_first_person ? 0.0 : (-0.72)"
+      ]
+     }
+    },
+    "body": {
+     "rotation": {
+      "0.0": [
+       "v.is_first_person ? 0.0 : (2.0)",
+       "v.is_first_person ? 0.0 : (13.0)",
+       "v.is_first_person ? 0.0 : (0.0)"
+      ],
+      "0.08": [
+       "v.is_first_person ? 0.0 : (4.0)",
+       "v.is_first_person ? 0.0 : (24.0)",
+       "v.is_first_person ? 0.0 : (0.0)"
+      ],
+      "0.16": [
+       "v.is_first_person ? 0.0 : (-3.0)",
+       "v.is_first_person ? 0.0 : (-16.0)",
+       "v.is_first_person ? 0.0 : (0.0)"
+      ],
+      "0.28": [
+       "v.is_first_person ? 0.0 : (-3.0)",
+       "v.is_first_person ? 0.0 : (-16.0)",
+       "v.is_first_person ? 0.0 : (0.0)"
+      ],
+      "0.5": [
+       "v.is_first_person ? 0.0 : (2.0)",
+       "v.is_first_person ? 0.0 : (13.0)",
+       "v.is_first_person ? 0.0 : (0.0)"
+      ]
+     }
+    },
+    "head": {
+     "rotation": {
+      "0.0": [
+       "v.is_first_person ? 0.0 : (-1.0)",
+       "v.is_first_person ? 0.0 : (-11.05)",
+       "v.is_first_person ? 0.0 : (0.0)"
+      ],
+      "0.08": [
+       "v.is_first_person ? 0.0 : (-2.0)",
+       "v.is_first_person ? 0.0 : (-20.4)",
+       "v.is_first_person ? 0.0 : (0.0)"
+      ],
+      "0.16": [
+       0.0,
+       "v.is_first_person ? 0.0 : (12.0)",
+       "v.is_first_person ? 0.0 : (0.0)"
+      ],
+      "0.28": [
+       0.0,
+       "v.is_first_person ? 0.0 : (12.0)",
+       "v.is_first_person ? 0.0 : (0.0)"
+      ],
+      "0.5": [
+       "v.is_first_person ? 0.0 : (-1.0)",
+       "v.is_first_person ? 0.0 : (-11.05)",
+       "v.is_first_person ? 0.0 : (0.0)"
+      ]
+     }
+    },
+    "root": {
+     "position": {
+      "0.0": [
+       0.0,
+       "v.is_first_person ? 0.0 : (0.0)",
+       "v.is_first_person ? 0.0 : (0.0)"
+      ],
+      "0.08": [
+       0.0,
+       "v.is_first_person ? 0.0 : (0.0)",
+       "v.is_first_person ? 0.0 : (0.0)"
+      ],
+      "0.16": [
+       0.0,
+       "v.is_first_person ? 0.0 : (0.0)",
+       "v.is_first_person ? 0.0 : (-0.8)"
+      ],
+      "0.28": [
+       0.0,
+       "v.is_first_person ? 0.0 : (0.0)",
+       "v.is_first_person ? 0.0 : (-0.8)"
+      ],
+      "0.5": [
+       0.0,
+       "v.is_first_person ? 0.0 : (0.0)",
+       "v.is_first_person ? 0.0 : (0.0)"
+      ]
+     }
+    }
+   }
+  },
+  "animation.fendas.esc_quebra": {
+   "animation_length": 1.1,
+   "bones": {
+    "leftArm": {
+     "rotation": {
+      "0.0": [
+       "v.is_first_person ? 0.0 : (-37.0)",
+       "v.is_first_person ? 0.0 : (22.0)",
+       "v.is_first_person ? 0.0 : (0.0)"
+      ],
+      "0.1": [
+       "v.is_first_person ? 0.0 : (-94.0)",
+       "v.is_first_person ? 0.0 : (-48.0)",
+       "v.is_first_person ? 0.0 : (-14.0)"
+      ],
+      "0.45": [
+       "v.is_first_person ? 0.0 : (-84.0)",
+       "v.is_first_person ? 0.0 : (-52.0)",
+       "v.is_first_person ? 0.0 : (-18.0)"
+      ],
+      "0.75": [
+       "v.is_first_person ? 0.0 : (-10.0)",
+       "v.is_first_person ? 0.0 : (-24.0)",
+       "v.is_first_person ? 0.0 : (-8.0)"
+      ],
+      "1.1": [
+       0.0,
+       0.0,
+       "v.is_first_person ? 0.0 : (0.0)"
+      ]
+     }
+    },
+    "leftItem": {
+     "rotation": {
+      "0.0": [
+       "v.is_first_person ? 0.0 : (67.26)",
+       "v.is_first_person ? 0.0 : (29.83)",
+       "v.is_first_person ? 0.0 : (48.63)"
+      ],
+      "0.1": [
+       "v.is_first_person ? 0.0 : (76.63)",
+       "v.is_first_person ? 0.0 : (-30.0)",
+       "v.is_first_person ? 0.0 : (96.1)"
+      ],
+      "0.45": [
+       "v.is_first_person ? 0.0 : (75.84)",
+       "v.is_first_person ? 0.0 : (-31.0)",
+       "v.is_first_person ? 0.0 : (92.34)"
+      ],
+      "0.75": [
+       "v.is_first_person ? 0.0 : (66.29)",
+       "v.is_first_person ? 0.0 : (39.15)",
+       "v.is_first_person ? 0.0 : (93.54)"
+      ],
+      "1.1": [
+       0.0,
+       0.0,
+       "v.is_first_person ? 0.0 : (0.0)"
+      ]
+     },
+     "position": {
+      "0.0": [
+       "v.is_first_person ? 0.0 : (0.75)",
+       "v.is_first_person ? 0.0 : (0.74)",
+       "v.is_first_person ? 0.0 : (-0.72)"
+      ],
+      "0.1": [
+       "v.is_first_person ? 0.0 : (-2.23)",
+       "v.is_first_person ? 0.0 : (1.2)",
+       "v.is_first_person ? 0.0 : (4.1)"
+      ],
+      "0.45": [
+       "v.is_first_person ? 0.0 : (-1.31)",
+       "v.is_first_person ? 0.0 : (1.01)",
+       "v.is_first_person ? 0.0 : (4.35)"
+      ],
+      "0.75": [
+       "v.is_first_person ? 0.0 : (1.47)",
+       "v.is_first_person ? 0.0 : (-4.35)",
+       "v.is_first_person ? 0.0 : (-3.53)"
+      ],
+      "1.1": [
+       0.0,
+       "v.is_first_person ? 0.0 : (0.0)",
+       "v.is_first_person ? 0.0 : (0.0)"
+      ]
+     }
+    },
+    "body": {
+     "rotation": {
+      "0.0": [
+       "v.is_first_person ? 0.0 : (2.0)",
+       "v.is_first_person ? 0.0 : (13.0)",
+       "v.is_first_person ? 0.0 : (0.0)"
+      ],
+      "0.1": [
+       "v.is_first_person ? 0.0 : (-15.0)",
+       "v.is_first_person ? 0.0 : (-22.0)",
+       "v.is_first_person ? 0.0 : (0.0)"
+      ],
+      "0.45": [
+       "v.is_first_person ? 0.0 : (-11.0)",
+       "v.is_first_person ? 0.0 : (-19.0)",
+       "v.is_first_person ? 0.0 : (0.0)"
+      ],
+      "0.75": [
+       "v.is_first_person ? 0.0 : (11.0)",
+       "v.is_first_person ? 0.0 : (-8.0)",
+       "v.is_first_person ? 0.0 : (0.0)"
+      ],
+      "1.1": [
+       0.0,
+       0.0,
+       "v.is_first_person ? 0.0 : (0.0)"
+      ]
+     }
+    },
+    "head": {
+     "rotation": {
+      "0.0": [
+       "v.is_first_person ? 0.0 : (-1.0)",
+       "v.is_first_person ? 0.0 : (-11.05)",
+       "v.is_first_person ? 0.0 : (0.0)"
+      ],
+      "0.1": [
+       "v.is_first_person ? 0.0 : (-16.0)",
+       "v.is_first_person ? 0.0 : (16.0)",
+       "v.is_first_person ? 0.0 : (0.0)"
+      ],
+      "0.45": [
+       "v.is_first_person ? 0.0 : (-6.0)",
+       "v.is_first_person ? 0.0 : (14.0)",
+       "v.is_first_person ? 0.0 : (6.0)"
+      ],
+      "0.75": [
+       "v.is_first_person ? 0.0 : (18.0)",
+       "v.is_first_person ? 0.0 : (4.0)",
+       "v.is_first_person ? 0.0 : (0.0)"
+      ],
+      "1.1": [
+       0.0,
+       0.0,
+       "v.is_first_person ? 0.0 : (0.0)"
+      ]
+     }
+    },
+    "rightLeg": {
+     "rotation": {
+      "0.0": [
+       0.0,
+       0.0,
+       "v.is_first_person ? 0.0 : (0.0)"
+      ],
+      "0.1": [
+       "v.is_first_person ? 0.0 : (20.0)",
+       0.0,
+       "v.is_first_person ? 0.0 : (0.0)"
+      ],
+      "0.45": [
+       "v.is_first_person ? 0.0 : (18.0)",
+       0.0,
+       "v.is_first_person ? 0.0 : (0.0)"
+      ],
+      "0.75": [
+       "v.is_first_person ? 0.0 : (8.0)",
+       0.0,
+       "v.is_first_person ? 0.0 : (0.0)"
+      ],
+      "1.1": [
+       0.0,
+       0.0,
+       "v.is_first_person ? 0.0 : (0.0)"
+      ]
+     }
+    },
+    "root": {
+     "position": {
+      "0.0": [
+       0.0,
+       "v.is_first_person ? 0.0 : (0.0)",
+       "v.is_first_person ? 0.0 : (0.0)"
+      ],
+      "0.1": [
+       0.0,
+       "v.is_first_person ? 0.0 : (0.0)",
+       "v.is_first_person ? 0.0 : (1.8)"
+      ],
+      "0.45": [
+       0.0,
+       "v.is_first_person ? 0.0 : (0.0)",
+       "v.is_first_person ? 0.0 : (1.6)"
+      ],
+      "0.75": [
+       0.0,
+       "v.is_first_person ? 0.0 : (0.0)",
+       "v.is_first_person ? 0.0 : (0.7)"
+      ],
+      "1.1": [
+       0.0,
+       "v.is_first_person ? 0.0 : (0.0)",
+       "v.is_first_person ? 0.0 : (0.0)"
+      ]
+     }
+    }
+   }
+  },
+  "animation.fendas.hold_esc": {
+   "animation_length": 2.0,
+   "loop": true,
+   "bones": {
+    "leftArm": {
+     "rotation": {
+      "0.0": [
+       "v.is_first_person ? 0.0 : (-37.0)",
+       "v.is_first_person ? 0.0 : (22.0)",
+       "v.is_first_person ? 0.0 : (0.0)"
+      ],
+      "1.0": [
+       "v.is_first_person ? 0.0 : (-35.8)",
+       "v.is_first_person ? 0.0 : (22.0)",
+       "v.is_first_person ? 0.0 : (0.0)"
+      ],
+      "2.0": [
+       "v.is_first_person ? 0.0 : (-37.0)",
+       "v.is_first_person ? 0.0 : (22.0)",
+       "v.is_first_person ? 0.0 : (0.0)"
+      ]
+     }
+    },
+    "leftItem": {
+     "rotation": {
+      "0.0": [
+       "v.is_first_person ? 0.0 : (67.26)",
+       "v.is_first_person ? 0.0 : (29.83)",
+       "v.is_first_person ? 0.0 : (48.63)"
+      ],
+      "1.0": [
+       "v.is_first_person ? 0.0 : (67.26)",
+       "v.is_first_person ? 0.0 : (29.83)",
+       "v.is_first_person ? 0.0 : (48.63)"
+      ],
+      "2.0": [
+       "v.is_first_person ? 0.0 : (67.26)",
+       "v.is_first_person ? 0.0 : (29.83)",
+       "v.is_first_person ? 0.0 : (48.63)"
+      ]
+     },
+     "position": {
+      "0.0": [
+       "v.is_first_person ? 0.0 : (0.75)",
+       "v.is_first_person ? 0.0 : (0.74)",
+       "v.is_first_person ? 0.0 : (-0.72)"
+      ],
+      "1.0": [
+       "v.is_first_person ? 0.0 : (0.75)",
+       "v.is_first_person ? 0.0 : (0.74)",
+       "v.is_first_person ? 0.0 : (-0.72)"
+      ],
+      "2.0": [
+       "v.is_first_person ? 0.0 : (0.75)",
+       "v.is_first_person ? 0.0 : (0.74)",
+       "v.is_first_person ? 0.0 : (-0.72)"
+      ]
+     }
+    },
+    "body": {
+     "rotation": {
+      "0.0": [
+       "v.is_first_person ? 0.0 : (2.0)",
+       "v.is_first_person ? 0.0 : (13.0)",
+       "v.is_first_person ? 0.0 : (0.0)"
+      ],
+      "1.0": [
+       "v.is_first_person ? 0.0 : (2.0)",
+       "v.is_first_person ? 0.0 : (13.0)",
+       "v.is_first_person ? 0.0 : (0.0)"
+      ],
+      "2.0": [
+       "v.is_first_person ? 0.0 : (2.0)",
+       "v.is_first_person ? 0.0 : (13.0)",
+       "v.is_first_person ? 0.0 : (0.0)"
+      ]
+     }
+    },
+    "head": {
+     "rotation": {
+      "0.0": [
+       "v.is_first_person ? 0.0 : (-1.0)",
+       "v.is_first_person ? 0.0 : (-11.05)",
+       "v.is_first_person ? 0.0 : (0.0)"
+      ],
+      "1.0": [
+       "v.is_first_person ? 0.0 : (-1.0)",
+       "v.is_first_person ? 0.0 : (-11.05)",
+       "v.is_first_person ? 0.0 : (0.0)"
+      ],
+      "2.0": [
+       "v.is_first_person ? 0.0 : (-1.0)",
+       "v.is_first_person ? 0.0 : (-11.05)",
+       "v.is_first_person ? 0.0 : (0.0)"
+      ]
+     }
+    }
+   }
   }
  }
 }

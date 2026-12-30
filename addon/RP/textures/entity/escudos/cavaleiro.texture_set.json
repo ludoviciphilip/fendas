@@ -1,0 +1,7 @@
+{
+ "format_version": "1.16.100",
+ "minecraft:texture_set": {
+  "color": "cavaleiro",
+  "metalness_emissive_roughness": "cavaleiro_mer"
+ }
+}

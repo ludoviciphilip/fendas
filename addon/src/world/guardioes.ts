@@ -9,6 +9,7 @@ import { Dimension, Entity, Player, Vector3, system, world } from "@minecraft/se
 import { getMarks } from "../combat/combat";
 import { launch } from "../combat/projectiles";
 import { dealDamage, distXZ, living, log, now, playersNear, rand, sound } from "../core/util";
+import { defendeu, golpe } from "../combat/guarda_dados";
 import { apaga, vfx } from "../core/vfx";
 import { avisoNoChao, clarao, estouro } from "../magia/feiticos";
 import { MANTO, freios } from "../magia/freios";
@@ -139,7 +140,7 @@ function alvoDe(e: Entity): Player | undefined {
 function area(e: Entity, c: Vector3, r: number, dano: number, lento = 0) {
   for (const p of playersNear(e.dimension, c, r + 4)) {
     if (!vivo(p) || distXZ(p.location, c) > r || Math.abs(p.location.y - c.y) > 3) continue;
-    if (dealDamage(p, dano, e, "entityAttack") && lento) p.addEffect("slowness", lento, { amplifier: 1, showParticles: false });
+    if (dealDamage(p, dano, e, "entityAttack") && lento && !defendeu(p)) p.addEffect("slowness", lento, { amplifier: 1, showParticles: false });
   }
 }
 
@@ -239,7 +240,7 @@ function golpeia(e: Entity, s: EstadoGuarda) {
     const leva = viajante(dim, "gd_lanca", de, vel, 1);
     launch({ dim, pos: de, vel, owner: e, ttl: 26, radius: 0.5, particle: "", trail: leva, hits: "jogadores", onHit: (pos, t) => {
       estouro(dim, pos, "sombra", 0.8);
-      if (t && living(e)) dealDamage(t, d.dano, e, "projectile");
+      if (t && living(e)) golpe("vigia:lanca", () => dealDamage(t, d.dano, e, "projectile"));
     } });
   } else if (g === "lamento") {
     acao(e, 2);
@@ -291,7 +292,7 @@ function passo(e: Entity, tipo: Guarda) {
       sound(e.dimension, "mob.vex.charge", s.ponto, 1, 1.3);
     }
     if (t < s.ate) return;
-    golpeia(e, s);
+    golpe(`vigia:${s.quer}`, () => golpeia(e, s));
     s.fase = "golpe";
     s.ate = t + 6;
     return;

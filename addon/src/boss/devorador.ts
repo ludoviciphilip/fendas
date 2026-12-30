@@ -11,6 +11,7 @@ import { chao } from "../classes/golpe_util";
 import { getMarks, hurtHooks } from "../combat/combat";
 import { camAtual, camOcupada, reapplyCameraMode } from "../core/camera";
 import { RGBA, add, dealDamage, distXZ, fx, health, living, log, mul, now, playersNear, showTitle, sound, sub, up } from "../core/util";
+import { golpe } from "../combat/guarda_dados";
 import { alvoDaVez, esqueceChefe } from "./coop";
 import { antiaereo } from "./antiaereo";
 import { Vfx } from "../core/vfx";
@@ -196,7 +197,7 @@ function cuidaPreso(L: Luta) {
   if (t >= P.desde + ENGOLE.prazo) {
     solta(L, "prazo");
     cospe(L, false);
-    dealDamage(p, DANO.cospe, e, "entityAttack");
+    golpe("devorador:cospe", () => dealDamage(p, DANO.cospe, e, "entityAttack"));
     return void tentar("cuspe", () => p.applyKnockback({ x: L.dir.x * 1.4, z: L.dir.z * 1.4 }, 0.45));
   }
   parado(e, 6);
@@ -208,7 +209,7 @@ function cuidaPreso(L: Luta) {
     sound(e.dimension, "random.eat", e.location, 1, 0.5);
     fx(e.dimension, "fendas:burst", up(P.posto, 1), { color: SEIVA, count: 10, speed: 1.5, size: 0.12 });
     // digestão: incomoda, mas não mata
-    if ((health(p)?.currentValue ?? 0) > 6) dealDamage(p, DANO.digere, e, "entityAttack");
+    if ((health(p)?.currentValue ?? 0) > 6) golpe("devorador:digere", () => dealDamage(p, DANO.digere, e, "entityAttack"));
   }
 }
 /** o preso sumiu por fora: solta e volta à luta sem brecha */

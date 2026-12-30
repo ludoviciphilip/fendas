@@ -372,7 +372,7 @@ export function vidaNoGolpe(e: Entity): number {
 }
 /** true enquanto o próprio mod aplica dano: não é um clique do jogador */
 /** `miudo`: um de muitos golpes pequenos (magia contínua, muro, aura). A couraça desconta por golpe e comeria quase tudo */
-export const danoDoMod: { agora: boolean; tipo?: string; miudo?: boolean } = { agora: false };
+export const danoDoMod: { agora: boolean; tipo?: string; miudo?: boolean; tiro?: boolean } = { agora: false };
 /** dano contínuo não empurra: o tranco de cada pulso somava uns 2 blocos e levava o alvo até cair (Maldição, 28/12).
  *  Só para pulsos: golpe que empurra de propósito não chama isto */
 export function semEmpurrao(e: Entity) {
@@ -385,8 +385,10 @@ export function dealDamage(target: Entity, amount: number, source?: Entity, caus
   if (!alive(target)) return false;
   // "projectile" exige uma entidade-projétil; os nossos são só partículas e o motor recusava o dano
   // (até a 0.11.19 nenhum tiro de inimigo machucava). Conta como golpe do atirador: esquiva e bloqueio valem.
-  if (cause === "projectile") cause = source ? "entityAttack" : "magic";
+  const tiro = cause === "projectile";
+  if (tiro) cause = source ? "entityAttack" : "magic";
   const antes = { ...danoDoMod };
+  danoDoMod.tiro = tiro;
   danoDoMod.agora = true;
   danoDoMod.miudo = miudo;
   danoDoMod.tipo = tipo; // tipo de dano (realm/afinidades.ts); vazio = o da arma na mão
@@ -399,6 +401,7 @@ export function dealDamage(target: Entity, amount: number, source?: Entity, caus
     danoDoMod.agora = antes.agora;
     danoDoMod.tipo = antes.tipo;
     danoDoMod.miudo = antes.miudo;
+    danoDoMod.tiro = antes.tiro;
   }
 }
 

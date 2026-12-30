@@ -10,7 +10,7 @@
 import { Dimension, Entity, EquipmentSlot, GameMode, Player, Vector3, system, world } from "@minecraft/server";
 import { FONTE, CONQUISTA, MoldeId } from "../build/fontes";
 import { SKILLS, migrate } from "../build/memory";
-import { CATALYSTS } from "../build/scaling";
+import { CATALYSTS, maoEsquerda } from "../build/scaling";
 import { ABILITIES } from "../classes/abilities";
 import { getRT, maxMp } from "../combat/state";
 import { getData, markDirty, saveData } from "../core/data";
@@ -157,7 +157,7 @@ function empresta(t: Tentativa, q: Participante) {
   r.mp = maxMp(d);
   r.cd.delete(magia);
   msg(q.p, `§bEmprestada enquanto durar: §f${ABILITIES.get(magia)?.name ?? magia}§b.`);
-  const catalisador = [EquipmentSlot.Mainhand, EquipmentSlot.Offhand].some((s) => CATALYSTS[q.p.getComponent("minecraft:equippable")?.getEquipment(s)?.typeId ?? ""]);
+  const catalisador = [q.p.getComponent("minecraft:equippable")?.getEquipment(EquipmentSlot.Mainhand), maoEsquerda(q.p)].some((it) => CATALYSTS[it?.typeId ?? ""]);
   if (!catalisador && SKILLS[magia].school !== "tecnica") msg(q.p, "§ePegue o catalisador na mão para lançar.");
 }
 
