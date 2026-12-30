@@ -5,9 +5,6 @@ Roda no build.sh ANTES do bb_import. Quando existir art/blockbench/ator.bbmodel 
 geometria, clipes e texturas; os materiais e o que aparece em cada máscara vêm do ator_rp.py. Sem o modelo, sai um boneco
 de caixas com os ossos e os clipes do contrato, para a luta já se ler.
 
-`gen_ator.py espera` roda DEPOIS do bb_import: se o modelo não trouxer o clipe `espera`, faz um laço parado com o
-primeiro quadro da intro (que é ele sentado). Com o clipe no modelo, não mexe em nada.
-
 Contrato (entidade fendas:ator, frente para -z):
   fendas:acao    -> 0 laços (idle_/move_ da máscara), 1 a 19, o clipe (lista CLIPES), e 20 espera (sentado, laço)
   fendas:mascara -> 0 riso, 1 choro, 2 fúria
@@ -15,7 +12,6 @@ Contrato (entidade fendas:ator, frente para -z):
 """
 import json
 import os
-import sys
 from pathlib import Path
 
 from PIL import Image
@@ -197,29 +193,6 @@ def clipe(nome, dur, segura):
     return {"loop": "hold_on_last_frame" if segura else False, "animation_length": dur, "bones": ossos}
 
 
-def primeiro(v):
-    """o valor de um canal no começo do clipe"""
-    if isinstance(v, dict):
-        if "post" in v or "pre" in v:
-            v = v.get("pre", v.get("post"))
-        else:
-            v = v[min(v, key=float)]
-            return primeiro(v)
-    return v
-
-
-def espera():
-    arq = RP / "animations" / f"{NOME}.animation.json"
-    d = json.loads(arq.read_text(encoding="utf-8"))
-    nome = f"animation.fendas.{NOME}.espera"
-    if nome in d["animations"]:
-        return print("ator: espera vem do modelo")
-    ossos = {o: {c: primeiro(v) for c, v in canais.items()} for o, canais in d["animations"][f"animation.fendas.{NOME}.intro"].get("bones", {}).items()}
-    d["animations"][nome] = {"loop": True, "animation_length": 3.0, "bones": ossos}
-    w(arq, d)
-    print("ator: espera feita do primeiro quadro da intro")
-
-
 def material():
     """o Retalho do Último Ato: material que só ele deixa"""
     nome = "retalho_do_ator"
@@ -254,4 +227,4 @@ def main():
 
 
 if __name__ == "__main__":
-    espera() if "espera" in sys.argv[1:] else main()
+    main()

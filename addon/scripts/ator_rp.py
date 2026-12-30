@@ -18,9 +18,12 @@ M = "q.property('fendas:mascara')"
 
 
 def visiveis():
-    return [{"*": True},
-            {"mascara_riso": f"{M} == 0"}, {"mascara_choro": f"{M} == 1"}, {"mascara_furia": f"{M} == 2"},
-            {"casaco_fechado": f"{M} != 2"}, {"casaco_asas": f"{M} == 2"}, {"agua": f"{M} == 1"}]
+    # curinga: cada peça tem ossos filhos (rachaduras, gomos do casaco, gotas). Nas duas trocas (acao 15 e 16) tudo fica
+    # visível e é o clipe que esconde por escala o que não vale
+    troca = "q.property('fendas:acao') == 15 || q.property('fendas:acao') == 16"
+    partes = {"mascara_riso*": f"{M} == 0", "mascara_choro*": f"{M} == 1", "mascara_furia*": f"{M} == 2",
+              "casaco_fechado*": f"{M} != 2", "casaco_asas*": f"{M} == 2", "agua*": f"{M} == 1"}
+    return [{"*": True}] + [{parte: f"{cond} || {troca}"} for parte, cond in partes.items()]
 
 
 def gera_rp(rp):
