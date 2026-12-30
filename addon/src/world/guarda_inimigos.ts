@@ -6,8 +6,9 @@ import { Entity, EntityHurtBeforeEvent, Player, system, world } from "@minecraft
 import { addPostureExt, getMarks, hurtHooks } from "../combat/combat";
 import { aoLancar } from "../combat/projectiles";
 import { TIROS } from "../combat/tiro_dados";
-import { COL, danoDoMod, distXZ, fx, living, log, msg, now, sound } from "../core/util";
+import { danoDoMod, distXZ, living, log, msg, now, sound } from "../core/util";
 import { estaConjurando } from "../magia/conjuracao";
+import { acompanha, desenha } from "./familias";
 import { DISSIDENTES } from "./dissidentes_dados";
 
 export const GUARDA_INI = {
@@ -41,6 +42,8 @@ interface Guarda {
   guinada: number;
   segurou: number;
   som: number;
+  /** o sinal de guarda quebrada já saiu */
+  rachou?: boolean;
 }
 const guardas = new Map<string, Guarda>();
 /** jogador -> até quando conta como quem está atirando */
@@ -93,6 +96,21 @@ export function tentaGuarda(e: Entity, alvo: Entity): boolean {
   return true;
 }
 
+/** cada protetor segura do seu jeito (desenhos fm_ de scripts/gen_vfx.py) */
+const SINAL = { desbotado_manto: "fm_g_manto", quebra_jura_casulo: "fm_g_petala", procissao_carregador: "fm_g_gelo", mare_casco: "fm_g_craca" } as const;
+/** a guarda rachou: o escudo partido fica sobre a cabeça enquanto ele está exposto */
+function rachou(g: Guarda) {
+  if (g.rachou) return;
+  g.rachou = true;
+  const e = g.e;
+  const acima = () => ({ x: e.location.x, y: e.location.y + 2.85, z: e.location.z });
+  const ticks = Math.min(120, getMarks(e).stunUntil - now());
+  const a = desenha(e, "fm_quebrada", acima(), { dir: frenteDe3(g.guinada), ticks, aviso: true });
+  acompanha(a, () => (living(e) && quebrada(e) ? acima() : undefined));
+  sound(e.dimension, "random.break", e.location, 1, 0.6);
+}
+const frenteDe3 = (graus: number) => ({ ...frenteDe(graus), y: 0 });
+
 /** um passo da IA com a guarda no ar; "quebrada" = a postura caiu e ele fica exposto */
 export function passoGuarda(e: Entity, alvo: Entity | undefined): "guarda" | "fim" | "quebrada" {
   const g = guardas.get(e.id);
@@ -101,6 +119,7 @@ export function passoGuarda(e: Entity, alvo: Entity | undefined): "guarda" | "fi
   if (quebrada(e)) {
     g.ate = 0;
     g.livre = getMarks(e).stunUntil + GUARDA_INI.pausa;
+    rachou(g);
     return "quebrada";
   }
   if (t >= g.fim) return "fim";
@@ -157,10 +176,15 @@ function segura(g: Guarda, ev: EntityHurtBeforeEvent, fonte: Entity, miudo: bool
     const t = now();
     if (t < g.som) return;
     g.som = t + (miudo ? 10 : 3);
-    const f = frenteDe(g.guinada);
+    let f = frenteDe3(g.guinada);
+    // o casulo fechado segura de todo lado: o sinal sai virado para quem bateu
+    if (casulo && fonte.isValid) {
+      const x = fonte.location.x - e.location.x, z = fonte.location.z - e.location.z, l = Math.hypot(x, z) || 1;
+      f = { x: x / l, z: z / l, y: 0 };
+    }
     const c = { x: e.location.x + f.x * 0.7, y: e.location.y + 1.2, z: e.location.z + f.z * 0.7 };
-    fx(e.dimension, "fendas:shards", c, { color: COL.branco, count: 9, speed: 4, size: 0.09 });
-    fx(e.dimension, "fendas:twinkle", c, { color: COL.sagrado, count: 1, size: 0.4, life: 0.25 });
+    const sinal = SINAL[e.typeId.slice(7) as keyof typeof SINAL];
+    if (sinal) desenha(e, sinal, c, { dir: f });
     sound(e.dimension, casulo ? "dig.stone" : "item.shield.block", c, 1, casulo ? 0.6 : 0.9);
     if (fonte.typeId === "minecraft:player" && fonte.isValid && t >= (avisado.get(fonte.id) ?? 0)) {
       avisado.set(fonte.id, t + 200);

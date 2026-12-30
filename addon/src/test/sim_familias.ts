@@ -341,7 +341,7 @@ async function run() {
         levou = [];
         e.kill();
         await wait(50);
-        const avisos = dim.getEntities({ location: c, maxDistance: 40 }).filter((x) => /_aviso|_linha|ir_poca/.test(x.typeId)).map((x) => x.typeId);
+        const avisos = dim.getEntities({ location: c, maxDistance: 40 }).filter((x) => /_aviso|_linha|fm_poca|fm_tornozelo|fm_quebrada/.test(x.typeId)).map((x) => x.typeId);
         check(`${id}: morre sem deixar nada`, !familiasTeste.perigos(eid) && !familiasTeste.marca(eid) && !avisos.length && !levou.length, `${familiasTeste.perigos(eid)} perigos, ${avisos.join()} ${levou.map((l) => l.dano.toFixed(1)).join("+")}`);
       }
 

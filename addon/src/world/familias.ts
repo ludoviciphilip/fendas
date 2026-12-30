@@ -7,11 +7,10 @@ import { chao } from "../classes/golpe_util";
 import { defendeu, golpe } from "../combat/guarda_dados";
 import { cancelaTiros, launch } from "../combat/projectiles";
 import { puxaJogador } from "../combat/puxao";
-import { COL, alive, dealDamage, distXZ, fx, health, living, log, now, playersNear, sound } from "../core/util";
-import { Elemento, avisoNoChao, bola, clarao, estouro } from "../magia/feiticos";
-import { viajante } from "../magia/vfx_segue";
-import { vfx } from "../core/vfx";
-import { DISSIDENTES, Dissidente } from "./dissidentes_dados";
+import { alive, dealDamage, distXZ, health, living, log, now, playersNear, sound } from "../core/util";
+import { estica, leva, viajante } from "../magia/vfx_segue";
+import { Vfx } from "../core/vfx";
+import { Dissidente } from "./dissidentes_dados";
 
 type Tiro = NonNullable<Dissidente["tiro"]>;
 /** o que o golpe em curso já decidiu no preparo: para onde vai e o que está desenhado */
@@ -43,11 +42,45 @@ const marcas = new Map<string, Marca>();
 interface Perigo {
   dono: Entity;
   id: string;
-  tipo: "brasa" | "onda" | "poca";
+  tipo: "brasa" | "onda" | "poca" | "ancora";
   passo: (t: number) => boolean; // false = acabou
   fim: () => void;
 }
 let perigos: Perigo[] = [];
+
+// ---------------- desenhos presos a um bicho: somem junto se ele morrer ou sumir ----------------
+const doDono = new Map<string, { dono: Entity; arte: Entity[] }>();
+/** tiro que o script leva e o estouro de onde ele bate, por forma */
+const TIRO_ARTE = { cuspe: ["fm_cuspe", "fm_respingo"], grilhao: ["fm_grilhao", "fm_elo_bate"], luz: ["fm_luz", "fm_luz_bate"], arpao: ["fm_arpao", "fm_arpao_bate"], brasa: ["fm_brasa", "fm_estouro_brasa"] } as const;
+const FRENTE: Vector3 = { x: 0, y: 0, z: 1 };
+
+/** um desenho das famílias (scripts/gen_vfx.py, prefixo fm_) ligado a `dono` */
+export function desenha(dono: Entity, qual: Vfx, pos: Vector3, o: { dir?: Vector3; tam?: number; ticks?: number; aviso?: boolean; longe?: number } = {}): Entity | undefined {
+  const a = ARTE.poe(dono.dimension, qual, pos, o);
+  if (!a) return undefined;
+  if (o.longe !== undefined) {
+    try {
+      a.setProperty("fendas:longe", Math.min(64, o.longe));
+    } catch (err) {
+      log("familias: longe", qual, String(err));
+    }
+  }
+  const d = doDono.get(dono.id) ?? { dono, arte: [] };
+  d.arte = d.arte.filter((x) => ARTE.tem(x));
+  d.arte.push(a);
+  doDono.set(dono.id, d);
+  return a;
+}
+/** o desenho anda com `onde`; sem resposta, sai */
+export const acompanha = (a: Entity | undefined, onde: () => Vector3 | undefined) =>
+  ARTE.segue(a, () => {
+    const pos = onde();
+    return pos && { pos };
+  }, 2);
+function apagaDesenhos(id: string) {
+  for (const a of doDono.get(id)?.arte ?? []) ARTE.apaga(a);
+  doDono.delete(id);
+}
 
 // ---------------- a vez de cada atirador ----------------
 const chegadas = new Map<string, { dono: string; t: number }[]>();
@@ -108,27 +141,52 @@ function apagaMarca(id: string) {
   marcas.delete(id);
 }
 
+/** o golpe armado se perdeu (medo, miragem): o aviso sai junto */
+export const desisteMarca = (id: string) => apagaMarca(id);
+
 /** começo do preparo: trava o lugar ou o rumo e desenha o aviso do tamanho real. `ticks` = preparo + impacto */
 export function prepara(e: Entity, move: Golpe, alvo: Entity, ticks: number): Marca {
   apagaMarca(e.id);
   const dim = e.dimension;
   const m: Marca = { dir: rumo(e.location, alvo.location), arte: [] };
   marcas.set(e.id, m);
-  const id = e.typeId.slice(7);
   if (move.kind === "arco") {
     m.ponto = chao(dim, alvo.location);
-    m.arte.push(avisoNoChao(dim, m.ponto, "fogo", move.radius!));
+    // o miolo do círculo enche até o impacto: preparo, o instante do braço e o voo da brasa (`ticks` traz 4 de folga)
+    m.arte.push(ARTE.poe(dim, "fm_aviso_brasa", { x: m.ponto.x, y: m.ponto.y + 0.04, z: m.ponto.z }, { tam: move.radius!, ticks: ticks + BRASA.voo + 6, aviso: true }));
+    try {
+      m.arte[0]?.setProperty("fendas:longe", (ticks - 4 + BRASA.voo) / 20);
+    } catch (err) {
+      log("familias: aviso da brasa", String(err));
+    }
     sound(dim, "random.bow", e.location, 1, 0.5);
-    clarao(dim, boca(e, DISSIDENTES[id].tiro!, m.dir!), "fogo", 1.2);
   } else if (move.kind === "onda") {
-    m.arte.push(avisoNoChao(dim, chao(dim, e.location), "gelo", move.radius!));
+    const c = chao(dim, e.location);
+    m.arte.push(ARTE.poe(dim, "fm_aviso_sino", { x: c.x, y: c.y + 0.04, z: c.z }, { tam: move.radius!, ticks, aviso: true }));
     sound(dim, "block.bell.hit", e.location, 1, 1.4);
   } else if (move.kind === "linha") {
-    m.arte.push(ARTE.faixa(dim, "dv", chao(dim, e.location), m.dir!, 0.6, move.range, ANCORA.meia, ticks));
+    m.arte.push(ARTE.faixa(dim, "fm", chao(dim, e.location), m.dir!, 0.6, move.range, ANCORA.meia, ticks));
     sound(dim, "random.anvil_land", e.location, 0.6, 0.6);
   } else return m;
   vira(e, m.dir!, ticks);
   return m;
+}
+
+/** o grilhão fecha nos tornozelos e fica enquanto a lentidão durar */
+const presos = new Map<string, Entity>();
+function grilhao(dono: Entity, p: Entity, ticks: number) {
+  ARTE.apaga(presos.get(p.id));
+  const dim = p.dimension;
+  const onde = () => {
+    if (!living(p) || p.dimension.id !== dim.id || !p.getEffect("slowness")) return undefined;
+    const l = p.location, v = p.getVelocity(), o = p.getViewDirection();
+    // dois ticks à frente: a entidade sempre chega depois do corpo no cliente
+    return { pos: { x: l.x + v.x * 2, y: l.y + v.y * 2, z: l.z + v.z * 2 }, dir: { x: o.x, y: 0, z: o.z } };
+  };
+  const a = desenha(dono, "fm_tornozelo", p.location, { dir: rumo({ x: 0, y: 0, z: 0 }, p.getViewDirection()), ticks });
+  if (!a) return;
+  presos.set(p.id, a);
+  ARTE.segue(a, onde);
 }
 
 /** tiro reto (cuspe, grilhão, luz, arpão): sai da arma ou da boca, mirando onde o alvo está agora */
@@ -139,12 +197,10 @@ export function atira(e: Entity, d: Dissidente, move: Golpe, alvo: Entity) {
   const para = { x: alvo.location.x - de.x, y: alvo.location.y + (alvo.typeId === "minecraft:player" ? 0.8 : 0.35) - de.y, z: alvo.location.z - de.z };
   const l = Math.hypot(para.x, para.y, para.z) || 1;
   const vel = { x: (para.x / l) * T.vel, y: (para.y / l) * T.vel, z: (para.z / l) * T.vel };
-  const el: Elemento = T.forma === "cuspe" ? "natureza" : T.forma === "luz" ? "gelo" : T.forma === "arpao" ? "alma" : "vento";
-  const nome = T.forma === "grilhao" ? "inimigo:grilhao" : T.forma === "arpao" ? "inimigo:arpao" : "inimigo:magia";
-  clarao(dim, de, el);
+  const [voa, bate] = TIRO_ARTE[T.forma];
   sound(dim, T.forma === "cuspe" ? "mob.llama.spit" : T.forma === "luz" ? "block.amethyst_block.chime" : "crossbow.shoot", de, 1, T.forma === "arpao" ? 0.6 : 1);
-  // o grilhão é um pedaço de corrente e o arpão uma haste; o resto é uma bola do elemento
-  const corpo = T.forma === "grilhao" ? viajante(dim, "cle_corrente", de, vel) : T.forma === "arpao" ? viajante(dim, "cle_lanca", de, vel) : bola(dim, el, de, vel);
+  const nome = T.forma === "grilhao" ? "inimigo:grilhao" : T.forma === "arpao" ? "inimigo:arpao" : "inimigo:magia";
+  const corpo = viajante(dim, voa, de, vel);
   launch({
     dim,
     pos: de,
@@ -153,20 +209,21 @@ export function atira(e: Entity, d: Dissidente, move: Golpe, alvo: Entity) {
     ttl: Math.ceil((move.range + 6) / T.vel),
     radius: 0.5,
     particle: "",
-    trail: (pos) => {
-      corpo(pos);
-      fx(dim, "fendas:mote", pos, { color: COL[d.cor], count: 1, speed: 0.3, size: 0.1 });
-    },
+    trail: corpo,
     hits: "jogadores",
     tambem: alvo.id,
     onHit: (pos, quem) => {
-      estouro(dim, pos, el, 0.8);
+      // o cuspe respinga no chão, onde a poça abre; o resto quebra onde bateu
+      if (living(e)) desenha(e, bate, T.poca ? chao(dim, pos) : pos, { dir: vel });
       if (T.poca && living(e)) poca(e, chao(dim, pos));
       if (!quem) return;
       const antes = health(quem)?.currentValue ?? 0;
       golpe(nome, () => dealDamage(quem, move.dmg, e, "projectile"));
       // o motor diz "acertou" mesmo quando a esquiva ou o escudo cancelam: só deixa lento quem perdeu vida e não defendeu
-      if (T.lento && living(quem) && (health(quem)?.currentValue ?? 0) < antes && !defendeu(quem)) quem.addEffect("slowness", Math.round(T.lento * 20), { amplifier: 1, showParticles: true });
+      if (T.lento && living(quem) && (health(quem)?.currentValue ?? 0) < antes && !defendeu(quem)) {
+        quem.addEffect("slowness", Math.round(T.lento * 20), { amplifier: 1, showParticles: true });
+        if (T.forma === "grilhao" && living(e)) grilhao(e, quem, Math.round(T.lento * 20));
+      }
     },
   });
 }
@@ -176,7 +233,7 @@ export function poca(e: Entity, pos: Vector3) {
   tira("poca", e.id);
   const dim = e.dimension;
   const nasce = now();
-  const arte = ARTE.poe(dim, "ir_poca", pos, { tam: POCA.raio, ticks: POCA.dura, aviso: true });
+  const arte = ARTE.poe(dim, "fm_poca", { x: pos.x, y: pos.y + 0.03, z: pos.z }, { tam: POCA.raio, ticks: POCA.dura, aviso: true });
   const levou = new Map<string, number>();
   perigos.push({
     dono: e,
@@ -191,7 +248,6 @@ export function poca(e: Entity, pos: Vector3) {
           levou.set(p.id, t);
           golpe("inimigo:area", () => dealDamage(p, POCA.dano, e, "entityAttack"));
         }
-      if (idade % 8 === 0) fx(dim, "fendas:burst", { x: pos.x, y: pos.y + 0.2, z: pos.z }, { color: COL.natureza, count: 4, speed: 1, size: 0.08 });
       return true;
     },
     fim: () => ARTE.apaga(arte),
@@ -205,7 +261,7 @@ export function lancaBrasa(e: Entity, d: Dissidente, move: Golpe, m: Marca) {
   const ate = m.ponto;
   const de = boca(e, d.tiro!, m.dir!);
   const nasce = now();
-  const corpo = bola(dim, "fogo", de, { x: ate.x - de.x, y: ate.y - de.y, z: ate.z - de.z }, 1.6);
+  const corpo = viajante(dim, TIRO_ARTE.brasa[0], de, m.dir!);
   sound(dim, "mob.ghast.fireball", de, 1, 0.7);
   perigos.push({
     dono: e,
@@ -215,10 +271,9 @@ export function lancaBrasa(e: Entity, d: Dissidente, move: Golpe, m: Marca) {
       const f = Math.min(1, (t - nasce) / BRASA.voo);
       const q = { x: de.x + (ate.x - de.x) * f, y: de.y + (ate.y - de.y) * f + Math.sin(f * Math.PI) * BRASA.alto, z: de.z + (ate.z - de.z) * f };
       corpo(q);
-      fx(dim, "fendas:embers", q, { count: 2, radius: 0.15 });
       if (f < 1) return true;
-      estouro(dim, ate, "fogo", move.radius!);
-      vfx(dim, "el_estouro_brasa", ate, { x: 0, y: 0, z: 1 }, { tam: 1.4 });
+      // os cacos foram desenhados para 2,5 blocos de raio
+      desenha(e, TIRO_ARTE.brasa[1], ate, { tam: move.radius! / 2.5 });
       sound(dim, "random.explode", ate, 0.6, 1.3);
       for (const p of playersNear(dim, ate, move.radius! + 2))
         if (distXZ(p.location, ate) <= move.radius! && Math.abs(p.location.y - ate.y) <= 2.5) golpe("inimigo:brasa", () => dealDamage(p, move.dmg, e, "entityAttack"));
@@ -236,7 +291,11 @@ export function ondaSino(e: Entity, move: Golpe) {
   const raio = move.radius!;
   const nasce = now();
   let antes = -1;
-  const arte = [vfx(dim, "onda_gelo", c, { x: 0, y: 0, z: 1 }, { tam: raio / 4 }), vfx(dim, "mg_sino", { x: c.x, y: c.y + 2.2, z: c.z }, { x: 0, y: 0, z: 1 })];
+  // o anel de gelo cresce no mesmo passo do dano (ONDA.dura); os cristais andam na borda dele e o sino vibra no alto
+  const chaoSino = { x: c.x, y: c.y + 0.04, z: c.z };
+  desenha(e, "fm_onda", chaoSino, { tam: raio / 4.5, aviso: true });
+  desenha(e, "fm_onda_cristais", chaoSino, { tam: raio / 4.5 });
+  desenha(e, "fm_sino", { x: c.x, y: c.y + 2.75, z: c.z }, { dir: rumo(FRENTE, e.getViewDirection()) });
   sound(dim, "block.bell.hit", c, 1.4, 0.6);
   perigos.push({
     dono: e,
@@ -249,14 +308,47 @@ export function ondaSino(e: Entity, move: Golpe) {
         if (d <= antes || d > r || Math.abs(p.location.y - c.y) > 2.5 || !p.isOnGround) continue;
         golpe("inimigo:onda", () => dealDamage(p, move.dmg, e, "entityAttack"));
       }
-      for (let i = 0; i < 12; i++) {
-        const a = (i / 12) * Math.PI * 2;
-        fx(dim, "fendas:mote", { x: c.x + Math.cos(a) * r, y: c.y + 0.2, z: c.z + Math.sin(a) * r }, { color: COL.gelo, count: 1, speed: 0.2, size: 0.14 });
-      }
       antes = r;
       return r < raio;
     },
-    fim: () => arte.forEach((x) => ARTE.apaga(x)),
+    fim: () => {}, // o desenho acaba sozinho; se o guia morrer, limpaDe o tira
+  });
+}
+
+/** a âncora roda em volta dele: arco de água e cristas de espuma até a borda do golpe (o dano é de world/enemies.ts) */
+export function giroAncora(e: Entity, move: Golpe) {
+  const c = chao(e.dimension, e.location);
+  const o = { dir: rumo(FRENTE, e.getViewDirection()), tam: (move.radius ?? move.range) / 4 };
+  desenha(e, "fm_agua", c, o);
+  desenha(e, "fm_espuma", c, o);
+  sound(e.dimension, "random.splash", c, 1, 0.8);
+}
+
+/** só o desenho: a âncora vai em 4 ticks, para 2 e volta em 6, com os elos esticados da mão até a argola dela */
+function lancaAncora(e: Entity, de: Vector3, ate: Vector3) {
+  tira("ancora", e.id);
+  const v = { x: ate.x - de.x, y: ate.y - de.y, z: ate.z - de.z };
+  const l = Math.hypot(v.x, v.y, v.z) || 1;
+  const ancora = desenha(e, "fm_ancora", de, { dir: v, ticks: 16, aviso: true });
+  estica(ancora, de, ate, false);
+  const elos = desenha(e, "fm_corrente", de, { dir: v, ticks: 16, aviso: true, longe: 0 });
+  const nasce = now();
+  perigos.push({
+    dono: e,
+    id: e.id,
+    tipo: "ancora",
+    passo: (t) => {
+      const k = t - nasce;
+      const f = k <= 4 ? k / 4 : k <= 6 ? 1 : Math.max(0, 1 - (k - 6) / 6);
+      leva(ancora, { x: de.x + v.x * f, y: de.y + v.y * f, z: de.z + v.z * f });
+      const solto = Math.max(0, f - 0.75 / l); // a argola fica 0,75 atrás do meio da âncora
+      ARTE.estica(elos, de, { x: de.x + v.x * solto, y: de.y + v.y * solto, z: de.z + v.z * solto });
+      return k < 12;
+    },
+    fim: () => {
+      ARTE.apaga(ancora);
+      ARTE.apaga(elos);
+    },
   });
 }
 
@@ -267,8 +359,7 @@ export function ancora(e: Entity, move: Golpe, m: Marca) {
   const d = m.dir!;
   const de = { x: e.location.x, y: e.location.y + 1.2, z: e.location.z };
   const ate = { x: de.x + d.x * move.range, y: de.y - 0.4, z: de.z + d.z * move.range };
-  ARTE.voa(dim, "cle_corrente", de, ate, 4, 1.8);
-  ARTE.fio(dim, "ex_gelo_fio", de, ate, 8);
+  lancaAncora(e, de, ate);
   sound(dim, "random.anvil_break", de, 0.8, 0.7);
   for (const p of playersNear(dim, e.location, move.range + 1)) {
     const x = p.location.x - e.location.x, z = p.location.z - e.location.z;
@@ -287,7 +378,9 @@ export function ancora(e: Entity, move: Golpe, m: Marca) {
 export function varre(e: Entity, move: Golpe, m: Marca) {
   const dim = e.dimension;
   const d = m.dir!;
-  vfx(dim, "corte_gelo", { x: e.location.x + d.x, y: e.location.y + 1.1, z: e.location.z + d.z }, d, { tam: 1.3 });
+  // folha e lascas desenhadas para 4 blocos de alcance, na meia-volta da frente
+  desenha(e, "fm_varre", { x: e.location.x, y: e.location.y + 1.1, z: e.location.z }, { dir: d, tam: move.range / 4 });
+  desenha(e, "fm_varre_lascas", chao(dim, e.location), { dir: d, tam: move.range / 4 });
   sound(dim, "mob.vex.charge", e.location, 1, 0.6);
   for (const p of playersNear(dim, e.location, move.range + 0.5)) {
     const x = p.location.x - e.location.x, z = p.location.z - e.location.z;
@@ -306,6 +399,7 @@ function tira(tipo: Perigo["tipo"] | undefined, id: string) {
 export function limpaDe(id: string) {
   tira(undefined, id);
   apagaMarca(id);
+  apagaDesenhos(id);
   cancelaTiros(id);
   for (const [alvo, L] of chegadas) chegadas.set(alvo, L.filter((c) => c.dono !== id));
 }
@@ -319,7 +413,7 @@ export function startFamilias() {
   /** quem tem desenho ou perigo guardado, para varrer quando sumir sem morrer (despawn) */
   const vistos = new Map<string, Entity>();
   system.runInterval(() => {
-    if (!perigos.length && !marcas.size) return;
+    if (!perigos.length && !marcas.size && !doDono.size) return;
     const t = now();
     // o que um passo criar entra depois: a lista é esvaziada antes
     const agora = perigos;
@@ -336,6 +430,10 @@ export function startFamilias() {
       }
     }
     perigos = ficam.concat(perigos);
+    for (const [id, d] of doDono)
+      if (d.arte.some((a) => ARTE.tem(a))) vistos.set(id, d.dono);
+      else doDono.delete(id);
+    for (const [id, a] of presos) if (!ARTE.tem(a)) presos.delete(id);
     for (const [id, e] of vistos)
       if (!alive(e) || !living(e)) {
         limpaDe(id);

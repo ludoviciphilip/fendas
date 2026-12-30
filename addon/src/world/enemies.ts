@@ -41,7 +41,7 @@ import { allVillages } from "./villages";
 import { DISSIDENTES } from "./dissidentes_dados";
 import { MANTO, freios } from "../magia/freios";
 import { chamarizes, ganchosInimigo, iscas, provocados } from "../magia/seguidores";
-import { Marca, ancora, atira, lancaBrasa, limpaDe, linhaLivre, marcaVez, ondaSino, prepara, startFamilias, temVez, varre, vooDe } from "./familias";
+import { Marca, ancora, atira, desisteMarca, giroAncora, lancaBrasa, limpaDe, linhaLivre, marcaVez, ondaSino, prepara, startFamilias, temVez, varre, vooDe } from "./familias";
 import { baixaGuarda, esqueceGuarda, passoGuarda, startGuardaInimigos, tentaGuarda } from "./guarda_inimigos";
 
 const T = (s: number) => Math.round(s * 20); // segundos -> ticks
@@ -668,14 +668,16 @@ function applyHit(e: Entity, move: Move, alvoId?: string, marca?: Marca) {
         fx(dim, "fendas:burst", { ...t.location, y: t.location.y + 1 }, { color: move.color, count: 14, speed: 4 });
       }
     } else if (move.kind === "aoe") {
+      const ancorado = e.typeId === "fendas:mare_capitao"; // o golpe dele é água e espuma (world/familias.ts), sem poeira
       for (const p of playersNear(dim, e.location, move.radius ?? move.range)) {
-        if (golpe("inimigo:area", () => dealDamage(p, move.dmg, e, "entityAttack"))) fx(dim, "fendas:burst", { ...p.location, y: p.location.y + 1 }, { color: move.color, count: 16, speed: 4.5 });
+        if (golpe("inimigo:area", () => dealDamage(p, move.dmg, e, "entityAttack")) && !ancorado) fx(dim, "fendas:burst", { ...p.location, y: p.location.y + 1 }, { color: move.color, count: 16, speed: 4.5 });
       }
       for (const id of [...iscas.keys()]) {
         const i = iscaViva(id, e);
         if (i && distXZ(i.location, e.location) <= (move.radius ?? move.range) && Math.abs(i.location.y - e.location.y) <= 3) dealDamage(i, move.dmg, e, "entityAttack");
       }
-      poeira(e, move.radius ?? move.range);
+      if (ancorado) giroAncora(e, move);
+      else poeira(e, move.radius ?? move.range);
     } else if (move.kind === "pull") {
       const t = mira();
       if (t) {
@@ -806,6 +808,7 @@ function aiTick(e: Entity, kind: string, ai: EnemyAI) {
   if (!ai.miniboss && !ai.boss && !st.mergulho && freios.distraido?.(e)) {
     if (st.stage !== "idle") {
       baixaGuarda(e);
+      if (st.stage === "windup") desisteMarca(e.id);
       st.stage = "idle";
       setAcao(e, 0);
     }
