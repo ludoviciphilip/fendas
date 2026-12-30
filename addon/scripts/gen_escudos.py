@@ -279,7 +279,7 @@ def anim_3p(nome):
         "esc_l": {"rotation": [0, -90, 0]},
         "esc_c": {"position": [0, f"{C['repouso']} + {V}agacha * {C['agacha']}", rz()]},
         "esc_c_l": {"position": [mistura(0, [(ex, "k")]), f"{C['repouso']} + {r4(ey - C['repouso'])} * {V}k + {V}agacha * ({C['agacha']} * (1.0 - {V}k) + {C['sobe']} * {V}k)",
-                                 f"(-3.0 - {C['saia']} * {V}saia) * (1.0 - {V}k) + {r4(-3 + ez)} * {V}k - {r4(C['sobe'] * 4)} * {V}r * {V}agacha / 5.7"]}}}
+                                 f"(-3.0 - {C['saia']} * {V}saia) * (1.0 - {V}k) + {r4(-3 + ez)} * {V}k - {r4(C['sobe'] * 5.5)} * math.min(1.0, {V}r * 2.0) * {V}agacha / 5.7"]}}}
 
 
 # ------------------------------------------------------------------ estado no cliente

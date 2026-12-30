@@ -217,22 +217,23 @@ _RACHA = [13, 13, 12, 12, 13, 14, 14, 13, 12, 12, 11, 12, 13, 13, 12, 12, 13, 14
           14, 14, 13, 12, 12, 13, 13, 12, 11, 12, 13, 13, 14, 13, 13, 12, 12, 13, 13, 13]
 
 
-def _elos(g, p0, p1, z0, z1, P, nome="corrente"):
-    """corrente: elos de 3 voxels de largura (aro com o miolo escuro) ligados por um elo de quina, ao longo da reta"""
-    (x0, y0), (x1, y1) = p0, p1
-    L = math.hypot(x1 - x0, y1 - y0)
-    ux, uy = (x1 - x0) / L, (y1 - y0) / L
-    s = (g.x - x0) * ux + (g.y - y0) * uy
-    d = (g.y - y0) * ux - (g.x - x0) * uy
-    dentro = (s > -.5) & (s < L + .5) & (np.abs(d) < 1.55)
-    fase = np.mod(s, 4.2)
-    elo = dentro & (fase < 3.1)
-    furo = elo & (np.abs(d) < .55) & (fase > .8) & (fase < 2.3)
-    liga = dentro & ~elo & (np.abs(d) < .6)
-    P.append(parte(elo & ~furo & (d <= 0), z0, z1, "8f95a4", "f", nome=nome))
-    P.append(parte(elo & ~furo & (d > 0), z0, z1, "555b69", "f", nome=nome))
-    P.append(parte(liga, z0 - .15, z1, "b0b6c2", "f", nome=nome))
-    P.append(parte(furo, z0 + .35, z1, "0e0f13", "f", nome=nome))
+def _corrente(g, celulas, z0, z1, P, nome="corrente"):
+    """corrente fina numa diagonal de 45°: aros de um voxel com o miolo escuro, ligados por um pino. Ferro um tom acima das faixas"""
+    aro, miolo, pino = g.vazio(), g.vazio(), g.vazio()
+    for k, (i, j) in enumerate(celulas):
+        fase = k % 5
+        if fase in (1, 2):
+            aro[j, i - 1] = aro[j, i + 1] = True
+            miolo[j, i] = True
+        elif fase == 4: pino[j, i] = True
+        else: aro[j, i] = True
+    tudo = aro | miolo | pino
+    sombra = np.zeros_like(tudo)
+    sombra[1:] = tudo[:-1]
+    P.append(parte(sombra & ~tudo, z0 + .3, z1, "121317", "r", nome=nome))
+    P.append(parte(miolo, z0 + .25, z1, "121317", "r", nome=nome))
+    P.append(parte(aro, z0, z1, "40434e", "r", nome=nome))
+    P.append(parte(pino, z0 - .1, z1, "353842", "r", nome=nome))
 
 
 def portao():
@@ -268,18 +269,20 @@ def portao():
         for j in (14, 33): reb[j, i] = True
     reb |= g.ret(1, 41, 2, 42) | g.ret(25, 41, 26, 42)
     P.append(parte(reb, -2.85, -2.2, "6d6660", "r"))
-    for a, b in (((1.5, 13), (12, 22.5)), ((25.5, 13), (15, 22.5)), ((1.5, 33), (11, 25.5)), ((25.5, 33), (16, 25.5))):
-        _elos(g, a, b, -3.15, -2.6, P)
+    # duas diagonais inteiras, do canto de cima ao canto oposto de baixo; o cadeado fica sobre o cruzamento
+    _corrente(g, [(2 + k, 13 + k) for k in range(23)], -3.1, -2.6, P)
+    _corrente(g, [(24 - k, 13 + k) for k in range(23)], -3.15, -2.6, P)
     cad = g.ret(10, 21, 17, 28)
-    face = pinta(g, cad, "8a634c", .34, [("9c6445", .2), ("66564e", .2)], degrade=.06, semente=57)
+    face = pinta(g, cad, "3a302d", .42, [("4d3429", .18), ("302b2a", .2)], degrade=.06, semente=57)
     P.append(parte(cad, -3.6, -2.2, face, "r", nome="cadeado"))
     alca = (g.ret(11, 18, 16, 21)) & ~g.ret(12.2, 19.2, 14.8, 21)
-    P.append(parte(alca, -3.3, -2.6, pinta(g, alca, "8d8a8e", .3), "f"))
-    furo = g.ret(12.9, 22.7, 14.1, 24.3) | g.ret(12.9, 24.3, 14.1, 26.2)
-    furo |= g.ret(11.9, 22.7, 15.1, 24.3)
-    P.append(parte(furo, -3.66, -3.55, "1d4a4a", "t", nome="furo_borda"))
-    miolof = g.ret(12.9, 23, 14.1, 26)
-    P.append(parte(miolof, -3.72, -3.6, "6fe0d2", "g", nome="furo"))
+    P.append(parte(alca, -3.3, -2.6, pinta(g, alca, "45474f", .3), "f"))
+    # fechadura: cabeça de 3 x 2 e haste de 1 voxel, claras, cercadas de escuro, para não lerem como mais um trecho da rachadura
+    luz = g.ret(12, 23, 15, 25) | g.ret(13, 25, 14, 27)
+    p_ = np.pad(luz, 1)
+    volta = (p_[:-2, 1:-1] | p_[2:, 1:-1] | p_[1:-1, :-2] | p_[1:-1, 2:]) & ~luz
+    P.append(parte(volta, -3.66, -3.55, "0c1516", "t", nome="furo_borda"))
+    P.append(parte(luz, -3.72, -3.6, "62c9bd", "g", nome="furo"))
     # os restos descem além da porta: caixas próprias abaixo da grade
     g2 = Grade(27, 52, .455)
     for q in P:
@@ -292,9 +295,9 @@ def portao():
     for x in (6, 21):
         aro = g2.ret(x - 1, 44, x + 2, 48) & ~g2.ret(x, 45, x + 1, 47)
         baixo = g2.ret(x - 1, 49, x + 2, 52) & ~g2.ret(x, 49, x + 1, 51)
-        P.append(parte(aro, -1.4, -.6, pinta(g2, aro, "737a89", .34), "f", nome="resto"))
-        P.append(parte(g2.ret(x, 47, x + 1, 50), -1.7, -.5, "9aa0ae", "f", nome="resto"))
-        P.append(parte(baixo, -1.4, -.6, pinta(g2, baixo, "646a78", .34), "f", nome="resto"))
+        P.append(parte(aro, -1.4, -.6, pinta(g2, aro, "2c2e37", .3), "r", nome="resto"))
+        P.append(parte(g2.ret(x, 47, x + 1, 50), -1.7, -.5, "353842", "r", nome="resto"))
+        P.append(parte(baixo, -1.4, -.6, pinta(g2, baixo, "262830", .3), "r", nome="resto"))
     alcas(g2, P, 20.0, 7.0, 23.5, 13)
     return {"g": g2, "partes": P}
 
@@ -317,62 +320,88 @@ _NOITE = {
     "n_tri": [(289, 420), (310, 424), (330, 462), (344, 494), (300, 502), (262, 478), (264, 452)],
 }
 ESTRELAS = [(257, 300), (410, 233), (388, 431)]
-PONTOS = [(300, 240), (344, 262), (244, 408), (222, 372), (432, 372), (318, 470), (372, 450)]
 
 
-def _solto(pts, encolhe_):
-    """afasta o pedaço do centro da lua e o encolhe em torno de si: o vão do desenho sobrevive ao tamanho do jogo"""
-    mx, my = sum(p[0] for p in pts) / len(pts), sum(p[1] for p in pts) / len(pts)
-    return [(_CX + (mx - _CX) * 1.08 + (x - mx) * encolhe_, _CY + (my - _CY) * 1.08 + (y - my) * encolhe_) for x, y in pts]
+_C, _RL = 17.0, 16.0    # centro e raio da lua, em voxels de .44 px (14 px de diâmetro)
+# talhos de 2 voxels (.9 px) que separam os pedaços; a divisa entre prata e noite é o quinto
+_TALHOS_PRATA = (((0.0, 9.0), (14.0, 14.5)), ((6.0, 33.0), (17.0, 21.0)), ((23.0, 35.0), (21.0, 23.0)))
+_TALHOS_NOITE = (((27.5, 3.5), (21.5, 16.5), (11.0, 22.0)), ((21.5, 16.5), (34.0, 21.0)))
+_ESTRELAS_LUA = ((16, 10), (28, 13), (21, 21))    # canto do voxel; 2 x 2 voxels = 1 px do modelo
+
+
+def _talho(g, linhas):
+    m = g.vazio()
+    for pts in linhas:
+        for (ax, ay), (bx, by) in zip(pts, pts[1:]):
+            dx, dy = bx - ax, by - ay
+            s = np.clip(((g.x - ax) * dx + (g.y - ay) * dy) / (dx * dx + dy * dy), 0, 1)
+            m |= np.hypot(g.x - ax - s * dx, g.y - ay - s * dy) < .95
+    return m
+
+
+def _regioes(m):
+    """manchas ligadas pelos lados, da maior para a menor"""
+    resta, out = m.copy(), []
+    while resta.any():
+        r = np.zeros_like(m)
+        r[tuple(np.argwhere(resta)[0])] = True
+        while True:
+            p = np.pad(r, 1)
+            novo = resta & (r | p[:-2, 1:-1] | p[2:, 1:-1] | p[1:-1, :-2] | p[1:-1, 2:])
+            if novo.sum() == r.sum(): break
+            r = novo
+        resta &= ~r
+        out.append(r)
+    return sorted(out, key=lambda r: -r.sum())
 
 
 def lua():
-    g = Grade(36, 36, .367)
-    k = 17.0 / _R    # voxels por pixel do desenho
-    V = lambda p: (18 + (p[0] - _CX) * k, 18 + (p[1] - _CY) * k)
+    g = Grade(34, 34, .44)
     P, voa = [], {}
+    disco = g.disco(_C, _C, _RL)
+    # prata: o crescente da esquerda e de baixo, o que sobra do disco fora do círculo da noite
+    dentro = g.disco(_C + 8.4, _C - 6.0, 14.0)
+    divisa = dentro & ~encolhe(dentro, 1)
+    fora = g.disco(_C + 8.4, _C - 6.0, 15.5) & ~dentro    # o vão entre prata e noite fica do lado da prata
+    prata = disco & ~g.disco(_C + 8.4, _C - 6.0, 15.5) & ~_talho(g, _TALHOS_PRATA)
+    noite = disco & dentro & ~_talho(g, _TALHOS_NOITE)
+    assert not (prata & (divisa | fora)).any()
 
-    def pedaco(nome, m, cor, mat, z, alto):
-        x, y = g.x[m].mean() - 18, g.y[m].mean() - 18
-        voa[nome] = (x, y)
-        ombro = encolhe(m, 1)
+    def pedaco(nome, m, mat, semente):
+        voa[nome] = (g.x[m].mean() - _C, g.y[m].mean() - _C)
         if mat == "p":
-            P.append(parte(m, z, 0, pinta(g, m, "aab0b9", .24, [("9aa0aa", .1)], semente=len(nome)), mat, osso=nome))
-            P.append(parte(ombro, z - alto, z, pinta(g, ombro, "cdd2d8", .16, [("bcc2ca", .12)], semente=3 + len(nome)), mat, osso=nome))
+            alto = encolhe(m, 1)
+            P.append(parte(m, -1.25, 0, pinta(g, m, "aab0b9", .24, [("9aa0aa", .1)], semente=semente), mat, osso=nome))
+            P.append(parte(alto, -1.8, -1.25, pinta(g, alto, "d0d5da", .14, [("bcc2ca", .1)], semente=3 + semente), mat, osso=nome))
         else:
-            P.append(parte(m, z, 0, pinta(g, m, "131c3b", .3, [("18234a", .12)], degrade=.08, semente=len(nome)), mat, osso=nome))
+            P.append(parte(m, -1.15, 0, pinta(g, m, "1b2850", .3, [("212f5c", .1)], degrade=.08, semente=semente), mat, osso=nome))
 
-    for n, pts in _PRATA.items(): pedaco(n, g.poli([V(p) for p in _solto(pts, .93)]), None, "p", -1.25, .55)
-    for n, pts in _NOITE.items(): pedaco(n, g.poli([V(p) for p in _solto(pts, .9)]), None, "n", -1.15, 0)
+    for tipo, m, mat in (("prata", prata, "p"), ("noite", noite, "n")):
+        for k, r in enumerate(x for x in _regioes(m) if x.sum() >= 8):
+            pedaco(f"{mat}_{tipo}{k}", r, mat, 7 * k + len(tipo))
 
-    def estrela(q, forte):
-        x, y = V(q)
-        i, j = int(x), int(y)
-        nome = next((p["osso"] for p in P if p["mat"][0, 0] == "n" and p["m"][j, i]), None)
-        if not nome: return
-        m = g.ret(i, j, i + 1, j + 1)
-        P.append(parte(m, -1.27, -1.15, "f4f2cf" if forte else "7f8bc0", "e", osso=nome))
-        if forte:
-            cruz = (g.ret(i - 1, j, i + 2, j + 1) | g.ret(i, j - 1, i + 1, j + 2)) & ~m
-            cruz &= next(p["m"] for p in P if p["osso"] == nome)
-            P.append(parte(cruz, -1.21, -1.15, "8d96c4", "e", osso=nome))
-    for q in ESTRELAS: estrela(q, True)
-    for q in PONTOS: estrela(q, False)
+    for i, j in _ESTRELAS_LUA:
+        m = g.ret(i, j, i + 2, j + 2)
+        dono = next((q["osso"] for q in P if q["mat"][0, 0] == "n" and (q["m"] & m).sum() == 4), None)
+        assert dono, (i, j)
+        P.append(parte(m, -1.27, -1.15, "f4f2cf", "e", osso=dono))
     # a lua inteira, escondida no repouso (escala 0): aparece quando os pedaços se juntam no parry
-    disco = g.disco(18, 18, 16)
-    curva = disco & (g.x < 18 - 7.5 * np.cos(np.clip((g.y - 18) / 16, -1, 1) * math.pi / 2) + 2.6)
-    noite = disco & ~curva
-    P.append(parte(noite, -1.05, -.1, pinta(g, noite, "131c3b", .3, [("18234a", .12)], semente=61), "n", osso="inteira"))
-    P.append(parte(curva, -1.6, -.1, pinta(g, curva, "c3c9d1", .22, [("aab0b9", .12)], semente=63), "p", osso="inteira"))
-    for q in ESTRELAS:
-        x, y = V(q)
-        m = (g.ret(int(x) - 1, int(y), int(x) + 2, int(y) + 1) | g.ret(int(x), int(y) - 1, int(x) + 1, int(y) + 2)) & noite
-        P.append(parte(m, -1.1, -1.05, "f4f2cf", "e", osso="inteira"))
-    # peça escura e fina por trás, onde as alças se prendem
-    tras = g.ret(10, 17, 27, 18) | g.ret(10.5, 11, 11.6, 25) | g.ret(24.5, 11, 25.6, 25)
-    P.append(parte(tras, 0, .25, "141a33", "f"))
-    alcas(g, P, 11.0, 25.0, 18, 13)
-    for q in P[-6:]:
+    escura = disco & dentro
+    P.append(parte(escura, -1.05, -.1, pinta(g, escura, "1b2850", .3, [("212f5c", .1)], semente=61), "n", osso="inteira"))
+    P.append(parte(disco & ~dentro, -1.6, -.1, pinta(g, disco & ~dentro, "c3c9d1", .22, [("aab0b9", .12)], semente=63), "p", osso="inteira"))
+    for i, j in _ESTRELAS_LUA:
+        P.append(parte(g.ret(i, j, i + 2, j + 2), -1.1, -1.05, "f4f2cf", "e", osso="inteira"))
+    # chapa fosca atrás, um pouco menor que a lua: é o fundo dos vãos e esconde as alças de quem olha de frente
+    chapa = g.disco(_C, _C, _RL - 1.3)
+    # por dentro (a vista de quem segura, em 1ª pessoa) a chapa repete a lua em tom apagado, ou lê como um buraco preto
+    verso = np.tile(rgb("090c1c"), (*chapa.shape, 1))
+    for q in P:
+        if q["osso"].startswith("p_"): verso[q["m"]] = rgb("565d70")
+        elif q["osso"].startswith("n_") and q["mat"][0, 0] == "n": verso[q["m"]] = rgb("18213f")
+    P.append(parte(chapa, 0, .25, "090c1c", "t", verso=verso, nome="chapa"))
+    n = len(P)
+    alcas(g, P, 11.0, 23.0, _C, 12)
+    for q in P[n:]:
         q["z"] = (q["z"][0] + .25, q["z"][1] + .25)
     return {"g": g, "partes": P, "voa": voa}
 
