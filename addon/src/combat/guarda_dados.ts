@@ -74,6 +74,12 @@ export const GOLPES_MARCADOS: Record<string, { esquiva?: string[]; magia?: strin
     magia: ["caldo", "garrafas", "lamento", "luz", "fogo", "julgamento", "raio"],
     projetil: ["luz", "raio"],
   },
+  // o Último Ator: o que é de magia no chão só se esquiva; as máscaras são projéteis
+  ator: {
+    esquiva: ["lagrimas", "poca", "mergulho", "grito"],
+    magia: ["lagrimas", "poca", "grito", "arremesso", "arremesso_volta"],
+    projetil: ["arremesso", "arremesso_volta"],
+  },
   reitor: {
     esquiva: ["folheada", "ditado", "batida", "colunas", "pauta", "eco_volta", "vaievem", "vaievem_volta", "ponteiro", "lasca", "garra", "espinheiro", "investida", "coroa"],
     magia: ["folheada", "ditado", "licao", "colunas", "pauta", "eco_volta", "vaievem", "vaievem_volta", "suspensas", "ponteiro", "lasca", "garra", "espinheiro", "coroa", "lanterna"],

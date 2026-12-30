@@ -41,7 +41,7 @@ export const ARTEFATOS: Artefato[] = [
   { id: "fendas:artefato_vida", n: 9, el: "luz", historia: "vida", lugar: "circulo_druida", nome: "Botão da Primeira Manhã", lore: "Guarda a primavera até o céu voltar." },
   { id: "fendas:artefato_destino", n: 10, el: "arcano", historia: "destino", lugar: "torre", nome: "As Cinco Sinas", lore: "Caíram as estrelas, e alguém as embaralhou." },
   { id: "fendas:artefato_almas", n: 11, el: "sombra", historia: "almas", lugar: "cripta_afundada", nome: "Lanterna da Alma Só", lore: "Ela chora baixinho, para não acordar ninguém." },
-  { id: "fendas:artefato_mascara", n: 12, el: "sombra", historia: "mascara", lugar: "castelo", nome: "Rosto do Último Ato", lore: "Partiu quando o céu parou de aplaudir." },
+  { id: "fendas:artefato_mascara", n: 12, el: "sombra", historia: "mascara", lugar: "ator", nome: "Rosto do Último Ato", lore: "Partiu quando o céu parou de aplaudir." },
 ];
 export const artefatoDe = (id: string | undefined) => ARTEFATOS.find((a) => a.id === id);
 

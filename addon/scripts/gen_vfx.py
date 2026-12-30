@@ -4674,6 +4674,536 @@ EFEITOS["fm_quebrada"] = _fm_3d(fm_quebrada, 120)
 # ================ FIM: famílias de inimigos (fm_) ================
 
 
+# ================ INÍCIO: o Último Ator (at_, 0.16.11) — losangos de ouro (riso), água funda (choro), fogo carmim (fúria) ================
+# Paletas do desenho aprovado, sem branco: o mais quente de cada uma ainda é a cor da máscara.
+AT_PAL = {"riso": h("fff0a8 ffd454 f0a822 c0761a 7c400e 3c1c08"),
+          "choro": h("a6c8ff 6a92e6 3f62bc 29427f 182858 0b1230"),
+          "furia": h("ffc050 ff861e e04e1a b4162e 780a22 34040e")}
+AT_PORCELANA = h("e8dfc8 d4c8ac b0a084 7c6c58 463a30 1a1210")
+AT_CARAS = {"riso": AT_PORCELANA, "choro": h("d4e2f8 b4c8ec 8aa2d0 3f62bc 243466 0e1430"),
+            "furia": h("d8402a b4261e 8c161a 640c16 3a0810 140406")}
+
+
+def _at_im(W, H):
+    im = Image.new("L", (W, H), 0)
+    return im, ImageDraw.Draw(im)
+
+
+def _at_q(im, pal):
+    return pinta(np.asarray(im) / 255.0, pal)
+
+
+def _at_polar(T):
+    y, x = np.mgrid[0:T, 0:T] + .5
+    dx, dy = x - T / 2, y - T / 2
+    return np.hypot(dx, dy) / (T / 2), np.degrees(np.arctan2(dx, -dy)), x.astype(int), y.astype(int)
+
+
+def _at_motivo(d, fase, x, y, ang, t, cheio=255):
+    """a peça de cada máscara, apontando para `ang`: losango de arlequim, gota ou língua de fogo; `t` = tamanho"""
+    ux, uy = math.cos(ang), math.sin(ang)
+    p = lambda a, b: (x + ux * a - uy * b, y + uy * a + ux * b)
+    if fase == "riso":
+        d.polygon([p(t * 1.5, 0), p(0, t * .7), p(-t * 1.5, 0), p(0, -t * .7)], fill=int(cheio * .72))
+        d.polygon([p(t * .7, 0), p(0, t * .3), p(-t * .7, 0), p(0, -t * .3)], fill=cheio)
+    elif fase == "choro":
+        d.polygon([p(-t * 2, 0), p(0, t * .75), p(0, -t * .75)], fill=int(cheio * .55))
+        d.ellipse([x - t * .75, y - t * .75, x + t * .75, y + t * .75], fill=int(cheio * .7))
+        d.ellipse([x - t * .3, y - t * .3, x + t * .2, y + t * .2], fill=cheio)
+    else:
+        d.polygon([p(t * 2.1, t * .25), p(t * .3, t * .35), p(t * .8, t * 1.0), p(-t, t * .5), p(-t * .4, 0), p(-t * 1.1, -t * .7), p(t * .4, -t * .45)], fill=int(cheio * .62))
+        d.polygon([p(t, 0), p(-t * .3, t * .35), p(-t * .5, -t * .3)], fill=cheio)
+
+
+def at_estouro(fase, T, n, N, seed, anel=False):
+    """as peças saem do meio, abrem e se gastam; `anel` deixa um aro que cresce junto"""
+    rng = np.random.default_rng(seed)
+    pecas = [(math.tau * i / n + rng.uniform(-.25, .25), rng.uniform(.65, 1), rng.uniform(.8, 1.15)) for i in range(n)]
+    quadros = []
+    for k in range(N - 1):
+        t = k / (N - 2)
+        im, d = _at_im(T, T)
+        r = T * .40 * (1 - (1 - t) ** 2)
+        if t < .45:
+            _at_motivo(d, fase, T / 2, T / 2, -math.pi / 2 if fase != "choro" else math.pi / 2, T * .14 * (1 - t))
+        if anel and t < .8:
+            d.ellipse([T / 2 - r, T / 2 - r, T / 2 + r, T / 2 + r], outline=int(170 - 90 * t), width=2 if t < .4 else 1)
+        for a, v, s in pecas:
+            if t > v + .1:
+                continue
+            _at_motivo(d, fase, T / 2 + math.cos(a) * r * v, T / 2 + math.sin(a) * r * v + (T * .18 * t * t if fase == "choro" else -T * .12 * t * t if fase == "furia" else 0),
+                       a, max(1.2, T * .075 * s * (1 - t * .55)), int(255 - 70 * t))
+        quadros.append(_at_q(im, AT_PAL[fase]))
+    return quadros + [Image.new("RGBA", (T, T))]
+
+
+def at_corte(fase, T=112, N=10, seed=2001):
+    """o rastro da lâmina em meia lua (direita -> esquerda, frente no alto), rasgado com a peça da máscara"""
+    rng = np.random.default_rng(seed)
+    r, a, x, y = _at_polar(T)
+    s = (100 - a) / 200  # 0 na direita, 1 na esquerda
+    dentro = (s >= 0) & (s <= 1)
+    solto = [(rng.uniform(.05, .95), rng.uniform(.55, .9), rng.uniform(.8, 1.3)) for _ in range(9)]
+    quadros = []
+    for k in range(N - 1):
+        t = k / (N - 2)
+        frente = min(1.0, .35 + t * 2.4)
+        cauda = max(0.0, t * 1.5 - .5)
+        vivo = dentro & (s <= frente) & (s >= cauda)
+        forca = np.clip((s - cauda) / max(.05, frente - cauda), 0, 1)
+        grosso = (.05 + .26 * forca) * (1 - .6 * t)
+        c = np.where(vivo & (r <= .96) & (r > .96 - grosso * .35), .98, 0)
+        c = np.maximum(c, np.where(vivo & (r <= .96 - grosso * .35) & (r > .96 - grosso), .62 - .2 * t, 0))
+        if fase == "furia":
+            serra = .05 * ((a % 13) / 13)
+            c = np.maximum(c, np.where(vivo & (r <= .96 - grosso) & (r > .96 - grosso * 1.8 - serra * 3) & ((x + y) % 2 == 0), .4, 0))
+        elif fase == "choro":
+            c = np.maximum(c, np.where(vivo & (r <= .96 - grosso) & (r > .96 - grosso * 1.9) & ((a % 17) < 3), .38, 0))
+        else:
+            c = np.maximum(c, np.where(vivo & (np.abs(r - (.96 - grosso * 1.35)) < .016) & ((a % 9) < 6), .5, 0))
+        im = Image.fromarray((c * 255).astype(np.uint8))
+        d = ImageDraw.Draw(im)
+        for pos, raio, tam in solto:
+            if not cauda - .25 <= pos <= frente:
+                continue
+            ang = math.radians(100 - 200 * pos - 90)
+            rr = T / 2 * (raio - .12 * t if fase != "furia" else raio + .1 * t)
+            _at_motivo(d, fase, T / 2 + math.cos(ang) * rr, T / 2 + math.sin(ang) * rr, ang - 1.3, 3.2 * tam * (1 - t * .6), int(235 - 80 * t))
+        quadros.append(_at_q(im, AT_PAL[fase]))
+    return quadros + [Image.new("RGBA", (T, T))]
+
+
+def at_estoque(fase, W=32, H=128, N=9):
+    """a estocada: uma lança de luz com a ponta no alto e fitas atrás, que encolhe para a ponta"""
+    quadros = []
+    for k in range(N - 1):
+        t = k / (N - 2)
+        im, d = _at_im(W, H)
+        fim = H * (1 - .6 * t)
+        d.polygon([(W / 2, 1), (W / 2 + 6 * (1 - t), 22), (W / 2 + 1, fim), (W / 2 - 1, fim), (W / 2 - 6 * (1 - t), 22)], fill=170)
+        d.polygon([(W / 2, 3), (W / 2 + 2, 22), (W / 2, fim * .7), (W / 2 - 2, 22)], fill=255)
+        for lado in (-1, 1):
+            pts = [(W / 2 + lado * (4 + 8 * (i / 8) + 3 * math.sin(i * 1.3 + k)), 20 + (fim - 20) * i / 8) for i in range(9)]
+            d.line(pts, fill=int(120 - 40 * t), width=2)
+        for i in range(4):
+            _at_motivo(d, fase, W / 2 + (-1) ** i * (8 + 2 * t * 6), 30 + i * 20 + t * 14, math.pi / 2, 2.6 * (1 - t * .5), 200)
+        quadros.append(_at_q(im, AT_PAL[fase]))
+    return quadros + [Image.new("RGBA", (W, H))]
+
+
+def at_sinal(T=48, N=8):
+    """o "agora!" da finta: o brilho no gume, em ouro, um losango que gira e fecha"""
+    quadros = []
+    for k in range(N - 1):
+        t = k / (N - 2)
+        im, d = _at_im(T, T)
+        a = 22 - 14 * t
+        for i in range(4):
+            ang = i * math.pi / 2 + t * .8
+            d.polygon([(T / 2 + math.cos(ang) * a, T / 2 + math.sin(ang) * a), (T / 2 + math.cos(ang + 1.57) * 2.4, T / 2 + math.sin(ang + 1.57) * 2.4),
+                       (T / 2 + math.cos(ang - 1.57) * 2.4, T / 2 + math.sin(ang - 1.57) * 2.4)], fill=255)
+        r = 6 + 16 * t
+        d.polygon([(T / 2, T / 2 - r), (T / 2 + r, T / 2), (T / 2, T / 2 + r), (T / 2 - r, T / 2)], outline=150)
+        quadros.append(_at_q(im, AT_PAL["riso"]))
+    return quadros + [Image.new("RGBA", (T, T))]
+
+
+def at_brecha(T=32, N=6):
+    """três losangos tontos sobre a máscara: a vez de quem bate"""
+    quadros = []
+    for k in range(N):
+        im, d = _at_im(T, T)
+        for i in range(3):
+            a = i * math.tau / 3
+            _at_motivo(d, "riso", 16 + 11 * math.cos(a), 16 + 11 * math.sin(a), -math.pi / 2, 3 + (i + k) % 2)
+        quadros.append(_at_q(im, AT_PAL["riso"]))
+    return quadros
+
+
+def at_roda_chao(T=96, N=8):
+    """a resposta: um aro de ouro que abre até o raio de 3,5, com losangos na beira"""
+    quadros = []
+    for k in range(N - 1):
+        t = k / (N - 2)
+        r = min(1.0, .4 + t * 1.6)
+        im, d = _at_im(T, T)
+        R = r * (T / 2 - 2)
+        d.ellipse([T / 2 - R, T / 2 - R, T / 2 + R, T / 2 + R], outline=int(255 - 120 * t), width=3 if t < .5 else 1)
+        d.ellipse([T / 2 - R * .72, T / 2 - R * .72, T / 2 + R * .72, T / 2 + R * .72], outline=int(130 - 70 * t))
+        for i in range(12):
+            a = i * math.tau / 12 + t * .6
+            _at_motivo(d, "riso", T / 2 + math.cos(a) * R * .86, T / 2 + math.sin(a) * R * .86, a, 3.6 * (1 - t * .6), int(240 - 90 * t))
+        quadros.append(_at_q(im, AT_PAL["riso"]))
+    return quadros + [Image.new("RGBA", (T, T))]
+
+
+def at_arrasto(T=96, N=10, seed=2007):
+    """a varrida do choro: uma crista de água rente ao chão, da direita para a esquerda, 100 graus para cada lado"""
+    rng = np.random.default_rng(seed)
+    r, a, x, y = _at_polar(T)
+    s = (100 - a) / 200
+    dentro = (s >= 0) & (s <= 1)
+    ruido = rng.random(360)
+    n = ruido[(a.astype(int)) % 360]
+    quadros = []
+    for k in range(N - 1):
+        t = k / (N - 2)
+        frente, cauda = min(1.0, .45 + t * 2), max(0.0, t * 1.4 - .4)
+        vivo = dentro & (s <= frente) & (s >= cauda)
+        crista = .92 - .05 * np.sin(np.radians(a * 9 + k * 40))
+        c = np.where(vivo & (np.abs(r - crista) < .045 * (1 - t * .5)), .96, 0)
+        c = np.maximum(c, np.where(vivo & (r < crista) & (r > .3 + .35 * n + .2 * t) & ((x + y) % 2 == 0), .5 - .2 * t, 0))
+        c = np.maximum(c, np.where(vivo & (r < crista - .12) & (r > .35) & ((a % 14) < 2), .7 - .3 * t, 0))
+        c = np.maximum(c, np.where(vivo & (r > crista + .04) & (r <= 1) & (n > .72) & ((x + 2 * y) % 3 == 0), .66, 0))
+        quadros.append(pinta(c, AT_PAL["choro"]))
+    return quadros + [Image.new("RGBA", (T, T))]
+
+
+def at_gota_marca(T=48, N=10):
+    """onde a lágrima cai: o aro é o raio real; ondas fecham para o meio, onde a gota se desenha"""
+    r, a, x, y = _at_polar(T)
+    quadros = []
+    for k in range(N):
+        t = k / N
+        c = np.where((r <= 1) & (r > .9), .95, 0)
+        c = np.maximum(c, np.where(np.abs(r - (.86 - .7 * t)) < .05, .62, 0))
+        c = np.maximum(c, np.where(np.abs(r - (.86 - .7 * ((t + .5) % 1))) < .035, .42, 0))
+        c = np.maximum(c, np.where((r < .86) & (r > .2) & ((x + y) % 4 == 0), .25, 0))
+        im = Image.fromarray((c * 255).astype(np.uint8))
+        _at_motivo(ImageDraw.Draw(im), "choro", T / 2, T / 2 + 3, math.pi / 2, T * .11)
+        quadros.append(_at_q(im, AT_PAL["choro"]))
+    return quadros
+
+
+def at_gota(W=32, H=64, N=5):
+    """a lágrima grande que cai: corpo redondo embaixo, rastro de gotas em cima"""
+    quadros = []
+    for k in range(N):
+        im, d = _at_im(W, H)
+        d.polygon([(W / 2, 14 + k % 2 * 3), (W / 2 + 11, 45), (W / 2 - 11, 45)], fill=140)
+        d.ellipse([W / 2 - 12, 36, W / 2 + 12, 61], fill=140)
+        d.ellipse([W / 2 - 8, 41, W / 2 + 8, 58], fill=185)
+        d.arc([W / 2 - 9, 39, W / 2 + 9, 58], 100, 190, fill=255, width=2)
+        for i, px in enumerate((-6, 5, 0)):
+            yy = (i * 13 + k * 5) % 30
+            d.line([(W / 2 + px, yy), (W / 2 + px, yy + 7)], fill=110, width=2)
+        quadros.append(_at_q(im, AT_PAL["choro"]))
+    return quadros
+
+
+def at_subida(T=64, N=11):
+    """os braços sobem e a água vai junto"""
+    rng = np.random.default_rng(2011)
+    gotas = [(rng.uniform(6, T - 6), rng.uniform(0, .5), rng.uniform(.8, 1.4)) for _ in range(12)]
+    quadros = []
+    for k in range(N - 1):
+        t = k / (N - 2)
+        im, d = _at_im(T, T)
+        for px, atraso, s in gotas:
+            u = t - atraso
+            if 0 <= u <= .6:
+                _at_motivo(d, "choro", px, T - 6 - u / .6 * (T - 14), -math.pi / 2, 3.4 * s * (1 - u))
+        quadros.append(_at_q(im, AT_PAL["choro"]))
+    return quadros + [Image.new("RGBA", (T, T))]
+
+
+# A poça é UMA folha do tamanho da arena (28 x 28 blocos, 8 px por bloco): sem ladrilho, nada se repete. As duas faixas
+# (7 de largura, a cada 14) têm 7 posições, as mesmas de POCA.variantes em boss/ator_golpes.ts. Coluna = direita da
+# entidade, alto da textura = frente dela (o lado da pessoa): a mesma convenção do rt_arco.
+AT_POCA_S0 = (1.75, 3.5, 5.25, 7.0, 8.75, 10.5, 12.25)
+AT_POCA_PX = 224
+
+
+def _at_campo(seed, passo, px=AT_POCA_PX):
+    """ruído liso 0..1, com manchas de uns `passo` px"""
+    rng = np.random.default_rng(seed)
+    n = int(px / passo) + 4
+    g = Image.fromarray((rng.random((n, n)) * 255).astype(np.uint8)).resize((int(n * passo), int(n * passo)), Image.BICUBIC)
+    return np.asarray(g, dtype=float)[:px, :px] / 255.0
+
+
+def _at_silhueta(s0):
+    """a área que molha: distância (px) até a beira, para dentro positiva; e o quanto a frente está adiante do meio"""
+    S = AT_POCA_PX
+    y, x = np.mgrid[0:S, 0:S] + .5
+    u, t = (x - S / 2) / 8, (S / 2 - y) / 8
+    l = np.mod(u - s0 + 3.5, 14)
+    faixa = np.where(l < 7, np.minimum(l, 7 - l), -np.minimum(l - 7, 14 - l))
+    return np.minimum(faixa, 14 - np.hypot(u, t)) * 8, t
+
+
+def at_poca(s0, N=12):
+    """água funda meio transparente: três tons em manchas grandes, ondulação lenta, brilhos raros e espuma na beira"""
+    S = AT_POCA_PX
+    y, x = np.mgrid[0:S, 0:S].astype(float)
+    dist, _ = _at_silhueta(s0)
+    a, b, crista = _at_campo(2101, 30), _at_campo(2102, 15), _at_campo(2103, 22)
+    largura, torto, recorte = _at_campo(2104, 11), _at_campo(2105, 4), _at_campo(2107, 14)
+    rng = np.random.default_rng(2106)
+    brilhos = [(rng.integers(4, S - 8), rng.integers(4, S - 8), rng.uniform(0, 1), rng.integers(2, 5)) for _ in range(95)]
+    quadros, mers = [], []
+    for k in range(N):
+        f = math.tau * k / N
+        # a mesma ondulação desloca tudo: fecha o ciclo sem salto
+        ix = np.clip(x + 4 * np.sin(y / 17 + f) + 2 * np.sin((x + y) / 29 - f), 0, S - 1).astype(int)
+        iy = np.clip(y + 4 * np.sin(x / 21 - f) + 2 * np.sin(y / 33 + f), 0, S - 1).astype(int)
+        m = a[iy, ix] * .72 + b[iy, ix] * .28
+        im = np.zeros((S, S, 4), np.uint8)
+        im[...] = (14, 34, 82, 168)
+        im[m < .43] = (8, 20, 56, 180)
+        im[m > .57] = (24, 56, 116, 164)
+        im[(np.abs(crista[iy, ix] - .5) < .016) & (a[ix, iy] > .56)] = (34, 74, 136, 170)
+        verde = np.full((S, S), 14, np.uint8)
+        for bx, by, fase, comp in brilhos:
+            u_ = (k / N + fase) % 1
+            if u_ < .28 and dist[by, bx] > 6:
+                im[by, bx:bx + comp] = (168, 214, 244, 225) if u_ > .07 else (96, 150, 204, 205)
+                verde[by, bx:bx + comp] = 170
+        # espuma: 1 a 3 px, serrilhada meio px, sem traço regular; um fio escuro por dentro a destaca
+        d = dist + (recorte - .5) * 3 + (torto - .5) * 1.4
+        w_ = np.clip(1.5 + (largura - .5) * 4 + .4 * np.sin(f + x / 13 + y / 19), 1, 3)
+        im[(d >= w_) & (d < w_ + 2)] = (6, 14, 40, 190)
+        espuma = (d >= 0) & (d < w_)
+        im[espuma] = (214, 236, 250, 240)
+        verde[espuma] = 120
+        fora = d < 0
+        im[fora] = 0
+        verde[fora] = 0
+        quadros.append(Image.fromarray(im))
+        mers.append(Image.merge("RGB", (Image.new("L", (S, S), 0), Image.fromarray(verde), Image.new("L", (S, S), 40))))
+    return quadros, mers
+
+
+def at_poca_aviso(s0, N=11):
+    """a mesma silhueta: contorno claro contínuo (com um fio escuro fora, para a pedra clara) e um enchimento fraco que
+    avança do lado da pessoa para o fundo, isto é, de baixo para cima na tela dela"""
+    S = AT_POCA_PX
+    dist, t = _at_silhueta(s0)
+    quadros = []
+    for k in range(N):
+        frente = 14 - 28 * (k + 1) / N
+        dentro = dist >= 0
+        im = np.zeros((S, S, 4), np.uint8)
+        im[dentro] = (60, 120, 220, 34)
+        cheio = dentro & (t >= frente)
+        im[cheio] = (52, 118, 226, 92)
+        im[dentro & (np.abs(t - frente) < .22)] = (150, 208, 255, 200)
+        im[(dist < 0) & (dist >= -1.6)] = (6, 16, 48, 225)
+        im[dentro & (dist < 2.4)] = (208, 240, 255, 255)
+        quadros.append(Image.fromarray(im))
+    return quadros
+
+
+def at_alvo_furia(T=64, N=8):
+    """onde o mergulho cai: aro do raio real, garras apontando para dentro, que apertam"""
+    r, a, x, y = _at_polar(T)
+    quadros = []
+    for k in range(N):
+        t = k / N
+        c = np.where((r <= 1) & (r > .91), .93, 0)
+        c = np.maximum(c, np.where((r <= .91) & (r > .84), .4, 0))
+        im = Image.fromarray((c * 255).astype(np.uint8))
+        d = ImageDraw.Draw(im)
+        for i in range(8):
+            ang = i * math.tau / 8
+            rr = T * (.34 - .1 * t)
+            _at_motivo(d, "furia", T / 2 + math.cos(ang) * rr, T / 2 + math.sin(ang) * rr, ang + math.pi, T * .07)
+        d.ellipse([T / 2 - 4, T / 2 - 4, T / 2 + 4, T / 2 + 4], fill=200)
+        quadros.append(_at_q(im, AT_PAL["furia"]))
+    return quadros
+
+
+def at_queda(T=96, N=11):
+    """o impacto do mergulho: anel de línguas de fogo que abre até a beira e rachaduras em brasa"""
+    rng = np.random.default_rng(2017)
+    rachas = [(math.tau * i / 9 + rng.uniform(-.2, .2), rng.uniform(.6, .95), rng.uniform(-.35, .35)) for i in range(9)]
+    quadros = []
+    for k in range(N - 1):
+        t = k / (N - 2)
+        im, d = _at_im(T, T)
+        R = T / 2 * min(.93, .35 + t * 1.5)
+        for ang, comp, torto in rachas:
+            m = (T / 2 + math.cos(ang + torto) * T * .2, T / 2 + math.sin(ang + torto) * T * .2)
+            d.line([(T / 2, T / 2), m, (T / 2 + math.cos(ang) * T / 2 * comp, T / 2 + math.sin(ang) * T / 2 * comp)], fill=int(230 - 190 * t), width=2)
+        if t < .75:
+            for i in range(16):
+                ang = i * math.tau / 16
+                _at_motivo(d, "furia", T / 2 + math.cos(ang) * R * .86, T / 2 + math.sin(ang) * R * .86, ang, T * .055 * (1 - t * .7), int(255 - 120 * t))
+        quadros.append(_at_q(im, AT_PAL["furia"]))
+    return quadros + [Image.new("RGBA", (T, T))]
+
+
+def at_trapos(T=64, N=9):
+    """o rastro das asas do casaco no salto: retalhos carmim que ficam para trás"""
+    rng = np.random.default_rng(2019)
+    trapos = [(rng.uniform(8, T - 8), rng.uniform(10, T - 24), rng.uniform(-1, 1), rng.uniform(.7, 1.3)) for _ in range(9)]
+    quadros = []
+    for k in range(N - 1):
+        t = k / (N - 2)
+        im, d = _at_im(T, T)
+        for px, py, g, s in trapos:
+            w_, yy = 6 * s * (1 - t), py + 18 * t
+            d.polygon([(px - w_, yy - w_ * g), (px + w_, yy + w_ * g * .5), (px + w_ * .2, yy + w_ * 1.8), (px - w_ * .3, yy + w_ * .8)], fill=int(150 - 60 * t))
+            d.line([(px - w_, yy - w_ * g), (px + w_, yy + w_ * g * .5)], fill=int(230 - 90 * t))
+        quadros.append(_at_q(im, AT_PAL["furia"]))
+    return quadros + [Image.new("RGBA", (T, T))]
+
+
+def at_leque(T=128, N=8):
+    """o aviso do grito: o leque real de 70 graus, com as beiras marcadas e brasas que correm para a ponta"""
+    r, a, x, y = _at_polar(T)
+    setor = (np.abs(a) <= 35) & (r <= 1)
+    quadros = []
+    for k in range(N):
+        beira = setor & ((r > .95) | ((np.abs(a) > 35 - 1.6 / np.maximum(r, .05)) & (r > .05)))
+        c = np.where(beira, .93, 0)
+        c = np.maximum(c, np.where(setor & (((r * 6 - k / N) % 1) < .16) & ((x + y) % 2 == 0), .55, 0))
+        c = np.maximum(c, np.where(setor & ((x + 2 * y) % 7 == 0), .3, 0))
+        quadros.append(pinta(c, AT_PAL["furia"]))
+    return quadros
+
+
+def at_labareda(W=32, H=96, N=6):
+    """uma língua do grito: cabeça de fogo na ponta (o alto) e cauda que se rasga"""
+    rng = np.random.default_rng(2023)
+    quadros = []
+    for k in range(N):
+        im, d = _at_im(W, H)
+        for i in range(5):
+            px = W / 2 + (i - 2) * 4.4
+            comp = rng.uniform(40, 88) - abs(i - 2) * 9
+            d.polygon([(px - 4, 18), (px + 4, 18), (px + math.sin(k * 1.7 + i) * 5, comp)], fill=110 if i % 2 else 150)
+        d.ellipse([W / 2 - 11, 4, W / 2 + 11, 30], fill=165)
+        _at_motivo(d, "furia", W / 2, 16, -math.pi / 2 + math.sin(k) * .2, 8)
+        d.ellipse([W / 2 - 4, 12, W / 2 + 4, 22], fill=255)
+        quadros.append(_at_q(im, AT_PAL["furia"]))
+    return quadros
+
+
+def _at_cara(d, cx, cy, s, humor, racha=0.0):
+    """a máscara de porcelana em `cx, cy` (s = meia largura): olhos e boca dizem qual é"""
+    d.polygon([(cx - s, cy - s), (cx - s * .5, cy - s * 1.25), (cx + s * .5, cy - s * 1.25), (cx + s, cy - s), (cx + s * .9, cy + s * .5),
+               (cx + s * .35, cy + s * 1.2), (cx - s * .35, cy + s * 1.2), (cx - s * .9, cy + s * .5)], fill=255)
+    for lado in (-1, 1):
+        ex = cx + lado * s * .45
+        caida = {"riso": (0, -.22), "choro": (-.2, .14), "furia": (.3, -.16)}[humor]
+        d.line([(ex - s * .28, cy - s * .35 + s * (caida[0] if lado > 0 else caida[1])), (ex + s * .28, cy - s * .35 + s * (caida[1] if lado > 0 else caida[0]))], fill=40, width=max(1, int(s * .22)))
+        if humor == "choro":
+            d.line([(ex, cy - s * .2), (ex, cy + s * .6)], fill=110, width=max(1, int(s * .16)))
+    boca = [cx - s * .55, cy + s * .2, cx + s * .55, cy + s * .8]
+    if humor == "riso":
+        d.chord(boca, 0, 180, fill=40)
+    elif humor == "choro":
+        d.arc([boca[0], cy + s * .5, boca[2], cy + s * 1.0], 180, 360, fill=40, width=max(1, int(s * .2)))
+    else:
+        d.ellipse([cx - s * .4, cy + s * .25, cx + s * .4, cy + s * .95], fill=40)
+    if racha:
+        d.line([(cx + s * .1, cy - s * 1.25), (cx - s * .15, cy - s * .5), (cx + s * .2, cy), (cx - s * .1, cy + s * .6), (cx + s * .1, cy + s * 1.2)], fill=40, width=max(1, int(racha * s * .2)))
+
+
+def at_mascara_quadros(humor, W=32, H=96, N=6):
+    """em cima (32x32) a cara de frente; embaixo (32x64) as fitas que ela arrasta, na cor da fase"""
+    quadros = []
+    for k in range(N):
+        cara, d = _at_im(W, 32)
+        _at_cara(d, 16, 16, 12, humor)
+        fitas, d2 = _at_im(W, H - 32)
+        for i in range(3):
+            pts = [(16 + (i - 1) * 6 + math.sin(j * .9 + k * 1.05 + i * 2) * (1 + j * .6), j * 8) for j in range(8)]
+            d2.line(pts, fill=250 if i == 1 else 175, width=3 if i == 1 else 2)
+        _at_motivo(d2, humor, 16 + math.sin(k) * 7, 30 + k * 5, -math.pi / 2, 3.5)
+        im = Image.new("RGBA", (W, H))
+        im.paste(_at_q(cara, AT_CARAS[humor]), (0, 0))
+        im.paste(_at_q(fitas, AT_PAL[humor]), (0, 32))
+        quadros.append(im)
+    return quadros
+
+
+def at_morte(T=64, N=18):
+    """a máscara solta-se, racha, parte em cacos e os cacos viram brasa"""
+    rng = np.random.default_rng(2029)
+    quadros = []
+    for k in range(5):
+        im, d = _at_im(T, T)
+        _at_cara(d, T / 2, T / 2 - 4, 16, "furia", racha=k / 4)
+        quadros.append(_at_q(im, AT_CARAS["furia"]))
+    base = quadros[-1]
+    cacos = [(i, j, rng.uniform(-6, 6), rng.uniform(-3, 9)) for i in range(4) for j in range(4)]
+    for k in range(1, N - 5):
+        t = k / (N - 6)
+        im = Image.new("RGBA", (T, T))
+        for i, j, vx, vy in cacos:
+            peca = base.crop((i * 16, j * 16, i * 16 + 16, j * 16 + 16))
+            lado = max(1, round(16 * (1 - t * .85)))
+            peca = peca.resize((lado, lado), 0)
+            im.paste(peca, (int(i * 16 + vx * t * 2.2 + (16 - lado) / 2), int(j * 16 + vy * t * 2.2 + 14 * t * t + (16 - lado) / 2)), peca)
+        po, d = _at_im(T, T)
+        for i, j, vx, vy in cacos:
+            _at_motivo(d, "furia", i * 16 + 8 + vy * t * 3, j * 16 + 8 - vx * t * 2 - 10 * t, -math.pi / 2, 3 * t * (1 - t) * 3 + .5, int(240 - 80 * t))
+        im.alpha_composite(_at_q(po, AT_PAL["furia"]))
+        quadros.append(im)
+    return quadros + [Image.new("RGBA", (T, T))]
+
+
+def _at(nome, quadros, tam, dura, bones, mer=200, **k):
+    EFEITOS[f"at_{nome}"] = dict(quadros=quadros, tam=tam, dura=dura, bones=bones, mer=[0, mer, 220], **{"anim": {"raiz": {"scale": 1.0}}, **k})
+
+
+def _at_chao(nome, quadros, lado_px, dura, T, mer=170, y=.45, **k):
+    """deitado no chão; meio lado = lado_px/32 blocos por unidade de `tam`"""
+    _at(nome, quadros, (T, T), dura, [RAIZ, plano("a", lado_px, T, y=y, pai="raiz")], mer, **k)
+
+
+def _at_vivo(nome, quadros, larg, W, H, dura, placas=2, mer=200, **k):
+    """em pé, centrado na entidade, em placas cruzadas"""
+    alto = larg * H / W
+    _at(nome, quadros, (W, H), dura, [RAIZ] + [pe(f"p{i}", larg, alto, W, H, i * 180 / placas, (0, -alto / 2, 0)) for i in range(placas)], mer, **k)
+
+
+def _at_voa(nome, quadros, larg, alt, W, H, dura, mer=220, **k):
+    """deitado no rumo (o alto da textura na frente), com `fendas:inclina`"""
+    _at(nome, quadros, (W, H), dura, [RAIZ, {"name": "deita", "parent": "raiz", "pivot": [0, 0, 0], "rotation": [90, 0, 0]}]
+        + [pe(f"p{i}", larg, alt, W, H, i * 60, (0, -alt / 2, 0), pai="deita") for i in range(3)], mer,
+        longo=True, anim={"deita": {"rotation": ["query.property('fendas:inclina')", 0, 0]}}, **k)
+
+
+for _i, _f in enumerate(("riso", "choro", "furia")):
+    _at_vivo(f"clarao_{_f}", at_estouro(_f, 48, 7, 8, 2031 + _i), 20, 48, 48, 8, 3)
+    _at_vivo(f"impacto_{_f}", at_estouro(_f, 64, 9, 10, 2041 + _i, anel=True), 30, 64, 64, 11, 3)
+    _at(f"corte_{_f}", at_corte(_f, seed=2051 + _i), (112, 112), 10, [RAIZ, plano("a", 96, 112, pai="raiz"), plano("b", 84, 112, (5, 0, 3), 1.5, "raiz")],
+        anim={"raiz": {"rotation": [0, 0, "query.property('fendas:rola')"], "scale": "math.lerp(0.8, 1.04, math.min(1.0, query.life_time * 5.0))"}})
+    # a máscara atirada: a cara de frente para o rumo e as fitas deitadas atrás
+    _uv = lambda y0, hh: {"uv": [0, y0], "uv_size": [32, hh]}
+    _at(f"mascara_{_f}", at_mascara_quadros(_f), (32, 96), 66, [RAIZ, {"name": "mira", "parent": "raiz", "pivot": [0, 0, 0]},
+        {"name": "cara", "parent": "mira", "pivot": [0, 0, 0], "cubes": [{"origin": [-6, -6, -3], "size": [12, 12, 0], "uv": {"north": _uv(0, 32)}}]},
+        {"name": "f1", "parent": "mira", "pivot": [0, 0, 0], "cubes": [{"origin": [-6, 0, -3], "size": [12, 0, 24], "uv": {"up": {"uv": [32, 96], "uv_size": [-32, -64]}}}]},
+        {"name": "f2", "parent": "mira", "pivot": [0, 0, 0], "rotation": [0, 0, 90], "cubes": [{"origin": [-6, 0, -3], "size": [12, 0, 24], "uv": {"up": {"uv": [32, 96], "uv_size": [-32, -64]}}}]}],
+        170, laco=14, longo=True, anim={"mira": {"rotation": ["query.property('fendas:inclina')", 0, 0]}, "cara": {"rotation": [0, 0, "math.sin(query.life_time * 900) * 25"]}})
+for _f in ("riso", "furia"):
+    _at_voa(f"estoque_{_f}", at_estoque(_f), 14, 56, 32, 128, 9)
+_at_vivo("sinal", at_sinal(), 24, 48, 48, 9, 2, 255)
+_at_vivo("brecha", at_brecha(), 20, 32, 32, 60, 2, laco=6, anim={"raiz": giro(200)})
+_at_chao("resposta", at_roda_chao(), 64, 9, 96, 200)
+_at_chao("arrasto", at_arrasto(), 96, 11, 96, 150)
+_at_chao("gota_marca", at_gota_marca(), 32, 22, 48, 190, laco=12)
+_at_vivo("gota", at_gota(), 16, 32, 64, 13, 2, 140, laco=12, anim={"raiz": {"position": [0, "math.lerp(120.0, 16.0, math.min(1.0, query.life_time / 0.55))", 0]}})
+_at_vivo("subida", at_subida(), 40, 64, 64, 14, 3, 150)
+for _i, _s0 in enumerate(AT_POCA_S0):
+    _folha = [RAIZ, plano("a", 448, AT_POCA_PX, y=.7, pai="raiz")]
+    _q, _m = at_poca(_s0)
+    _at(f"poca_{_i}", _q, (AT_POCA_PX, AT_POCA_PX), 106, _folha, laco=5, longo=True, material="entity_alphablend", claro=True, mers=_m)
+    _at(f"poca_aviso_{_i}", at_poca_aviso(_s0), (AT_POCA_PX, AT_POCA_PX), 22, _folha, 150, longo=True, material="entity_alphablend", claro=True)
+_at_chao("mergulho_aviso", at_alvo_furia(), 32, 34, 64, 200, laco=12)
+_at_chao("mergulho", at_queda(), 32, 11, 96, 220, y=.6)
+_at_vivo("asas", at_trapos(), 36, 64, 64, 10, 2, 90)
+_at_chao("grito_aviso", at_leque(), 64, 22, 128, 190, laco=10)
+_at_voa("labareda", at_labareda(), 16, 48, 32, 96, 10, 255, laco=14)
+for _f, _seed in (("riso", 2061), ("choro", 2062), ("furia", 2063)):
+    _at_vivo(f"troca_{_f}", at_estouro(_f, 96, 14, 16, _seed, anel=True), 52, 96, 96, 20, 3)
+_at_vivo("morte", at_morte(), 20, 64, 64, 40, 2, 90, anim={"raiz": {"position": [0, "math.lerp(0.0, -34.0, math.min(1.0, query.life_time * query.life_time * 0.7))", 0]}})
+# ================ FIM: o Último Ator (at_) ================
+
+
 def main():
     lp_gera()
     pr_particulas()

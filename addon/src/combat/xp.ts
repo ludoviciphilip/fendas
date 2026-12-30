@@ -35,7 +35,7 @@ export const xpMundo = { agora: (): number => now(), jogadores: (): Player[] => 
 
 /** nível de referência dos chefes e dos fortes; o resto sai da vida, do dano e da região */
 export const NIVEL_CHEFE: Record<string, number> = {
-  reitor: 18, irma_hag: 18, irma_hag_brejo: 18, irma_triste: 18, irma_majestosa: 18, cleriga_corrompida: 15, devorador_selva: 18,
+  reitor: 18, ator: 16, irma_hag: 18, irma_hag_brejo: 18, irma_triste: 18, irma_majestosa: 18, cleriga_corrompida: 15, devorador_selva: 18,
   experimento: 16, capitao_bandido: 12, guardiao_gelo: 16, rei_sitiado: 20, mago_brasa: 12, mago_geada: 14, matriarca_ninho: 22,
   vagoneta_devoradora: 20, rainha_mel_cristal: 24, zefira: 25,
   "minecraft:ender_dragon": 30, "minecraft:wither": 28, "minecraft:warden": 30, "minecraft:elder_guardian": 20,

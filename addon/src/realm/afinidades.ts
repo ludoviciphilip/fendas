@@ -75,6 +75,7 @@ export const AFINIDADES: Record<string, Afin> = {
   experimento_misto: a([], []),
   // o chefe troca de escola a cada fase, e a fraqueza vai junto (chaveDe)
   reitor: a(["trevas"], ["arcano", "sagrado"]),
+  ator: a([], []),
   reitor_2: a(["fogo"], ["gelo"]),
   reitor_3: a(["sagrado"], ["trevas"]),
   // chefes

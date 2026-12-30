@@ -287,6 +287,49 @@ fura metade) = 8,8 a cada 0,6 s = 14,7 por segundo com mana, uns 10 depois que e
 por segundo com velas e brechas. Com 400 de vida a luta durava 50 a 65 s (abaixo de 2 min); com 900, **de 1min50 a
 2min30**. Guerreiro de ferro (6,5 por golpe a cada 0,5 s, 40% do tempo): uns 3 min. O diamante do nível 15+ encurta.
 
+## O Último Ator, anfiteatro na floresta (0.16.11; `fendas:simator`, `simatorgolpes`, `simatorluta`)
+Código: `boss/ator.ts` (luta), `boss/ator_golpes.ts` (golpes), `boss/ator_pontas.ts` (impactos e de onde sai cada efeito),
+`boss/ator_arena.ts` (arena); `scripts/gen_ator.py` (entidade e material; o visual é `art/blockbench/ator.bbmodel` +
+`scripts/ator_rp.py`). Os passos estão em `REGRAS`. Colisão 0,9 x 1,9. Três máscaras: riso, choro e fúria.
+
+**Começo:** ele espera sentado na beira do palco, junto ao muro, imóvel e intocável. Pisar na arena começa a luta: levanta e
+faz a reverência. A névoa fecha a entrada. Sem ninguém de pé por 10 s, ou 3 min sem ninguém se ferir, ele volta a sentar com
+vida cheia. Vencido, o lugar fica vazio por 10 min. Só o descanso é gravado.
+
+**Vida:** 750 sozinho, +85% por pessoa a mais (até 6), postura 340, +60% por pessoa. Elite. A fase muda aos 66% e aos 33%,
+com a troca de máscara em cena (protegido); a máscara de pedra correspondente acende.
+
+**Como ele luta:**
+- **Persegue:** 2,2 blocos/s no riso, 1,4 no choro, 3,2 na fúria.
+- **Alcança:** quem se afasta leva a estocada ou o arremesso de máscaras (no máximo um castigo a cada 13 s); quem voa, o
+  arremesso.
+- **Reverência:** observe antes de atacar.
+- **Aviso no chão:** só para magia (lágrimas, poça, mergulho, grito), no tamanho real. Golpe de arma avisa com pose e som.
+
+**O que cada fase pede:** riso, esperar o golpe de verdade; choro, olhar onde pisa; fúria, emendar saídas sem respiro.
+
+**Prêmio:** XP, penas celestes, diamantes, esmeraldas e um Retalho do Último Ato por pessoa. Na primeira vitória de cada um,
+o artefato Rosto do Último Ato (antes no Castelo em Ruínas; quem já tinha continua com ele).
+
+Tempos em ticks (20 = 1 s). Dano de tabela / com ferro completo (ferro é estimativa pela curva medida em outro chefe).
+
+| Fase | Golpe | Aviso | Dano / ferro | Saída |
+|---|---|---|---|---|
+| 1, até 66% | Corte duplo | 15 e 25 | 7 / 7,4 cada | recuar, ir para as costas, esquivar |
+| | Finta | segura 0,3 a 0,9 s; estalo 6 antes | 8,8 / 10 | esperar o estalo e recuar |
+| 1 e 3 | Estocada (dupla na 3) | 17 | 8,5 / 9,5 | passo de lado |
+| 1 | Reverência | observe antes de atacar | 8 / 8,7 | |
+| 2, até 33% | Arrasto | 19 | 8,5 / 9,5 | pular ou esquivar |
+| | Lágrimas (no máximo 2 acertos por pessoa) | 20 | 6 / 6 | sair da marca |
+| | Poça (duas faixas, 5 s; deixa lento, não prende) | 22 | 1,5 por segundo | ir para a faixa seca |
+| 2 e 3 | Máscaras atiradas | 16 | 7 e 6 na volta | sair da linha |
+| 3 | Três golpes | 16, 26, 38 | 6, 6 e 7 | recuar |
+| | Mergulho | 29 | 8,8 / 10 | sair do círculo |
+| | Grito (leque de 70°) | 19 | 8 / 8,7 | dar a volta |
+
+Nenhum golpe isolado passa de 13 com ferro completo. **Nível recomendado: 16 (de 15 a 17), ferro completo.** Com 16 de vida
+(mago), a sequência de três golpes e a estocada dupla paradas derrubam. Meta de 2 a 3 min sozinho (conta, não medido no jogo).
+
 ## Clériga, Experimento e Devorador: feitiços com efeito e nível recomendado (0.15.50)
 
 Efeitos quadro a quadro em `scripts/gen_vfx.py` (`cl_`, `ex_`, `dv_`), postos por `boss/chefe_vfx.ts`: clarão ao conjurar,

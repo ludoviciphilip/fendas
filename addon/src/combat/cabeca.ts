@@ -17,7 +17,7 @@ const FAIXAS: [string, [number, number]][] = [
 const MOD: Record<string, [number, number]> = {};
 for (const [ids, f] of FAIXAS) for (const id of ids.split(" ")) MOD["fendas:" + id] = f;
 /** magos, irmãs e reitor não entram em alturas.ts: altura aproximada do desenho */
-const SEM_ALTURA: Record<string, number> = { "fendas:mago_brasa": 2, "fendas:mago_geada": 2, "fendas:irma_hag": 2, "fendas:irma_hag_brejo": 2, "fendas:irma_triste": 2, "fendas:irma_majestosa": 2.2, "fendas:reitor": 2.6 };
+const SEM_ALTURA: Record<string, number> = { "fendas:mago_brasa": 2, "fendas:mago_geada": 2, "fendas:irma_hag": 2, "fendas:irma_hag_brejo": 2, "fendas:irma_triste": 2, "fendas:irma_majestosa": 2.2, "fendas:reitor": 2.6, "fendas:ator": 3 };
 const JOGO: Record<string, number> = Object.fromEntries(
   (
     [

@@ -108,6 +108,8 @@ export const MOBS: Record<string, MobKind> = {
   // chefe que muda de elemento (boss/experimento.ts): quem o cria, derruba e premia é a própria luta
   // chefe da ala em ruínas (boss/reitor.ts): quem o cria, derruba e premia é a própria luta
   reitor: { name: "O Reitor", type: "fendas:reitor", hpmul: 1, dmgmul: 1, postmax: 340, xp: 0 },
+  // chefe do anfiteatro (boss/ator.ts): quem o cria, derruba e premia é a própria luta
+  ator: { name: "O Último Ator", type: "fendas:ator", hpmul: 1, dmgmul: 1, postmax: 340, xp: 0 },
   experimento: { name: "O Experimento", type: "fendas:experimento", hpmul: 1, dmgmul: 1, postmax: 320, xp: 0 },
   // ---------- v0.11: Bestiário próprio do Arquipélago (art_bestiario.py) — substitui os ----------
   // reskins vanilla (gaivoto/sentinela/andarilho/arqueiro_partido/enxame) nos rosters das ilhas.
