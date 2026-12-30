@@ -3,6 +3,20 @@
 Lista única do que só o Luis consegue confirmar jogando (visual, controle, som, ritmo). Sem spoilers.
 Servidor de teste: `192.168.100.197`, porta `19142` (o IP pode mudar; conferir antes). Marcar com [x] e anotar o que ele disse.
 
+## 0.16.7: escudos, parry, duas mãos e postura
+- [ ] Escudo na mão esquerda, em repouso e erguido, em 1ª e em 3ª pessoa: posição, tamanho, mira livre, agachado e com vestido longo.
+- [ ] Defender, aparar e guarda quebrada: dá para entender só olhando e ouvindo qual dos três aconteceu?
+- [ ] Tempo do parry com cada escudo: gostoso, fácil ou difícil demais? No controle e no Switch também.
+- [ ] Contra-ataque e golpe de resposta logo depois de defender: dá vontade de usar?
+- [ ] Trava de mira e esquiva (toque duplo no agachar) continuam boas com escudo.
+- [ ] Espadona, foice, alabarda e arco param o que está na mão esquerda, e volta tudo ao trocar de arma.
+- [ ] Postura: comuns e chefes seguram no ponto? O recuo leve se distingue da quebra de verdade?
+- [ ] Reitor com o Raio Saltador: cai na frequência certa?
+- [ ] Portão do Carcereiro: a luz cresce a cada defesa. Meia-Lua: fecha numa lua inteira no parry.
+
+## 0.16.6: animações da foice e das luvas
+- [ ] Corpo e lâmina acompanham o corte inteiro, em 3ª e em 1ª pessoa; luvas também.
+
 ## 0.16.5: técnicas da foice (lendárias e Cinzas)
 `/fendas:cinzas foice` dá as seis Cinzas; `/fendas:arsenal` dá as duas lendárias.
 - [ ] Hora Marcada, de preferência em dupla: o mostrador se lê, não esconde o aviso do chefe, e a foice de sombra impressiona?

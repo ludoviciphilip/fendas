@@ -11,8 +11,8 @@ A ordem é proposta; o Luis pode trocar.
 | 0.16.3 | Chuva de Flechas: duas flechas sempre no inimigo mirado, mesmo dano médio (pedido do Luis); conserto da foice piscando; foice mais lenta, com puxão maior | no servidor de teste desde 29/12, 17:27 |
 | 0.16.4 | Técnicas das foices lendárias: Última Colheita e Três Badaladas | subiu junto com a 0.16.5 |
 | 0.16.5 | Cinco Cinzas próprias da foice | no servidor de teste desde 29/12, 18:25 |
-| 0.16.6 | Conserto: golpes de foice e luvas paravam no meio (fórmula de 1ª pessoa) | em testes |
-| 0.16.7 | Escudos, parry, armas que ocupam as duas mãos e postura rebalanceada | regras aprovadas em 29/12; desenhos escolhidos |
+| 0.16.6 | Conserto: golpes de foice e luvas paravam no meio (fórmula de 1ª pessoa) | publicada no teste em 29/12 |
+| 0.16.7 | Escudos, parry, armas que ocupam as duas mãos e postura rebalanceada | aprovada em 21/21 testes; no servidor de teste |
 | 0.16.8 | Armas à distância e gancho de escalada | desenho para aprovar |
 | 0.16.9 | Famílias de inimigos | desenho para aprovar |
 | 0.16.10 | Chefe que muda de rosto na troca de fase; ajuste geral de chefes | |
@@ -162,3 +162,7 @@ Regras comuns
 **Desenhos:** broquel 1, cavaleiro 2, torre 3, Portão do Carcereiro 2, Meia-Lua 3 (`docs/concept/escudos/`).
 **Reitor:** a queda a cada Raio Saltador é a regra das velas (`boss/reitor.ts`, `REGRAS.forte` 0,015): um golpe de 1,5% da vida apaga uma
 vela e o deixa 3 s caído, a cada 10 s. Precisa exigir bem mais, sem tirar das velas o papel na luta.
+
+**Medido em 29/12:** o escudo do jogo, com o jogador agachado, anula todo golpe de frente antes do nosso evento e não informa o desgaste.
+Por isso ele vira Broquel em qualquer das mãos, e o Guerreiro começa com o de Cavaleiro. Portão e Meia-Lua nunca somem: gastos, param de
+defender até o conserto. Os dois ainda precisam de um lugar no mundo.
