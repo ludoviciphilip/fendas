@@ -1454,7 +1454,7 @@ def guia():
         panels(rg, pose, P, ctx, prev, .4, .4)
         rg.local(pose, "skirtS", mmul(Mr, euler((0, 0, 0))), prev)
         sw = P["sway"]
-        for n in ("skirtF", "skirtB", "skirtS"):  # o manto não entra no chão quando ele agacha
+        for n in ("skirtF", "skirtB", "skirtS", "fita1"):  # manto e fita não entram no chão quando ele agacha
             pose.setdefault(n, {})["p"] = [0, max(0, -P["off"][1]) * .95, 0]
         rg.local(pose, "fita1", mmul(Mr, euler((-6 - P["ribbon"], 0, -13 - sw))), prev)
         rg.local(pose, "fita2", mmul(Mr, euler((-8 - P["ribbon"] * 1.6, 0, -11 - sw * 1.8))), prev)
