@@ -156,6 +156,24 @@ export function textoDasBencaos(p: Player): string {
     .join("  ");
 }
 
+const porCento = (n: number) => `${Math.round(n * 100)}%`;
+/** as páginas do Grimório: uma por bênção, com o que ela dá agora, e o que vale para todas; vazia sem bênção */
+export function paginasDasBencaos(p: Player): string[] {
+  const minhas = bencaosDe(p);
+  if (!minhas.length) return [];
+  const forte = minhas.some((b) => b.perto);
+  return [
+    ...minhas.map((b) => {
+      const n = ELEMENTO[b.dom] ?? b.dom;
+      const vale = b.dom === "sombra" ? "Magias de sombra, maldição e necromancia" : `Magias de ${n}`;
+      const onde = b.perto ? "\n§aMais forte: você está no lugar de poder.§r" : "";
+      return `§d${n[0].toUpperCase()}${n.slice(1)}§r  §8${minutos(b.falta)}§r\n§7${vale} gastam §f${porCento(b.perto ? LUGAR.desconto : LUGAR.descontoLonge)}§7 menos mana.${onde}`;
+    }),
+    `§bSua mana§r\n§7Volta §f${porCento((forte ? LUGAR.regen : LUGAR.regenLonge) - 1)}§7 mais depressa. Ter várias bênçãos não soma aqui.`,
+    ...(forte ? [] : ["§8Perto do lugar de poder, a bênção fica mais forte."]),
+  ];
+}
+
 descontoDoLugar.f = (p, id) => {
   const s = sinalDe(id);
   const b = bencaosDe(p).find((b) => CONTA[b.dom]?.includes(s));

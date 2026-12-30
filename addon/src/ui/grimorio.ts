@@ -13,12 +13,13 @@ import { ABRE, abertos, achadas, fechaLivro, sobeLivro, viraFolha } from "../mag
 import { PAGINA, PAGINAS, tipoDaPagina } from "../magia/grimorio_paginas";
 import { MAX_NIVEL, ehMagia, nivelDe } from "../magia/maestria";
 import { SINAIS, Sinal, sinalDe } from "../magia/sinais";
+import { bencaosDe, paginasDasBencaos } from "../world/lugares_poder";
 import { Janela } from "./janela";
 
 /** outra equipe liga a lua desta noite por aqui; sem gancho (ou texto vazio) a parte não aparece */
 export const grimorioGanchos: { lua?: (p: Player) => string } = {};
 
-export type Parte = "indice" | "magias" | "dominio" | "descobrir" | "combos" | "paginas" | "pagina" | "lua";
+export type Parte = "indice" | "magias" | "dominio" | "descobrir" | "combos" | "paginas" | "pagina" | "bencaos" | "lua";
 export interface Onde {
   parte: Parte;
   /** domínio ou id da página */
@@ -119,6 +120,8 @@ export function monta(p: Player, onde: Onde, veioDe?: Onde): Tela {
       botao("Por descobrir", { parte: "descobrir" });
       botao("Combinações", { parte: "combos" });
       botao(`Páginas achadas (${achadas(d).length} de ${PAGINAS.length})`, { parte: "paginas" });
+      const n = bencaosDe(p).length;
+      botao(n ? `§dBênçãos ativas (${n})` : "Bênçãos ativas (nenhuma)", { parte: "bencaos" });
       if (lua) botao("Lua desta noite", { parte: "lua" });
       t.foco = Math.max(0, t.botoes.findIndex((b) => b.vai.parte === (veioDe?.parte === "dominio" ? "magias" : veioDe?.parte === "pagina" ? "paginas" : veioDe?.parte)));
       break;
@@ -169,6 +172,13 @@ export function monta(p: Player, onde: Onde, veioDe?: Onde): Tela {
       t.titulo = "Página perdida";
       paginado(q ? [`§d${q.titulo}§r\n§7${tipoDaPagina(q)}§r`, ...q.texto.split("\n\n").map((x) => `§f${x}`)] : [""]);
       volta({ parte: "paginas", item: onde.item });
+      break;
+    }
+    case "bencaos": {
+      t.titulo = "Bênçãos ativas";
+      const minhas = paginasDasBencaos(p);
+      paginado(minhas.length ? minhas : ["§7Nenhuma agora.", "§7Vença o guardião de um lugar de poder. Quem lutar leva a bênção do elemento por um tempo, em qualquer lugar."]);
+      volta();
       break;
     }
     case "lua": {
