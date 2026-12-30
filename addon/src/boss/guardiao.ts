@@ -14,6 +14,7 @@ import { cinzasTeste } from "../classes/cinzas2";
 import { getMarks, hurtHooks } from "../combat/combat";
 import { getRT } from "../combat/state";
 import { RGBA, add, dealDamage, distXZ, fx, health, living, log, mul, norm, now, playersNear, rand, showTitle, sound, sub, up } from "../core/util";
+import { defendeu, golpe } from "../combat/guarda_dados";
 import { Vfx, vfx } from "../core/vfx";
 import { VFX_DURA } from "../core/vfx_dados";
 import { alvoDaVez, esqueceChefe } from "./coop";
@@ -186,7 +187,7 @@ export function acerta(L: Base, p: Player, d: number, dir: Vector3, forca: numbe
     if (!living(p)) return;
     // o jogo responde "acertou" mesmo quando a esquiva cancela: quem se safou não é empurrado nem preso
     const saiu = safou(p);
-    if (!dealDamage(p, d, living(L.e) ? L.e : undefined, "entityAttack") || saiu) return;
+    if (!golpe("guardiao:" + oque, () => dealDamage(p, d, living(L.e) ? L.e : undefined, "entityAttack")) || saiu || defendeu(p)) return;
     conta(L, "acerto:" + oque);
     if (forca || alto) empurra(p, dir, forca, alto);
     fx(p.dimension, "fendas:burst", up(p.location, 1), { color: cor, count: 8, speed: 4, size: 0.08 });

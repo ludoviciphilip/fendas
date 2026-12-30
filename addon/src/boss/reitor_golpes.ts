@@ -8,6 +8,7 @@ import { Entity, Player, Vector3 } from "@minecraft/server";
 import { chao } from "../classes/golpe_util";
 import { getRT } from "../combat/state";
 import { RGBA, add, dealDamage, distXZ, living, mul, now, rand, sound, sub, up } from "../core/util";
+import { defendeu, golpe } from "../combat/guarda_dados";
 import { fx } from "../core/util";
 import { Vfx, apaga, vfx } from "../core/vfx";
 import { estica, leva } from "../magia/vfx_segue";
@@ -201,7 +202,7 @@ const nivel = (C: Corpo, p: Vector3) => Math.abs(p.y - C.chao) < 2.2;
 export function acerta(C: Corpo, p: Player, dano: number, oque: string): boolean {
   if (!living(p) || esquivando(p)) return false;
   if (now() < (C.batido.get(p.id) ?? 0)) return false;
-  if (!dealDamage(p, dano, C.e.isValid ? C.e : undefined, "entityAttack")) return false;
+  if (!golpe("reitor:" + oque, () => dealDamage(p, dano, C.e.isValid ? C.e : undefined, "entityAttack"))) return false;
   C.batido.set(p.id, now() + 10);
   anota("acerto:" + oque, dano);
   impacto(C, tomDe(C), up(p.location, 1), 0.7);
@@ -680,7 +681,7 @@ export const GOLPES: Record<string, Golpe> = {
           voando(C, "rt_lasca", no(a, 1.6, 2.4), no(a, fim, 0.6), 4, 1.2);
           em(C, 4, () => impacto(C, "gelo", no(a, fim, 0.5), 0.8), true);
         }
-        for (const p of C.gente) if (nivel(C, p.location) && noLeque(p.location) && acerta(C, p, DANO.suspensas, "suspensas")) p.addEffect("slowness", 40, { amplifier: 1, showParticles: false });
+        for (const p of C.gente) if (nivel(C, p.location) && noLeque(p.location) && acerta(C, p, DANO.suspensas, "suspensas") && !defendeu(p)) p.addEffect("slowness", 40, { amplifier: 1, showParticles: false });
       });
       return parte + 20;
     },
@@ -773,7 +774,7 @@ export const GOLPES: Record<string, Golpe> = {
           em(C, 24, () => {
             sound(C.e.dimension, "mob.ravager.bite", q, 1.5, 0.6 + i * 0.15);
             desenho(C, "gd_maos", q, 1.6);
-            for (const p of C.gente) if (!ja.has(p.id) && nivel(C, p.location) && dentro(p.location) && acerta(C, p, DANO.garra, "garra")) (ja.add(p.id), p.addEffect("slowness", 30, { amplifier: 1, showParticles: false }));
+            for (const p of C.gente) if (!ja.has(p.id) && nivel(C, p.location) && dentro(p.location) && acerta(C, p, DANO.garra, "garra")) (ja.add(p.id), defendeu(p) || p.addEffect("slowness", 30, { amplifier: 1, showParticles: false }));
           });
         };
         if (t0) em(C, t0, poe);

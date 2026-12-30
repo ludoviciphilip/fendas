@@ -166,6 +166,7 @@ import "./magia/caldeirao_tela";
 import { vantagemDeBruxa } from "./magia/caldeirao_vantagem";
 import { bruxaGancho, startPreparos } from "./magia/preparos_efeitos"; // por último: no alto, puxava combat.ts antes da hora
 import "./combat/numeros"; // 0.16.1: número de dano (opção do jogador)
+import { startGuarda } from "./combat/guarda"; // 0.16.7: escudos
 
 // ---------------- registro (startup) ----------------
 system.beforeEvents.startup.subscribe((ev) => {
@@ -1048,6 +1049,7 @@ function start() {
   if (started) return;
   started = true;
   startCombat();
+  startGuarda();
   startProjectiles();
   startDistancia();
   startVfx();

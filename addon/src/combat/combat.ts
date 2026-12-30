@@ -11,6 +11,7 @@ import {
   world,
 } from "@minecraft/server";
 import { passaBarreiras } from "../magia/barreiras";
+import { CONTRA, guardaGancho } from "./guarda_dados";
 import { PVP, entraEmCombate, podeFerirNoGolpe } from "./pvp";
 import { AttrKey, getData } from "../core/data";
 import {
@@ -453,17 +454,23 @@ function resolveGolpe(ev: EntityHurtBeforeEvent) {
         r.acertouQuem = target.id;
       }
       const esp = r.especial && t <= r.especial.ate ? r.especial : undefined;
+      // contra-ataque do parry: só o golpe da própria arma, no inimigo aparado
+      const contra = (!danoDoMod.agora || !!r.doMod) && !r.deLado && !!guardaGancho.contra?.(ap, target);
       // duas mãos (espadona, foice, alabarda): os golpes da própria arma abalam mais, mas só o alvo principal: a foice já domina grupos
       const duas = r.deLado ? 1 : multDaArma(weaponKind(mainhand));
       if (esp) {
-        mult *= esp.mult;
         addPosture(target, esp.postura * duas);
       }
       const heavy = !esp && t < r.heavyUntil;
-      if (heavy) mult *= HEAVY_MULT;
       if (t < r.weakUntil) mult *= WEAK_MULT;
-      if (isBehind(ap, target)) {
-        mult *= d.cls === "assassino" ? 2.2 : 1.5;
+      const atras = isBehind(ap, target);
+      const costas = atras ? (d.cls === "assassino" ? 2.2 : 1.5) : 1;
+      const acao = esp ? esp.mult : heavy ? HEAVY_MULT : 1;
+      // o contra-ataque não soma com o pesado, e com as costas vai só até o teto
+      mult *= contra ? Math.max(acao, Math.min(CONTRA.teto, Math.max(acao, CONTRA.mult) * costas)) : acao * costas;
+      if (contra) r.contraEm = t;
+      if (esp?.resposta) mult *= guardaGancho.soltou?.(ap, target) ?? 1;
+      if (atras) {
         system.run(() => {
           if (!target.isValid) return; // o alvo pode sumir no mesmo instante (velas do ritual)
           const c = { ...target.location, y: target.location.y + 1.2 };
@@ -567,7 +574,7 @@ function resolveGolpe(ev: EntityHurtBeforeEvent) {
     const m = getMarks(target);
     if (t < m.cursedUntil) mult *= 1.15;
     if (t < m.markedUntil) mult *= 1.15;
-    if (t < m.stunUntil) mult *= 1.3;
+    if (t < m.stunUntil && r.contraEm !== t) mult *= 1.3; // o contra-ataque já é o prêmio de quem aparou
     ev.damage *= mult;
     // forças e fraquezas (realm/afinidades.ts)
     const ef = efeitoEm(target, tiposDoGolpe(maoDe(ap), cause, (danoDoMod.agora ? (danoDoMod.tipo as Tipo | undefined) : undefined) ?? tipoDaMao.f?.(ap)));
@@ -598,6 +605,12 @@ function resolveGolpe(ev: EntityHurtBeforeEvent) {
     try {
       h(ev);
     } catch {}
+    if (ev.cancel) return;
+  }
+
+  // escudo erguido (combat/guarda.ts): depois dos ganchos, para o reflexo do mago vir antes, e antes das barreiras
+  if (target.typeId === "minecraft:player") {
+    guardaGancho.defende?.(ev);
     if (ev.cancel) return;
   }
 
@@ -845,12 +858,13 @@ function clique(p: Player, item: ItemStack | undefined, peloDano: boolean) {
     }
   });
   const tipo = weaponFamily(item);
-  const esp = qualEspecial(r, tipo.id, heavy, t);
+  // agachado logo depois de defender: a resposta vem no lugar do pesado
+  const esp = (heavy ? guardaGancho.resposta?.(p, tipo.id, Math.round(COST.heavy * (tipo.folego ?? 1) * (d.cls === "guerreiro" ? 0.8 : 1)), HEAVY_MULT) : undefined) ?? qualEspecial(r, tipo.id, heavy, t);
   if (esp) {
     const fraco = exhausted(p) || !spendSt(p, esp.custo);
     Object.assign(r, { heavyUntil: 0, comboStep: 0, pendingExpiry: 0, lastSwingTick: t, carga: 0 });
     agendaImpacto(p, tipo.id, esp.act, esp, (q) => {
-      q.especial = { mult: esp.mult, postura: esp.postura, ate: now() + 1 };
+      q.especial = { mult: esp.mult, postura: esp.postura, ate: now() + 1, resposta: esp.resposta };
       q.weakUntil = fraco ? now() + 1 : 0;
     });
     system.run(() => {

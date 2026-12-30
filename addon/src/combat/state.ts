@@ -69,7 +69,9 @@ export interface RT {
   cliqueEm: number;
   peloDano: boolean;
   contraAtaque: number;
-  especial?: { mult: number; postura: number; ate: number };
+  especial?: { mult: number; postura: number; ate: number; resposta?: boolean };
+  /** tick em que o contra-ataque do escudo saiu */
+  contraEm?: number;
   /** até quando o dano que chega é o do golpe final da sequência (reactions.ts) */
   finalAte?: number;
 }

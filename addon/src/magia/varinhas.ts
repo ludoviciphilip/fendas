@@ -1,7 +1,7 @@
 /** O que a varinha muda em quem a usa: conjura mais depressa, bônus do domínio, males mais longos e projétil veloz. */
 import { Entity, Player, world } from "@minecraft/server";
 import { SKILLS } from "../build/memory";
-import { School, catalystFor } from "../build/scaling";
+import { School, catalystFor, maoEsquerda } from "../build/scaling";
 import { ajustes, areaDoFoco, duraRuim, velProjetil } from "./ajustes";
 import { sinalDe } from "./sinais";
 import { CAJADO, VARINHA, Varinha, pesoDe, varinhaDe } from "./varinhas_dados";
@@ -14,7 +14,7 @@ export const noite = () => {
 /** varinha em qualquer das mãos (a principal primeiro): só vale para o bônus dos milagres, que saem pelo selo */
 function naMao(p: Player): Varinha | undefined {
   const eq = p.getComponent("minecraft:equippable");
-  return varinhaDe(eq?.getEquipment("Mainhand" as never)?.typeId) ?? varinhaDe(eq?.getEquipment("Offhand" as never)?.typeId);
+  return varinhaDe(eq?.getEquipment("Mainhand" as never)?.typeId) ?? varinhaDe(maoEsquerda(p)?.typeId);
 }
 
 ajustes.push((p, id, a) => {

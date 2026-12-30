@@ -4,6 +4,7 @@
 // Segurança: só ocupa blocos de ar; só remove se ainda for bloco de luz; lista persistida no mundo
 // para limpar luzes órfãs se o servidor cair.
 import { VARINHAS } from "../magia/varinhas_dados";
+import { maoEsquerda } from "../build/scaling";
 import { AUREOLAS } from "../realm/aureolas_dados";
 import { BlockPermutation, BlockTypes, Dimension, EquipmentSlot, Player, Vector3, system, world } from "@minecraft/server";
 
@@ -141,8 +142,7 @@ function heldLevel(p: Player): number {
   let lvl = 0;
   try {
     const eq = p.getComponent("minecraft:equippable");
-    for (const slot of [EquipmentSlot.Mainhand, EquipmentSlot.Offhand]) {
-      const it = eq?.getEquipment(slot);
+    for (const it of [eq?.getEquipment(EquipmentSlot.Mainhand), maoEsquerda(p)]) {
       if (it) lvl = Math.max(lvl, HELD[it.typeId] ?? 0);
     }
   } catch {}

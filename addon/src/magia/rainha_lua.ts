@@ -5,7 +5,7 @@
  */
 import { Entity, EntityDamageCause, EntityHurtBeforeEvent, EquipmentSlot, Player, Vector3, system, world } from "@minecraft/server";
 import { ABILITIES, enemiesAlong, handSet, magiasDeArma, magiasDeConjunto, type Ability } from "../classes/abilities";
-import { CATALYSTS, catalystFor, curvaArma, mainhand, weaponKind } from "../build/scaling";
+import { CATALYSTS, catalystFor, curvaArma, mainhand, maoEsquerda, weaponKind } from "../build/scaling";
 import { playAct } from "../combat/anim";
 import { cliqueHooks, hurtHooks } from "../combat/combat";
 import { aimDir } from "../combat/lockon";
@@ -294,7 +294,7 @@ export function arco(p: Player): boolean {
 // pode vir de dentro do evento de dano: aqui só se lê
 cliqueHooks.push((p) => {
   if (p.isSneaking || !cajado(p) || estaConjurando(p) || modoDe(p) !== "radiante") return false;
-  const outra = p.getComponent("minecraft:equippable")?.getEquipment(EquipmentSlot.Offhand)?.typeId;
+  const outra = maoEsquerda(p)?.typeId;
   if (artefatoDe(outra)) return false; // o artefato já tem o seu golpe
   system.run(() => {
     try {

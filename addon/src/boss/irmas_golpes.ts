@@ -8,6 +8,7 @@ import { Entity, Player, Vector3 } from "@minecraft/server";
 import { chao } from "../classes/golpe_util";
 import { getRT } from "../combat/state";
 import { RGBA, add, dealDamage, distXZ, fx, living, mul, norm, now, rand, sound, sub, up } from "../core/util";
+import { golpe } from "../combat/guarda_dados";
 import { Vfx, apaga, vfx } from "../core/vfx";
 import { estica, junto, leva, viajante } from "../magia/vfx_segue";
 import { Clipe, COROA, DUAS_MAOS, Forma, IMPACTO, PONTAS } from "./irmas_pontas";
@@ -209,7 +210,7 @@ const esquivando = (p: Player) => now() < getRT(p).dodgeUntil;
 export function acerta(C: Cena, I: Irma, p: Player, dano: number, oque: string): boolean {
   if (!living(p) || esquivando(p)) return false;
   if (now() < (C.batido.get(p.id) ?? 0)) return false;
-  if (!dealDamage(p, dano, I.e.isValid ? I.e : undefined, "entityAttack")) return false;
+  if (!golpe("irmas:" + oque, () => dealDamage(p, dano, I.e.isValid ? I.e : undefined, "entityAttack"))) return false;
   C.batido.set(p.id, now() + 10);
   anota("acerto:" + oque, dano);
   arte(I, `splash_${I.q}`, up(p.location, 0.2), 0.45);

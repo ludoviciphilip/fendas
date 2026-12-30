@@ -11,6 +11,7 @@ import { forcaDeEfeito, sorteDe, sorteExtra } from "../combat/pressagio";
 import { efeitoHostil } from "../combat/pvp";
 import { cura } from "../core/cura";
 import { COL, add, alive, dealDamage, enemiesNear, fx, health, isEnemy, living, log, mul, norm, now, playersNear, sound, sub, up, semEmpurrao } from "../core/util";
+import { maoEsquerda } from "../build/scaling";
 import { vfx } from "../core/vfx";
 import type { Vfx } from "../core/vfx";
 import type { Historia } from "./artefatos_dados";
@@ -507,7 +508,7 @@ hurtHooks.push((ev) => {
 // as Cinco Sinas na mão secundária puxam um pouco a sorte (o teto é do Presságio)
 sorteExtra.push((p) => {
   try {
-    return p.getComponent("minecraft:equippable")?.getEquipment(EquipmentSlot.Offhand)?.typeId === "fendas:artefato_destino" ? 0.05 : 0;
+    return maoEsquerda(p)?.typeId === "fendas:artefato_destino" ? 0.05 : 0;
   } catch {
     return 0;
   }

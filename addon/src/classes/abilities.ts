@@ -53,7 +53,7 @@ import { emAula, saiuSemConjurar } from "../magia/aula";
 import { PROPRIAS, SKILLS, propriaDe, canUse, migrate, weaponArt, weaponOk } from "../build/memory";
 import { DE_PRESSAGIO, forcaDeEfeito } from "../combat/pressagio";
 import { antesDaMagia, duraPraga, ecoArcano, herdaPraga, morreuMaldito, novaPraga } from "../magia/passivas";
-import { CATALYSTS, catalystFor, fits, mainhand, weaponKind, weaponMult } from "../build/scaling";
+import { CATALYSTS, catalystFor, fits, mainhand, maoEsquerda, weaponKind, weaponMult } from "../build/scaling";
 import { efeitoHostil } from "../combat/pvp";
 import { dura, larga, nomeDaMagia } from "../magia/favores";
 import { acende } from "../core/camadas";
@@ -1254,7 +1254,7 @@ export function handSet(p: Player): { set: HandSet; kind: string } | undefined {
   // mão principal vazia + catalisador na secundária: vale o catalisador (o clique usa a mão secundária)
   if (!it) {
     try {
-      const off = CATALYSTS[p.getComponent("minecraft:equippable")?.getEquipment(EquipmentSlot.Offhand)?.typeId ?? ""];
+      const off = CATALYSTS[maoEsquerda(p)?.typeId ?? ""];
       if (off) return { set: conjuntoDoFoco(off.kind), kind: off.kind };
     } catch {}
   }
@@ -1310,7 +1310,7 @@ export function abilitiesFor(p: Player, hs = handSet(p)): Ability[] {
   // v0.10.3: arma na principal + catalisador na secundária (estilo Elden Ring): as magias dele entram na lista da arma
   if (hs.set === "arma") {
     try {
-      const off = CATALYSTS[p.getComponent("minecraft:equippable")?.getEquipment(EquipmentSlot.Offhand)?.typeId ?? ""];
+      const off = CATALYSTS[maoEsquerda(p)?.typeId ?? ""];
       if (off) {
         for (const id of equip) {
           const m = SKILLS[id];

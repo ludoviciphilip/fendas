@@ -7,6 +7,7 @@ import { Entity, Player, Vector3 } from "@minecraft/server";
 import { chao } from "../classes/golpe_util";
 import { getRT } from "../combat/state";
 import { RGBA, add, dealDamage, distXZ, living, mul, now, sound, sub, up } from "../core/util";
+import { defendeu, golpe } from "../combat/guarda_dados";
 import { Vfx } from "../core/vfx";
 import { Arte, Desenhos } from "./chefe_vfx";
 import { LABORATORIO } from "../world/laboratorio_dados";
@@ -157,7 +158,7 @@ const nivel = (C: Corpo, p: Vector3) => Math.abs(p.y - C.chao) < 2.2;
 export function acerta(C: Corpo, p: Player, dano: number, oque: string): boolean {
   if (!living(p) || esquivando(p)) return false;
   if (now() < (C.batido.get(p.id) ?? 0)) return false;
-  if (!dealDamage(p, dano, C.e.isValid ? C.e : undefined, "entityAttack")) return false;
+  if (!golpe("experimento:" + oque, () => dealDamage(p, dano, C.e.isValid ? C.e : undefined, "entityAttack"))) return false;
   C.batido.set(p.id, now() + 10);
   anota("acerto:" + oque, dano);
   poe(C.e, "fendas:burst", up(p.location, 1), { color: [0.8, 0.8, 0.8, 1], count: 6, speed: 3, size: 0.09 });
@@ -469,7 +470,7 @@ export const GOLPES: Record<string, Golpe> = {
         poe(C.e, "fendas:burst", de, { color: COR[2], count: 10, speed: 4, size: 0.14 });
         for (const a of LEQUE) for (let r = 2; r <= 12; r += 2) poe(C.e, "fendas:shards", up(solo(C, add(C.e.location, mul(gira(C.dir, a), r))), Math.max(0.6, PONTAS.solta[1] - r * 0.12)), { color: COR[2], count: 3, speed: 2, size: 0.14 });
         for (const p of C.gente)
-          if (nivel(C, p.location) && noLeque(p.location) && acerta(C, p, DANO.lascas, "lascas")) p.addEffect("slowness", 40, { amplifier: 1, showParticles: false });
+          if (nivel(C, p.location) && noLeque(p.location) && acerta(C, p, DANO.lascas, "lascas") && !defendeu(p)) p.addEffect("slowness", 40, { amplifier: 1, showParticles: false });
       });
     },
   },

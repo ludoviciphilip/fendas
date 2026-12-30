@@ -30,6 +30,7 @@ import { lutaCleriga, morreCleriga } from "../boss/cleriga";
 import { lutaGuardiao, morreGuardiao } from "../boss/guardiao";
 import { lutaDevorador, morreDevorador } from "../boss/devorador";
 import { basisFromYaw, isOverworld, COL, RGBA, alive, dealDamage, distXZ, fx, living, log, msg, now, particle, playersNear, rand, ring, showTitle, sound, sub, zonasSemSpawn } from "../core/util";
+import { defendeu, golpe } from "../combat/guarda_dados";
 import { launch } from "../combat/projectiles";
 import { bola, clarao, elementoDe, estouro } from "../magia/feiticos";
 import { guardaDe, paira } from "./guardioes";
@@ -637,7 +638,7 @@ function applyHit(e: Entity, move: Move, alvoId?: string) {
       }
     } else if (move.kind === "aoe") {
       for (const p of playersNear(dim, e.location, move.radius ?? move.range)) {
-        if (dealDamage(p, move.dmg, e, "entityAttack")) fx(dim, "fendas:burst", { ...p.location, y: p.location.y + 1 }, { color: move.color, count: 16, speed: 4.5 });
+        if (golpe("inimigo:area", () => dealDamage(p, move.dmg, e, "entityAttack"))) fx(dim, "fendas:burst", { ...p.location, y: p.location.y + 1 }, { color: move.color, count: 16, speed: 4.5 });
       }
       for (const id of [...iscas.keys()]) {
         const i = iscaViva(id, e);
@@ -664,6 +665,8 @@ function applyHit(e: Entity, move: Move, alvoId?: string) {
       const to = { x: t.location.x - origin.x, y: t.location.y + (t.typeId === "minecraft:player" ? 0.8 : 0.35) - origin.y, z: t.location.z - origin.z };
       const L = Math.hypot(to.x, to.y, to.z) || 1;
       const speed = 0.8;
+      // flecha é física; o resto do que voa é feitiço
+      const nome = /arqueiro|atirador/.test(e.typeId) ? "inimigo:flecha" : "inimigo:magia";
       // corpo visível no elemento do golpe: clarão ao soltar, o feitiço voando e o estouro onde bate
       const el = elementoDe(move.color);
       const vel = { x: (to.x / L) * speed, y: (to.y / L) * speed, z: (to.z / L) * speed };
@@ -685,7 +688,7 @@ function applyHit(e: Entity, move: Move, alvoId?: string) {
         tambem: t.id,
         onHit: (pos, target) => {
           estouro(dim, pos, el, 0.8);
-          if (target) dealDamage(target, move.dmg, e, "projectile");
+          if (target) golpe(nome, () => dealDamage(target, move.dmg, e, "projectile"));
         },
       });
     }

@@ -136,12 +136,24 @@ export function mainhand(p: Player) {
     return undefined;
   }
 }
-function offhand(p: Player) {
+// ---------------- mão esquerda e armas de duas mãos (0.16.7) ----------------
+/** espadona, foice, alabarda e arco (ou besta) usam as duas mãos; a maça continua de uma */
+const DUAS_MAOS_ARMAS = new Set(["greatsword", "scythe", "halberd", "bow"]);
+export const ocupaAsDuas = (item: ItemStack | undefined) => DUAS_MAOS_ARMAS.has(weaponKind(item));
+/** o que as duas mãos desligam: escudo, artefato, cajado, selo, varinha e instrumento. Totem, mapa e tocha não */
+export const ehDaMaoEsquerda = (id: string) => !!CATALYSTS[id] || id.startsWith("fendas:artefato_") || id.startsWith("fendas:escudo_") || id === "minecraft:shield";
+/** o item que está lá, valendo ou não (identidade, inventário) */
+export function maoEsquerdaReal(p: Player) {
   try {
     return p.getComponent("minecraft:equippable")?.getEquipment(EquipmentSlot.Offhand);
   } catch {
     return undefined;
   }
+}
+/** o que a mão esquerda FAZ agora: toda regra que usa o item de lá passa por aqui */
+export function maoEsquerda(p: Player) {
+  const it = maoEsquerdaReal(p);
+  return it && ehDaMaoEsquerda(it.typeId) && ocupaAsDuas(mainhand(p)) ? undefined : it;
 }
 
 // ---------------- catalisadores ----------------
@@ -206,7 +218,7 @@ export function catalystFor(p: Player, school: School, pressagio = false): { cat
   const na = mainhand(p);
   const v = na ? CATALYSTS[na.typeId] : undefined;
   if (v?.kind === "varinha" && fits(v, school)) return { cat: v, mult: potenciaDe(p, v, pressagio) };
-  for (const it of [mainhand(p), offhand(p)]) {
+  for (const it of [mainhand(p), maoEsquerda(p)]) {
     const c = it ? CATALYSTS[it.typeId] : undefined;
     if (!c || !fits(c, school)) continue;
     const m = potenciaDe(p, c, pressagio);

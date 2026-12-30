@@ -16,6 +16,7 @@ import { aimDir, lockTarget } from "../combat/lockon";
 import { custoPossivel, exhausted, getRT, semFolego, spendSt } from "../combat/state";
 import { getData } from "../core/data";
 import { COL, add, alive, distXZ, enemiesNear, fx, isEnemy, isTarget, living, log, mul, norm, now, sound, sub, up } from "../core/util";
+import { maoEsquerda } from "../build/scaling";
 import { apaga, voa, vfx } from "../core/vfx";
 import { VFX_VOO } from "../core/vfx_dados";
 import { rewardItems } from "../realm/mobs";
@@ -94,13 +95,8 @@ export function canaliza(p: Player): boolean {
   const tipo = it && CATALYSTS[it.typeId]?.kind;
   return tipo === "cajado" || tipo === "varinha" || (tipo === "selo" && secundaria(p)?.typeId === CENTELHA);
 }
-function secundaria(p: Player) {
-  try {
-    return p.getComponent("minecraft:equippable")?.getEquipment(EquipmentSlot.Offhand);
-  } catch {
-    return undefined;
-  }
-}
+/** com arma de duas mãos não há artefato: nem ataque, nem passivo, nem o desenho */
+const secundaria = (p: Player) => maoEsquerda(p);
 const naMao = (p: Player) => artefatoDe(secundaria(p)?.typeId);
 
 function impedido(p: Player): boolean {

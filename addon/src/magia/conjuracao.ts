@@ -24,7 +24,7 @@ import { hurtHooks } from "../combat/combat";
 import { getRT } from "../combat/state";
 import { ajusteDe, seguraMagia } from "./ajustes";
 import { golpeAbsorvido } from "./barreiras";
-import { CATALYSTS } from "../build/scaling";
+import { CATALYSTS, maoEsquerda } from "../build/scaling";
 import { varinhaDe } from "./varinhas_dados";
 import { Forca, TEMPOS, ritualDe } from "./forcas";
 import { flash, lightNear } from "../core/light";
@@ -329,7 +329,7 @@ export const sustentando = (p: Player): string | undefined => vivas.get(p.id)?.i
 
 function maos(p: Player) {
   const eq = p.getComponent("minecraft:equippable");
-  return { slot: p.selectedSlotIndex, mao: eq?.getEquipment(EquipmentSlot.Mainhand)?.typeId ?? "", outra: eq?.getEquipment(EquipmentSlot.Offhand)?.typeId ?? "" };
+  return { slot: p.selectedSlotIndex, mao: eq?.getEquipment(EquipmentSlot.Mainhand)?.typeId ?? "", outra: maoEsquerda(p)?.typeId ?? "" };
 }
 const porSegundo = (v: Viva) => (typeof v.def.mana === "function" ? v.def.mana(v.p) : v.def.mana);
 

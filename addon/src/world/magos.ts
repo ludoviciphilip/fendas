@@ -10,6 +10,7 @@ import { getMarks, hurtHooks } from "../combat/combat";
 import { cancelaTiros, launch } from "../combat/projectiles";
 import { getData, worldGet, worldSet } from "../core/data";
 import { COL, RGBA, dealDamage, distXZ, fx, isOverworld, living, log, msg, now, playersNear, rand, sound, vidaNoGolpe } from "../core/util";
+import { golpe } from "../combat/guarda_dados";
 import { apaga, vfx } from "../core/vfx";
 import { avisoNoChao, bola, clarao, estouro } from "../magia/feiticos";
 import { MANTO, freios } from "../magia/freios";
@@ -323,8 +324,8 @@ function passoCurto(e: Entity, s: Estado, de: Vector3): boolean {
 }
 
 // ---------------- os golpes ----------------
-function fere(v: Entity, dano: number, e: Entity): boolean {
-  return dealDamage(v, dano, e, "projectile");
+function fere(v: Entity, dano: number, e: Entity, qual: string): boolean {
+  return golpe("mago:" + qual, () => dealDamage(v, dano, e, "projectile"));
 }
 function tiro(e: Entity, alvo: Entity | undefined, dir: Vector3, dano: number, vel: number, raio: number, explode: number, s: Estado) {
   const perto = alvo ? distXZ(alvo.location, e.location) - 0.9 : PONTA_SOLTA[0];
@@ -362,7 +363,7 @@ function tiro(e: Entity, alvo: Entity | undefined, dir: Vector3, dano: number, v
         sound(dim, "random.explode", pos, 0.6, 1.4);
         quem = vitimas(dim, { x: pos.x, y: pos.y - 0.9, z: pos.z }, explode, e);
       }
-      for (const v of quem) if (!atingidos.has(v.id) && fere(v, dano, e)) atingidos.add(v.id);
+      for (const v of quem) if (!atingidos.has(v.id) && fere(v, dano, e, explode ? "bola" : "leque")) atingidos.add(v.id);
     },
   });
 }
@@ -417,7 +418,7 @@ function solta(e: Entity, s: Estado) {
     sound(e.dimension, "block.amethyst_block.place", e.location, 1, 0.5);
   } else if (g === "estouro") {
     for (const v of vitimas(e.dimension, e.location, 4.5, e))
-      if (fere(v, DANO.estouro, e)) v.addEffect("slowness", 60, { amplifier: 1, showParticles: false });
+      if (fere(v, DANO.estouro, e, "estouro")) v.addEffect("slowness", 60, { amplifier: 1, showParticles: false });
     vfx(e.dimension, "onda_gelo", e.location, s.dir, { tam: 4.5 / 4 });
     estouro(e.dimension, { ...e.location, y: e.location.y + 1 }, "gelo", 1.6);
     sound(e.dimension, "random.glass", e.location, 1, 0.5);
@@ -473,7 +474,7 @@ function anda1Perigo(q: Perigo, e: Entity): boolean {
     sound(dim, "random.glass", q.pos, 0.8, 1.3);
     estouro(dim, { ...q.pos, y: q.pos.y + (teto ? 3 : 0.5) }, "gelo", 1);
     if (!teto) vfx(dim, "cristal", q.pos, q.dir, { tam: 0.8 });
-    if (!teto) for (const v of vitimas(dim, q.pos, 1.3, e)) fere(v, DANO.lancas, e);
+    if (!teto) for (const v of vitimas(dim, q.pos, 1.3, e)) fere(v, DANO.lancas, e, "lancas");
     return false;
   }
   if (q.tipo === "chao") {
@@ -485,7 +486,7 @@ function anda1Perigo(q: Perigo, e: Entity): boolean {
     estouro(dim, { ...q.pos, y: q.pos.y + 0.6 }, "fogo", 1.4);
     fx(dim, "fendas:flame", { ...q.pos, y: q.pos.y + 0.6 }, { color: COL.fogo, count: 10, radius: 1.6, size: 0.3, speed: 2.5 });
     sound(dim, "mob.ghast.fireball", q.pos, 0.8, 0.9);
-    for (const v of vitimas(dim, q.pos, 2, e)) if (!q.ja!.has(v.id) && fere(v, DANO.chao, e)) q.ja!.add(v.id);
+    for (const v of vitimas(dim, q.pos, 2, e)) if (!q.ja!.has(v.id) && fere(v, DANO.chao, e, "chao")) q.ja!.add(v.id);
     return false;
   }
   if (t >= q.quando) return false;
@@ -567,7 +568,7 @@ function passo(e: Entity, tipo: Mago) {
       let parou = false;
       for (let i = 0; i < 3 && !parou; i++) {
         parou = !anda(e, s.dir, 0.45, s.dir);
-        for (const v of vitimas(e.dimension, e.location, 1.5, e)) if (!s.atingidos.has(v.id) && (s.atingidos.add(v.id), true)) fere(v, DANO.investida, e);
+        for (const v of vitimas(e.dimension, e.location, 1.5, e)) if (!s.atingidos.has(v.id) && (s.atingidos.add(v.id), true)) fere(v, DANO.investida, e, "investida");
       }
       fx(e.dimension, "fendas:flame", { ...e.location, y: e.location.y + 0.4 }, { color: COL.fogo, count: 6, radius: 0.5, size: 0.35, speed: 0.6 });
       if (!parou && t < s.ate) return;
