@@ -7,7 +7,7 @@ import { abilitiesFor } from "../classes/abilities";
 import { lastAct } from "../combat/anim";
 import { cabecaDe, cabecaNaLinha } from "../combat/cabeca";
 import { cliqueHooks } from "../combat/combat";
-import { clicaGatilho, descarrega, dispara, distanciaTeste, flechaDaVez, soltaCorda, soltaFlecha, tiroTeste } from "../combat/distancia";
+import { pesadoParaArpao, clicaGatilho, descarrega, dispara, distanciaTeste, flechaDaVez, soltaCorda, soltaFlecha, tiroTeste } from "../combat/distancia";
 import { guardaTeste, estadoDe } from "../combat/guarda";
 import { lockTarget, toggleLock } from "../combat/lockon";
 import { definePvp } from "../combat/pvp";
@@ -30,6 +30,29 @@ async function run() {
   const dim = world.getDimension("overworld");
   const [X, Y, Z] = [TEST_ZONE_X + 960, 220, TEST_ZONE_Z + 500];
   const bonecos: Player[] = [];
+  // quem fere os jogadores e quem aparece sem ser chamado: as falhas que vão e vêm têm de ter autor
+  const lugar = (e: Entity) => `${(e.location.x - X).toFixed(1)}/${(e.location.y - Y).toFixed(1)}/${(e.location.z - Z).toFixed(1)}`;
+  const feriu = world.afterEvents.entityHurt.subscribe((ev) => {
+    try {
+      if (!bonecos.some((b) => b.id === ev.hurtEntity.id)) return;
+      const f = ev.damageSource.damagingEntity;
+      log(`[quem] ${(ev.hurtEntity as Player).name} em ${lugar(ev.hurtEntity)} levou ${ev.damage.toFixed(1)} de ${ev.damageSource.cause}, autor ${f?.isValid ? `${f.typeId} em ${lugar(f)} marcas ${f.getTags().join(",")}` : "nenhum"}`);
+    } catch {}
+  });
+  // creeper e enderman nasciam na plataforma, à noite, no meio da medida
+  const nascia = world.gameRules.doMobSpawning;
+  world.gameRules.doMobSpawning = false;
+  for (const e of dim.getEntities({ location: { x: X, y: Y, z: Z }, maxDistance: 40, families: ["monster"] })) if (!e.hasTag("fendas_teste")) e.remove();
+  const vistos = new Set<string>();
+  const ronda = system.runInterval(() => {
+    try {
+      for (const e of dim.getEntities({ location: { x: X, y: Y, z: Z }, maxDistance: 26 })) {
+        if (vistos.has(e.id) || e.typeId === "minecraft:player" || e.hasTag("fendas_teste") || !e.getComponent("minecraft:health")) continue;
+        vistos.add(e.id);
+        log(`[intruso] ${e.typeId} em ${lugar(e)} marcas ${e.getTags().join(",")}`);
+      }
+    } catch {}
+  }, 5);
   try {
     await withArea(dim, "simdist2", { x: X - 20, y: Y - 2, z: Z - 20 }, { x: X + 20, y: Y + 10, z: Z + 20 }, async () => {
       await wait(20);
@@ -427,7 +450,7 @@ async function run() {
         check("arpão: recarga longa, não sai outro", a.saiu && !dispara(p, id) && T.recarga! >= 100);
         await wait(40);
         check("arpão: o comum leve vem até perto", a.dano() > 0 && dist(leve) < 3.2, `${dist(leve).toFixed(1)} blocos, ${a.dano().toFixed(1)}`);
-        check("arpão: quem atirou fica no lugar", Math.hypot(p.location.x - casa.x, p.location.z - casa.z) < 1.5);
+        check("arpão: quem atirou fica no lugar", Math.hypot(p.location.x - casa.x, p.location.z - casa.z) < 1.5, `andou ${(p.location.x - casa.x).toFixed(1)}/${(p.location.z - casa.z).toFixed(1)}, alvo z ${(leve.location.z - Z).toFixed(1)}, pesado? ${pesadoParaArpao(leve)}`);
         await some();
         const pesado = await novo(1.5);
         pesado.addTag("fendas_nomeado");
@@ -469,7 +492,7 @@ async function run() {
         a = await lanca(longe, 1.5);
         const onde = { ...amigo.p.location };
         await wait(12);
-        check("arpão: amigo na linha não é puxado nem ferido", health(amigo.p)!.currentValue >= va && Math.hypot(amigo.p.location.x - onde.x, amigo.p.location.z - onde.z) < 0.6);
+        check("arpão: amigo na linha não é puxado nem ferido", health(amigo.p)!.currentValue >= va && Math.hypot(amigo.p.location.x - onde.x, amigo.p.location.z - onde.z) < 0.6, `vida ${va} -> ${health(amigo.p)!.currentValue}, andou ${(amigo.p.location.x - onde.x).toFixed(2)}/${(amigo.p.location.z - onde.z).toFixed(2)}, atirador z ${(p.location.z - Z).toFixed(1)}`);
         await some();
         await poe(id);
         tiroTeste.carga.set(tiroTeste.k(p, id), 1);
@@ -497,7 +520,13 @@ async function run() {
         const [meu, dele] = [health(p)!.currentValue, health(amigo.p)!.currentValue];
         const piso = () => [-2, -1, 0, 1, 2].map((x) => dim.getBlock({ x: X + x, y: Y - 1, z: Z - 1 })?.typeId).join();
         const antes = piso();
-        dispara(p, M);
+        const foi = dispara(p, M);
+        log(`[mede] morteiro saiu ${foi}, carga ${tiroTeste.carga.get(tiroTeste.k(p, M))}, st ${getRT(p).st.toFixed(1)}, alvo ${lockTarget(p)?.typeId}, no ar ${distanciaTeste.granadas.length}`);
+        for (let i = 0; i < 24; i++)
+          system.runTimeout(() => {
+            const g = distanciaTeste.granadas[0];
+            if (g) log(`[mede] granada t${i} ${(g.pos.x - X).toFixed(1)}/${(g.pos.y - Y).toFixed(1)}/${(g.pos.z - Z).toFixed(1)} explode ${g.explode !== undefined}; bonecos ${grupo.map((e) => (e.isValid ? `${(e.location.x - X).toFixed(1)}/${(e.location.z - Z).toFixed(1)}` : "sumiu")).join(" ")}`);
+          }, i);
         await wait(8);
         check("morteiro: é lento, ninguém se feriu ainda", grupo.every((e, i) => hp(e) >= vidas[i]));
         await wait(52);
@@ -528,7 +557,7 @@ async function run() {
         await prepara();
         q.kill();
         await wait(6);
-        check("morrer no meio não deixa nada", !sobra());
+        check("morrer no meio não deixa nada", !sobra(), `vida ${q.isValid ? health(q)?.currentValue : "inválido"}, puxando ${distanciaTeste.puxando.has(q.id)}, recarga ${tiroTeste.recarga.has(q.id)}, queda ${distanciaTeste.semQueda.has(q.id)}, arpão ${distanciaTeste.arpoando.has(q.id)}, granadas ${distanciaTeste.granadas.length}`);
         (q as unknown as { respawn?: () => void }).respawn?.();
         await wait(20);
         await prepara();
@@ -551,6 +580,9 @@ async function run() {
     for (const e of dim.getEntities({ tags: ["fendas_teste"], location: { x: X, y: Y, z: Z }, maxDistance: 48 })) e.remove();
     for (const b of bonecos) (b as unknown as { disconnect(): void }).disconnect();
   } catch {}
+  world.afterEvents.entityHurt.unsubscribe(feriu);
+  system.clearRun(ronda);
+  world.gameRules.doMobSpawning = nascia;
   log(`===== SIM (distancia2) ${fails ? "FALHOU" : "OK"} =====`);
   if (fails) log("[simdistancia2] falhas:", String(fails));
 }

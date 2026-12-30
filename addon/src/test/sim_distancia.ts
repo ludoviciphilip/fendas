@@ -144,8 +144,17 @@ async function run() {
           Object.assign(r, { st: maxSt(d), exhaustedUntil: 0, livreEm: 0 });
           tiroTeste.recarga.delete(p.id);
           tiroTeste.carga.set(tiroTeste.k(p, id), 1);
-          const foi = await mede(e, () => void dispara(p, id), 14);
-          check(`${TIROS[id].nome} em inimigo grande, mira ${onde}`, foi > 1 === acerta, `${foi.toFixed(1)} de dano, altura ${(extent.y * 2).toFixed(1)}`);
+          // quanto a mira ainda está fora do ponto pedido, e quem está no meio do caminho
+          const torto = () => {
+            const o = p.getHeadLocation(), v = p.getViewDirection();
+            const q = { x: X + 0.5 + lado - o.x, y: Y + extent.y * 2 * alt - o.y, z: Z - o.z };
+            return (Math.acos(Math.min(1, (q.x * v.x + q.y * v.y + q.z * v.z) / Math.hypot(q.x, q.y, q.z))) * 180) / Math.PI;
+          };
+          const graus = torto();
+          const meio = dim.getEntities({ location: { x: X + 0.5, y: Y, z: Z - 5 }, maxDistance: 6 }).filter((q) => q.id !== p.id && q.id !== e.id && q.getComponent("minecraft:health")).map((q) => q.typeId);
+          let saiu = false;
+          const foi = await mede(e, () => void (saiu = dispara(p, id)), 14);
+          check(`${TIROS[id].nome} em inimigo grande, mira ${onde}`, foi > 1 === acerta, `${foi.toFixed(1)} de dano, altura ${(extent.y * 2).toFixed(1)}, saiu ${saiu}, mira torta ${graus.toFixed(1)} graus, no meio: ${meio.join(",") || "ninguém"}`);
         }
         e.remove();
         await wait(6);
