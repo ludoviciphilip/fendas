@@ -1,0 +1,21 @@
+{
+  "entity": "oco_catapulta",
+  "generator": "art_enemies",
+  "geometry_identifier": "geometry.fendas.oco_catapulta",
+  "animations": [
+    "idle",
+    "move",
+    "windup",
+    "attack",
+    "recovery",
+    "swipe_windup",
+    "swipe_attack",
+    "hit",
+    "death"
+  ],
+  "textures": {
+    "color": "oco_catapulta",
+    "glow": "oco_catapulta_glow",
+    "mer": "oco_catapulta_mer"
+  }
+}
