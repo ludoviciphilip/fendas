@@ -52,7 +52,7 @@ let perigos: Perigo[] = [];
 const doDono = new Map<string, { dono: Entity; arte: Entity[] }>();
 /** tiro que o script leva e o estouro de onde ele bate, por forma */
 const TIRO_ARTE = { cuspe: ["fm_cuspe", "fm_respingo"], grilhao: ["fm_grilhao", "fm_elo_bate"], luz: ["fm_luz", "fm_luz_bate"], arpao: ["fm_arpao", "fm_arpao_bate"], brasa: ["fm_brasa", "fm_estouro_brasa"] } as const;
-const FRENTE: Vector3 = { x: 0, y: 0, z: 1 };
+const ZERO: Vector3 = { x: 0, y: 0, z: 0 };
 
 /** um desenho das famílias (scripts/gen_vfx.py, prefixo fm_) ligado a `dono` */
 export function desenha(dono: Entity, qual: Vfx, pos: Vector3, o: { dir?: Vector3; tam?: number; ticks?: number; aviso?: boolean; longe?: number } = {}): Entity | undefined {
@@ -117,7 +117,41 @@ const rumo = (de: Vector3, ate: Vector3): Vector3 => {
   const x = ate.x - de.x, z = ate.z - de.z, l = Math.hypot(x, z) || 1;
   return { x: x / l, y: 0, z: z / l };
 };
-const boca = (e: Entity, t: Tiro, dir: Vector3): Vector3 => ({ x: e.location.x + dir.x * t.boca[1], y: e.location.y + t.boca[0], z: e.location.z + dir.z * t.boca[1] });
+/**
+ * De onde o golpe sai no instante do impacto, medido nos modelos, em blocos: `frente` do eixo do corpo, `altura` do pé e
+ * `lado` (positivo = à direita DELE, negativo = à esquerda).
+ * Quem não está aqui usa o `boca` do contrato (dissidentes_dados.ts). Falta medir a maré.
+ */
+const ORIGEM: Record<string, { frente: number; altura: number; lado?: number }> = {
+  sem_volta_abutre: { frente: 1.63, altura: 1.52 }, // ponta do bico
+  carcereiro_besteiro: { frente: 1.04, altura: 1.2 },
+  oco_catapulta: { frente: 0.1, altura: 2.48 },
+  procissao_lanterneiro: { frente: 1.38, altura: 1.07, lado: -0.47 },
+};
+/** centro do sino do guia no toque (só o desenho do contorno; a onda é centrada no corpo) */
+const SINO = { frente: 0.91, altura: 2.01, lado: 0.61 };
+/** o contorno de fm_sino vai dos pés dele até 14 px: o meio fica esta altura acima de onde nasce */
+const SINO_MEIO = 0.45;
+/** `frente` e `lado` (direita) de um corpo virado para `dir` */
+const aoLado = (l: Vector3, dir: Vector3, frente: number, lado: number, altura: number): Vector3 => ({ x: l.x + dir.x * frente - dir.z * lado, y: l.y + altura, z: l.z + dir.z * frente + dir.x * lado });
+/** ponto de saída do tiro; com bloco entre o corpo e ele, recua até o corpo. `alvo` colado: não nasce além dele */
+function boca(e: Entity, t: Tiro, dir: Vector3, alvo?: Vector3): Vector3 {
+  const o = ORIGEM[e.typeId.slice(7)] ?? { frente: t.boca[1], altura: t.boca[0] };
+  const l = e.location;
+  const frente = alvo ? Math.min(o.frente, Math.max(0, distXZ(l, alvo) - 0.6)) : o.frente;
+  const corpo = { x: l.x, y: l.y + Math.min(o.altura, 1.2), z: l.z };
+  const ponta = aoLado(l, dir, frente, o.lado ?? 0, o.altura);
+  const d = { x: ponta.x - corpo.x, y: ponta.y - corpo.y, z: ponta.z - corpo.z };
+  const n = Math.hypot(d.x, d.y, d.z);
+  if (n < 0.05) return ponta;
+  try {
+    const h = e.dimension.getBlockFromRay(corpo, d, { maxDistance: n, includeLiquidBlocks: false, includePassableBlocks: false });
+    return !h || h.block.typeId.startsWith("fendas:luz_") || h.block.typeId.startsWith("minecraft:light_block") ? ponta : corpo;
+  } catch (err) {
+    log("familias: origem do tiro", String(err));
+    return corpo;
+  }
+}
 /** segura o corpo virado para `dir` enquanto o golpe é armado */
 function vira(e: Entity, dir: Vector3, ticks: number) {
   e.addEffect("slowness", ticks, { amplifier: 9, showParticles: false });
@@ -183,7 +217,7 @@ function grilhao(dono: Entity, p: Entity, ticks: number) {
     // dois ticks à frente: a entidade sempre chega depois do corpo no cliente
     return { pos: { x: l.x + v.x * 2, y: l.y + v.y * 2, z: l.z + v.z * 2 }, dir: { x: o.x, y: 0, z: o.z } };
   };
-  const a = desenha(dono, "fm_tornozelo", p.location, { dir: rumo({ x: 0, y: 0, z: 0 }, p.getViewDirection()), ticks });
+  const a = desenha(dono, "fm_tornozelo", p.location, { dir: rumo(ZERO, p.getViewDirection()), ticks });
   if (!a) return;
   presos.set(p.id, a);
   ARTE.segue(a, onde);
@@ -193,7 +227,7 @@ function grilhao(dono: Entity, p: Entity, ticks: number) {
 export function atira(e: Entity, d: Dissidente, move: Golpe, alvo: Entity) {
   const T = d.tiro!;
   const dim = e.dimension;
-  const de = boca(e, T, rumo(e.location, alvo.location));
+  const de = boca(e, T, rumo(e.location, alvo.location), alvo.location);
   const para = { x: alvo.location.x - de.x, y: alvo.location.y + (alvo.typeId === "minecraft:player" ? 0.8 : 0.35) - de.y, z: alvo.location.z - de.z };
   const l = Math.hypot(para.x, para.y, para.z) || 1;
   const vel = { x: (para.x / l) * T.vel, y: (para.y / l) * T.vel, z: (para.z / l) * T.vel };
@@ -285,6 +319,8 @@ export function lancaBrasa(e: Entity, d: Dissidente, move: Golpe, m: Marca) {
 
 /** toque do sino: a onda abre dos pés dele até a borda; quem está no ar quando ela passa não leva */
 export function ondaSino(e: Entity, move: Golpe) {
+  // o rumo travado no preparo é o do corpo
+  const frente = marcas.get(e.id)?.dir ?? rumo(ZERO, e.getViewDirection());
   apagaMarca(e.id);
   const dim = e.dimension;
   const c = chao(dim, e.location);
@@ -295,7 +331,7 @@ export function ondaSino(e: Entity, move: Golpe) {
   const chaoSino = { x: c.x, y: c.y + 0.04, z: c.z };
   desenha(e, "fm_onda", chaoSino, { tam: raio / 4.5, aviso: true });
   desenha(e, "fm_onda_cristais", chaoSino, { tam: raio / 4.5 });
-  desenha(e, "fm_sino", { x: c.x, y: c.y + 2.75, z: c.z }, { dir: rumo(FRENTE, e.getViewDirection()) });
+  desenha(e, "fm_sino", aoLado(e.location, frente, SINO.frente, SINO.lado, SINO.altura - SINO_MEIO), { dir: frente });
   sound(dim, "block.bell.hit", c, 1.4, 0.6);
   perigos.push({
     dono: e,
@@ -318,7 +354,7 @@ export function ondaSino(e: Entity, move: Golpe) {
 /** a âncora roda em volta dele: arco de água e cristas de espuma até a borda do golpe (o dano é de world/enemies.ts) */
 export function giroAncora(e: Entity, move: Golpe) {
   const c = chao(e.dimension, e.location);
-  const o = { dir: rumo(FRENTE, e.getViewDirection()), tam: (move.radius ?? move.range) / 4 };
+  const o = { dir: rumo(ZERO, e.getViewDirection()), tam: (move.radius ?? move.range) / 4 };
   desenha(e, "fm_agua", c, o);
   desenha(e, "fm_espuma", c, o);
   sound(e.dimension, "random.splash", c, 1, 0.8);

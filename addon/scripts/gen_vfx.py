@@ -4394,6 +4394,10 @@ def fm_respingo(N=9, W=32, H=24):
     return _fecha(quadros, W, H)
 
 
+# entity_emissive_alpha (sem Vibrant Visuals): o pixel brilha na proporção da transparência; 255 é superfície comum
+FM_A_FIO, FM_A_BOLHA = 55, 100
+
+
 def fm_poca(N=31, T=48):
     """poça do tamanho real (48 px = 3 blocos): a beira marca o limite até o fim; o miolo borbulha, racha e seca"""
     rng = np.random.default_rng(1802)
@@ -4412,7 +4416,9 @@ def fm_poca(N=31, T=48):
     mancha = np.kron(rng.random((T // 3, T // 3)), np.ones((3, 3)))
     grao = rng.random((T, T))
     bolhas = [(rng.uniform(.15, .7), rng.uniform(0, 6.28), rng.uniform(0, 1), rng.uniform(.14, .26)) for _ in range(11)]
-    quadros = []
+    faisca = np.convolve(np.tile(rng.random(72), 3), np.ones(3) / 3, "same")[72:144]
+    faisca = faisca[(a * 72).astype(int) % 72]                                   # o fio varia em largura e tom
+    quadros, mers = [], []
     for k in range(N - 1):
         t = k / (N - 2)
         abre = min(1, .45 + k * .19)
@@ -4425,7 +4431,8 @@ def fm_poca(N=31, T=48):
         miolo_seco = dentro & ~aro & (mancha < seca * 1.15)
         calor = np.where(miolo_seco, np.where(grao < .22 * (1 - seca * .7), .2, 0), calor)
         calor = np.where(dentro & ~aro & (np.abs(r - fora * (1 - seca * .75)) < .04) & (seca > .05) & (grao < .7), .34, calor)
-        for raio, ang, fase, dur in bolhas:
+        acesas = np.zeros((T, T), bool)                                       # bolhas que brilham (uma em cada três)
+        for n_bolha, (raio, ang, fase, dur) in enumerate(bolhas):
             u = ((k / 30 * 3 / 1.0 + fase) % 1.0) / (dur * 3)
             if u > 1 or t > .72:
                 continue
@@ -4438,10 +4445,29 @@ def fm_poca(N=31, T=48):
                 calor = np.where(np.hypot(d - d, 0) + (np.abs(np.mgrid[0:T, 0:T][1] + .5 - bx + tam * .4) < .8) * (np.abs(np.mgrid[0:T, 0:T][0] + .5 - by + tam * .4) < .8) > 0, 1, calor) if u > .3 else calor
             else:
                 calor = np.where((np.abs(d - tam - 1) < .7) & dentro & (grao < .6), .95, calor)
+            if n_bolha % 3 == 0:
+                acesas |= (np.abs(d - (tam if u < .72 else tam + 1)) < .7) & dentro & (u >= .72) | (np.abs(d - tam) < .7) & dentro & (u < .72)
         if t > .86:
             calor = np.where(grao < (t - .86) / .14 * .8, 0, calor)
-        quadros.append(pinta(np.clip(calor, 0, 1), FM_GOSMA))
-    return quadros + [Image.new("RGBA", (T, T))]
+        im = np.asarray(pinta(np.clip(calor, 0, 1), FM_GOSMA)).copy()
+        # o fio: 1 px (2 onde a faísca é forte), no limite da área; some junto com a poça
+        fio = dentro & (r > fora * abre - (.05 + .045 * (faisca > .6)))
+        if t > .86:
+            fio &= grao >= (t - .86) / .14 * .8
+            acesas &= im[..., 3] > 0
+        forte = faisca > .45
+        im[acesas] = (214, 40, 52, FM_A_BOLHA)
+        im[fio & forte] = (255, 46, 58, FM_A_FIO)
+        im[fio & ~forte] = (232, 30, 46, FM_A_FIO + 30)
+        mer = np.zeros((T, T, 3), np.uint8)
+        mer[..., 2] = 230
+        mer[acesas, 1] = 140
+        mer[fio, 1] = 215
+        quadros.append(Image.fromarray(im))
+        mers.append(Image.fromarray(mer))
+    vazio = np.zeros((T, T, 3), np.uint8)
+    vazio[..., 2] = 230
+    return quadros + [Image.new("RGBA", (T, T))], mers + [Image.fromarray(vazio)]
 
 
 def fm_aviso_brasa(N=8, T=80):
@@ -4613,7 +4639,9 @@ EFEITOS["fm_elo_bate"] = _fm_3d(_fm_estouro([(5, 10, 5, 2.0, _fm_cobre), (4, 7, 
 EFEITOS["fm_arpao_bate"] = _fm_3d(_fm_estouro([(6, 10, 6, 1.7, _fm_grao("6e3a22", "94502c", "43231a", semente=73, bloco=1)), (8, 12, 9, 1.1, _fm_g("8fd0d8"))], .45, 1904), 10)
 _fm_folha("fm_respingo", fm_respingo(), (32, 24), 9, [pe(f"p{i}", 18, 14, 32, 24, i * 60, (0, 0, 0)) for i in range(3)], 130)
 # o que fica no chão: `tam` = raio real
-_fm_folha("fm_poca", fm_poca(), (48, 48), 60, [plano("a", 32, 48, y=.3, pai="raiz")], 125)
+_fm_q, _fm_m = fm_poca()
+_fm_folha("fm_poca", _fm_q, (48, 48), 60, [plano("a", 32, 48, y=.3, pai="raiz")], 0)
+EFEITOS["fm_poca"]["mers"] = _fm_m                                            # MER por pixel: só o fio e as bolhas emitem
 # `tam` = raio; `fendas:longe` = segundos até o impacto, e o miolo (segunda metade da textura) cresce nesse tempo
 _fm_folha("fm_aviso_brasa", fm_aviso_brasa(), (160, 80), 100, [
     _fm_chao("aro", 0, 32, 160, 80, .5, 80), {**_fm_chao("cheio", 80, 32, 160, 80, .35, 80), "name": "cheio"}], 175,
@@ -4655,7 +4683,11 @@ def main():
         N = len(E.get("quadros", ()))
         for k, q in enumerate(E.get("quadros", ())):
             q.save(TEX / f"{n}_{k}.png")
-            grava(TEX / f"{n}_{k}.texture_set.json", {"format_version": "1.16.100", "minecraft:texture_set": {"color": f"{n}_{k}", "metalness_emissive_roughness": E.get("mer", [0, 255, 255])}})
+            mer = E.get("mer", [0, 255, 255])
+            if "mers" in E:                                                    # um MER por quadro, pixel a pixel
+                E["mers"][k].save(TEX / f"{n}_{k}_mer.png")
+                mer = f"{n}_{k}_mer"
+            grava(TEX / f"{n}_{k}.texture_set.json", {"format_version": "1.16.100", "minecraft:texture_set": {"color": f"{n}_{k}", "metalness_emissive_roughness": mer}})
         seg = E["dura"] / 20
         dura[n] = E["dura"]
         if "frasco" in E:

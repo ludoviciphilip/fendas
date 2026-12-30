@@ -2,10 +2,6 @@
  "format_version": "1.16.100",
  "minecraft:texture_set": {
   "color": "fm_poca_28",
-  "metalness_emissive_roughness": [
-   0,
-   125,
-   230
-  ]
+  "metalness_emissive_roughness": "fm_poca_28_mer"
  }
 }
