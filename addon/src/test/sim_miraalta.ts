@@ -7,7 +7,7 @@
 import { Entity, EquipmentSlot, GameMode, ItemStack, Player, system, world } from "@minecraft/server";
 import { spawnSimulatedPlayer } from "@minecraft/server-gametest";
 import { distanciaTeste, soltaFlecha } from "../combat/distancia";
-import { lockTarget, toggleLock } from "../combat/lockon";
+import { lockTarget, pontoVisivel, toggleLock } from "../combat/lockon";
 import { getRT, maxSt, setClass } from "../combat/state";
 import { getData } from "../core/data";
 import { health, log } from "../core/util";
@@ -158,9 +158,97 @@ async function run() {
     world.gameRules.doMobSpawning = nascia;
     s?.disconnect();
   }
-  log(`===== SIM miraalta ${fails ? "FALHOU " + fails : "OK"} =====`);
+  log(`===== SIM (miraalta) ${fails ? `FALHOU (${fails})` : "OK"} =====`);
 }
 
 system.afterEvents.scriptEventReceive.subscribe((ev) => {
   if (ev.id === "fendas:simmiraalta") void run();
+});
+
+/** scriptevent fendas:simsondamira: o que a consulta de bloco responde de verdade, com beirada na frente do alvo */
+async function sonda() {
+  const diz = (...x: unknown[]) => log("[simsondamira]", ...x);
+  const dim = world.getDimension("overworld");
+  const [X, Y, Z] = [TEST_ZONE_X + 1100, 230, TEST_ZONE_Z + 500];
+  let s: ReturnType<typeof spawnSimulatedPlayer> | undefined;
+  let erro = "";
+  const n = (v: number) => v.toFixed(2);
+  const r = (q: { x: number; y: number; z: number }) => `${n(q.x - X)}/${n(q.y - Y)}/${n(q.z - Z)}`;
+  try {
+    await withArea(dim, "simmira", { x: X - 8, y: Y - 16, z: Z - 8 }, { x: X + 8, y: Y + 18, z: Z + 30 }, async () => {
+      await wait(20);
+      dim.getBlock({ x: X, y: Y - 1, z: Z })?.setType("minecraft:stone");
+      s = spawnSimulatedPlayer({ dimension: dim, x: X + 0.5, y: Y, z: Z + 0.5 }, "Sonda" + (system.currentTick % 1000), GameMode.Survival);
+      const p = s as unknown as Player;
+      await wait(20);
+      setClass(p, "guerreiro");
+      const d = getData(p);
+      d.attr.for = d.attr.des = d.attr.int = 10;
+      const inv = p.getComponent("minecraft:inventory")!.container;
+      p.selectedSlotIndex = 0;
+      for (const [alto, longe] of [[6, 4], [12, 4], [12, 10]]) {
+        const pedras: { x: number; y: number; z: number }[] = [];
+        for (let x = -3; x <= 3; x++) for (const z of [longe - 1, longe]) pedras.push({ x: X + x, y: Y + alto - 1, z: Z + z });
+        for (const q of pedras) dim.getBlock(q)?.setType("minecraft:stone");
+        const e = spawnMob(dim, "sentinela", { x: X + 0.5, y: Y + alto, z: Z + longe + 0.5 }, { tag: "fendas_teste" })!;
+        await wait(10);
+        p.getComponent("minecraft:equippable")!.setEquipment(EquipmentSlot.Mainhand, new ItemStack("fendas:arco_curto", 1));
+        inv.setItem(9, new ItemStack("minecraft:arrow", 64));
+        Object.assign(getRT(p), { st: maxSt(d), exhaustedUntil: 0, folegoEm: 0, livreEm: 0 });
+        s!.lookAtLocation({ x: e.location.x, y: e.location.y + 1.5, z: e.location.z });
+        await wait(4);
+        const olho = p.getHeadLocation();
+        const cab = e.getHeadLocation();
+        let caixa = "";
+        try {
+          const c = e.getAABB();
+          caixa = `centro ${r(c.center)} meia ${n(c.extent.x)}/${n(c.extent.y)}/${n(c.extent.z)}`;
+        } catch (x) {
+          caixa = "ERRO " + x;
+        }
+        diz(`alto ${alto} longe ${longe}: olho ${r(olho)} pés ${r(e.location)} cabeça ${r(cab)} caixa ${caixa} pedra ${dim.getBlock(pedras[0])?.typeId}`);
+        for (const h of [0.3, 0.9, 1.35, 1.8, 2.2, 2.6]) {
+          const q = { x: e.location.x, y: e.location.y + h, z: e.location.z };
+          const v = { x: q.x - olho.x, y: q.y - olho.y, z: q.z - olho.z };
+          const l = Math.hypot(v.x, v.y, v.z);
+          const u = { x: v.x / l, y: v.y / l, z: v.z / l };
+          const tenta = (o?: object) => {
+            try {
+              const b = dim.getBlockFromRay(olho, u, o);
+              return b ? `${b.block.typeId.replace("minecraft:", "")}@${r(b.block.location)}` : "livre";
+            } catch (x) {
+              return "ERRO " + String(x).slice(0, 80);
+            }
+          };
+          diz(`  h ${h}: exato ${tenta({ maxDistance: l })} | exato sem passável ${tenta({ maxDistance: l, includePassableBlocks: false })} | inteiro ${tenta({ maxDistance: Math.ceil(l), includePassableBlocks: false })} | sem limite ${tenta()}`);
+        }
+        diz(`  escolhido do olho ${r(pontoVisivel(dim, olho, e))}`);
+        if (!lockTarget(p)) toggleLock(p);
+        diz(`  trava: ${lockTarget(p)?.id === e.id}`);
+        const f = soltaFlecha(p, "fendas:arco_curto", 1);
+        if (f) {
+          const v = f.getVelocity();
+          diz(`  flecha em ${r(f.location)} vel ${n(v.x)}/${n(v.y)}/${n(v.z)}; escolhido da flecha ${r(pontoVisivel(dim, f.location, e))}`);
+          for (let i = 0; i < 6 && f.isValid; i++) {
+            await wait(1);
+            if (f.isValid) diz(`    t${i + 1} ${r(f.location)} escolhido ${r(pontoVisivel(dim, f.location, e))}`);
+          }
+          if (f.isValid) f.remove();
+        } else diz("  sem flecha");
+        if (lockTarget(p)) toggleLock(p);
+        if (e.isValid) e.remove();
+        for (const q of pedras) dim.getBlock(q)?.setType("minecraft:air");
+        await wait(10);
+      }
+    });
+  } catch (e) {
+    erro = String((e as Error).stack ?? e);
+    diz("ERRO", erro);
+  } finally {
+    s?.disconnect();
+  }
+  log(`===== SIM (sondamira) ${erro ? "FALHOU (1)" : "OK"} =====`);
+}
+system.afterEvents.scriptEventReceive.subscribe((ev) => {
+  if (ev.id === "fendas:simsondamira") void sonda();
 });
