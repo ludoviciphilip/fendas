@@ -19,7 +19,8 @@ def lado(x, i):
 
 
 def quadro(q, i):
-    if isinstance(q, dict): return {k: [lado(x, i) for x in v] if k in ("pre", "post") else v for k, v in q.items()}
+    # 1ª pessoa reta entre as poses: é assim que gen_luvas.py desenha e confere_1a_pessoa.py mede; a curva passa do ponto e tapa a mira
+    if isinstance(q, dict): return {k: [lado(x, i) for x in v] for k, v in q.items() if k in ("pre", "post")} | ({"lerp_mode": q["lerp_mode"]} if i == 2 and "lerp_mode" in q else {})
     return [lado(x, i) for x in q]
 
 
