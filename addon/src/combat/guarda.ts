@@ -62,6 +62,13 @@ function emGolpe(p: Player, t: number): boolean {
   return !!a && t < a.until && !a.name.startsWith("esc_");
 }
 /** por que não dá para erguer agora ("" = dá) */
+/** os dois especiais são prêmio de exploração: nunca somem; no último ponto deixam de defender até o conserto */
+function gastoTodo(p: Player): boolean {
+  const it = p.getComponent("minecraft:equippable")?.getEquipment(EquipmentSlot.Offhand);
+  if (!it || !ESCUDOS[it.typeId]?.especial) return false;
+  const d = it.getComponent("minecraft:durability");
+  return !!d && d.damage >= d.maxDurability - 1;
+}
 export function impede(p: Player, t = now()): string {
   const r = getRT(p);
   if (!living(p)) return "morto";
@@ -74,6 +81,7 @@ export function impede(p: Player, t = now()): string {
   if (formaDe(p)) return "transformado";
   if (estaConjurando(p) || sustentando(p)) return "conjurando";
   if (emGolpe(p, t)) return "golpe";
+  if (gastoTodo(p)) return "gasto";
   return "";
 }
 
@@ -139,8 +147,14 @@ function desgasta(p: Player) {
     inq = it.getComponent("minecraft:enchantable")?.getEnchantment("unbreaking")?.level ?? 0;
   } catch {}
   if (Math.random() >= 1 / (1 + inq)) return;
-  const quebrou = dur.damage + 1 >= dur.maxDurability;
+  const fim = dur.damage + 1 >= dur.maxDurability;
+  if (fim && ESCUDOS[it.typeId]?.especial) return;
+  const quebrou = fim;
   if (!quebrou) dur.damage += 1;
+  if (ESCUDOS[it.typeId]?.especial && dur.damage >= dur.maxDurability - 1) {
+    sound(p.dimension, "random.break", p.location, 1, 0.8);
+    p.onScreenDisplay.setActionBar("§eSeu escudo precisa de conserto para voltar a defender.");
+  }
   eq.setEquipment(EquipmentSlot.Offhand, quebrou ? undefined : it);
   estadoDe(p).gasto = quebrou ? -1 : dur.damage;
   if (quebrou) sound(p.dimension, "random.break", p.location, 1, 1);

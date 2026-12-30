@@ -311,6 +311,26 @@ async function run() {
       check(`${nome} não é defendido`, estadoDe(p).bloqueios === b && r.st <= 0.5, `${n(r.dano)}`);
     }
 
+    // ---- especial gasto ----
+    {
+      const eq = p.getComponent("minecraft:equippable")!;
+      const velho = eq.getEquipment(EquipmentSlot.Offhand);
+      const it = new ItemStack("fendas:escudo_portao", 1);
+      const d = it.getComponent("minecraft:durability")!;
+      d.damage = d.maxDurability - 2;
+      eq.setEquipment(EquipmentSlot.Offhand, it);
+      await wait(2);
+      check("especial quase gasto ainda defende", impede(p) !== "gasto", impede(p));
+      await ergue();
+      await leva(e);
+      await wait(3);
+      const fica = eq.getEquipment(EquipmentSlot.Offhand);
+      check("especial gasto não some", fica?.typeId === "fendas:escudo_portao", String(fica?.typeId));
+      check("mas não defende até o conserto", impede(p) === "gasto", impede(p));
+      eq.setEquipment(EquipmentSlot.Offhand, velho);
+      await wait(25);
+    }
+
     // ---- guarda quebrada ----
     await ergue();
     getRT(p).st = 3;
