@@ -81,9 +81,12 @@ def encadeia(anims):
     return mud
 
 
+# 0.16.11: nestes, o clipe de ação é só a DIFERENÇA para o idle (que o jogo soma por baixo). Trocar a forma do Euler
+# de uma diferença muda a pose; quem encadeia é o construtor (sobre_parado em build_dis_familias_a.py).
+ADITIVOS = {"desbotado_manto", "carcereiro_besteiro"}
 for f, ids in segura.items():
     d = load(f)
-    n = encadeia(d["animations"])
+    n = 0 if f.name.split(".")[0] in ADITIVOS else encadeia(d["animations"])
     if n: print("ângulos encadeados:", f.stem, n)
     for i in ids:
         # a corrida no jogo é mais rápida que a passada do clipe (~9,5 blocos/s): acelera o galope para as patas não deslizarem
