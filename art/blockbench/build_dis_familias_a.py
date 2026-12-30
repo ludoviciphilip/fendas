@@ -428,8 +428,21 @@ def lows(m, pose, pred):
     for c in m.cubes:
         if not pred(c):
             continue
-        M, t = w[c["bone"]]
-        out = min(out, min(sum(M[1][k] * p[k] for k in range(3)) for p in m.corners(c)) + t[1])
+        chain, b = [], c["bone"]
+        while b:
+            chain.append(b)
+            b = m.bones[b]["parent"]
+        if not any("s" in pose.get(b, {}) for b in chain):
+            M, t = w[c["bone"]]
+            out = min(out, min(sum(M[1][k] * p[k] for k in range(3)) for p in m.corners(c)) + t[1])
+            continue
+        for p in m.corners(c):
+            for bone in chain:  # do filho para a raiz, com escala
+                a, piv = pose.get(bone, {}), m.bones[bone]["pivot"]
+                q = [(p[i] - piv[i]) * a.get("s", (1, 1, 1))[i] for i in range(3)]
+                q = mv(euler(a.get("r", (0, 0, 0))), q)
+                p = [q[i] + piv[i] + a.get("p", (0, 0, 0))[i] for i in range(3)]
+            out = min(out, p[1])
     return out
 
 
@@ -488,11 +501,11 @@ MD = pal("1f2025", "2e3036", "3c3f45", "53575d")   # pano do corpo
 ML = pal("34363c", "484b51", "5b5f65", "777b81")   # capuz e gola (claro, ~20% acima)
 MI = pal("191b20", "24272d", "31353c", "474c54")   # forro do manto
 MO = pal("222429", "33363c", "43464c", "595d63")   # manto por fora
-RUST = pal("2c1812", "5c3624", "855236", "b0744a")
+RUST = pal("241612", "46302a", "664539", "8a6450")
 STONE = pal("3f4447", "5c6366", "798084", "9ba2a3")
 ARM_D = 38.0
 MANTO_REST = dict(BASE, rel=-ARM_D, lel=-ARM_D, rfw=10, lfw=10, rb=0, lb=0, c0=4, c1=12, c2=24, sw=0, flare=0,
-                  ext=0, rext=0, lext=0, rflare=0, lflare=0, rwhip=0, lwhip=0, back=-10, spin=0, orbit=0, fall=0, mote_y=0, mote_s=1)
+                  ext=0, rext=0, lext=0, rflare=0, lflare=0, rwhip=0, lwhip=0, back=-5, spin=0, orbit=0, fall=0, mote_y=0, mote_s=1)
 # (distância no braço, comprimento da parte de cima, comprimento da barra)
 STRIPS = ((1.4, 13.0, 9.0), (4.4, 12.4, 9.0), (7.6, 11.0, 9.0))
 
@@ -552,12 +565,12 @@ def build_manto():
     m.box("hips", "quadril", (-4.2, 11.8, -2.6), (4.2, 14.4, 2.5), cloth(MI, 0, False))
 
     # ---- correntes enferrujadas em X e na cintura
-    def chain(bone, name, p0, p1, phase=0, w=1.7):
+    def chain(bone, name, p0, p1, phase=0, w=1.35):
         m.seg(bone, f"ch_{name}", p0, p1, w, .7, links(RUST, phase=phase), .3)
     chain("body", "x1a", (-4.6, 25.4, -6.0), (-.4, 18.6, -5.2), 0)
     chain("body", "x1b", (-.4, 18.6, -5.2), (5.4, 12.6, -4.2), 1)
-    chain("body", "x2a", (5.6, 19.2, -5.4), (.4, 15.8, -4.3), 2)
-    chain("body", "x2b", (.4, 15.8, -4.3), (-5.4, 12.2, -4.2), 3)
+    chain("body", "x2a", (5.6, 19.2, -5.4), (.4, 15.8, -5.0), 2)
+    chain("body", "x2b", (.4, 15.8, -5.0), (-5.4, 12.2, -5.0), 3)
     for s, t in ((1, "r"), (-1, "l")):
         m.box("body", f"ch_volta_{t}", (min(4.7 * s, 5.5 * s), 12.0, -4.3), (max(4.7 * s, 5.5 * s), 13.2, 3.4),
               links(RUST, horiz=True, phase=1))
@@ -587,7 +600,7 @@ def build_manto():
             low = per(cloth(MI, i + 2), south=cloth(MO, i + 3))
             m.box(f"capa_{t}{i}b", f"barra_{t}{i}", (px - w / 2 + .1, py - ln + 4 - bl, pz + .15),
                   (px + w / 2 - .1, py - ln + 8.6, pz + .55),
-                  hem(low, ((3, 8, 1, 10, 5, 0, 7, 4, 9), (6, 1, 9, 3, 11, 5, 2, 8, 0), (2, 7, 4, 0, 9, 6, 10, 1, 5))[i], i, MO[3]))
+                  hem(low, ((2, 2, 5, 5, 1, 1, 7, 3), (4, 4, 1, 6, 6, 2, 0), (1, 5, 5, 2, 7, 7, 3, 3))[i], i, MO[3]))
         # borda pesada: peso de ferro e gancho na barra de fora
         for i in (1, 2):
             px, py, pz = m.bones[f"capa_{t}{i}"]["pivot"]
@@ -609,7 +622,7 @@ def build_manto():
               rot=[0, 0, 7 * s], pivot=[5 * s, 15, 0])
         x = 3.1 * s
         m.box(f"{side}Leg", f"coxa_{t}", (x - 2.2, 7.0, -2.4), (x + 2.2, 13.6, 2.4), cloth(MD, 3 + s))
-        m.box(f"{side}Shin", f"canela_{t}", (x - 2.4, .3, -3.0), (x + 2.4, 8.4, 2.5),
+        m.box(f"{side}Shin", f"canela_{t}", (x - 2.4, 1.3, -2.8), (x + 2.4, 8.4, 2.5),
               hem(cloth(MD, 1 + s), (0, 2, 3, 1, 2, 0, 2), 1 + s))
         m.box(f"{side}Shin", f"barra_perna_{t}", (x - 2.65, 3.4, -2.85), (x + 2.65, 6.2, 2.75),
               hem(cloth(ML, 2 + s), (1, 3, 0, 4, 2), s + 1))
@@ -686,7 +699,8 @@ def manto_pose(m):
             y = .9 * math.sin(a) - P["fall"] * (base[1] - 1.6)
             pose[n] = {"p": [.7 * math.cos(a) * s + (P["mote_s"] - 1) * base[0], y + P["mote_y"], .8 * math.sin(a + 1)],
                        "r": [0, 40 * math.sin(a), 0]}
-        low = lows(m, pose, lambda c: c["bone"] in ("body", "head", "hips", "rightShin", "leftShin", "rightFoot",
+        ground = ("rightShin", "leftShin", "capaB", "capaB2") if P["fall"] > .01 else ()
+        low = lows(m, pose, lambda c: c["bone"] in ground or c["bone"] in ("body", "head", "hips", "rightFoot",
                                                     "leftFoot", "rightForearm", "leftForearm", "rightArm", "leftArm"))
         if low < -.05:
             pose["root"]["p"][1] -= low
@@ -702,7 +716,7 @@ def manto_anims(m):
         a = TAU * t / 3.2
         return dict(R, bx=-1.2 * (1 - math.cos(a)) / 2, hy=6 * math.sin(a), hx=1.5 * math.sin(a * 2) * .5,
                     rel=R["rel"] + 2 * math.sin(a), lel=R["lel"] + 2 * math.sin(a), sw=1.8 * math.sin(a),
-                    back=-10 - 2 * math.sin(a), orbit=t / 3.2)
+                    back=-5 - 1.5 * math.sin(a), orbit=t / 3.2)
 
     def move(t):
         T = 1.1
@@ -750,10 +764,10 @@ def manto_anims(m):
     flinch = dict(bx=13, by=-9, hx=-16, hz_=1.4, crouch=1.4, rel=-20, lel=-22, rfw=-14, lfw=-10, sw=16, back=12,
                   flare=9, mote_y=1.6, mote_s=1.14)
     hit = track(R, [(0, {}, "lin"), (.075, flinch, "out"), (.175, dict(flinch, bx=10, sw=-5), "io"), (.35, {}, "io")])
-    knee = dict(crouch=7.4, hz_=-.6, rfz=5.6, lfz=4.2, rfy=.2, bx=-14, hx=-18, rel=-52, lel=-48, rfw=18, lfw=14,
+    knee = dict(crouch=7.4, rwhip=-35, lwhip=-35, hz_=-.6, rfz=5.6, lfz=4.2, rfy=.2, bx=-14, hx=-18, rel=-52, lel=-48, rfw=18, lfw=14,
                 back=-4, sw=4, fall=.35, c2=34, mote_y=0)
     down = dict(knee, crouch=9.6, hz_=1.4, bx=-72, hx=6, hr=16, by=8, bz=-8, rel=-14, lel=-20, rfw=42, lfw=30, rb=-18,
-                lb=-10, rfz=7.4, lfz=6.6, back=-62, sw=-8, c0=20, c1=34, c2=52, fall=1.0, mote_s=1.25)
+                lb=-10, rfz=7.4, lfz=6.6, rwhip=-92, lwhip=-92, back=-62, sw=-8, c0=20, c1=34, c2=52, fall=1.0, mote_s=1.25)
     death = track(R, [(0, {}, "lin"), (.2, dict(flinch, bx=17, hx=-24, rel=4, lel=0, mote_s=1.2), "out"),
                       (.55, knee, "in"), (.75, dict(knee, bx=-9, crouch=7.8), "io"), (1.05, down, "in"),
                       (1.2, dict(down, bx=-70, hr=19), "io")])
@@ -1009,7 +1023,7 @@ def star(angles, z, tip=0):
 
 
 GUARD = [petal_shape(0, ((.18, .98, -.1), (-.05, .85, -.52), (-.25, -.3, -.92)), (-1, .1, 0)),
-         petal_shape(1, ((.72, .66, -.2), (.05, .42, -.9), (-.88, -.1, -.45)), (-.3, 1, 0)),
+         petal_shape(1, ((.74, .66, -.15), (.2, .5, -.84), (-.45, .15, -.88)), (-.3, 1, 0)),
          petal_shape(2, ((.86, 0, -.5), (-.02, 0, -1), (-1, 0, -.08)), (0, 1, 0)),
          petal_shape(3, ((.7, -.6, -.4), (-.05, -.3, -.95), (-.85, .1, -.5)), (.2, 1, 0)),
          petal_shape(4, ((.4, -.9, -.15), (0, -.65, -.76), (-.55, -.2, -.82)), (1, .2, 0))]
@@ -1130,8 +1144,8 @@ def casulo_anims(m):
                          (.75, pet(LIMP, .22, big=1.0, bx=-6, hx=-10, crouch=1.2, rfz=-.8, lfz=.8), "io"),
                          (.9, home, "io")])
     # guarda: casulo redondo fechado à frente
-    G = pet(GUARD, inx=-1.0, inz=1.3, inzl=-.45, plift=.4, big=1.34, ain=80, afw=26, crouch=2.4, bx=-7, hx=-10, wing=-40, wup=-6)
-    half = pet(GUARD, .5, big=1.34, inz=.6, ain=40, crouch=1.4, bx=-5, hx=-14, wup=6)
+    G = pet(GUARD, inx=1.9, inz=1.3, inzl=-.45, plift=.4, big=1.54, ain=80, afw=26, crouch=2.4, bx=-7, hx=-10, wing=-40, wup=-6)
+    half = pet(GUARD, .5, big=1.34, inz=.6, inx=.6, ain=40, crouch=1.4, bx=-5, hx=-14, wup=6)
     guard_in = track(R, [(0, home, "lin"), (.16, half, "io"), (.32, dict(G, big=1.05), "out"), (.4, G, "io")])
 
     def guard(t):
@@ -1197,7 +1211,7 @@ IRON = pal("26252b", "57555e", "85838d", "bebcc6")
 GREY = pal("4a4248", "6a5f66", "8a7f86", "ada3a8")
 GRIP = (0, 16.0, -1.0)
 NUT_COCK, NUT_FREE = (0, 17.4, -2.0), (0, 17.0, -10.0)
-BES_REST = dict(BASE, gx=3.2, gy=16.4, gz=-2.2, yaw=40, pitch=-12, roll=30, nut=1.0, shk=1.0, pull=0, drop=0, key=0,
+BES_REST = dict(BASE, gx=3.2, gy=16.4, gz=-2.2, yaw=28, pitch=-14, roll=26, nut=1.0, shk=1.0, pull=0, drop=0, key=0,
                 by=-12, hy=6)
 
 
@@ -1218,18 +1232,18 @@ def build_besteiro():
 
     # ---- capacete de cobre rebitado com fenda
     slit = ["..............", "..............", "..............", "..............", "..............", "..............",
-            "..............", "..dddd..dddd..", ".kkkkk..kkkkk.", ".kkGkk..kkGkk.", "..............", "..............",
+            ".dddddddddddd.", ".kkkkkkkkkkkk.", ".kkGGkkkkGGkk.", ".kkkkkkkkkkkk.", "..............", "..............",
             "..............", "..............", "..............", "..............", "..............", ".............."]
-    front = pixmap(slit, {"k": "0c0808", "d": "4a2a1c", "G": "7fd8ff"}, copper(COP, 0, ((.08, .60, 0), (.64, .08, 1), (.62, .72, 3)), True), glow="G")
-    m.box("head", "cu_elmo", (-3.4, 22.6, -3.5), (3.4, 31.2, 3.3),
+    front = pixmap(slit, {"k": "0c0808", "d": "4a2a1c", "G": "7fd8ff"}, copper(COP, 0, ((.66, .06, 1), (.04, .80, 3)), True), glow="G")
+    m.box("head", "cu_elmo", (-3.9, 22.6, -3.5), (3.9, 30.8, 3.3),
           per(copper(COP, 1, ((.15, .5, 2), (.55, .2, 0)), True), north=front))
-    m.box("head", "cu_elmo_tampa", (-3.6, 30.6, -3.7), (3.6, 31.8, 3.5), copper(COP, 2, ((.2, .1, 1), (.6, .5, 3))))
+    m.box("head", "cu_elmo_tampa", (-4.1, 30.2, -3.7), (4.1, 31.6, 3.5), copper(COP, 2, ((.2, .1, 1), (.6, .5, 3))))
     band = pal("5a3322", "8a5032", "b06c42", "e0a270")
     m.box("head", "cu_nasal", (-.75, 22.0, -4.1), (.75, 32.1, -3.4),
           pixmap(["..", "b.", "..", "..", "a.", "..", "..", "b.", "..", ".."], {"a": "5a3322", "b": "e3a86e"}, copper(band, 0, ((0, .7, 2),))))
     m.box("head", "cu_espinha", (-.75, 31.6, -3.6), (.75, 32.3, 3.6), copper(band, 1, ((0, .3, 2),)))
     m.box("head", "cu_espinha_tras", (-.75, 23.2, 3.2), (.75, 31.9, 3.7), copper(band, 2, ((0, .5, 3),), True))
-    m.box("head", "cu_elmo_queixo", (-3.0, 21.9, -3.8), (3.0, 23.2, 1.4), copper(pal("2c1a12", "4a2c1d", "6f4029", "9a5a36"), 0, ((.6, .2, 3),)))
+    m.box("head", "cu_elmo_queixo", (-3.4, 21.9, -3.8), (3.4, 23.2, 1.4), copper(pal("2c1a12", "4a2c1d", "6f4029", "9a5a36"), 0, ((.6, .2, 3),)))
 
     # ---- manto azul-escuro, ombreiras e corrente em diagonal
     m.box("body", "tronco", (-4.5, 12.6, -2.7), (4.5, 22.0, 2.7), cloth(BLUE, 1))
@@ -1258,15 +1272,15 @@ def build_besteiro():
         for s, t in ((1, "r"), (-1, "l")):
             x0, x1 = sorted((cx + s * (w / 2 - bar), cx + s * w / 2))
             m.box(bone, f"st_{name}_{t}", (x0, cy - h / 2 + bar, cz - d / 2), (x1, cy + h / 2 - bar, cz + d / 2), ir)
-    chain("chaves", "g1", (5.3, 12.2, -3.3), (6.8, 9.2, -3.6), 1, 1.0, .7)
-    shackle("chaves", "gri1", 7.0, 7.4, -3.7, 3.4, 4.0)
-    chain("chaves", "g2", (3.7, 12.2, -3.45), (4.1, 7.8, -3.8), 3, 1.0, .7)
-    shackle("chaves", "gri2", 4.2, 6.0, -3.9, 3.2, 3.8)
-    chain("chaves", "g3", (2.0, 12.0, -3.5), (2.1, 6.0, -3.9), 0, .8, .6)
+    chain("chaves", "g1", (5.3, 12.2, -3.3), (6.8, 9.2, -4.5), 1, 1.2, .7)
+    shackle("chaves", "gri1", 7.0, 7.2, -4.6, 3.8, 4.4)
+    chain("chaves", "g2", (3.7, 12.2, -3.45), (3.6, 7.6, -4.9), 3, 1.2, .7)
+    shackle("chaves", "gri2", 3.4, 5.6, -5.0, 3.6, 4.2)
+    chain("chaves", "g3", (1.4, 12.0, -3.5), (.4, 6.0, -4.9), 0, .8, .6)
     iron_c = cloth(pal("3a2a20", "6a5040", "8a6a50", "b08c68"), 0, False)
-    m.box("chaves", "st_chave_aro", (1.3, 4.6, -4.2), (2.9, 6.2, -3.7), pixmap(["....", ".oo.", ".oo.", "...."], {"o": "231a14"}, iron_c))
-    m.box("chaves", "st_chave_haste", (1.8, 2.4, -4.1), (2.4, 4.8, -3.75), iron_c)
-    m.box("chaves", "st_chave_dente", (2.3, 2.4, -4.1), (3.2, 3.2, -3.75), iron_c)
+    m.box("chaves", "st_chave_aro", (-.4, 4.6, -5.2), (1.2, 6.2, -4.7), pixmap(["....", ".oo.", ".oo.", "...."], {"o": "231a14"}, iron_c))
+    m.box("chaves", "st_chave_haste", (.1, 2.4, -5.1), (.7, 4.8, -4.75), iron_c)
+    m.box("chaves", "st_chave_dente", (.6, 2.4, -5.1), (1.5, 3.2, -4.75), iron_c)
 
     # ---- barra do casaco partida
     for side, s, t in SIDES:
@@ -1311,7 +1325,8 @@ def build_besteiro():
         wr = [p + (q - p) * .72 for p, q in zip(el, ha)]
         m.seg(fa, f"cu_bracal_{t}", [p + (q - p) * .66 for p, q in zip(el, ha)], [p + (q - p) * .9 for p, q in zip(el, ha)], 3.5, 3.6,
               copper(COP, s + 2, ((.2, .1, 3),)), .15)
-        m.seg(a, f"manga_{t}", [p + (q - p) * .72 for p, q in zip(sh, el)], [p + (q - p) * 1.05 for p, q in zip(sh, el)], 3.6, 3.8, cloth(BLUE, s + 1), .2)
+        m.seg(a, f"manga_{t}", [p + (q - p) * .72 for p, q in zip(sh, el)], [p + (q - p) * 1.05 for p, q in zip(sh, el)], 3.6, 3.8,
+              per(trace(zag), north=trace(zig), up=cloth(BLUE, 1), down=cloth(BLUE, 1)) if s > 0 else cloth(BLUE, s + 1), .2)
         m.cbox(fa, f"mao_{t}", (ha[0], ha[1] - .5, ha[2]), (2.7, 2.6, 2.7), cloth(GREY, 1, False))
         m.cbox(fa, f"polegar_{t}", (ha[0] - 1.3 * s, ha[1], ha[2] - 1.0), (.9, 1.6, 1.0), cloth(GREY, 2, False))
 
@@ -1340,8 +1355,8 @@ def build_besteiro():
         x0, x1 = sorted((10.6 * s, 10.6 * s - 10.0 * s))
         m.box(f"corda_{t}", f"ch_corda_{t}", (x0, 16.2, -6.1), (x1, 17.0, -5.3), links(IRON, horiz=True, phase=1))
     # grilhão quadrado na ponta (some no tiro)
-    shackle("grilhao", "boca", 0, 16.2, -13.0, 5.4, 5.4, 1.3, 1.3)
-    m.box("grilhao", "st_boca_pino", (-.6, 15.6, -12.4), (.6, 16.8, -11.6), cloth(IRON, 0, False))
+    shackle("grilhao", "boca", 0, 16.2, -14.4, 6.0, 6.0, 1.3, 1.4)
+    m.box("grilhao", "st_boca_pino", (-.6, 15.6, -13.8), (.6, 16.8, -11.8), cloth(IRON, 0, False))
     besteiro_anims(m)
     write(m, metals=("cu_", "st_", "ch_"))
 
@@ -1452,9 +1467,9 @@ def besteiro_anims(m):
     # em repouso a besta está armada
     flinch = dict(bx=14, by=-24, hx=-17, hr=-8, hz_=1.4, crouch=1.2, gx=4.0, gy=16.6, gz=-.6, yaw=50, pitch=14, key=-30, rfz=1.6)
     hit = track(R, [(0, {}, "lin"), (.075, flinch, "out"), (.175, dict(flinch, bx=9, key=14), "io"), (.35, {}, "io")])
-    knee = dict(crouch=6.6, hz_=-.4, rfz=4.8, lfz=3.0, bx=-12, hx=-20, by=-4, drop=.85, gx=5.5, gy=3.0, gz=-6.5, yaw=30, pitch=-6, roll=60, key=-8)
-    down = dict(knee, crouch=8.8, hz_=1.4, bx=-70, hx=4, hr=22, by=10, bz=-7, rfz=6.2, lfz=5.0, drop=1.0, gx=8.5, gy=1.6, gz=-8.0,
-                yaw=44, pitch=0, roll=88, key=40, shk=1.0)
+    knee = dict(crouch=6.6, hz_=-.4, rfz=4.8, lfz=3.0, bx=-12, hx=-20, by=-4, drop=.85, gx=6.5, gy=3.0, gz=-7.0, yaw=40, pitch=-6, roll=18, key=-8)
+    down = dict(knee, crouch=8.8, hz_=1.4, bx=-70, hx=4, hr=22, by=10, bz=-7, rfz=6.2, lfz=5.0, drop=1.0, gx=9.5, gy=1.6, gz=-9.0,
+                yaw=58, pitch=0, roll=4, key=40, shk=1.0)
     death = track(R, [(0, {}, "lin"), (.2, dict(flinch, bx=17, hx=-24, drop=.25, gy=18, gz=-3), "out"), (.58, knee, "in"),
                       (.78, dict(knee, bx=-8), "io"), (1.08, down, "in"), (1.2, dict(down, bx=-68), "io")])
     bake(m, besteiro_pose(m), [("idle", 3.0, "loop", idle, None), ("move", .9, "loop", move, "idle"),
