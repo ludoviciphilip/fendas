@@ -11,11 +11,12 @@ A ordem é proposta; o Luis pode trocar.
 | 0.16.3 | Chuva de Flechas: duas flechas sempre no inimigo mirado, mesmo dano médio (pedido do Luis); conserto da foice piscando; foice mais lenta, com puxão maior | no servidor de teste desde 29/12, 17:27 |
 | 0.16.4 | Técnicas das foices lendárias: Última Colheita e Três Badaladas | subiu junto com a 0.16.5 |
 | 0.16.5 | Cinco Cinzas próprias da foice | no servidor de teste desde 29/12, 18:25 |
-| 0.16.6 | Escudos, parry, armas que ocupam as duas mãos e postura rebalanceada | regras aprovadas em 29/12; desenhos para escolher |
-| 0.16.7 | Armas à distância e gancho de escalada | desenho para aprovar |
-| 0.16.8 | Famílias de inimigos | desenho para aprovar |
-| 0.16.9 | Chefe que muda de rosto na troca de fase; ajuste geral de chefes | |
-| 0.16.10 | Propósito e equilíbrio de todas as origens (depois dos escudos) | |
+| 0.16.6 | Conserto: golpes de foice e luvas paravam no meio (fórmula de 1ª pessoa) | em testes |
+| 0.16.7 | Escudos, parry, armas que ocupam as duas mãos e postura rebalanceada | regras aprovadas em 29/12; desenhos escolhidos |
+| 0.16.8 | Armas à distância e gancho de escalada | desenho para aprovar |
+| 0.16.9 | Famílias de inimigos | desenho para aprovar |
+| 0.16.10 | Chefe que muda de rosto na troca de fase; ajuste geral de chefes | |
+| 0.16.11 | Propósito e equilíbrio de todas as origens (depois dos escudos) | |
 
 **Fora da 0.16 (Luis, 29/12):** o portal do Arquipélago e os serviços do Santuário no Overworld vão para a versão do próprio
 Arquipélago. "nem faz sentido mexermos no arquipélago agora, já que ele vai ganhar um update próprio".
@@ -137,7 +138,7 @@ Regras comuns
 - **Última Safra** (`ultima_safra`): por 12 s, cada inimigo que morre perto cura um pouco o jogador e os aliados, até um limite.
 - Conquistadas explorando, sem venda. Os lugares NÃO vão para mensagens nem para a wiki: o Luis quer descobrir jogando.
 
-## 0.16.6: escudos, parry, duas mãos e postura (regras aprovadas pelo Luis em 29/12)
+## 0.16.7: escudos, parry, duas mãos e postura (regras aprovadas pelo Luis em 29/12)
 - **Escudo:** mão esquerda, agachar levanta, protege só a frente. Cada golpe segurado gasta stamina; sem stamina, a guarda quebra.
   Broquel (defesa fraca, parry mais fácil), cavaleiro (equilíbrio), torre (quase tudo, até magia; sem parry, anda mais devagar).
 - **Parry:** erguer logo antes do golpe. Errou o tempo, vira defesa comum. Comum fica aberto a um contra-ataque forte; chefe perde muita
@@ -156,3 +157,8 @@ Regras comuns
 - Todo acerto de 9 de dano ou mais toca o recuo forte (`react heavy`), que parece quebra de postura sem ser.
 - **Proposta:** pesado cresce menos com a Força; artefato pela metade; cada quebra seguida exige mais, e volta ao normal depois de um tempo;
   recuo forte só em golpe pesado, técnica ou magia forte; parry e armas de duas mãos viram os melhores meios de quebrar.
+
+**Aprovado pelo Luis em 29/12:** os quatro pontos da postura; "os inimigos, em particular os bosses precisam segurar mais antes de quebrar".
+**Desenhos:** broquel 1, cavaleiro 2, torre 3, Portão do Carcereiro 2, Meia-Lua 3 (`docs/concept/escudos/`).
+**Reitor:** a queda a cada Raio Saltador é a regra das velas (`boss/reitor.ts`, `REGRAS.forte` 0,015): um golpe de 1,5% da vida apaga uma
+vela e o deixa 3 s caído, a cada 10 s. Precisa exigir bem mais, sem tirar das velas o papel na luta.
