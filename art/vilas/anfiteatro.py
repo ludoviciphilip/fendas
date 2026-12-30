@@ -175,6 +175,9 @@ def nivel(u, v):
     h = cheio = 2 + i
     if i == 0:
         return h
+    if v < 0:
+        # o corredor de entrada abre em V: as três máscaras se veem desde o arco
+        h = min(h, 3 + max(0, abs(u) - 4))
     dente = ruido(u, v, 2.2, 61)
     for a0, a1 in BRECHAS:
         dentro = min(a - a0, a1 - a) + (dente - .5) * 12
@@ -252,7 +255,7 @@ def arquibancada(m):
                 m.set(u, G, v, "stone")
                 quina = degraus_abaixo(u, v, i)
                 diagonal = not quina and any(math.hypot(u + a, v + b) < R_ARQ + 2 * i for a in (-1, 1) for b in (-1, 1))
-                if h < 2 + i:                       # desabado
+                if h < 2 + i and not (v < 0 and abs(u) < 10):    # desabado
                     m.set(u, G + h, v, "mossy_cobblestone" if patch(u, v, 3, 31) > .52 else "cobblestone")
                 elif i == 0:                        # a mureta em volta do piso
                     m.set(u, G + h, v, "polished_deepslate" if quina else "polished_andesite")
@@ -356,7 +359,7 @@ def topo_muro(u):
     """altura do coroamento nesta coluna: cada arco tem a sua lombada; as pontas descem em degraus"""
     for cu, ot, _ in ARCOS:
         if abs(u - cu) <= 2:
-            return ot + (2, 1, 0)[abs(u - cu)]
+            return ot + (2, 2, 1)[abs(u - cu)]
     if u < -17:
         return (23, 21, 20)[min(2, -18 - u)]
     if u > 17:
@@ -373,7 +376,9 @@ def muro(m):
         t = topo_muro(u)
         arco = next(((cu, ot, ruiu) for cu, ot, ruiu in ARCOS if abs(u - cu) <= 1), None)
         for y in range(PEITORIL, t + 1):
-            bloco, st = ("stone_bricks" if any(abs(u - c) <= 2 and y >= o - 1 for c, o, _ in ARCOS) else pedra_muro(u, y, v0)), {}
+            # o arco em pedra clara sobre o muro escuro, para as curvas se lerem de longe
+            aro = any(abs(u - c) <= 1 and o - 1 <= y <= o + 1 or abs(u - c) == 2 and o - 3 <= y <= o for c, o, _ in ARCOS)
+            bloco, st = ("polished_andesite" if aro else "deepslate_bricks" if y >= PEITORIL else pedra_muro(u, y, v0)), {}
             if arco:
                 cu, ot, _ = arco
                 if y <= ot - 2 or (u == cu and y <= ot - 1):
@@ -525,7 +530,7 @@ def luzeiros(m):
 def entrada(m):
     """o arco solto na frente da arquibancada: vão de 5 x 7, pilares de 3, cornija e o topo partido"""
     frente, fundo = -32, -31
-    pedra = lambda u, y: "mossy_stone_bricks" if patch(u, y, 3.5, 77) > .66 else "stone_bricks" if patch(u, y, 3, 79) > .5 else "tuff_bricks"
+    pedra = lambda u, y: "mossy_stone_bricks" if patch(u, y, 3.5, 77) > .7 else "deepslate_bricks" if patch(u, y, 3, 79) > .45 else "polished_tuff"
     for v in (frente, fundo):
         for u in range(-5, 6):
             m.set(u, 0, v, "stone"); m.set(u, 1, v, "stone")
@@ -543,14 +548,15 @@ def entrada(m):
             m.set(lado, G + 7, v, "stone_brick_stairs", weirdo_direction=1 if lado < 0 else 0, upside_down_bit=True)
         for u in range(-5, 6):
             m.set(u, G + 8, v, "chiseled_stone_bricks" if u == 0 else pedra(u, 8))
-        for u in range(-6, 7):                                            # cornija em balanço
-            m.set(u, G + 9, v, "polished_andesite_slab" if abs(u) == 6 else "polished_andesite",
-                  **({"minecraft:vertical_half": "top"} if abs(u) == 6 else {}))
+        for u in range(-6, 7):                                            # cornija em balanço, fina
+            m.set(u, G + 9, v, "polished_andesite_slab", **{"minecraft:vertical_half": "top" if abs(u) == 6 else "bottom"})
     # o que sobrou do ático: inteiro à esquerda, partido à direita
     for u, h in zip(range(-5, 6), (2, 2, 1, 1, 1, 0, 0, 0, 1, 0, 0)):
         for k in range(h):
             for v in (frente, fundo) if k == 0 else (fundo,):
                 m.set(u, G + 10 + k, v, pedra(u, 10 + k))
+        if h:
+            m.set(u, G + 9, fundo, pedra(u, 9))
         if h and u % 2:
             m.set(u, G + 10 + h, fundo, "stone_brick_slab", **{"minecraft:vertical_half": "bottom"})
     for u in (-4, 4):                       # as lanternas ao pé do arco
