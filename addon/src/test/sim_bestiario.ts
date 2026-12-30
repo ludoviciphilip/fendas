@@ -126,9 +126,27 @@ async function testCreatures(dim: ReturnType<typeof arqDim>, p: Player) {
     const colado = system.currentTick - ultimo;
     for (let i = 0; i < 60 && living(e) && system.currentTick - ultimo < 12; i++) await wait(1);
     const antes = feridas.join("; ") || "nada";
+    // vida, chão e altura nos 6 ticks anteriores: o aviso de dano do jogo só chega depois
+    const trilha: string[] = [];
+    const olha = () => trilha.push(`${hp(e).toFixed(2)}${e.isOnGround ? "c" : "a"}${(e.location.y - loc.y).toFixed(1)}`);
+    for (let i = 0; i < 6 && living(e); i++) {
+      olha();
+      await wait(1);
+    }
+    olha();
     const before = hp(e);
-    dealDamage(e, 1, undefined, "entityAttack");
-    check(`${kind}: dano aplicado via caminho de combate`, hp(e) < before || before <= 1, `${before} -> ${hp(e)}, ferido antes: ${antes}, o último há ${colado} ticks`);
+    const nFeridas = feridas.length;
+    const aceitou = dealDamage(e, 1, undefined, "entityAttack");
+    if (kind === "zangao_celestial") {
+      const depois = hp(e);
+      await wait(2);
+      const chegou = feridas.slice(nFeridas).join("; ") || "nada";
+      await wait(14);
+      const h2 = hp(e);
+      const aceitou2 = dealDamage(e, 1, undefined, "entityAttack");
+      log(`[zangao] trilha ${trilha.join(" ")}; aceitou ${aceitou}, ${before.toFixed(2)} -> ${depois.toFixed(2)}, avisos ${chegou}; 16 ticks depois: aceitou ${aceitou2}, ${h2.toFixed(2)} -> ${hp(e).toFixed(2)}`);
+      check(`${kind}: dano aplicado via caminho de combate`, depois < before || before <= 1, `${before} -> ${depois}, ferido antes: ${antes}`);
+    } else check(`${kind}: dano aplicado via caminho de combate`, hp(e) < before || before <= 1, `${before} -> ${hp(e)}, ferido antes: ${antes}, o último há ${colado} ticks`);
     world.afterEvents.entityHurt.unsubscribe(ouvinte);
 
     // drops na morte: mata com dano letal e confere se o item configurado em MOBS existe
