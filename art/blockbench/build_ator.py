@@ -790,9 +790,9 @@ RISO_Q = dict(
     asa=0.0, sobe=0.0, vento=0.0, assento=0.0)
 
 CHORO_Q = dict(
-    RISO_Q, h=[0, -4.6, 1.8], hr=[0, 0, 0], t=[-24, 0, 1], c=[-24, 0, 2], n=[6, 0, 0], hd=[37, 4, -11],
-    md=[10.6, 17.2, -6.0], pd=[1, .2, .5], ld=[-.76, -.62, -.2], le=[-.62, .78, 0],
-    me=[-10.6, 17.0, -6.2], pe=[-1, .2, .5], mre=[6, 0, 8],
+    RISO_Q, h=[0, -5.2, 2.4], hr=[0, 0, 0], t=[-29, 0, 1], c=[-29, 0, 2], n=[6, 0, 0], hd=[39, 4, -11],
+    md=[10.6, 15.6, -9.0], pd=[1, .2, .5], ld=[-.76, -.62, -.2], le=[-.62, .78, 0],
+    me=[-10.6, 15.4, -9.2], pe=[-1, .2, .5], mre=[6, 0, 8],
     fd=[1.0, 0, -.6], fe=[-.8, 0, 1.4], fyd=-4.0, fye=6.0, kd=[.15, 0, -1], ke=[-.15, 0, -1])
 
 FURIA_Q = dict(
@@ -845,10 +845,12 @@ def q_idle_choro(t):
     s = math.sin(k)
     solu = max(0.0, math.sin(3 * k)) * max(0.0, math.sin(k))
     q = dict(CHORO_Q)
-    q.update(h=[0, -4.6 - .35 * solu, 1.8], c=[-24 - 2.2 * s - 1.5 * solu, 0, 2 + 1.2 * math.sin(k - 1)],
-             hd=[37 + 2 * math.sin(k - .7) - 3 * solu, 4 + 3 * math.sin(k + 1), -11 - 2 * s],
-             md=[10.6 + .4 * math.sin(k - 1.2), 17.2 - .3 * s, -6.4 - .5 * s],
-             me=[-10.6 - .4 * math.sin(k - 1.5), 17.0 - .3 * s, -6.6 - .6 * math.sin(k - .5)])
+    def zero(fase):  # seno atrasado que parte de zero
+        return math.sin(k + fase) - math.sin(fase)
+    q.update(h=[0, -5.2 - .35 * solu, 2.4], c=[-29 - 2.2 * s - 1.5 * solu, 0, 2 + 1.2 * zero(-1)],
+             hd=[39 + 2 * zero(-.7) - 3 * solu, 4 + 3 * zero(1), -11 - 2 * s],
+             md=[10.6 + .4 * zero(-1.2), 15.6 - .3 * s, -9.0 - .5 * s],
+             me=[-10.6 - .4 * zero(-1.5), 15.4 - .3 * s, -9.2 - .6 * zero(-.5)])
     return q
 
 
@@ -884,9 +886,9 @@ def q_move(nome, t):
                  md=[10.8, 25.0 + .6 * b, -2.6 + 2.0 * math.cos(k)], me=[-13.0, 32.0 + .9 * b, -4.5 - 2.0 * math.cos(k)],
                  vento=-10 + 3 * b)
     elif fase == "choro":
-        q.update(h=[1.2 * math.sin(k), -5.6 + .9 * b, 1.8], hr=[0, 4 * math.cos(k), 3 * math.sin(k)],
-                 c=[-24 - 2.5 * b, -3 * math.cos(k), 2], hd=[37 + 3 * b, 4, -11 + 4 * math.sin(k)],
-                 md=[12.0, 17.6 - .5 * b, -6.4 + 2.2 * math.cos(k)], ld=[-.66, -.6, -.45], me=[-12.0, 17.4 - .5 * b, -6.6 - 2.6 * math.cos(k)],
+        q.update(h=[1.2 * math.sin(k), -6.2 + .9 * b, 2.4], hr=[0, 4 * math.cos(k), 3 * math.sin(k)],
+                 c=[-29 - 2.5 * b, -3 * math.cos(k), 2], t=[-29, 0, 1], hd=[39 + 3 * b, 4, -11 + 4 * math.sin(k)],
+                 md=[12.6, 16.2 - .5 * b, -8.6 + 2.0 * math.cos(k)], ld=[-.66, -.6, -.45], me=[-12.6, 16.0 - .5 * b, -8.8 - 2.2 * math.cos(k)],
                  vento=-5 + 2 * b)
     else:
         q.update(h=[.8 * math.sin(k), -5.0 + 1.5 * b, -.6], hr=[0, 8 * math.cos(k), 0], t=[-13, -5 * math.cos(k), 0],
@@ -1209,7 +1211,8 @@ def q_arremesso(t, fase="choro"):
                  pe=[-1, -.5, .1], mre=[88, 0, 0], md=[15.0, 28.0, 6.0], ld=[.7, -.5, .5], le=[.5, .85, 0],
                  fd=[3.0, 0, 5.0], fe=[-2.0, 0, -7.0], asa=8.0, vento=-8.0)
     cai = dict(solta, me=[1.0, 29.0, -17.0], mre=[30, 0, 20], c=[-18, -26, -2])
-    return tk(base, [(0, {}), (.16, saca, "io"), (.36, arma, "out"), (.42, dict(arma, c=[5, 28, 9])), (.5, solta, "in"),
+    entra = [(.07, dict(base, me=[-11.0, 19.0, -12.0]), "io")] if fase == "choro" else []
+    return tk(base, [(0, {}), *entra, (.16, saca, "io"), (.36, arma, "out"), (.42, dict(arma, c=[5, 28, 9])), (.5, solta, "in"),
                      (.64, cai, "out"), (.9, cai), (1.22, dict(base, me=[-9.0, 27.0, -17.0], pe=[-1, -.2, .1])), (1.5, base, "io")], t)
 
 
