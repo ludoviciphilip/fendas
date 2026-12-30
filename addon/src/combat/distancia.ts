@@ -19,7 +19,7 @@ import { addPostureExt, cliqueHooks, ehChefePostura, hurtHooks } from "./combat"
 import * as M from "./distancia_modelo";
 import { mao } from "./golpes";
 import { guardas } from "./guarda_dados";
-import { aimDir, lockTarget, pontoVisivel } from "./lockon";
+import { aimDir, lockTarget, passoDoAlvo, pontoVisivel } from "./lockon";
 import { leveza, puxaAte } from "./puxao";
 import { exhausted, getRT, spendSt, naVassoura } from "./state";
 import { ARPAO, CABECA_MULT, CANSA_CHEIO, FLECHAS, FLECHA_DANO, FUMACA, Flecha, MORTEIRO, PONTO, POSTURA_TIRO_CHEFE, RITMO_RECARGA, TAMBOR, TETO_BONUS, TIROS, Tiro, danoFlecha, ehFogo, maoQuente, mirando, posturaFlecha } from "./tiro_dados";
@@ -137,7 +137,7 @@ export function guia(e: Entity, alvo: Entity, v: number) {
   const t = Math.min(15, Math.hypot(m.x - e.location.x, m.y - e.location.y, m.z - e.location.z) / v);
   let q = m;
   try {
-    const w = alvo.getVelocity();
+    const w = alvo.typeId === "minecraft:player" ? alvo.getVelocity() : passoDoAlvo(alvo);
     q = { x: m.x + w.x * t, y: m.y, z: m.z + w.z * t };
   } catch {}
   pr.gravity = 0;
@@ -176,7 +176,22 @@ function voo() {
           g.e.getComponent("minecraft:projectile")!.gravity = 0.05;
           g.alvo = undefined;
         } else {
-          const d = norm(add(mul(norm(v), 0.65), mul(norm(sub(pontoVisivel(g.e.dimension, g.pos, g.alvo), g.pos)), 0.35)));
+          let m = pontoVisivel(g.e.dimension, g.pos, g.alvo);
+          // já passou por ele: segue reto e cai, em vez de dar a volta no ar
+          if (v.x * (m.x - g.pos.x) + v.y * (m.y - g.pos.y) + v.z * (m.z - g.pos.z) < 0) {
+            g.e.getComponent("minecraft:projectile")!.gravity = 0.05;
+            g.alvo = undefined;
+            continue;
+          }
+          // contra jogador a correção continua leve; contra bicho, segue o passo medido e firma perto do fim
+          let peso = 0.35;
+          if (g.alvo.typeId !== "minecraft:player") {
+            const w = passoDoAlvo(g.alvo);
+            const falta = Math.hypot(m.x - g.pos.x, m.y - g.pos.y, m.z - g.pos.z) / g.v;
+            m = { x: m.x + w.x * falta, y: m.y, z: m.z + w.z * falta };
+            peso = falta <= 2 ? 0.85 : 0.5;
+          }
+          const d = norm(add(mul(norm(v), 1 - peso), mul(norm(sub(m, g.pos)), peso)));
           g.e.clearVelocity();
           g.e.applyImpulse(mul(d, g.v));
           g.vel = mul(d, g.v);

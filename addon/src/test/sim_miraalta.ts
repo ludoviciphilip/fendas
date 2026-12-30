@@ -7,7 +7,7 @@
 import { Entity, EquipmentSlot, GameMode, ItemStack, Player, system, world } from "@minecraft/server";
 import { spawnSimulatedPlayer } from "@minecraft/server-gametest";
 import { distanciaTeste, soltaFlecha } from "../combat/distancia";
-import { lockTarget, pontoVisivel, toggleLock } from "../combat/lockon";
+import { lockTarget, pontoVisivel, tapado, toggleLock } from "../combat/lockon";
 import { getRT, maxSt, setClass } from "../combat/state";
 import { getData } from "../core/data";
 import { health, log } from "../core/util";
@@ -23,7 +23,8 @@ export const miraAltaTeste = { arcos: ARCOS, alturas: ALTURAS, dists: DISTS };
 
 async function run() {
   let fails = 0;
-  const check = (n: string, ok: boolean, x = "") => (ok || fails++, log(ok ? "OK  " : "FALHA", "[simmiraalta]", n, x));
+  let feitos = 0;
+  const check = (n: string, ok: boolean, x = "") => (feitos++, ok || fails++, log(ok ? "OK  " : "FALHA", "[simmiraalta]", n, x));
   log("----- sim miraalta começou -----");
   const dim = world.getDimension("overworld");
   const [X, Y, Z] = [TEST_ZONE_X + 1100, 230, TEST_ZONE_Z + 500];
@@ -85,9 +86,7 @@ async function run() {
                   const olho = p.getHeadLocation();
                   const aparece = [0.3, 0.9, 1.4, 1.7].some((h) =>
                     [-0.25, 0, 0.25].some((dz) => {
-                      const q = { x: e.location.x - olho.x, y: e.location.y + h - olho.y, z: e.location.z + dz - olho.z };
-                      const l = Math.hypot(q.x, q.y, q.z);
-                      return !dim.getBlockFromRay(olho, { x: q.x / l, y: q.y / l, z: q.z / l }, { maxDistance: l });
+                      return !tapado(dim, olho, { x: e.location.x, y: e.location.y + h, z: e.location.z + dz });
                     }),
                   );
                   if (!aparece) {
@@ -158,6 +157,7 @@ async function run() {
     world.gameRules.doMobSpawning = nascia;
     s?.disconnect();
   }
+  if (feitos < 100) check("casos suficientes medidos", false, `${feitos}`);
   log(`===== SIM (miraalta) ${fails ? `FALHOU (${fails})` : "OK"} =====`);
 }
 
