@@ -11,6 +11,7 @@ export const BOSS_NAMES: Record<string, string> = {
   "fendas:guardiao_gelo": "§bGuardião de Gelo",
   "fendas:experimento": "§3O Experimento",
   "fendas:reitor": "§5O Reitor",
+  "fendas:ator": "§6O Último Ator",
   "fendas:irma_hag": "§2Carminda",
   "fendas:irma_hag_brejo": "§2Carminda do Brejo",
   "fendas:irma_majestosa": "§aBelmira",

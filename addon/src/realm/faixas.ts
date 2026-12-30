@@ -49,6 +49,8 @@ export const ALVOS: Record<string, [Faixa, number]> = {
   experimento: ["elite", 340],
   // o mais duro da magia, para uma pessoa; o grupo cresce por boss/reitor.ts
   reitor: ["elite", 900],
+  // para uma pessoa; o grupo cresce por boss/ator.ts
+  ator: ["elite", 750],
 };
 /** 0.16.10: os líderes das famílias; só entram com o modelo (sem ele o bicho não nasce). Vida do contrato x 1,25, como os vizinhos */
 for (const [k, v] of Object.entries({ procissao_guia: ["perigoso", 105], mare_capitao: ["perigoso", 110] } as Record<string, [Faixa, number]>)) if (k in DISSIDENTES) ALVOS[k] = v;
