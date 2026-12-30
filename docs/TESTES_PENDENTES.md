@@ -3,6 +3,16 @@
 Lista única do que só o Luis consegue confirmar jogando (visual, controle, som, ritmo). Sem spoilers.
 Servidor de teste: `192.168.100.197`, porta `19142` (o IP pode mudar; conferir antes). Marcar com [x] e anotar o que ele disse.
 
+## 0.16.9: armas à distância
+- [ ] As cinco armas novas em 1ª e 3ª pessoa: mira livre, mãos no lugar, partes que giram (`/fendas:arsenal`).
+- [ ] Soltar no ponto e recarga com ritmo: o aviso chega a tempo? Também no controle.
+- [ ] Revólver: agachado + atacar descarrega o tambor, sem atrapalhar escudo nem Cinza.
+- [ ] Arpão: puxa o leve; em pesado e chefe puxa você, sem mexer a câmera.
+- [ ] Morteiro: granada em arco, fere o grupo, poupa aliado e bloco.
+- [ ] Flechas de fogo, gelo e fumaça: a primeira da barra é a usada; o modelo acompanha a flecha.
+- [ ] Projéteis novos visíveis em movimento, inclusive a bala das armas antigas.
+- [ ] Se um tiro certeiro não causar dano, anotar arma e inimigo (aconteceu uma vez em teste, sem causa achada).
+
 ## 0.16.8: consertos
 - [ ] Escudos presos ao braço em 3ª pessoa e no canto de baixo em 1ª, nas duas mãos, parado e erguido.
 - [ ] Guardião da Tormenta anda de frente. A marca da mira não dobra ao empurrar o alvo.
