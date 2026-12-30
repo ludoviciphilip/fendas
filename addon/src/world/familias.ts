@@ -127,6 +127,7 @@ const ORIGEM: Record<string, { frente: number; altura: number; lado?: number }> 
   carcereiro_besteiro: { frente: 1.04, altura: 1.2 },
   oco_catapulta: { frente: 0.1, altura: 2.48 },
   procissao_lanterneiro: { frente: 1.38, altura: 1.07, lado: -0.47 },
+  mare_arpoador: { frente: 1.25, altura: 0.93, lado: -0.18 }, // meio do arpão
 };
 /** centro do sino do guia no toque (só o desenho do contorno; a onda é centrada no corpo) */
 const SINO = { frente: 0.91, altura: 2.01, lado: 0.61 };
@@ -369,13 +370,14 @@ function lancaAncora(e: Entity, de: Vector3, ate: Vector3) {
   estica(ancora, de, ate, false);
   const elos = desenha(e, "fm_corrente", de, { dir: v, ticks: 16, aviso: true, longe: 0 });
   const nasce = now();
+  const solta = Math.min(1, 3.1 / l); // a do modelo some a 3,1 blocos dele: a que voa continua dali
   perigos.push({
     dono: e,
     id: e.id,
     tipo: "ancora",
     passo: (t) => {
       const k = t - nasce;
-      const f = k <= 4 ? k / 4 : k <= 6 ? 1 : Math.max(0, 1 - (k - 6) / 6);
+      const f = k <= 4 ? solta + (1 - solta) * (k / 4) : k <= 6 ? 1 : Math.max(0, 1 - (k - 6) / 6);
       leva(ancora, { x: de.x + v.x * f, y: de.y + v.y * f, z: de.z + v.z * f });
       const solto = Math.max(0, f - 0.75 / l); // a argola fica 0,75 atrás do meio da âncora
       ARTE.estica(elos, de, { x: de.x + v.x * solto, y: de.y + v.y * solto, z: de.z + v.z * solto });

@@ -110,6 +110,10 @@ PASSO = {
     "procissao_lanterneiro": 1.13,
     "procissao_carregador": 0.86,
     "procissao_guia": 1.20,
+    "mare_marujo": 2.53,
+    "mare_arpoador": 1.25,
+    "mare_casco": 0.95,
+    "mare_capitao": 1.13,
 }
 PASSO_MAX = 2.2  # vezes o passo desenhado: acima disso a perna gira depressa demais (o pé desliza um pouco)
 for i, natural in PASSO.items():
