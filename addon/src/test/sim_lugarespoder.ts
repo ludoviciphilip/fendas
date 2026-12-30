@@ -17,6 +17,7 @@ import { desconto, fingeLua } from "../magia/favores";
 import { magosTeste } from "../world/magos";
 import { GUARDIAO, LUGAR, TAG_GUARDA, devolveGuardiao, estadoDoLugar, livre, lugarDe, lugaresTeste, passoDosLugares, postoDe, relogio, sitios, venceGuardiao } from "../world/lugares_poder";
 import { LUGARES_PODER } from "../world/lugares_poder_dados";
+import { monta } from "../ui/grimorio";
 import { palco, wait } from "./sim_poderes_shadar";
 
 async function run() {
@@ -111,6 +112,26 @@ async function run() {
       check("a parte da mana não se soma", perto(fatorRegen(p), LUGAR.regenLonge), String(fatorRegen(p)));
       check("linha do Diário sem tick nem inglês", /fogo.*faltam \d+ minutos de jogo/.test(textoDasBencaos(p)) && !/tick/i.test(textoDasBencaos(p)) && textoDasBencaos(q) === "", textoDasBencaos(p));
 
+      // ---- o Grimório mostra as bênçãos ----
+      const livro = (j: Player) => {
+        let x = monta(j, { parte: "bencaos" }), tudo = x.corpo, maior = x.corpo.length;
+        for (let i = 1; x.botoes.some((b) => b.texto === "Virar a folha") && i < 9; i++) {
+          x = monta(j, { parte: "bencaos", folha: i });
+          tudo += "\n" + x.corpo;
+          maior = Math.max(maior, x.corpo.length);
+        }
+        return { tudo: tudo.replace(/§./g, ""), maior, botao: monta(j, { parte: "indice" }).botoes.find((b) => b.vai.parte === "bencaos")?.texto ?? "" };
+      };
+      const longeLivro = livro(p);
+      check("Grimório: as quatro, com o número de longe e o tempo", longeLivro.botao.includes("(4)") && ["Fogo", "Gelo", "Raio", "Sombra"].every((n) => longeLivro.tudo.includes(n)) && (longeLivro.tudo.match(/12% menos mana/g) ?? []).length === 4 && longeLivro.tudo.includes("Volta 15%") && /faltam \d+ minutos/.test(longeLivro.tudo), longeLivro.tudo.replace(/\n/g, " / "));
+      check("Grimório: as folhas são curtas e sem tick", longeLivro.maior < 340 && !/tick/i.test(longeLivro.tudo), String(longeLivro.maior));
+      const semLivro = livro(q);
+      check("Grimório: quem não tem bênção lê como conseguir", semLivro.botao.includes("nenhuma") && semLivro.tudo.includes("guardião") && !semLivro.tudo.includes("%"), semLivro.tudo.replace(/\n/g, " / "));
+      await T.poe(T.eu, 0, 0);
+      const pertoLivro = livro(p);
+      check("Grimório: junto do lugar mostra os números maiores", pertoLivro.tudo.includes("20% menos mana") && pertoLivro.tudo.includes("Volta 50%") && pertoLivro.tudo.includes("Mais forte"), pertoLivro.tudo.replace(/\n/g, " / "));
+      await T.poe(T.eu, 0, -(LUGARES_PODER.lugar_fogo.raio + 1.5));
+
       // ---- outra dimensão ----
       const casa = { ...p.location };
       p.teleport({ x: 8, y: 80, z: 8 }, { dimension: world.getDimension("nether") });
@@ -182,7 +203,7 @@ async function run() {
       p.teleport({ x: 8, y: 80, z: 8 }, { dimension: world.getDimension("nether") });
       await wait(10);
       hora += 20;
-      check("passado o prazo, sem passo nenhum, a bênção acabou para todos", bencaosDe(p).length === 0 && desconto(p, "labareda") === 0 && fatorRegen(p) === 1);
+      check("passado o prazo, sem passo nenhum, a bênção acabou para todos", bencaosDe(p).length === 0 && desconto(p, "labareda") === 0 && fatorRegen(p) === 1 && monta(p, { parte: "indice" }).botoes.some((b) => b.texto.includes("nenhuma")));
       p.teleport(casa, { dimension: dim });
       await wait(10);
       await T.poe(T.eu, 0, 0);
