@@ -19674,6 +19674,29 @@
     "Texture.luz"
    ],
    "ignore_lighting": true
+  },
+  "controller.render.fendas_vfx_fm_porta": {
+   "geometry": "Geometry.default",
+   "materials": [
+    {
+     "*": "Material.default"
+    }
+   ],
+   "textures": [
+    "Texture.default"
+   ]
+  },
+  "controller.render.fendas_vfx_fm_porta_luz": {
+   "geometry": "Geometry.default",
+   "materials": [
+    {
+     "*": "Material.luz"
+    }
+   ],
+   "textures": [
+    "Texture.luz"
+   ],
+   "ignore_lighting": true
   }
  }
 }

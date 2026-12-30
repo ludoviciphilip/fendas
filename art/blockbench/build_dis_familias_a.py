@@ -422,6 +422,61 @@ def bake(m, pose_fn, specs):
         m.clips[name] = (length, loop, frames)
 
 
+def sobre_parado(m, nomes):
+    """0.16.11: o jogo SOMA o idle (parado) por baixo do clipe de ação: rotação e posição somam, escala multiplica.
+    Os clipes em `nomes` passam a guardar só a diferença para idle(0); no jogo, idle + clipe = a pose desenhada."""
+    base = m.clips["idle"][2][0][1]
+    for nome in nomes:
+        length, loop, frames = m.clips[nome]
+        novo = []
+        for t, pose in frames:
+            d = {}
+            for bone in m.bones:
+                a, b = pose.get(bone, {}), base.get(bone, {})
+                r = [x - y for x, y in zip(a.get("r", (0, 0, 0)), b.get("r", (0, 0, 0)))]
+                p = [x - y for x, y in zip(a.get("p", (0, 0, 0)), b.get("p", (0, 0, 0)))]
+                s0 = b.get("s", (1, 1, 1))
+                sc = [x / y if abs(y) > 1e-6 else x for x, y in zip(a.get("s", (1, 1, 1)), s0)]
+                d[bone] = {"r": r, "p": p, "s": sc}
+            novo.append((t, d))
+        if nome in ("recovery", "hit"):
+            novo = fecha_no_parado(m, base, novo)
+        m.clips[nome] = (length, loop, novo)
+
+
+def fecha_no_parado(m, base, frames):
+    """quem volta à pose parada tem de terminar em diferença ZERO. Onde o Euler acabou na outra forma da mesma rotação,
+    troca de forma uma vez só, em 1/120 s (a soma idle + clipe dá a mesma pose dos dois lados da troca)."""
+    extra = {}
+    for bone in m.bones:
+        zero = base.get(bone, {}).get("r", (0, 0, 0))
+        soma = [[x + y for x, y in zip(d[bone]["r"], zero)] for _, d in frames]
+        if max(abs(x) for x in frames[-1][1][bone]["r"]) < .05:
+            continue
+        volta, ref = [None] * len(soma), zero
+        for i in range(len(soma) - 1, -1, -1):
+            ref = volta[i] = nearest(soma[i], ref)
+        assert max(abs(x - y) for x, y in zip(volta[-1], zero)) < .5, (bone, volta[-1], zero)
+        corte = min(range(int(len(soma) * .2), int(len(soma) * .9)),
+                    key=lambda i: sum(abs(x - y) for x, y in zip(volta[i], soma[i])))
+        antes = [x - y for x, y in zip(soma[corte - 1], zero)]
+        for i in range(corte, len(soma)):
+            frames[i][1][bone]["r"] = [x - y for x, y in zip(volta[i], zero)]
+        frames[-1][1][bone]["r"] = [0, 0, 0]
+        extra.setdefault(corte, {})[bone] = antes
+    for corte in sorted(extra, reverse=True):
+        t, d = frames[corte]
+        antes = {b: dict(ch) for b, ch in frames[corte - 1][1].items()}
+        for b in antes:  # os outros ossos ficam na reta entre os dois quadros
+            k = 1 - (1 / 120) / (t - frames[corte - 1][0])
+            antes[b] = {c: [x + (y - x) * k for x, y in zip(antes[b][c], extra[corte].get(b) if c == "r" and b in extra[corte]
+                                                             else d[b][c])] for c in antes[b]}
+            if b in extra[corte]:
+                antes[b]["r"] = extra[corte][b]
+        frames.insert(corte, (round(t - 1 / 120, 4), antes))
+    return frames
+
+
 def lows(m, pose, pred):
     w = m.world(pose)
     out = 1e9
@@ -506,11 +561,15 @@ STONE = pal("3f4447", "5c6366", "798084", "9ba2a3")
 ARM_D = 38.0  # repouso da geometria (braços meio abertos)
 # pose de repouso dos clipes: braços baixos e manto fechado à frente (shut=1). wall=1 é o muro da guarda.
 MANTO_REST = dict(BASE, rel=-70, lel=-70, rfw=6, lfw=6, rb=4, lb=4, c0=4, c1=12, c2=24, sw=0, flare=0, shut=1, wall=0,
-                  ext=0, rext=0, lext=0, rflare=0, lflare=0, rwhip=0, lwhip=0, back=-5, spin=0, orbit=0, fall=0, mote_y=0, mote_s=.76)
+                  ext=0, rext=0, lext=0, rflare=0, lflare=0, rwhip=0, lwhip=0, back=-5, spin=0, orbit=0, fall=0, mote_y=0, mote_s=.76,
+                  cai=0, ro=0, lo=0, lag=0, lag2=0, giro=0, bafo=0, bafo2=0)
 MANTO_OPEN = dict(shut=0, rel=-ARM_D, lel=-ARM_D, rfw=10, lfw=10, rb=0, lb=0, mote_s=1)  # base dos golpes
 # manto fechado (x, y do topo, z) e muro (x, z), por pano; lado direito
 SHUT = ((7.0, 23.5, -6.2), (5.0, 23.1, -6.55), (3.0, 22.7, -6.9))
 SHUT_YAW = (32, 10, 0)
+# lado do braço que golpeia (0.16.11): o pano se junta para fora e para trás do ombro e a mão sai pela abertura
+ABRE = ((7.0, 21.6, 3.6), (8.4, 21.2, 2.4), (9.2, 20.8, .8))
+ABRE_YAW = (86, 72, 58)
 WALL = ((6.5, 1.3), (11.8, 1.9), (17.4, 2.5))
 # (distância no braço, comprimento da parte de cima, comprimento da barra)
 STRIPS = ((1.4, 13.0, 9.0), (4.4, 12.4, 9.0), (7.6, 11.0, 9.0))
@@ -671,12 +730,18 @@ def manto_pose(m):
         shut, wall = max(0.0, min(1.0, P["shut"])), max(0.0, P["wall"])
         k = min(1.0, shut + wall)
         lean = math.sin(math.radians(P["bx"])) * 9
+        cai = P["cai"] > .5  # 0.16.11: o pano cai dos ombros, sem seguir os braços
         pose["chx"] = {"p": [0, 0, -shut * (3.3 + .13 * max(0.0, -P["sw"]))]}  # por fora do pano que avança no passo
+        if cai:
+            pose["chx"] = {"p": [0, 0, -(3.3 - 1.2 * max(P["ro"], P["lo"]))]}
         RM, rt = m.world(pose)["root"]
         for side, s, t in SIDES:
             # panos: soltos no braço (golpes), cortina fechada à frente (shut) ou muro (wall)
             for i in range(3):
                 b = f"capa_{t}{i}"
+                if cai:
+                    pano_solto(m, pose, P, prev, s, t, i, yaw)
+                    continue
                 wh = P[f"{t}whip"] * (.72 + .16 * i)
                 fl = s * (P["flare"] + P[f"{t}flare"]) * (i + 1) / 3
                 rx = (1 - k) * (wh + P["sw"] * (1 + .15 * i)) + shut * (2 - .5 * P["sw"]) + wall * P["sw"] * .6
@@ -708,6 +773,9 @@ def manto_pose(m):
                     low += take
                 if low < .15:
                     raise_bone(m, pose, b, .15 - low)
+                if P["bafo"] or P["bafo2"]:  # andando: o pano balança atrasado e a barra por último
+                    pose[b]["r"][0] += P["bafo"] * (1 + .1 * i)
+                    pose[f"{b}b"]["r"][0] += P["bafo2"]
             sg = -s
             pose[f"saia_f{t}"] = {"r": [max(0, pose[f"{side}Leg"]["r"][0] + P["bx"] * 0) * .75 + P["sw"] * -.2, 0, 0]}
             pose[f"saia_l{t}"] = {"r": [0, 0, s * (abs(P["sw"]) * .25 + P["flare"] * .4)]}
@@ -737,6 +805,54 @@ def manto_pose(m):
     return fn
 
 
+def pano_solto(m, pose, P, prev, s, t, i, yaw):
+    """um pano preso no PEITO: mesma cortina do repouso, que abre para o lado (ro/lo); o braço não a leva."""
+    b = f"capa_{t}{i}"
+    o = max(0.0, min(1.0, P["ro" if s > 0 else "lo"]))
+    cx, cy, cz = (a + (z - a) * o for a, z in zip(SHUT[i], ABRE[i]))
+    T = m.point(pose, "body", (s * cx, cy, cz))
+    ln, bl = STRIPS[i][1], STRIPS[i][2]
+    L = ln - 4 + bl
+    sy = max(.8, (T[1] - 1.4) / L)
+    T[1] = max(T[1], 1.2)
+    deita = math.degrees(math.acos(max(0.0, min(1.0, (T[1] - .3) / (L * sy)))))  # ombro baixo (queda): o pano deita
+    rx = 2 + P["lag"] * (1 + .12 * i) + deita
+    ry = -s * (SHUT_YAW[i] + (ABRE_YAW[i] - SHUT_YAW[i]) * o) + P["giro"]
+    orient(m, pose, b, mats((0, yaw, 0), (rx, 0, 0), (0, ry, 0)), prev)
+    parent, piv = m.bones[b]["parent"], m.bones[b]["pivot"]
+    nat = m.point(pose, parent, piv)
+    M = m.world(pose)[parent][0]
+    pose[b]["p"] = mv(mt(M), [a - n for a, n in zip(T, nat)])
+    pose[b]["s"] = [1.15, sy, 1]
+    pose[f"{b}b"] = {"p": [0, 0, 0], "r": [0 if deita > 20 else P["lag2"], 0, 0]}
+    low = lows(m, pose, lambda c: c["bone"] in (b, f"{b}b"))
+    if low < .15:
+        raise_bone(m, pose, b, .15 - low)
+
+
+def atrasado(fn, length, antes, fim_quieto):
+    """0.16.11: o pano vai atrás do corpo. `antes` = (fn, dur) do clipe anterior, para a emenda sair igual.
+    lag = balanço frente/trás do pano (atraso .1 s), lag2 = da barra (.2 s), giro = torção; nada passa de 20 graus."""
+    def em(t):
+        return fn(t) if t >= 0 else antes[0](antes[1] + t)
+
+    def fundo(P):
+        return -P["adv"] + 9 * math.sin(math.radians(P["bx"]))  # z dos ombros (+ = para trás)
+
+    def at(t):
+        P = dict(fn(t), cai=1.0)
+        env = 1.0
+        if fim_quieto:
+            k = max(0.0, min(1.0, (length - t) / .2))
+            env = k * k * (3 - 2 * k)
+        lim = lambda v, a: max(-a, min(a, v))
+        P["lag"] = env * lim(-3.6 * (fundo(em(t - .1)) - fundo(P)), 12)
+        P["lag2"] = env * lim(-3.6 * (fundo(em(t - .2)) - fundo(P)) - P["lag"], 5)
+        P["giro"] = env * lim(.6 * (em(t - .1)["by"] - P["by"]), 18)
+        return P
+    return at
+
+
 def manto_anims(m):
     R = dict(MANTO_REST)
     TAU = 2 * math.pi
@@ -753,7 +869,8 @@ def manto_anims(m):
         a = TAU * ph
         P = dict(R, crouch=1.8 + .35 * math.cos(2 * a), bx=-7, by=4 * math.sin(a), hy=-4 * math.sin(a), hx=4,
                  rel=R["rel"] + 3 * math.sin(a), lel=R["lel"] - 3 * math.sin(a), rfw=R["rfw"] - 5 * math.sin(a),
-                 lfw=R["lfw"] + 5 * math.sin(a), sw=-13 - 4 * math.cos(2 * a), back=-14 - 4 * math.cos(2 * a), orbit=ph, adv=0)
+                 lfw=R["lfw"] + 5 * math.sin(a), sw=-13 - 4 * math.cos(2 * a), back=-14 - 4 * math.cos(2 * a), orbit=ph, adv=0,
+                 bafo=2.5 * math.sin(2 * a - TAU * 2 * .1 / T), bafo2=6 * math.sin(2 * a - TAU * 2 * .2 / T))
         P["rfz"], P["rfy"] = gait(ph, 11.0, 2.6)
         P["lfz"], P["lfy"] = gait(ph + .5, 11.0, 2.6)
         return P
@@ -761,21 +878,21 @@ def manto_anims(m):
     stance_w = dict(crouch=2.0, rfz=3.6, lfz=-3.6)
     # preparo: braço direito sobe lá no alto, o pano vira uma asa; o esquerdo cruza à frente
     O = MANTO_OPEN
-    wind = {**O, **stance_w, **dict(rel=36, rfw=-4, rb=46, rflare=44, lel=-14, lfw=68, lb=8, by=-18, hy=18, bx=7, bz=8, hx=-6,
-                c0=0, c1=2, c2=4, rwhip=-20, back=8, rext=4.5, lext=1, flare=7, orbit=.6, mote_y=2.2)}
-    early = {**O, **dict(rel=-55, lel=-30, by=8, bx=-6, crouch=1.0, rfw=20, sw=5, orbit=.15, shut=.45)}
-    windup = track(R, [(0, {}, "lin"), (.18, early, "io"), (.56, wind, "out"), (.8, dict(wind, rel=40, by=-22, bx=9, crouch=2.3, rext=5, hy=22, rflare=50), "io")])
-    w_end = dict(wind, rel=40, by=-22, bx=9, crouch=2.3, rext=5, hy=22, rflare=50)
+    wind = {**O, **stance_w, **dict(rel=4, rfw=-10, rb=46, rflare=44, lel=-14, lfw=68, lb=8, by=-18, hy=18, bx=7, bz=8, hx=-6,
+                c0=0, c1=2, c2=4, rwhip=-20, back=8, rext=4.5, lext=1, flare=7, orbit=.6, mote_y=2.2, ro=1.0, lo=.3)}
+    early = {**O, **dict(rel=-30, lel=-30, by=8, bx=-6, crouch=1.0, rfw=20, sw=5, orbit=.15, shut=.45, ro=.85, lo=.2)}
+    windup = track(R, [(0, {}, "lin"), (.18, early, "io"), (.56, wind, "out"), (.8, dict(wind, rel=8, by=-22, bx=9, crouch=2.3, rext=5, hy=22, rflare=50), "io")])
+    w_end = dict(wind, rel=8, by=-22, bx=9, crouch=2.3, rext=5, hy=22, rflare=50)
     # golpe: passo à frente, a borda pesada do manto chicoteia para a frente em 0,15 s e fica
-    strike = dict(shut=0, mote_s=1, rel=-8, rfw=118, rb=-4, lel=-24, lfw=-20, lb=0, by=34, bx=-24, hy=-26, hx=14, adv=7.0, crouch=3.4,
+    strike = dict(shut=0, mote_s=1, rel=14, rfw=104, rb=-4, lel=-24, lfw=-20, lb=0, by=34, bx=-24, hy=-26, hx=14, adv=7.0, crouch=3.4,
                   rfz=-9.0, lfz=3.0, rwhip=38, rext=9.0, rflare=-6, lwhip=10, c0=0, c1=0, c2=0, sw=6, back=-30, flare=2,
-                  orbit=.9, mote_y=-1)
+                  orbit=.9, mote_y=-1, ro=1.0, lo=.25)
     mid = dict(strike, rel=34, rfw=56, rflare=22, rwhip=30, by=2, bx=-8, adv=4, crouch=2.6, rext=7, rfz=-5.5, rfy=1.6, back=-10)
-    s_end = dict(strike, rwhip=34, rfw=126, rel=-13, bx=-26, crouch=3.7, back=-24, orbit=1.0)
+    s_end = dict(strike, rwhip=34, rfw=110, rel=10, bx=-26, crouch=3.7, back=-24, orbit=1.0)
     attack = track(R, [(0, w_end, "lin"), (.075, mid, "in"), (.15, strike, "lin"), (.3, s_end, "out")])
-    open_ = dict(s_end, rel=-32, rfw=80, rwhip=20, rext=4, bx=-27, by=26, hx=-6, back=-8, sw=-3, mote_y=-1.6, orbit=1.15)
+    open_ = dict(s_end, lo=.15, rel=-32, rfw=80, rwhip=20, rext=4, bx=-27, by=26, hx=-6, back=-8, sw=-3, mote_y=-1.6, orbit=1.15)
     recovery = track(R, [(0, s_end, "lin"), (.28, open_, "out"), (.48, dict(open_, bx=-22, rwhip=14, orbit=1.3), "io"),
-                         (.66, dict(shut=.75, rel=-60, rfw=18, bx=-3, adv=1.5, rfz=-1.8, rfy=1.2, lfz=.8, crouch=1.0, orbit=1.6), "io"),
+                         (.66, dict(shut=.75, rel=-60, rfw=18, bx=-3, adv=1.5, rfz=-1.8, rfy=1.2, lfz=.8, crouch=1.0, orbit=1.6, ro=.3), "io"),
                          (.8, dict(orbit=2.0), "io")])
     # guarda: o manto abre num muro
     G = dict(shut=0, wall=1, rel=22, lel=22, rfw=4, lfw=4, rb=0, lb=0, c0=0, c1=0, c2=0, crouch=2.6, rfz=-2.6, lfz=2.6,
@@ -801,11 +918,19 @@ def manto_anims(m):
     death = track(R, [(0, {}, "lin"), (.2, dict(flinch, bx=17, hx=-24, rel=4, lel=0, mote_s=1.2, shut=.2), "out"),
                       (.55, knee, "in"), (.75, dict(knee, bx=-9, crouch=7.8), "io"), (1.05, down, "in"),
                       (1.2, dict(down, bx=-70, hr=19), "io")])
+    parado = (idle, 3.2)
+    windup_s = atrasado(windup, .8, parado, False)
+    attack_s = atrasado(attack, .3, (windup, .8), False)
+    recovery_s = atrasado(recovery, .8, (attack, .3), True)
+    hit_s = atrasado(hit, .35, parado, True)
+    death_s = atrasado(death, 1.2, parado, False)
     bake(m, manto_pose(m), [("idle", 3.2, "loop", idle, None), ("move", 1.1, "loop", move, "idle"),
-                            ("windup", .8, "hold", windup, "idle"), ("attack", .3, "hold", attack, "windup"),
-                            ("recovery", .8, "once", recovery, "attack"), ("hit", .35, "once", hit, "idle"),
-                            ("death", 1.2, "hold", death, "idle"), ("guard_in", .4, "hold", guard_in, "idle"),
+                            ("windup", .8, "hold", windup_s, "idle"), ("attack", .3, "hold", attack_s, "windup"),
+                            ("recovery", .8, "once", recovery_s, "attack"), ("hit", .35, "once", hit_s, "idle"),
+                            ("death", 1.2, "hold", death_s, "idle"), ("guard_in", .4, "hold", guard_in, "idle"),
                             ("guard", 1.6, "loop", guard, "guard_in"), ("guard_out", .4, "once", guard_out, "guard")])
+    # guard_* ficam como estavam (o Luis leu bem a guarda como o jogo a desenha)
+    sobre_parado(m, ("windup", "attack", "recovery", "hit", "death"))
 
 
 # ================================================================ 2. CASULO QUEBRA-JURAS
@@ -1239,8 +1364,8 @@ IRON = pal("26252b", "57555e", "85838d", "bebcc6")
 GREY = pal("4a4248", "6a5f66", "8a7f86", "ada3a8")
 GRIP = (0, 16.0, -1.0)
 NUT_COCK, NUT_FREE = (0, 17.4, -2.0), (0, 17.0, -10.0)
-BES_REST = dict(BASE, gx=3.2, gy=16.4, gz=-2.2, yaw=28, pitch=-14, roll=26, nut=1.0, shk=1.0, pull=0, drop=0, key=0,
-                by=-12, hy=6)
+BES_REST = dict(BASE, gx=3.6, gy=16.8, gz=-4.4, yaw=40, pitch=-22, roll=0, nut=1.0, shk=1.0, pull=0, drop=0, key=0,
+                by=-18, hy=18, mete=0, gsl=0)
 
 
 def build_besteiro():
@@ -1408,11 +1533,14 @@ def besteiro_pose(m):
             ln = math.hypot(d[0], d[2])
             ang = math.degrees(math.atan2(d[2] * s, -d[0] * s))
             pose[b] = {"r": [0, ang, math.degrees(math.atan2(d[1], ln)) * -s], "s": [ln / 10.0, 1, 1]}
-        pose["grilhao"] = {"s": [P["shk"]] * 3}
+        pose["grilhao"] = {"s": [P["shk"]] * 3, "p": [0, 1.6 * min(1.0, P["gsl"] / 4), P["gsl"]]}
         # mãos presas na besta
-        holds = {"right": (.2, 14.4, .2), "left": (-.6, 14.6, -5.4)}
-        nut_hand = [nut[0] - 1.0, nut[1] + .6, nut[2] + .6]
-        holds["left"] = [a + (b - a) * P["pull"] for a, b in zip(holds["left"], nut_hand)]
+        holds = {"right": (.2, 14.4, .2), "left": (-.6, 14.6, -5.0)}
+        for side, sg in (("right", 1), ("left", -1)):  # armando: as DUAS mãos na corda, dos lados do trilho
+            corda = (1.7 * sg, nut[1] + .5, nut[2])
+            holds[side] = [a + (b - a) * P["pull"] for a, b in zip(holds[side], corda)]
+        meio = (1.6, 17.6, -12.4 + P["gsl"])  # a mão direita põe o grilhão no trilho
+        holds["right"] = [a + (b - a) * P["mete"] for a, b in zip(holds["right"], meio)]
         free = {"right": ((.55, -.82, -.12), (.25, -.85, -.45)), "left": ((-.6, -.8, -.05), (-.3, -.9, -.3))}
         for side, s, tag in SIDES:
             pose[f"{side}Arm"], pose[f"{side}Forearm"] = {}, {}
@@ -1452,29 +1580,27 @@ def besteiro_anims(m):
 
     def idle(t):
         a = TAU * t / 3.0
-        br = math.sin(a)
-        return dict(R, bx=-.8 * br, hy=6 + 10 * math.sin(a), hx=1.0 * br, gy=16.4 + .35 * br, pitch=-12 + 1.5 * br, key=3 * math.sin(a * 2),
-                    crouch=.25 * (1 - math.cos(a)) / 2)
+        # besta e tronco parados: o idle continua somado por baixo da mira
+        return dict(R, hy=R["hy"] + 3 * math.sin(a), hx=.6 * math.sin(a), key=3 * math.sin(a * 2))
 
     def move(t):
         ph = t / .9
         a = TAU * ph
-        P = dict(R, crouch=1.6 + .35 * math.cos(2 * a), bx=-9, by=-12 + 5 * math.sin(a), hy=6 - 4 * math.sin(a), hx=5,
-                 gy=15.2 + .5 * math.cos(2 * a), gx=3.4 + .3 * math.sin(a), gz=-2.2, pitch=-16 + 3 * math.cos(2 * a), key=16 * math.sin(a * 2))
+        P = dict(R, crouch=1.6 + .35 * math.cos(2 * a), bx=-7, by=R["by"] + 1.5 * math.sin(a), hy=R["hy"] - 1.5 * math.sin(a), hx=4,
+                 gy=R["gy"] - .5 + .2 * math.cos(2 * a), key=16 * math.sin(a * 2))
         P["rfz"], P["rfy"] = gait(ph, 9.4, 2.4)
         P["lfz"], P["lfy"] = gait(ph + .5, 9.4, 2.4)
         return P
 
-    wide = dict(rfz=2.8, lfz=-3.4, splay=4)
-    # preparo: baixa a besta e puxa a corda (curvado); depois sobe e mira reto, o grilhão no meio
-    load = dict(gx=2.0, gy=13.2, gz=-3.4, yaw=20, pitch=-34, roll=0, bx=-20, by=-6, hx=-6, hy=4, crouch=3.0, rfz=1.4, lfz=-2.4, splay=4, pull=1.0, nut=.0)
-    loaded = dict(load, nut=1.0, pitch=-30, gy=13.6)
-    aimp = dict(wide, gx=1.5, gy=17.6, gz=-3.0, yaw=0, pitch=0, roll=0, bx=-5, by=-30, hy=28, hx=-4, hr=8, crouch=2.6, nut=1.0, pull=0, key=-4)
-    w_end = dict(aimp, crouch=3.0, gz=-2.6, hx=-6, gy=17.4)
-    windup = track(R, [(0, dict(R, nut=.0), "lin"), (.3, load, "io"), (.46, loaded, "out"), (.78, aimp, "back"), (.92, dict(aimp, gz=-2.9), "io"), (1.1, w_end, "io")])
+    # preparo: um gesto só até o ombro direito e parada (os últimos 0,35 s não mexem)
+    aimp = dict(gx=3.0, gy=19.8, gz=-4.4, yaw=0, pitch=0, roll=0, bx=-7, by=-40, hy=40, hx=-7, hr=-9, crouch=2.6,
+                rfz=2.8, lfz=-3.4, splay=4, key=-4)
+    meio = dict(gx=3.4, gy=18.6, gz=-5.2, yaw=14, pitch=-7, bx=-5, by=-30, hy=28, crouch=1.6, rfz=1.6, lfz=-2.0, splay=2)
+    windup = track(R, [(0, {}, "lin"), (.34, meio, "in"), (.68, aimp, "out"), (1.1, aimp, "lin")])
     w0 = idle(0)
-    shot = dict(w_end, nut=0.0, shk=0.0, gz=-.2, gy=18.6, pitch=15, bx=8, hx=-1, hz_=.8, key=14)
-    s_end = dict(shot, gz=-1.0, gy=18.0, pitch=8, bx=4, key=4)
+    w_end = {**R, **aimp}
+    shot = dict(aimp, nut=0.0, shk=0.0, gz=-3.0, gy=20.0, pitch=3.5, bx=-3.5, hx=-5, hz_=.6, key=14)
+    s_end = dict(shot, gz=-3.6, pitch=1.5, bx=-5, hz_=.3, key=4)
     atk = track(R, [(0, w_end, "lin"), (.025, w_end, "lin"), (.05, shot, "out"), (.2, s_end, "io")])
 
     def attack(t):
@@ -1484,27 +1610,31 @@ def besteiro_anims(m):
             P["nut"] = 0.0
         return P
 
-    lower = dict(gx=3.0, gy=12.6, gz=-3.0, yaw=26, pitch=-40, roll=0, bx=-18, by=-8, hx=-10, hy=6, crouch=2.8, rfz=1.6, lfz=-2.2, splay=3, nut=0.0, shk=0.0)
-    reach = dict(lower, pull=1.0, bx=-22)
-    pulled = dict(reach, nut=1.0, pull=1.0, bx=-16)
-    newshk = dict(pulled, pull=0.0, shk=0.0, gy=14.4, pitch=-22, bx=-10)
-    rec = track(R, [(0, s_end, "lin"), (.26, lower, "io"), (.4, reach, "io"), (.62, pulled, "io"), (.72, newshk, "io"),
-                    (.82, dict(newshk, shk=1.25, pitch=-16, gy=14.8, bx=-6, crouch=1.4), "out"),
-                    (1.0, dict(R, shk=1.0, nut=1.0), "io")])
-    recovery = to_idle(rec, w0, 1.0, .18)
-    # em repouso a besta está armada
-    flinch = dict(bx=14, by=-24, hx=-17, hr=-8, hz_=1.4, crouch=1.2, gx=4.0, gy=16.6, gz=-.6, yaw=50, pitch=14, key=-30, rfz=1.6)
+    # armar: ponta no chão, pé direito no estribo, as duas mãos na corda, o tronco sobe puxando até a trava
+    chao = dict(gx=0, gy=11.6, gz=-8.0, yaw=0, pitch=-90, bx=-44, by=0, hy=0, hx=12, crouch=4.4, rfz=-6.2, rfy=1.3, lfz=2.4,
+                splay=4, nut=0.0, shk=0.0)
+    pega = dict(chao, pull=1.0, bx=-58, crouch=5.6, hx=20)
+    trava = dict(chao, pull=1.0, nut=1.0, bx=-12, crouch=1.8, hx=-4)
+    sobe = dict(gx=2.6, gy=16.0, gz=-5.6, yaw=16, pitch=-30, bx=-9, by=-10, hy=10, crouch=1.4, rfz=-2.0, lfz=.8, nut=1.0,
+                shk=0.0, gsl=9.0, mete=1.0)
+    poe = dict(sobe, shk=1.2, gsl=4.0, yaw=24, pitch=-26, by=-13, hy=13, rfz=-.8, lfz=.4)
+    rec = track(R, [(0, s_end, "lin"), (.24, chao, "io"), (.34, pega, "io"), (.62, trava, "io"), (.65, trava, "lin"),
+                    (.76, sobe, "io"), (.85, poe, "io"), (1.0, dict(shk=1.0, nut=1.0), "io")])
+    recovery = to_idle(rec, w0, 1.0, .1)
+    # apanhar: o corpo recua sem girar e a besta sobe um palmo, no mesmo rumo
+    flinch = dict(bx=13, hx=-17, hr=-8, hz_=1.4, crouch=1.2, gz=R["gz"] + 1.4, gy=R["gy"] + .3, pitch=R["pitch"] + 8, key=-30, rfz=1.6)
     hit = track(R, [(0, {}, "lin"), (.075, flinch, "out"), (.175, dict(flinch, bx=9, key=14), "io"), (.35, {}, "io")])
     knee = dict(crouch=6.6, hz_=-.4, rfz=4.8, lfz=3.0, bx=-12, hx=-20, by=-4, drop=.85, gx=6.5, gy=3.0, gz=-7.0, yaw=40, pitch=-6, roll=18, key=-8)
     down = dict(knee, crouch=8.8, hz_=1.4, bx=-70, hx=4, hr=22, by=10, bz=-7, rfz=6.2, lfz=5.0, drop=1.0, gx=9.5, gy=1.6, gz=-9.0,
                 yaw=58, pitch=0, roll=4, key=40, shk=1.0)
-    death = track(R, [(0, {}, "lin"), (.2, dict(flinch, bx=17, hx=-24, drop=.25, gy=18, gz=-3), "out"), (.58, knee, "in"),
+    death = track(R, [(0, {}, "lin"), (.2, dict(flinch, bx=17, hx=-24, drop=.25, gy=18, gz=-3.4), "out"), (.58, knee, "in"),
                       (.78, dict(knee, bx=-8), "io"), (1.08, down, "in"), (1.2, dict(down, bx=-68), "io")])
     bake(m, besteiro_pose(m), [("idle", 3.0, "loop", idle, None), ("move", .9, "loop", move, "idle"),
                                ("windup", 1.1, "hold", windup_from(windup, w0), "idle"),
                                ("attack", .2, "hold", attack, "windup"), ("recovery", 1.0, "once", recovery, "attack"),
                                ("hit", .35, "once", to_idle(windup_from(hit, w0), w0, .35, .15), "idle"),
                                ("death", 1.2, "hold", windup_from(death, w0), "idle")])
+    sobre_parado(m, ("windup", "attack", "recovery", "hit", "death"))
 
 
 BUILDERS = {"desbotado_manto": build_manto, "quebra_jura_casulo": build_casulo, "carcereiro_besteiro": build_besteiro}
