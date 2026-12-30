@@ -16,7 +16,7 @@ A ordem é proposta; o Luis pode trocar.
 | 0.16.8 | Consertos: escudos na mão, Guardião da Tormenta de lado, marca da mira dobrada | no servidor de teste desde 30/12, 01:59 |
 | 0.16.9 | Armas à distância, em estilo steampunk | no servidor de teste desde 30/12, 03:17 |
 | 0.16.10 | Famílias de inimigos | pronta, testes ok; aguarda o ok para publicar |
-| 0.16.11 | Chefe que muda de rosto na troca de fase; ajuste geral de chefes | |
+| 0.16.11 | Chefe novo que muda de rosto a cada fase (o último ator, num teatro em ruínas); ajuste geral dos outros chefes | desenho do chefe escolhido em 30/12 |
 | 0.16.12 | Propósito e equilíbrio de todas as origens (depois dos escudos) | |
 
 **Fora da 0.16 (Luis, 29/12):** o portal do Arquipélago e os serviços do Santuário no Overworld vão para a versão do próprio

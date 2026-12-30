@@ -115,6 +115,9 @@ reage 0.18): vale esta ordem.
 teste, só com testes aprovados e servidor vazio. O que depende de escolha dele (desenhos do pássaro, do traje de mago e
 dos artefatos) espera a volta.
 
+**Chefes do Arquipélago (Luis, 30/12):** o santo de três rostos e o campeão do elmo de prata, propostos para a 0.16.11, viram chefes
+espalhados pelo Arquipélago Vivo. Desenhos em `docs/concept/chefe_rostos/`.
+
 **Portal (Luis, 29/12):** sai da 0.16 e vai junto do Arquipélago Vivo. Vale sobre o que está escrito acima.
 
 **Povos refeitos (pedido do Luis, 29/12; 0.17 confirmada por ele, logo depois do Combate e antes da Tecnologia; as versões seguintes andam um número):** rever outros
