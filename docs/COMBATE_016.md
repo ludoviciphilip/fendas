@@ -13,7 +13,7 @@ A ordem é proposta; o Luis pode trocar.
 | 0.16.5 | Cinco Cinzas próprias da foice | no servidor de teste desde 29/12, 18:25 |
 | 0.16.6 | Conserto: golpes de foice e luvas paravam no meio (fórmula de 1ª pessoa) | publicada no teste em 29/12 |
 | 0.16.7 | Escudos, parry, armas que ocupam as duas mãos e postura rebalanceada | aprovada em 21/21 testes; no servidor de teste |
-| 0.16.8 | Consertos: escudos na mão, Guardião da Tormenta de lado, marca da mira dobrada | em testes |
+| 0.16.8 | Consertos: escudos na mão, Guardião da Tormenta de lado, marca da mira dobrada | no servidor de teste desde 30/12, 01:59 |
 | 0.16.9 | Armas à distância, em estilo steampunk | regras, armas e desenhos aprovados em 30/12; em andamento |
 | 0.16.10 | Famílias de inimigos | desenho para aprovar |
 | 0.16.11 | Chefe que muda de rosto na troca de fase; ajuste geral de chefes | |
