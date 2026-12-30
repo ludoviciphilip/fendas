@@ -52,6 +52,8 @@ async function andar(dim: Dimension, ini: Vector3, c: Vector3, fechado: (x: numb
       for (let y = p.y + 1; y >= p.y - 12; y--) {
         if (y > p.y && !livre(p.x, p.y + 2, p.z)) continue;
         if (y < p.y && !livre(x, p.y + 1, z)) break;
+        // coluna fechada: não se cai através do piso para a caverna de baixo
+        if (y <= p.y && !livre(x, y, z)) break;
         if (!emPe(x, y, z)) continue;
         const k = `${x},${y},${z}`;
         if (!visto.has(k)) {
@@ -192,7 +194,7 @@ async function run() {
       check("zona sem bandos de fora", noAnfiteatro(c) && !noAnfiteatro({ x: c.x + 200, y: c.y, z: c.z }));
       await wait(60);
       const itens = dim.getEntities({ type: "minecraft:item", location: c, maxDistance: 70 });
-      check("nada caído no chão", !itens.length, `${itens.length}`);
+      check("nada caído no chão", !itens.length, itens.map((i) => `${i.getComponent("minecraft:item")?.itemStack.typeId} em ${(i.location.x - bx).toFixed(0)},${(i.location.y - by).toFixed(0)},${(i.location.z - bz).toFixed(0)}`).join("; "));
     });
   } catch (e) {
     check("sem erro", false, String((e as Error)?.stack ?? e));
