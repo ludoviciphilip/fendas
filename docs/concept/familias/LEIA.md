@@ -1,0 +1,18 @@
+# Famílias de inimigos (0.16.10): como ler os alvos
+
+`escolhido_<nome>.png` manda; `vista_<nome>.jpg` ajuda com lado e costas. Se divergirem, vale o escolhido. Regras e tempos: `CONTRATO.md`.
+
+- **desbotado_protetor (desbotado_manto):** capuz fundo com rosto vazio e dois olhos violeta; gola em camadas; braços abertos seguram o manto, que
+  forma um muro de quase 2 blocos de largura; correntes enferrujadas em X no peito; barra rasgada; cubinhos cinza soltos na borda. Em repouso os
+  braços ficam mais baixos e o manto semicerrado; na guarda ele abre inteiro. Tons do manto separados por uns 20% de valor, para ler à noite.
+- **sem_volta_atirador (sem_volta_abutre):** a vista do meio é 3/4, não perfil. De lado: tronco inclinado uns 25 graus, crânio com bico de 10 px
+  apontado para baixo, papo redondo escuro com veios vermelhos de uns 8 px à frente do peito, penas em camadas nas costas e nos braços, pernas finas de ave.
+  O papo cresce uns 40% no preparo.
+- **quebra_jura_protetor (quebra_jura_casulo):** pele lilás com veios, rosto triste, coroa de espinhos, túnica rasgada, duas rosas murchas. A meia-lua
+  de pétalas sai das costas. As vistas mostram uma asa só: são DUAS, em par, uma de cada lado. Cada pétala tem osso próprio na base: na guarda elas
+  fecham à frente e escondem o corpo; ao atacar abrem de uma vez. Rosto liso na vista de lado é erro do gerador.
+- **carcereiro_atirador (carcereiro_besteiro):** a vista do meio é 3/4. Capacete de cobre rebitado com fenda, manto azul-escuro, corrente em
+  diagonal, chaves e grilhões no cinto, braço direito com linhas azuis claras: traços simples, SEM parecer letra ou número. A besta está sempre nas
+  mãos (frente e costas da vista a esqueceram) e tem um grilhão quadrado na ponta, que some depois do tiro e volta na recuperação.
+- **oco_atirador (oco_catapulta):** autômato de cobre oxidado curvado para a frente, braços compridos quase no chão, musgo e cipós, buraco no peito com
+  brasa, catapulta de madeira e cobre nas costas. O braço da catapulta tem osso próprio, com o bloco em brasa que some no lançamento.
