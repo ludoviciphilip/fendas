@@ -10,7 +10,7 @@ import { RACE_BY_ID } from "../races/defs";
 import { weaponKind } from "../build/scaling";
 import { BLADE, MEDIDA } from "./blade_paths";
 import { actNow, noAr, playHold } from "./anim";
-import { guardaErguida } from "./guarda_dados";
+import { guardaErguida, posturaPerdida } from "./guarda_dados";
 import { TIROS, mirando } from "./tiro_dados";
 import { lockTarget } from "./lockon";
 import { ASSINATURA } from "./assinatura";
@@ -154,6 +154,7 @@ export function startWeaponFx() {
       giraCorpo(p);
       // postura (a cada 4 ticks, nunca por cima de um golpe; depois do golpe, retoma)
       if (t % 4 === 0) {
+        if (posturaPerdida.delete(p.id)) holdNow.delete(p.id);
         const want = wantedHold(p, fam);
         const a = actNow.get(p.id);
         const cur = holdNow.get(p.id) ?? "none";

@@ -5,7 +5,8 @@
  * Sem os clipes e os nomes em ACTS (antes da junção), nada disto aparece e nada quebra.
  */
 import { Player, system } from "@minecraft/server";
-import { ACTS, ActName, actNow, lastAct, playAct, playHold, sinalDoGesto } from "./anim";
+import { ACTS, ActName, actNow, playAct, playHold, sinalDoGesto } from "./anim";
+import { posturaPerdida } from "./guarda_dados";
 
 export type Gesto = "ergue" | "segura" | "parry" | "quebra" | "baixa" | "solta";
 /** ticks do clipe de corpo antes de voltar à postura em laço */
@@ -38,6 +39,7 @@ export function modelo(p: Player, g: Gesto) {
       if (!a || system.currentTick >= a.until || a.name.startsWith("esc_")) {
         actNow.delete(p.id);
         playHold(p, "none");
+        posturaPerdida.add(p.id);
       }
     }
     return;
@@ -50,8 +52,8 @@ export function modelo(p: Player, g: Gesto) {
     if (g === "quebra") {
       sinal(p);
       playHold(p, "none");
+      posturaPerdida.add(p.id);
     } else {
-      lastAct.set(p.id, "hold_esc");
       playHold(p, "hold_esc");
     }
   }, DURA[g]);

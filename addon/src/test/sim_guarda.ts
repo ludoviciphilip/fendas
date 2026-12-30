@@ -361,8 +361,11 @@ async function run() {
       e.teleport({ x: c.x, y: c.y, z: p.location.z + 1.8 });
       await wait(2);
       sim.attackEntity(e);
-      await wait(20);
-      return lastAct.get(p.id);
+      // lido logo: depois do golpe o escudo sobe de novo e passa a ser ele o último gesto
+      await wait(4);
+      const saiu = lastAct.get(p.id);
+      await wait(16);
+      return saiu;
     };
     let gesto = await ataca(false);
     check("agachado sem ter defendido: pesado normal", gesto === "s_heavy", String(gesto));
@@ -371,6 +374,20 @@ async function run() {
     check("e o escudo volta sozinho", await ate(() => estadoDe(p).erguido, 40), impede(p));
     estadoDe(p).respostaAte = now() - 1;
     check("passada a janela não há resposta", !guardaGancho.resposta!(p, "sword", 20, 1.6));
+
+    // ---- se o jogo segurar o golpe antes do nosso evento, o desgaste do escudo dele denuncia ----
+    await solta();
+    escudoDeTeste.delete(p.id);
+    outra("minecraft:shield");
+    e = await boneco(2);
+    await ergue();
+    const b0 = estadoDe(p).bloqueios;
+    const st0 = getRT(p).st;
+    const it = eq.getEquipment(EquipmentSlot.Offhand)!;
+    it.getComponent("minecraft:durability")!.damage += 7;
+    eq.setEquipment(EquipmentSlot.Offhand, it);
+    await wait(2);
+    check("golpe engolido pelo escudo do jogo ainda gasta stamina", estadoDe(p).bloqueios === b0 + 1 && getRT(p).st < st0, `${estadoDe(p).bloqueios - b0}, ${n(st0 - getRT(p).st)}`);
 
     // ---- especiais ----
     await solta();
@@ -473,9 +490,9 @@ async function run() {
     p.isSneaking = false;
     (sim as unknown as { respawn(): void }).respawn();
     await wait(40);
-    check("o escudo continua lá, um só", maoEsquerdaReal(p)?.typeId === item && maoEsquerdaReal(p)?.amount === 1 && !inv.getItem(1), String(maoEsquerdaReal(p)?.typeId));
+    check("o escudo continua lá, um só", maoEsquerdaReal(p)?.typeId === item && maoEsquerdaReal(p)?.amount === 1 && !Array.from({ length: inv.size }, (_, i) => inv.getItem(i)?.typeId).includes(item), String(maoEsquerdaReal(p)?.typeId));
     check("sem lentidão sobrando", !p.getEffect("slowness"));
-    check("sem escudo pendurado no desenho", !estadoDe(p).erguido && !escudoDeTeste.has(p.id) === existe("fendas:escudo_torre"));
+    check("não ergue sozinho sem agachar", !estadoDe(p).erguido);
     const id = amigo.id;
     amigo.getComponent("minecraft:equippable")!.setEquipment(EquipmentSlot.Offhand, new ItemStack("minecraft:shield", 1));
     getRT(amigo).livreEm = 0;

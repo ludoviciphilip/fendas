@@ -276,7 +276,7 @@ function defende(ev: EntityHurtBeforeEvent) {
   reacao(p, e, esc.dados, false, fonte, tiro);
   cobra(p, e, custo);
   const sobra = ev.damage * (1 - frac);
-  if (sobra < 0.5) ev.cancel = true;
+  if (sobra < 0.25) ev.cancel = true;
   else ev.damage = sobra;
 }
 

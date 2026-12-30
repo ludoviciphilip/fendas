@@ -142,6 +142,8 @@ export const guardas = new Map<string, EstadoEscudo>();
 export const guardaErguida = (p: Player) => !!guardas.get(p.id)?.erguido;
 /** este golpe acabou de ser defendido: quem bateu não empurra nem prende */
 export const defendeu = (p: Entity) => guardas.get(p.id)?.defendeuEm === now();
+/** o escudo mexeu no canal da postura da arma: combat/weaponfx.ts precisa tocar a dela de novo */
+export const posturaPerdida = new Set<string>();
 /** só para as sims: o escudo do jogo passa a valer como o escudo dado */
 export const escudoDeTeste = new Map<string, string>();
 
