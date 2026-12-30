@@ -139,11 +139,14 @@ async function run() {
             iaTeste.so.set(e.id, g.i);
             await ate(() => e.isValid && acao(e) === 15, 400, 1);
             iaTeste.pausa.add(e.id);
+            // salto de verdade: teleportado no ar, o boneco ainda conta como no chão
+            const ar: string[] = [];
+            const pulou = (p as unknown as { jump(): boolean }).jump();
             for (let i = 0; i < 20; i++) {
-              p.teleport(em(0, 0, 1.3));
+              ar.push(`${p.isOnGround ? "c" : "a"}${(p.location.y - c.y).toFixed(1)}`);
               await wait(1);
             }
-            check(`${nome}: erra quem salta`, !levou.some((l) => l.quem === e.id), levou.map((l) => l.dano.toFixed(1)).join("+"));
+            check(`${nome}: erra quem salta`, pulou && !levou.some((l) => l.quem === e.id), `pulou ${pulou}, dano ${levou.map((l) => l.dano.toFixed(1)).join("+") || 0}, ${ar.join(" ")}`);
           }
         }
       }
@@ -228,9 +231,13 @@ async function run() {
           await wait(2);
         }
         check(`${id}: golpes na guarda quebram a postura`, now() < getMarks(e).stunUntil && !fechada(e), `${golpes} golpes`);
+        // o golpe que quebrou a guarda pode ter passado: sem este intervalo o jogo ignora o próximo
+        const jaPassou = health(e)!.effectiveMax - vida();
+        await wait(12);
         health(e)!.resetToMaxValue();
+        const falta = getMarks(e).stunUntil - now();
         const exposto = await bate("entityAttack");
-        check(`${id}: quebrado, fica exposto`, exposto > 3, exposto.toFixed(2));
+        check(`${id}: quebrado, fica exposto`, falta > 0 && exposto > 3, `${exposto.toFixed(2)}, ainda exposto por ${falta} ticks, dano no golpe anterior ${jaPassou.toFixed(2)}`);
         // quem está atrás
         if (d.guarda.atras) {
           await limpa();
@@ -259,8 +266,11 @@ async function run() {
           const porTras = await fere("magic");
           check(`${id}: pelo lado do aliado o tiro passa`, porTras > 0.5, porTras.toFixed(2));
           p.teleport(em(1.5, 6.5));
+          await wait(12); // o tiro acima acabou de ferir o aliado
+          if (!fechada(g2)) await ate(() => (guardaInimigoTeste.atirou(p), fechada(g2)), 260, 1);
+          const guardado = fechada(g2);
           const dePerto = await fere("entityAttack");
-          check(`${id}: golpe de perto no aliado passa`, dePerto > 0.5, dePerto.toFixed(2));
+          check(`${id}: golpe de perto no aliado passa`, guardado && dePerto > 0.5, `${dePerto.toFixed(2)}, guarda erguida ${guardado}`);
         }
       }
 
