@@ -90,7 +90,8 @@ export const GOLPES_MARCADOS: Record<string, { esquiva?: string[]; magia?: strin
   vigia: { esquiva: ["raio", "avanco", "lamento", "maos"], magia: ["garra", "raio", "avanco", "lamento", "maos", "lanca"], projetil: ["lanca"] },
   mago: { esquiva: ["bola", "lancas", "chao", "estouro"], magia: ["leque", "bola", "lancas", "chao", "estouro"], projetil: ["leque"] },
   /** inimigos da tabela de world/enemies.ts: todo golpe em área é pancada no chão */
-  inimigo: { esquiva: ["area"], magia: ["magia"], projetil: ["magia", "flecha"] },
+  // 0.16.10: a onda do sino, a brasa e a âncora em volta ("area") só se esquivam; grilhão, arpão e a âncora lançada são projéteis
+  inimigo: { esquiva: ["area", "onda", "brasa"], magia: ["magia", "onda"], projetil: ["magia", "flecha", "grilhao", "arpao", "ancora"] },
 };
 /** o golpe em curso ("chefe:golpe"); vazio = golpe comum */
 export const golpeAtual = { nome: "" };

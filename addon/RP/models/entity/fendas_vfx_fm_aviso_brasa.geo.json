@@ -1,0 +1,99 @@
+{
+ "format_version": "1.12.0",
+ "minecraft:geometry": [
+  {
+   "description": {
+    "identifier": "geometry.fendas.vfx_fm_aviso_brasa",
+    "texture_width": 160,
+    "texture_height": 80,
+    "visible_bounds_width": 100,
+    "visible_bounds_height": 100,
+    "visible_bounds_offset": [
+     0,
+     2,
+     0
+    ]
+   },
+   "bones": [
+    {
+     "name": "raiz",
+     "pivot": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "aro",
+     "parent": "raiz",
+     "pivot": [
+      0,
+      0.5,
+      0
+     ],
+     "cubes": [
+      {
+       "origin": [
+        -16.0,
+        0.5,
+        -16.0
+       ],
+       "size": [
+        32,
+        0,
+        32
+       ],
+       "uv": {
+        "up": {
+         "uv": [
+          80,
+          80
+         ],
+         "uv_size": [
+          -80,
+          -80
+         ]
+        }
+       }
+      }
+     ]
+    },
+    {
+     "name": "cheio",
+     "parent": "raiz",
+     "pivot": [
+      0,
+      0.35,
+      0
+     ],
+     "cubes": [
+      {
+       "origin": [
+        -16.0,
+        0.35,
+        -16.0
+       ],
+       "size": [
+        32,
+        0,
+        32
+       ],
+       "uv": {
+        "up": {
+         "uv": [
+          160,
+          80
+         ],
+         "uv_size": [
+          -80,
+          -80
+         ]
+        }
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

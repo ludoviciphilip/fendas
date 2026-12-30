@@ -1,0 +1,41 @@
+{
+ "format_version": "1.10.0",
+ "minecraft:client_entity": {
+  "description": {
+   "identifier": "fendas:vfx_fm_agua",
+   "materials": {
+    "default": "entity_emissive_alpha"
+   },
+   "textures": {
+    "q0": "textures/entity/vfx/fm_agua_0",
+    "q1": "textures/entity/vfx/fm_agua_1",
+    "q2": "textures/entity/vfx/fm_agua_2",
+    "q3": "textures/entity/vfx/fm_agua_3",
+    "q4": "textures/entity/vfx/fm_agua_4",
+    "q5": "textures/entity/vfx/fm_agua_5",
+    "q6": "textures/entity/vfx/fm_agua_6",
+    "q7": "textures/entity/vfx/fm_agua_7",
+    "q8": "textures/entity/vfx/fm_agua_8",
+    "q9": "textures/entity/vfx/fm_agua_9",
+    "q10": "textures/entity/vfx/fm_agua_10",
+    "q11": "textures/entity/vfx/fm_agua_11",
+    "q12": "textures/entity/vfx/fm_agua_12"
+   },
+   "geometry": {
+    "default": "geometry.fendas.vfx_fm_agua"
+   },
+   "animations": {
+    "vive": "animation.fendas.vfx_fm_agua"
+   },
+   "scripts": {
+    "scale": "query.property('fendas:tam')",
+    "animate": [
+     "vive"
+    ]
+   },
+   "render_controllers": [
+    "controller.render.fendas_vfx_fm_agua"
+   ]
+  }
+ }
+}

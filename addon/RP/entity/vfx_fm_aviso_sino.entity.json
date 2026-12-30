@@ -1,0 +1,36 @@
+{
+ "format_version": "1.10.0",
+ "minecraft:client_entity": {
+  "description": {
+   "identifier": "fendas:vfx_fm_aviso_sino",
+   "materials": {
+    "default": "entity_emissive_alpha"
+   },
+   "textures": {
+    "q0": "textures/entity/vfx/fm_aviso_sino_0",
+    "q1": "textures/entity/vfx/fm_aviso_sino_1",
+    "q2": "textures/entity/vfx/fm_aviso_sino_2",
+    "q3": "textures/entity/vfx/fm_aviso_sino_3",
+    "q4": "textures/entity/vfx/fm_aviso_sino_4",
+    "q5": "textures/entity/vfx/fm_aviso_sino_5",
+    "q6": "textures/entity/vfx/fm_aviso_sino_6",
+    "q7": "textures/entity/vfx/fm_aviso_sino_7"
+   },
+   "geometry": {
+    "default": "geometry.fendas.vfx_fm_aviso_sino"
+   },
+   "animations": {
+    "vive": "animation.fendas.vfx_fm_aviso_sino"
+   },
+   "scripts": {
+    "scale": "query.property('fendas:tam')",
+    "animate": [
+     "vive"
+    ]
+   },
+   "render_controllers": [
+    "controller.render.fendas_vfx_fm_aviso_sino"
+   ]
+  }
+ }
+}

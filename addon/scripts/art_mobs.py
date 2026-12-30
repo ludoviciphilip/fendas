@@ -687,6 +687,7 @@ def build_brisante():
         "minecraft:behavior.random_stroll": {"priority": 5, "speed_multiplier": 1.0},
         "minecraft:can_climb": {},
         "minecraft:can_fly": {},
+        "minecraft:damage_sensor": {"triggers": [{"cause": "fall", "deals_damage": "no"}]},  # quem voa não se fere ao pousar
         "minecraft:collision_box": {"width": 0.7, "height": 1.8},
         "minecraft:jump.static": {},
         "minecraft:movement": {"value": 0.24},

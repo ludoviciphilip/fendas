@@ -1,0 +1,32 @@
+{
+ "format_version": "1.10.0",
+ "minecraft:client_entity": {
+  "description": {
+   "identifier": "fendas:vfx_fm_quebrada",
+   "materials": {
+    "default": "entity_alphatest",
+    "luz": "entity_emissive_alpha"
+   },
+   "textures": {
+    "default": "textures/entity/vfx/fm_quebrada",
+    "luz": "textures/entity/vfx/fm_quebrada_luz"
+   },
+   "geometry": {
+    "default": "geometry.fendas.vfx_fm_quebrada"
+   },
+   "animations": {
+    "vive": "animation.fendas.vfx_fm_quebrada"
+   },
+   "scripts": {
+    "scale": "query.property('fendas:tam')",
+    "animate": [
+     "vive"
+    ]
+   },
+   "render_controllers": [
+    "controller.render.fendas_vfx_fm_quebrada",
+    "controller.render.fendas_vfx_fm_quebrada_luz"
+   ]
+  }
+ }
+}

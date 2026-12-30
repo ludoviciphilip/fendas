@@ -137,6 +137,7 @@ def flight_components(speed=0.22, fspeed=0.18):
         "minecraft:navigation.fly": {"can_path_over_water": True, "avoid_sun": False},
         "minecraft:movement.fly": {"max_turn": 30},
         "minecraft:can_fly": {},
+        "minecraft:damage_sensor": {"triggers": [{"cause": "fall", "deals_damage": "no"}]},  # quem voa não se fere ao pousar
         "minecraft:flying_speed": {"value": fspeed},
         "minecraft:movement": {"value": speed},
         "minecraft:physics": {"has_gravity": False},
@@ -149,6 +150,7 @@ def hover_components(speed=0.2, fspeed=0.16):
         "minecraft:navigation.hover": {"can_path_over_water": True, "avoid_water": True},
         "minecraft:movement.hover": {},
         "minecraft:can_fly": {},
+        "minecraft:damage_sensor": {"triggers": [{"cause": "fall", "deals_damage": "no"}]},  # quem voa não se fere ao pousar
         "minecraft:flying_speed": {"value": fspeed},
         "minecraft:movement": {"value": speed},
         "minecraft:physics": {"has_gravity": False},

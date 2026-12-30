@@ -86,6 +86,14 @@
         "should_darken_sky": false,
         "hud_range": 55,
         "name": "Clériga Corrompida"
+      },
+      "minecraft:damage_sensor": {
+        "triggers": [
+          {
+            "cause": "fall",
+            "deals_damage": "no"
+          }
+        ]
       }
     }
   }

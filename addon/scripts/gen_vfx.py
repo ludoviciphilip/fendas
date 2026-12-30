@@ -3898,6 +3898,782 @@ def pr_folha(p):
 # ================ FIM: preparos da Alquimia (pr_) ================
 
 
+# ================ FAMÍLIAS DE INIMIGOS (fm_, 0.16.10): tiros, aviso, onda, âncora, arpão e sinais de guarda ================
+# Os corpos são caixas (mesmo kit dos artefatos; frente = -Z, 16 px = 1 bloco); o que fica no chão são folhas com quadros próprios.
+# Desenho apenas: quem fere é world/familias.ts. Nas folhas do chão `tam` = raio real em blocos quando o desenho é feito para ele.
+_fm_f, _fm_g = projeteis_vapor.fosco, projeteis_vapor.luz
+
+
+def _fm_grao(*tons, semente=0, bloco=2):
+    """3 ou 4 tons em manchas de pixel duro: o primeiro domina; a face de baixo escurece"""
+    cores = [ART.hexc(t) for t in tons]
+
+    def p(f, u, v, W, H):
+        k = ((u // bloco) * 73 + (v // bloco) * 151 + len(f) * 37 + semente * 19) % 11
+        i = 0 if k < 6 else 1 + (k - 6) % (len(cores) - 1)
+        if f == "up": i = 1 if k < 7 else i
+        if f == "down": i = min(len(cores) - 1, 2)
+        return cores[i]
+    return p
+
+
+def _fm_3d(faz, dura, tam=128, segue=False):
+    """`segue`: o script leva pelo ar e `fendas:inclina` dá o arfar"""
+    E = dict(m3d=(faz, "vive", tam), dura=dura)
+    if segue:
+        E.update(longo=True, segue=True)
+    return E
+
+
+def _fm_forma(m, B, solto=False):
+    """`solto`: peças que nascem no mesmo ponto e se separam (estouros, elos repetidos); não há o que descolar no repouso"""
+    clipes = {"vive": {"loop": True, "animation_length": 10.0, "bones": B}}
+    return {"ossos": m.ossos, "caixas": m.caixas, "clipes": clipes} if solto else m.forma(clipes)
+
+
+def _fm_chaves(dur, n, fn):
+    """quadros-chave lineares de 0 a `dur` segundos"""
+    return {str(round(dur * k / n, 3)): [round(float(v), 3) for v in fn(k / n)] for k in range(n + 1)}
+
+
+# ---------------- cuspe do abutre ----------------
+def fm_cuspe():
+    """gota escura, bojuda na frente e afinando atrás, com veios vermelhos acesos"""
+    m, B = ART.Modelo(), {}
+    n = m.osso("nucleo")
+    C = _fm_grao("2a1216", "4a1a20", "17090c", semente=1)
+    for z, l in ((-3.6, 2.2), (-2.3, 4.2), (-.4, 5.2), (1.6, 4.0), (3.2, 2.6), (4.6, 1.4)):
+        m.cx(n, (0, 0, z), (l, l, 1.9), C)
+    for s in (1, -1):
+        m.cx(n, (s * 2.66, .5, -.8), (.2, .7, 2.6), _fm_g("b32a30"))
+        m.cx(n, (s * 2.66, -.6, .9), (.2, .6, 1.4), _fm_g("e0454a"))
+        m.cx(n, (.4 * s, s * 2.66, -.4), (.7, .2, 3.0), _fm_g("b32a30"))
+        m.cx(n, (s * 1.3, s * .9, -3.4), (1.0, .8, 2.0), _fm_g("8a1a24"))
+    B[n] = {"rotation": [0, 0, "query.anim_time * 260"], "scale": ["1.0 + math.sin(query.anim_time * 1100) * 0.12", "1.0 - math.sin(query.anim_time * 1100) * 0.12", 1]}
+    for i, (x, y, z, t) in enumerate(((.8, -.4, 8.0, 2.0), (-.9, .6, 11.4, 1.5), (.3, -.9, 14.6, 1.0))):
+        o = m.osso(f"gota{i}", pivo=(x, y, z))
+        m.cx(o, (x, y, z), (t, t, t * 1.4), C)
+        m.cx(o, (x, y + t / 2 + .1, z), (t * .5, .2, t * .7), _fm_g("8a1a24"))
+        B[o] = {"position": [0, f"math.sin(query.anim_time * 1500 + {i * 110}) * 0.8", 0]}
+    return _fm_forma(m, B)
+
+
+# ---------------- grilhão do besteiro ----------------
+_FM_COBRE = ("a8643c", "d08a58", "6e3c26", "4f7a68")
+
+
+def _fm_elo(m, o, z, deitado, T, larg=2.6, comp=3.8, e=.7):
+    """um elo vazado; alterna deitado e em pé"""
+    ex, ey = (1, 0) if deitado else (0, 1)
+    for s in (1, -1):
+        m.cx(o, (s * ex * larg / 2, s * ey * larg / 2, z), (e, e, comp), T)
+    for dz in (-comp / 2, comp / 2):
+        m.cx(o, (0, 0, z + dz), (e + ex * (larg - .2), e + ey * (larg - .2), e), T)
+
+
+def fm_grilhao():
+    """argola quadrada de cobre aberta na frente, com os elos vindo atrás"""
+    m, B = ART.Modelo(), {}
+    n = m.osso("nucleo")
+    C = _fm_grao(*_FM_COBRE, semente=2)
+    for s in (1, -1):
+        m.cx(n, (s * 4.0, 0, 0), (2.0, 10.0, 2.2), C)
+        m.cx(n, (0, s * 4.0, 0), (6.2, 2.0, 2.2), C)
+        m.cx(n, (s * 4.0, s * 4.0, -1.3), (1.1, 1.1, .6), _fm_g("ffd8a0"))       # rebites que pegam a luz
+        m.cx(n, (s * 4.95, 0, -1.25), (.45, 7.0, .4), _fm_g("8a5430"))
+        m.cx(n, (0, s * 4.95, -1.25), (7.0, .45, .4), _fm_g("a86a3a"))
+    m.cx(n, (0, 0, 1.9), (2.0, 2.0, 1.8), C)
+    B[n] = {"rotation": ["math.sin(query.anim_time * 900) * 16", "math.sin(query.anim_time * 700) * 22", "query.anim_time * 300"]}
+    r = m.osso("elos")
+    E = _fm_grao("7a5240", "a87252", "4a3028", semente=3)
+    for i in range(7):
+        o = m.osso(f"elo{i}", pai=r, pivo=(0, 0, 4.6 + i * 3.6))
+        _fm_elo(m, o, 4.6 + i * 3.6, i % 2 == 0, E)
+        m.cx(o, (0, .75 if i % 2 else 1.75, 4.6 + i * 3.6), (.4, .4, 1.4), _fm_g("8a5430"))
+        B[o] = {"position": [f"math.sin(query.anim_time * 1300 + {i * 60}) * {round(.12 * i, 2)}", f"math.cos(query.anim_time * 1000 + {i * 75}) * {round(.1 * i, 2)}", 0]}
+    B[r] = {"scale": [1, 1, "math.min(1.0, query.anim_time * 7.0)"]}            # os elos saem da arma, não de dentro dela
+    return _fm_forma(m, B)
+
+
+def fm_tornozelo():
+    """grilhão que fecha nos tornozelos: duas metades que batem, elo pendurado e o estalo do fecho"""
+    m, B = ART.Modelo(), {}
+    C = _fm_grao(*_FM_COBRE, semente=4)
+    E = _fm_grao("7a5240", "a87252", "4a3028", semente=5)
+    for s, nome in ((1, "esq"), (-1, "dir")):
+        o = m.osso(nome)
+        m.cx(o, (s * 4.9, 3.0, 0), (1.4, 2.4, 6.6), C)
+        m.cx(o, (s * 5.75, 4.0, 0), (.4, .5, 6.4), _fm_g("b8743e"))
+        for z in (-3.75, 3.75):
+            m.cx(o, (s * 2.5, 4.0, z), (4.0, .5, .3), _fm_g("b8743e"))
+        for z in (-3.0, 3.0):
+            m.cx(o, (s * 2.5, 3.0, z), (4.2, 2.2, 1.4), C)
+        m.cx(o, (s * 5.75, 2.8, -1.4), (.3, 1.0, 1.0), _fm_g("ffd8a0"))
+        B[o] = {"position": {"0.0": [s * 7, 4, 0], "0.12": [s * 6, 2, 0], "0.2": [0, 0, 0], "0.25": [s * .7, 0, 0], "0.3": [0, 0, 0]}}
+    c = m.osso("corrente", pivo=(0, 2.4, 3.6))
+    for i in range(3):
+        m.cx(c, (i * .15, 2.2 - i * .55, 4.6 + i * 2.0), (2.0 if i % 2 else .8, .8 if i % 2 else 1.8, 2.4), E)
+    B[c] = {"scale": {"0.0": [0, 0, 0], "0.2": [0, 0, 0], "0.28": [1, 1, 1]}, "rotation": [0, "math.sin(query.anim_time * 520) * 10", 0]}
+    t = m.osso("estalo", pivo=(0, 3, -3.8))
+    for x, y in ((-2.4, 4.8), (2.4, 4.8), (0, 5.8)):
+        m.cx(t, (x, y, -3.8), (.8, 1.4, .5), _fm_g("ffc070"))
+    B[t] = {"scale": {"0.0": [0, 0, 0], "0.18": [0, 0, 0], "0.22": [1.3, 1.3, 1], "0.42": [0, 0, 0]}}
+    return _fm_forma(m, B)
+
+
+# ---------------- brasa da catapulta ----------------
+def fm_brasa():
+    """bloco de carvão rachado em brasa, rolando, com as chamas sempre para cima"""
+    m, B = ART.Modelo(), {}
+    n = m.osso("nucleo")
+    C = _fm_grao("241c1a", "3a2c26", "140f0e", "4a241a", semente=6)
+    m.cx(n, (0, 0, 0), (9.0, 9.0, 9.0), C)
+    for x, y, z, t in ((4.2, 3.6, -3.4, 3.0), (-4.0, -3.8, 3.2, 3.4), (-3.6, 4.0, 3.8, 2.6)):
+        m.cx(n, (x, y, z), (t, t, t), C)
+    for eixo in range(3):
+        for s in (1, -1):
+            u, v = [k for k in range(3) if k != eixo]
+            for du, dv, lu, lv, cor in ((-2.4, 1.8, 1.0, 3.2, "d8501c"), (-.4, .2, 4.0, 1.0, "ffc04a"), (2.0, -1.8, 1.0, 3.0, "f2702a")):
+                c, t = [0, 0, 0], [0, 0, 0]
+                c[eixo], c[u], c[v] = s * 4.55, du * s, dv
+                t[eixo], t[u], t[v] = .2, lu, lv
+                m.cx(n, c, t, _fm_g(cor))
+    B[n] = {"rotation": ["query.anim_time * 430", 0, "query.anim_time * 250"]}
+    for i, (x, y, z, l, a) in enumerate(((0, 6.4, 1.0, 4.6, 6.0), (-3.2, 5.0, 2.0, 3.0, 4.4), (3.0, 5.2, -.6, 2.8, 4.0))):
+        o = m.osso(f"chama{i}", pivo=(x, y - 1, z))
+        m.cx(o, (x, y, z), (l, a * .45, l * .5), _fm_g("d8501c"))
+        m.cx(o, (x * .9, y + a * .4, z + .6), (l * .65, a * .5, l * .4), _fm_g("f2702a"))
+        m.cx(o, (x * .8, y + a * .8, z + 1.4), (l * .3, a * .4, l * .25), _fm_g("ffc04a"))
+        B[o] = {"scale": [1, f"1.0 + math.sin(query.anim_time * 1900 + {i * 120}) * 0.35", 1], "rotation": [f"-10.0 + math.sin(query.anim_time * 1200 + {i * 80}) * 9", 0, 0]}
+    for i, (x, y, z, t) in enumerate(((1.6, 4.0, 9.0, 1.8), (-2.0, 6.4, 13.0, 1.4), (.6, 7.6, 17.5, 1.0))):
+        o = m.osso(f"fagulha{i}", pivo=(x, y, z))
+        m.cx(o, (x, y, z), (t, t, t), _fm_g(("ffc04a", "f2702a", "a8301c")[i]))
+        B[o] = {"position": [0, f"math.sin(query.anim_time * 1400 + {i * 130}) * 1.2", 0]}
+    return _fm_forma(m, B)
+
+
+def _fm_estouro(pecas, dur, seed):
+    """cacos e lascas que saltam baixo para fora e assentam. `pecas` = [(n, raio px, altura px, tamanho, tinta)]"""
+    def faz():
+        rng = np.random.default_rng(seed)
+        m, B = ART.Modelo(), {}
+        i = 0
+        for n, R, H, t, tinta in pecas:
+            for k in range(n):
+                ang = (k + rng.random() * .6) * 360 / n
+                r, alto, lado = R * (.62 + .38 * rng.random()), H * (.5 + .5 * rng.random()), t * (.75 + .5 * rng.random())
+                pai = m.osso(f"a{i}", giro=(0, ang, 0))
+                o = m.osso(f"b{i}", pai=pai)
+                m.cx(o, (0, lado / 2 + .3, 0), (lado, lado * .75, lado * 1.15), tinta)
+                B[o] = {"position": _fm_chaves(dur, 7, lambda u: (0, alto * 4 * u * (1 - u), -r * (1 - (1 - u) ** 1.8))),
+                        "rotation": _fm_chaves(dur, 7, lambda u: (u * 300 * (1 if k % 2 else -1), 0, 0)),
+                        "scale": _fm_chaves(dur, 7, lambda u: [1 - max(0, u - .65) / .35] * 3)}
+                i += 1
+        return _fm_forma(m, B, solto=True)
+    return faz
+
+
+# ---------------- luz fria do lanterneiro ----------------
+def fm_luz():
+    """chaminha azul em camadas, com um rastro de cristais de gelo girando"""
+    m, B = ART.Modelo(), {}
+    n = m.osso("nucleo")
+    for c, t, cor in (((0, 0, 0), (2.8, 2.8, 2.8), "b8ecf8"), ((0, 0, -1.9), (1.6, 1.6, 1.2), "e4f8ff"), ((0, 0, .9), (3.6, 1.2, 1.2), "7ccfec"), ((0, 0, .95), (1.2, 3.6, 1.2), "7ccfec")):
+        m.cx(n, c, t, _fm_g(cor))
+    B[n] = {"rotation": [0, 0, "query.anim_time * 380"]}
+    f = m.osso("chama")
+    for z, l, cor in ((1.8, 4.8, "7ccfec"), (4.0, 3.4, "3f9fd0"), (6.2, 2.0, "2a6fa8")):
+        m.cx(f, (0, .3 * z, z), (l, .9, 2.4), _fm_g(cor))
+        m.cx(f, (0, .3 * z, z + .1), (.9, l * 1.15, 2.2), _fm_g(cor))
+    m.cx(f, (0, 3.6, .6), (1.6, 2.8, 1.6), _fm_g("7ccfec"))
+    m.cx(f, (0, 5.6, 1.4), (.8, 1.8, .8), _fm_g("3f9fd0"))
+    B[f] = {"scale": ["1.0 + math.sin(query.anim_time * 2100) * 0.18", "1.0 + math.cos(query.anim_time * 1700) * 0.22", 1]}
+    r = m.osso("rasto")
+    for i in range(5):
+        x, y, z, t = (2.0, -1.6, .4, -1.2, .9)[i], (1.4, .2, -1.8, 1.8, -.4)[i], 8.5 + i * 3.8, 3.0 - i * .34
+        o = m.osso(f"cristal{i}", pai=r, pivo=(x, y, z))
+        m.cx(o, (x, y, z), (t, t, t * .5), _fm_grao("9fdcf0", "d8f4ff", "4f9cc4", semente=7 + i, bloco=1), giro=(0, 0, 45))
+        m.cx(o, (x, y, z), (t * .6, t * .6, t * .62), _fm_g("5aa8d0"), giro=(0, 0, 45))
+        m.cx(o, (x, y, z), (t * .3, t * 2.0, t * .3), _fm_g("b8ecf8"))
+        B[o] = {"rotation": [0, f"query.anim_time * {500 + i * 70}", "query.anim_time * 300"]}
+    B[r] = {"scale": [1, 1, "math.min(1.0, query.anim_time * 6.0)"]}
+    return _fm_forma(m, B)
+
+
+# ---------------- arpão do arpoador (parte da malha tiro_arpao da 0.16.9, enferrujado e com alga) ----------------
+def fm_arpao():
+    m, B = ART.Modelo(), {}
+    n = m.osso("nucleo")
+    F = _fm_grao("6e3a22", "94502c", "43231a", "5a5e5c", semente=8)
+    P = _fm_grao("8a5a40", "b07a52", "5a3424", "767c7a", semente=9)
+    m.cx(n, (0, 0, 2.0), (1.6, 1.6, 22.0), F)
+    m.cx(n, (0, 0, -1.6), (2.6, 2.6, 1.6), _fm_f("3a1e14", "5a3020", "26120c"))
+    for z, e in ((-10.0, 6.6), (-11.7, 4.8), (-13.4, 3.0), (-15.0, 1.3)):
+        m.cx(n, (0, 0, z), (e, 1.1, 1.9), P)
+        m.cx(n, (0, 0, z + .1), (.9, e * .9, 1.6), P)
+    for s in (1, -1):
+        m.cx(n, (s * 3.2, 0, -7.8), (1.1, 1.0, 3.4), P, giro=(0, s * -24, 0))
+        m.cx(n, (0, s * 2.9, -7.8), (1.0, 1.1, 3.0), P, giro=(s * 24, 0, 0))
+        m.cx(n, (s * 3.4, 0, -10.6), (.4, .5, 1.6), _fm_g("c8743a"))
+        m.cx(n, (0, s * 3.1, -10.4), (.5, .4, 1.6), _fm_g("c8743a"))
+        m.cx(n, (s * 1.0, 0, 3.0), (.45, .45, 13.0), _fm_g("8a4a26"))
+    m.cx(n, (0, .7, -15.2), (.5, .4, 1.0), _fm_g("cfe8e0"))                    # o brilho molhado da ponta, que se vê à noite
+    m.cx(n, (0, 0, 12.6), (2.6, 2.6, 1.4), _fm_f("3a1e14", "5a3020", "26120c"))
+    B[n] = {"rotation": [0, 0, "math.sin(query.anim_time * 900) * 8"]}
+    verde = (_fm_grao("3f6a3a", "5f8c48", "294a2c", semente=10, bloco=1), _fm_grao("55703a", "7a9a4c", "364a26", semente=11, bloco=1))
+    for k, (x, y, z0, seg) in enumerate(((1.1, .4, -5.0, 4), (-1.0, -.6, 3.0, 5), (.2, 1.0, 10.0, 5))):
+        pai = "art_raiz"
+        for i in range(seg):
+            z = z0 + i * 2.6
+            o = m.osso(f"alga{k}_{i}", pai=pai, pivo=(x, y, z))
+            m.cx(o, (x, y - i * .35, z + 1.5), (.45, 2.2 - i * .28, 3.0), verde[k % 2])
+            m.cx(o, (x, y - i * .35 + 1.25 - i * .14, z + 1.5), (.5, .3, 2.2), _fm_g("4a7a3a"))
+            B[o] = {"rotation": [f"math.sin(query.anim_time * 800 + {i * 65 + k * 90}) * 9", f"math.cos(query.anim_time * 700 + {i * 50 + k * 40}) * 13", 0]}
+            pai = o
+    for i, (x, y, z) in enumerate(((.9, -2.0, 6.0), (-1.3, -2.6, 16.0), (.4, -1.8, 21.0))):
+        o = m.osso(f"pingo{i}", pivo=(x, y, z))
+        m.cx(o, (x, y, z), (.9, 1.3, .9), _fm_g("8fd0d8"))
+        B[o] = {"position": [0, f"-math.mod(query.anim_time * 14.0 + {i * 2}, 5.0)", 0]}
+    return _fm_forma(m, B)
+
+
+# ---------------- sino do guia: cristais na borda da onda e o contorno do sino no alto ----------------
+_FM_SINO_R = 72.0                                                             # 4,5 blocos (`tam` = raio / 4,5)
+
+
+def fm_onda_cristais():
+    m, B = ART.Modelo(), {}
+    cresce = "math.min(1.0, math.max(0.06, query.life_time / 0.4))"
+    for i in range(20):
+        pai = m.osso(f"a{i}", giro=(0, i * 18, 0))
+        o = m.osso(f"b{i}", pai=pai)
+        a = 6.0 if i % 2 == 0 else 4.0
+        T = _fm_grao("9fdcf0", "d8f4ff", "4f9cc4", "2a6f98", semente=20 + i, bloco=1)
+        m.cx(o, (0, a * .3, -_FM_SINO_R + 1.6), (3.2, a * .6, 2.4), T)
+        m.cx(o, (0, a * .45, -_FM_SINO_R + 1.6), (1.0, a * .7, 2.7), _fm_g("4f9cc4"))
+        m.cx(o, (0, a * .75, -_FM_SINO_R + 1.6), (1.8, a * .5, 1.4), T)
+        m.cx(o, (0, a * 1.1, -_FM_SINO_R + 1.6), (.8, a * .3, .7), _fm_g("cdeffa"))
+        B[o] = {"position": [0, 0, f"{_FM_SINO_R} * (1.0 - {cresce})"],
+                "scale": [f"{cresce}", "query.life_time < 0.42 ? 1.0 : math.max(0.0, 1.0 - (query.life_time - 0.42) * 5.0)", 1]}
+    return _fm_forma(m, B)
+
+
+def fm_sino():
+    """só o contorno do sino (duas silhuetas cruzadas e a boca), em luz de gelo, vibrando"""
+    m, B = ART.Modelo(), {}
+    s = m.osso("sino", pivo=(0, 14, 0))
+    claro, meio = _fm_g("cdeffa"), _fm_g("7ccfec")
+    perfil = ((2.6, 14.0), (3.6, 12.6), (4.2, 8.0), (5.2, 4.6), (7.6, 2.0), (8.6, .4))
+    for eixo in (0, 1):
+        for lado in (1, -1):
+            for (x0, y0), (x1, y1) in zip(perfil, perfil[1:]):
+                p0, p1 = ((lado * x0, y0, 0), (lado * x1, y1, 0))
+                if eixo:
+                    p0, p1 = (0, y0, lado * x0), (0, y1, lado * x1)
+                m.barra(s, p0, p1, .8, .8, claro if y0 > 10 else meio, sobra=.3)
+        d = (0, .9) if eixo else (.9, 0)
+        m.cx(s, (0, 14.1 + eixo * .12, 0), (5.2 if not eixo else .8, .8, 5.2 if eixo else .8), claro)
+    for lado in (1, -1):
+        m.cx(s, (0, .5, lado * 8.5), (12.0, .9, .9), meio)
+        m.cx(s, (lado * 8.5, .7, 0), (.9, .9, 12.0), meio)
+        m.cx(s, (lado * 1.7, 16.0, 0), (.8, 2.8, .8), meio)
+    m.cx(s, (0, 17.4, 0), (4.2, .8, .9), claro)
+    bad = m.osso("badalo", pai=s, pivo=(0, 10, 0))
+    m.cx(bad, (0, 6.0, 0), (.7, 8.0, .7), meio)
+    m.cx(bad, (0, 1.6, 0), (2.4, 2.4, 2.4), claro)
+    B[bad] = {"rotation": [0, 0, "math.sin(query.life_time * 1100) * 34.0 * math.max(0.0, 1.0 - query.life_time * 1.4)"]}
+    B[s] = {"rotation": [0, 0, "math.sin(query.life_time * 2300) * 9.0 * math.max(0.0, 1.0 - query.life_time * 1.5)"],
+            "scale": ["1.0 + math.sin(query.life_time * 2900) * 0.06", 1, "1.0 + math.sin(query.life_time * 2900) * 0.06"]}
+    for i, lado in enumerate((1, -1)):
+        o = m.osso(f"eco{i}", pivo=(0, 6, 0))
+        for k, (dx, a) in enumerate(((11.0, 7.0), (13.6, 4.6))):
+            m.cx(o, (lado * dx, 6, 0), (.6, a, .6), meio)
+            for dy in (1, -1):
+                m.cx(o, (lado * (dx - .9), 6 + dy * (a / 2 + .5), 0), (1.4, .6, .6), meio)
+        B[o] = {"scale": ["0.8 + math.mod(query.life_time * 2.6, 0.5)", "0.8 + math.mod(query.life_time * 2.6, 0.5)", 1]}
+    B["art_raiz"] = {"scale": {"0.0": [.6, .6, .6], "0.08": [1.1, 1.1, 1.1], "0.14": [1, 1, 1], "0.5": [1, 1, 1], "0.65": [0, 0, 0]}}
+    return _fm_forma(m, B)
+
+
+# ---------------- âncora do capitão ----------------
+def fm_ancora():
+    """âncora enferrujada de ponta à frente (-z): braços curvos com unhas, cepo atravessado e argola atrás"""
+    m, B = ART.Modelo(), {}
+    n = m.osso("nucleo")
+    F = _fm_grao("7a4024", "a05a30", "4a2618", "5c6260", semente=12)
+    E = _fm_grao("55372a", "7a4a32", "33201a", semente=13)
+    m.cx(n, (0, 0, -.5), (2.6, 2.6, 19.0), F)
+    m.cx(n, (0, 0, -10.6), (3.6, 3.6, 2.4), F)                                   # a coroa
+    for s in (1, -1):
+        for p0, p1, l in (((0, 0, -10.6), (s * 6.4, 0, -8.8), 2.8), ((s * 6.4, 0, -8.8), (s * 10.4, 0, -3.6), 2.6)):
+            m.barra(n, p0, p1, l, l, F, sobra=1.2)
+        m.cx(n, (s * 10.6, 0, -2.6), (5.0, 1.4, 2.8), _fm_grao("8a5236", "b87848", "5a3020", semente=14))
+        m.cx(n, (s * 10.6, 0, -.4), (2.4, 1.6, 2.2), F)
+        m.cx(n, (s * 10.6, .85, -3.9), (4.6, .35, .6), _fm_g("c8743a"))
+        m.barra(n, (s * 1.0, 1.55, -11.4), (s * 6.4, 1.55, -9.8), .45, .45, _fm_g("a85c2c"))
+        m.cx(n, (s * .9, 1.45, 0), (.45, .45, 16.0), _fm_g("8a4a26"))
+        m.cx(n, (0, s * 4.2, 6.6), (1.9, 6.4, 1.9), E)                           # cepo
+        m.cx(n, (1.1, s * 4.6, 6.0), (.4, 5.0, .4), _fm_g("8a4a26"))
+        m.cx(n, (0, s * 7.8, 6.6), (2.8, 1.4, 2.8), F)
+        m.cx(n, (s * 1.8, 0, 11.0), (1.1, 1.1, 3.8), E)
+    for z in (9.2, 12.8):
+        m.cx(n, (0, 0, z), (4.7, 1.0, 1.0), E)
+        m.cx(n, (0, .65, z), (4.2, .3, .4), _fm_g("a86a3a"))
+    m.cx(n, (.9, 1.5, -12.0), (.9, .5, .9), _fm_g("cfe8e0"))
+    m.cx(n, (-8.9, .8, -3.4), (.9, .5, .9), _fm_g("8fd0d8"))
+    m.cx(n, (8.9, .8, -3.4), (.9, .5, .9), _fm_g("8fd0d8"))
+    a = m.osso("alga", pivo=(1.6, -1, 2))
+    for i in range(3):
+        m.cx(a, (1.7, -2.4 - i * 2.0, 2.0 + i * 1.2), (.4, 2.4, 1.8 - i * .4), _fm_grao("3f6a3a", "5f8c48", "294a2c", semente=15 + i, bloco=1))
+    B[a] = {"rotation": ["math.sin(query.anim_time * 900) * 14", 0, 0]}
+    B[n] = {"rotation": [0, 0, "45.0 + math.sin(query.anim_time * 620) * 14"]}
+    return _fm_forma(m, B)
+
+
+FM_ELOS = 11
+
+
+def fm_corrente():
+    """elos de um bloco cada, atrás da entidade para a frente (-z); aparecem até `fendas:longe` blocos"""
+    m, B = ART.Modelo(), {}
+    T = _fm_grao("6a564a", "9a806a", "3c3028", "7a4024", semente=16)
+    for i in range(FM_ELOS):
+        o = m.osso(f"trecho{i}", pivo=(0, 0, -i * 16))
+        for k in range(4):
+            _fm_elo(m, o, -i * 16 - 2.0 - k * 4.0, k % 2 == 0, T, larg=2.8, comp=4.4, e=.9)
+            m.cx(o, (0, (.55 if k % 2 == 0 else 1.9), -i * 16 - 2.0 - k * 4.0), (.4, .35, 1.8), _fm_g("8a5a3a"))
+        B[o] = {"scale": f"query.property('fendas:longe') > {i + .5} ? 1.0 : 0.0"}
+    return _fm_forma(m, B)
+
+
+def _fm_sobe(dur, nasce, vida):
+    """0 -> 1 -> 0: sobe depressa em `nasce` e desaba até `nasce` + `vida` (frações de `dur`)"""
+    def v(u):
+        x = (u - nasce) / vida
+        return [0.0, 0.0, 0.0] if x <= 0 or x >= 1 else [1.0, max(0.05, math.sin(math.pi * x ** .6)), 1.0]
+    return _fm_chaves(dur, 16, v)
+
+
+def fm_espuma():
+    """cristas de água em pé que se levantam na volta da âncora, com a beira de espuma, na borda do raio de 4 blocos"""
+    m, B = ART.Modelo(), {}
+    for i in range(28):
+        pai = m.osso(f"a{i}", giro=(0, 90 - i * 360 / 28, 0))
+        o = m.osso(f"b{i}", pai=pai)
+        a = (6.0, 8.5, 7.0, 10.0)[i % 4]
+        m.cx(o, (0, a * .35, -62.6), (13.6, a * .7, 1.6), _fm_grao("3a8cb0", "6cc0d4", "24608c", semente=30 + i))
+        m.cx(o, (1.4, a * .8, -62.9), (9.0, a * .25, 1.2), _fm_grao("6cc0d4", "b4e4e8", "3a8cb0", semente=31 + i))
+        m.cx(o, (2.6, a * .98, -63.2), (5.0, 1.2, 1.3), _fm_g("8fc8d4"))
+        m.cx(o, (-4.0, a + 1.8, -63.6), (1.6, 1.6, 1.6), _fm_g("b4e4e8"))
+        B[o] = {"scale": _fm_sobe(.6, i / 28 * .42, .46)}
+    return _fm_forma(m, B)
+
+
+def fm_varre_lascas():
+    """lascas de gelo que brotam na meia-volta da frente, na ordem da varrida (direita para a esquerda)"""
+    m, B = ART.Modelo(), {}
+    for i in range(15):
+        pai = m.osso(f"a{i}", giro=(0, 90 - i * 180 / 14, 0))           # da direita de quem bate, como a folha
+        o = m.osso(f"b{i}", pai=pai)
+        a = (10.0, 7.0, 13.0)[i % 3]
+        T = _fm_grao("9fdcf0", "d8f4ff", "4f9cc4", "2a6f98", semente=50 + i, bloco=1)
+        m.cx(o, (0, a * .35, -60.0), (4.0, a * .7, 2.2), T)
+        m.cx(o, (0, a * .8, -60.0), (2.0, a * .5, 1.3), T)
+        m.cx(o, (0, a * .5, -60.0), (1.0, a * .8, 2.5), _fm_g("4f9cc4"))
+        m.cx(o, (0, a * 1.12, -60.0), (.9, a * .25, .8), _fm_g("cdeffa"))
+        B[o] = {"scale": _fm_sobe(.5, i / 15 * .22, .72)}
+    return _fm_forma(m, B)
+
+
+# ---------------- guarda dos protetores: um sinal por um ----------------
+def fm_g_petala():
+    """uma pétala do casulo se solta e cai balançando"""
+    m, B = ART.Modelo(), {}
+    for k, (x, atraso) in enumerate(((0.0, 0.0), (-4.5, .1))):
+        o = m.osso(f"petala{k}", pivo=(x, 0, 0))
+        e = 1.0 - k * .35
+        for y, l, cor in ((3.6, 3.4, "8a5c98"), (1.6, 6.2, "6a4278"), (-.6, 7.0, "5a3566"), (-2.6, 5.0, "4a2a56"), (-4.2, 2.6, "3a2044")):
+            m.cx(o, (x, y * e, 0), (l * e, 2.1 * e, .7), _fm_grao(cor, "9a6ca8", "3a2044", semente=40 + k, bloco=1))
+            for lado in (1, -1):
+                m.cx(o, (x + lado * (l * e / 2 - .35), y * e, -.5), (.6, 1.9 * e, .3), _fm_g("8a5c98"))
+        m.cx(o, (x, 4.6 * e, -.5), (2.6 * e, .5, .3), _fm_g("b48ac4"))
+        m.cx(o, (x, -.2 * e, -.55), (.5, 5.4 * e, .3), _fm_g("6a4278"))
+        B[o] = {"position": _fm_chaves(.7, 7, lambda u: ((3 * math.sin(u * 7 + k) + u * (3 if k == 0 else -4)), 2.5 * math.sin(min(1, u * 3) * math.pi) - 15 * max(0, u - atraso) ** 1.4, -3 * u)),
+                "rotation": _fm_chaves(.7, 7, lambda u: (25 * math.sin(u * 9), u * 70, 42 * math.sin(u * 8 + k * 2))),
+                "scale": _fm_chaves(.7, 7, lambda u: [1 - max(0, u - .75) * 4] * 3)}
+    return _fm_forma(m, B)
+
+
+def fm_g_craca():
+    """uma craca racha no casco: o cone se abre em duas e solta lascas"""
+    m, B = ART.Modelo(), {}
+    T = _fm_grao("b8b09a", "dcd4bc", "7a7466", "8a5a52", semente=50, bloco=1)
+    for s, nome in ((1, "a"), (-1, "b")):
+        o = m.osso(nome, pivo=(s * 1.0, -2, 0))
+        for i, (l, z) in enumerate(((4.0, 0.0), (3.0, -1.4), (2.0, -2.6))):
+            m.cx(o, (s * (l / 2 + .15), 0, z), (l, 6.6 - i * 1.7, 1.5), T)
+        m.cx(o, (s * .5, 0, -3.3), (.7, 2.4, .4), _fm_g("8fe0e8"))
+        for y, z in ((3.45, 0), (-3.45, 0)):
+            m.cx(o, (s * 2.1, y, z - .4), (3.4, .35, .6), _fm_g("8a8470"))
+        m.cx(o, (s * 4.35, 0, -.4), (.35, 6.0, .6), _fm_g("8a8470"))
+        B[o] = {"rotation": _fm_chaves(.45, 5, lambda u: (0, 0, -s * 40 * min(1, u * 2.2))),
+                "position": _fm_chaves(.45, 5, lambda u: (s * 2.6 * min(1, u * 2), -7 * u * u, 0)),
+                "scale": _fm_chaves(.45, 5, lambda u: [1 - max(0, u - .6) * 2.5] * 3)}
+    for i in range(6):
+        a = i * 60 + 20
+        o = m.osso(f"lasca{i}")
+        m.cx(o, (0, 0, -3.4), (1.4, 1.1, .8), T)
+        B[o] = {"position": _fm_chaves(.45, 5, lambda u: (math.cos(math.radians(a)) * 9 * u, math.sin(math.radians(a)) * 9 * u - 8 * u * u, -3 * u)),
+                "scale": _fm_chaves(.45, 5, lambda u: [1 - u] * 3)}
+    return _fm_forma(m, B)
+
+
+def fm_quebrada():
+    """guarda quebrada: o escudo de bronze racha em duas metades que se abrem e ficam rodando sobre a cabeça"""
+    m, B = ART.Modelo(), {}
+    T = _fm_grao("c88a3c", "e8b860", "8a5424", semente=60, bloco=1)
+    borda, fio = _fm_grao("6a4420", "8a5a2c", "442a14", semente=61, bloco=1), _fm_g("ffd060")
+    g = m.osso("giro")
+    for s, nome in ((1, "a"), (-1, "b")):
+        o = m.osso(nome, pai=g, pivo=(s * 1.0, -5, 0))
+        for i, (y, l) in enumerate(((4.2, 6.0), (1.8, 6.0), (-.6, 5.2), (-3.0, 3.8), (-5.2, 2.0))):
+            dente = (.0, .9, -.1, .8, .1)[i] if s > 0 else (.9, .0, .8, -.1, .7)[i]
+            m.cx(o, (s * (l / 2 + dente / 2 + .1), y, 0), (l - dente, 2.4, 1.3), T)
+            m.cx(o, (s * (l + .5), y, 0), (1.0, 2.4, 1.9), borda)
+            m.cx(o, (s * (dente + .35), y, -.8), (.5, 2.4, .35), fio)
+        m.cx(o, (s * 3.3, 5.9, 0), (6.8, 1.0, 1.9), borda)
+        B[o] = {"rotation": {"0.0": [0, 0, 0], "0.08": [0, 0, s * 4], "0.18": [0, 0, -s * 24], "0.28": [0, 0, -s * 16]},
+                "position": {"0.0": [0, 0, 0], "0.08": [0, 0, 0], "0.2": [s * 3.4, -.8, 0], "0.3": [s * 2.6, -.6, 0]}}
+    B[g] = {"rotation": [0, "query.anim_time < 0.5 ? 0.0 : (query.anim_time - 0.5) * 130.0", 0], "position": [0, "math.sin(query.anim_time * 260) * 0.8", 0]}
+    for i in range(7):
+        a = i * 51
+        o = m.osso(f"lasca{i}")
+        m.cx(o, (0, 0, -1.4), (1.3, 1.3, .7), fio)
+        B[o] = {"position": _fm_chaves(.4, 5, lambda u: (math.cos(math.radians(a)) * 13 * u, math.sin(math.radians(a)) * 13 * u - 7 * u * u, -2 * u)),
+                "scale": _fm_chaves(.4, 5, lambda u: [0 if u == 0 else 1 - u] * 3)}
+    B["art_raiz"] = {"scale": {"0.0": [.5, .5, .5], "0.08": [1.25, 1.25, 1.25], "0.18": [1, 1, 1]}}
+    return _fm_forma(m, B)
+
+
+# ---------------- folhas com quadros ----------------
+FM_GOSMA = h("e0454a a82830 5a1820 3a1218 24090d 160508")
+FM_FOGO = h("ffd27a f2902a d8501c a8301c 6a1c16 3a120e")
+FM_FRIO = h("e4f8ff b8ecf8 7ccfec 3f9fd0 2a6fa8 16415e")
+FM_AGUA = h("e2f4f2 b4e4e8 6cc0d4 3a8cb0 24608c 143a5c")
+
+
+def _fm_polar(T):
+    y, x = np.mgrid[0:T, 0:T] + .5
+    dx, dy = x - T / 2, y - T / 2
+    return np.hypot(dx, dy) / (T / 2), np.arctan2(dy, dx) / (2 * np.pi) % 1, x.astype(int), y.astype(int)
+
+
+def fm_respingo(N=9, W=32, H=24):
+    """a gota bate: coroa que abre, pingos em arco e tudo cai"""
+    rng = np.random.default_rng(1801)
+    pingos = [(rng.uniform(-1, 1), rng.uniform(.45, 1), rng.integers(2, 4)) for _ in range(9)]
+    quadros = []
+    for k in range(N - 1):
+        t = k / (N - 2)
+        c = Tela(W, H)
+        abre = min(1, t * 2.6)
+        alto = math.sin(math.pi * min(1, t * 1.5 + .12))
+        for i in range(-3, 4):
+            x = W / 2 + i * 3.6 * abre
+            a = alto * (11 - abs(i) * 1.6) * (1 if i % 2 == 0 else .65)
+            if a > 1:
+                c.poli([(x - 2.2, H - 1), (x, H - 1 - a), (x + 2.2, H - 1)], .42 if i % 2 else .3)
+        for vx, vy, r in pingos:
+            x, y = W / 2 + vx * 15 * min(1, t * 1.3), H - 3 - (vy * 34 * t - 36 * t * t)
+            if y < H - 1 and t < .92:
+                c.d.rectangle([x, y, x + r - 1, y + r - 1], fill=int((.95 if vx > .3 else .65 if vx > -.3 else .4) * 255))
+        if t < .35:
+            c.oval(W / 2, H - 4, 5 * (1 - t), 2 * (1 - t), .55)
+        c.oval(W / 2, H - 2, 12 * abre * (1 - .5 * t), 1.6, .32)
+        quadros.append(c.rgba(FM_GOSMA))
+    return _fecha(quadros, W, H)
+
+
+# entity_emissive_alpha (sem Vibrant Visuals): o pixel brilha na proporção da transparência; 255 é superfície comum
+FM_A_FIO, FM_A_BOLHA = 55, 100
+
+
+def fm_poca(N=31, T=48):
+    """poça do tamanho real (48 px = 3 blocos): a beira marca o limite até o fim; o miolo borbulha, racha e seca"""
+    rng = np.random.default_rng(1802)
+    r, a, x, y = _fm_polar(T)
+    onda_b = np.convolve(np.tile(rng.random(40), 3), np.ones(5) / 5, "same")[40:80]
+    beira = onda_b[(a * 40).astype(int) % 40]
+    fora = .94 + .06 * np.clip(beira * 1.8 - .4, 0, 1)
+    veio = np.zeros((T, T), bool)
+    for i in range(6):
+        ang, px, py = i * 1.05 + .3, T / 2, T / 2
+        for _ in range(19):
+            ang += rng.normal(0, .35)
+            px, py = px + math.cos(ang), py + math.sin(ang)
+            if 1 <= px < T - 1 and 1 <= py < T - 1:
+                veio[int(py), int(px)] = True
+    mancha = np.kron(rng.random((T // 3, T // 3)), np.ones((3, 3)))
+    grao = rng.random((T, T))
+    bolhas = [(rng.uniform(.15, .7), rng.uniform(0, 6.28), rng.uniform(0, 1), rng.uniform(.14, .26)) for _ in range(11)]
+    faisca = np.convolve(np.tile(rng.random(72), 3), np.ones(3) / 3, "same")[72:144]
+    faisca = faisca[(a * 72).astype(int) % 72]                                   # o fio varia em largura e tom
+    quadros, mers = [], []
+    for k in range(N - 1):
+        t = k / (N - 2)
+        abre = min(1, .45 + k * .19)
+        seca = suave(.5, .95, t)
+        dentro = r <= fora * abre
+        calor = np.where(dentro, np.where(mancha > .62, .42, .28), 0)                 # dois tons de gosma
+        calor = np.where(dentro & veio, .72 if k % 6 < 3 else .6, calor)
+        aro = dentro & (r > fora * abre - .11)
+        calor = np.where(aro, np.where(((a * 36).astype(int) % 3) == 0, .86, .52), calor)
+        miolo_seco = dentro & ~aro & (mancha < seca * 1.15)
+        calor = np.where(miolo_seco, np.where(grao < .22 * (1 - seca * .7), .2, 0), calor)
+        calor = np.where(dentro & ~aro & (np.abs(r - fora * (1 - seca * .75)) < .04) & (seca > .05) & (grao < .7), .34, calor)
+        acesas = np.zeros((T, T), bool)                                       # bolhas que brilham (uma em cada três)
+        for n_bolha, (raio, ang, fase, dur) in enumerate(bolhas):
+            u = ((k / 30 * 3 / 1.0 + fase) % 1.0) / (dur * 3)
+            if u > 1 or t > .72:
+                continue
+            bx, by = T / 2 + math.cos(ang) * raio * T / 2, T / 2 + math.sin(ang) * raio * T / 2
+            d = np.hypot(np.mgrid[0:T, 0:T][1] + .5 - bx, np.mgrid[0:T, 0:T][0] + .5 - by)
+            tam = 1.2 + 2.2 * min(1, u * 1.4)
+            if u < .72:
+                calor = np.where((d < tam) & dentro, .48, calor)
+                calor = np.where((np.abs(d - tam) < .7) & dentro, .8, calor)
+                calor = np.where(np.hypot(d - d, 0) + (np.abs(np.mgrid[0:T, 0:T][1] + .5 - bx + tam * .4) < .8) * (np.abs(np.mgrid[0:T, 0:T][0] + .5 - by + tam * .4) < .8) > 0, 1, calor) if u > .3 else calor
+            else:
+                calor = np.where((np.abs(d - tam - 1) < .7) & dentro & (grao < .6), .95, calor)
+            if n_bolha % 3 == 0:
+                acesas |= (np.abs(d - (tam if u < .72 else tam + 1)) < .7) & dentro & (u >= .72) | (np.abs(d - tam) < .7) & dentro & (u < .72)
+        if t > .86:
+            calor = np.where(grao < (t - .86) / .14 * .8, 0, calor)
+        im = np.asarray(pinta(np.clip(calor, 0, 1), FM_GOSMA)).copy()
+        # o fio: 1 px (2 onde a faísca é forte), no limite da área; some junto com a poça
+        fio = dentro & (r > fora * abre - (.05 + .045 * (faisca > .6)))
+        if t > .86:
+            fio &= grao >= (t - .86) / .14 * .8
+            acesas &= im[..., 3] > 0
+        forte = faisca > .45
+        im[acesas] = (214, 40, 52, FM_A_BOLHA)
+        im[fio & forte] = (255, 46, 58, FM_A_FIO)
+        im[fio & ~forte] = (232, 30, 46, FM_A_FIO + 30)
+        mer = np.zeros((T, T, 3), np.uint8)
+        mer[..., 2] = 230
+        mer[acesas, 1] = 140
+        mer[fio, 1] = 215
+        quadros.append(Image.fromarray(im))
+        mers.append(Image.fromarray(mer))
+    vazio = np.zeros((T, T, 3), np.uint8)
+    vazio[..., 2] = 230
+    return quadros + [Image.new("RGBA", (T, T))], mers + [Image.fromarray(vazio)]
+
+
+def fm_aviso_brasa(N=8, T=80):
+    """duas folhas lado a lado: à esquerda o aro do limite (80 px = raio 2,5), à direita o miolo que o script enche"""
+    r, a, x, y = _fm_polar(T)
+    xadrez = (x + y) % 2 == 0
+    quadros = []
+    for k in range(N):
+        t = k / N
+        aro = np.where((r <= 1) & (r > .935), np.where(((a * 16 + t) % 1) < .7, .82, .66), 0)
+        aro = np.where((r <= .935) & (r > .89), .12, aro)
+        risco = ((a * 8) % 1 < .07) & (r > .76) & (r <= .89)
+        aro = np.where(risco, .55, aro)
+        aro = np.where((r < .06) & xadrez, .82, aro)
+        cheio = np.where((r <= 1) & (x % 4 < 2) & (y % 4 < 2), .34, 0)          # miolo vazado: o chão aparece
+        cheio = np.where((r <= 1) & (r > .9), np.where(((a * 40 - t * 4) % 1) < .55, .95, .66), cheio)   # a frente que avança
+        cheio = np.where((r <= .9) & (r > .82) & xadrez, .5, cheio)
+        im = Image.new("RGBA", (T * 2, T))
+        im.paste(pinta(aro, FM_FOGO), (0, 0)); im.paste(pinta(cheio, FM_FOGO), (T, 0))
+        quadros.append(im)
+    return quadros
+
+
+def fm_aviso_sino(N=8, T=144):
+    """onde o sino vai alcançar (144 px = raio 4,5): geada pontilhada que gira devagar e pulsa para dentro"""
+    r, a, x, y = _fm_polar(T)
+    quadros = []
+    for k in range(N):
+        t = k / N
+        c = np.where((r <= 1) & (r > .955), np.where(((a * 48 + t) % 1) < .7, .82, .6), 0)
+        c = np.where((r <= .955) & (r > .935), .14, c)
+        dente = np.abs(((a * 24 + t / 2) % 1) - .5) * 2
+        c = np.where((r <= .935) & (r > .935 - .08 * np.clip(1 - dente * 1.6, 0, 1)), .66, c)
+        c = np.where((np.abs(r - (.9 - .5 * t)) < .008) & (((a * 60) % 1) < .35), .4, c)
+        quadros.append(pinta(c, FM_FRIO))
+    return quadros
+
+
+def fm_onda(N=6, T=144, seed=1803):
+    """a frente de gelo (a borda de fora é o limite do dano): cristas em lascas, três tons atrás"""
+    rng = np.random.default_rng(seed)
+    r, a, x, y = _fm_polar(T)
+    alto = rng.random(72)
+    quadros = []
+    for k in range(N):
+        s = (a * 72).astype(int) % 72
+        meio = np.abs((a * 72) % 1 - .5) * 2
+        comp = (.05 + .09 * alto[(s + k * 7) % 72]) * (1 - meio * .7)
+        c = np.where((r <= 1) & (r > .962), np.where(meio < .5, .96, .76), 0)
+        c = np.where((r <= .962) & (r > .962 - comp), np.where(r > .93, .62, .42), c)
+        c = np.where((r <= .962 - comp) & (r > .93 - comp) & (((x // 2 + y // 2 + k) % 4) == 0), .25, c)
+        quadros.append(pinta(c, FM_FRIO))
+    return quadros
+
+
+def fm_agua(N=13, T=128):
+    """a âncora roda: arco de água que varre a volta toda (128 px = raio 4), com espuma na frente e na borda"""
+    rng = np.random.default_rng(1804)
+    r, a, x, y = _fm_polar(T)
+    ruido = np.kron(rng.random((T // 2, T // 2)), np.ones((2, 2)))
+    quadros = []
+    for k in range(N - 1):
+        t = k / (N - 2)
+        frente = min(1.0, t * 1.9 + .1) * 1.15
+        some = suave(.6, 1, t)
+        atras = frente - (1 - a)                                                    # anda para a direita de quem bate
+        vivo = (atras >= 0) & (atras < .62) & (r <= 1)
+        cauda = np.clip(atras / .62, 0, 1)
+        larg = .26 * (1 - cauda * .7)
+        c = np.where(vivo & (r > 1 - larg * 1.3), .5 + .1 * np.sin(r * 30 + a * 20) - cauda * .2, 0)
+        c = np.where(vivo & (r > 1 - .045 * (1.2 - cauda)), .82, c)                   # a borda é o limite
+        c = np.where(vivo & (atras < .035) & (r > 1 - larg), .82, c)
+        c = np.where(vivo & (np.abs(r - (.62 + .05 * np.sin(a * 37))) < .022 * (1 - cauda)), .66, c)
+        c = np.where((c > 0) & (ruido < cauda * .42 + some * .85), 0, c)
+        quadros.append(pinta(np.clip(c, 0, 1), FM_AGUA))
+    return quadros + [Image.new("RGBA", (T, T))]
+
+
+def fm_linha(N=4, W=32, H=128):
+    """a faixa por onde a âncora vai: duas beiras (o limite) e elos marcados no chão correndo para a frente"""
+    y, x = np.mgrid[0:H, 0:W]
+    quadros = []
+    for k in range(N):
+        c = np.where((x < 3) | (x >= W - 3), .8, 0)
+        c = np.where((x == 3) | (x == W - 4), .14, c)
+        v = (y + k * 4) % 16                                                        # o alto da textura é a frente
+        dx = np.abs(x + .5 - W / 2)
+        elo = ((dx >= 3) & (dx < 5) & (v > 2) & (v < 12)) | ((dx < 4) & ((v == 2) | (v == 3) | (v == 11) | (v == 12)))
+        c = np.where(elo, .58, c)
+        c = np.where((dx < 1) & (v > 12), .5, c)
+        dente = (x < 6) | (x >= W - 6)
+        c = np.where(dente & (((y + k * 4 + np.abs(x + .5 - W / 2).astype(int)) % 16) < 2), .7, c)
+        quadros.append(pinta(c, FM_AGUA))
+    return quadros
+
+
+def fm_varre(N=9, T=128):
+    """o cajado varre a frente (128 px = raio 4): lâmina de geada em lascas, só na meia-volta que fere"""
+    rng = np.random.default_rng(1805)
+    y, x = np.mgrid[0:T, 0:T] + .5
+    dx, dy = x - T / 2, T / 2 - y
+    r = np.hypot(dx, dy) / (T / 2)
+    ang = (np.degrees(np.arctan2(dy, dx)) + 12) / 204                              # 0 à direita, 1 à esquerda
+    setor = np.clip((ang * 40).astype(int), 0, 39)
+    ponta = rng.random(40)
+    ruido = np.kron(rng.random((T // 2, T // 2)), np.ones((2, 2)))
+    quadros = []
+    for k in range(N - 1):
+        t = k / (N - 2)
+        frente = min(1.0, t * 2.2 + .15)
+        some = suave(.45, 1, t)
+        atras = frente - ang
+        vivo = (ang >= 0) & (ang <= 1) & (atras >= 0) & (atras < .6) & (r <= 1)
+        cauda = np.clip(atras / .6, 0, 1)
+        larg = (.025 + .085 * ponta[setor]) * (1 - cauda * .6)
+        c = np.where(vivo & (r > 1 - larg), np.where(r > .96, .7, .45) - cauda * .25, 0)
+        c = np.where(vivo & (r > .96) & (atras < .06), .84, c)
+        c = np.where(vivo & (np.abs(r - .7) < .012) & (cauda < .5), .42, c)
+        c = np.where((c > 0) & (ruido < cauda * .4 + some * .9), 0, c)
+        quadros.append(pinta(np.clip(c, 0, 1), FM_FRIO))
+    return quadros + [Image.new("RGBA", (T, T))]
+
+
+def fm_g_manto(N=9, W=32, H=40):
+    """o golpe afunda no manto: ondulação em anéis quadrados de pano, com um fio roxo"""
+    pano = h("b79ae0 8a6ab8 5a5e68 40444c 2a2d34 17191e")
+    y, x = np.mgrid[0:H, 0:W] + .5
+    d = np.maximum(np.abs(x - W / 2), np.abs(y - H / 2) * .8) + .35 * np.minimum(np.abs(x - W / 2), np.abs(y - H / 2) * .8)
+    dobra = np.sin(x / 2.3) * 1.3
+    quadros = []
+    for k in range(N - 1):
+        t = k / (N - 2)
+        R = 3 + 14 * t ** .7
+        c = np.zeros((H, W))
+        for atraso, tom_ in ((0, .9), (4.5, .55), (8.5, .4)):
+            e = np.abs(d + dobra - (R - atraso))
+            c = np.where((R - atraso > 1) & (e < 1.25 - t * .5), tom_, c)
+            c = np.where((R - atraso > 1) & (c == 0) & (e < 2.3 - t), .18, c)
+        if t < .2:
+            c = np.where(d < 2.6, .97, c)
+        c = np.where(((x.astype(int) + y.astype(int) * 3) % 7) < suave(.45, 1, t) * 7, 0, c)
+        quadros.append(pinta(c, pano))
+    return quadros + [Image.new("RGBA", (W, H))]
+
+
+# ---------------- registro ----------------
+def _fm_folha(nome, quadros, tam, dura, bones, mer, anim=None, laco=None, longo=False):
+    _bx(nome, quadros, tam, dura, bones, anim, laco, longo)
+    EFEITOS[nome]["mer"] = [0, mer, 230]
+
+
+def _fm_chao(nome, x0, lado, W, H, y, lado_px):
+    """folha deitada que usa o pedaço de `lado_px` px a partir de x0 na textura"""
+    return {"name": nome, "parent": "raiz", "pivot": [0, y, 0], "cubes": [
+        {"origin": [-lado / 2, y, -lado / 2], "size": [lado, 0, lado], "uv": {"up": {"uv": [x0 + lado_px, lado_px], "uv_size": [-lado_px, -lado_px]}}}]}
+
+
+# o que voa (o script leva)
+for _n, _faz in (("cuspe", fm_cuspe), ("grilhao", fm_grilhao), ("luz", fm_luz), ("arpao", fm_arpao)):
+    EFEITOS[f"fm_{_n}"] = _fm_3d(_faz, 60, segue=True)
+EFEITOS["fm_brasa"] = _fm_3d(fm_brasa, 60, segue=True)
+EFEITOS["fm_tornozelo"] = _fm_3d(fm_tornozelo, 60)
+# impactos
+_fm_cobre = _fm_grao(*_FM_COBRE, semente=70, bloco=1)
+EFEITOS["fm_estouro_brasa"] = _fm_3d(_fm_estouro([(11, 38, 9, 3.6, _fm_grao("241c1a", "3a2c26", "140f0e", "a8301c", semente=71, bloco=1)),
+                                                  (13, 36, 12, 1.9, _fm_g("f2702a")), (8, 24, 7, 1.5, _fm_g("ffc04a")), (6, 14, 4, 2.6, _fm_g("a8301c"))], .55, 1901), 13)
+EFEITOS["fm_luz_bate"] = _fm_3d(_fm_estouro([(7, 11, 5, 2.0, _fm_grao("9fdcf0", "d8f4ff", "4f9cc4", semente=72, bloco=1)), (5, 7, 8, 1.2, _fm_g("7ccfec"))], .4, 1902), 9)
+EFEITOS["fm_elo_bate"] = _fm_3d(_fm_estouro([(5, 10, 5, 2.0, _fm_cobre), (4, 7, 7, .9, _fm_g("ffc070"))], .4, 1903), 9)
+EFEITOS["fm_arpao_bate"] = _fm_3d(_fm_estouro([(6, 10, 6, 1.7, _fm_grao("6e3a22", "94502c", "43231a", semente=73, bloco=1)), (8, 12, 9, 1.1, _fm_g("8fd0d8"))], .45, 1904), 10)
+_fm_folha("fm_respingo", fm_respingo(), (32, 24), 9, [pe(f"p{i}", 18, 14, 32, 24, i * 60, (0, 0, 0)) for i in range(3)], 130)
+# o que fica no chão: `tam` = raio real
+_fm_q, _fm_m = fm_poca()
+_fm_folha("fm_poca", _fm_q, (48, 48), 60, [plano("a", 32, 48, y=.3, pai="raiz")], 0)
+EFEITOS["fm_poca"]["mers"] = _fm_m                                            # MER por pixel: só o fio e as bolhas emitem
+# `tam` = raio; `fendas:longe` = segundos até o impacto, e o miolo (segunda metade da textura) cresce nesse tempo
+_fm_folha("fm_aviso_brasa", fm_aviso_brasa(), (160, 80), 100, [
+    _fm_chao("aro", 0, 32, 160, 80, .5, 80), {**_fm_chao("cheio", 80, 32, 160, 80, .35, 80), "name": "cheio"}], 175,
+    {"cheio": {"scale": ["math.min(1.0, query.life_time / math.max(0.1, query.property('fendas:longe')))", "1.0",
+                         "math.min(1.0, query.life_time / math.max(0.1, query.property('fendas:longe')))"]}}, laco=8, longo=True)
+_fm_folha("fm_aviso_sino", fm_aviso_sino(), (144, 144), 60, [plano("a", 32, 144, y=.4, pai="raiz")], 210, laco=8)
+# `tam` = raio / 4,5; cresce em 0,4 s, o mesmo passo do dano (ONDA.dura)
+_fm_folha("fm_onda", fm_onda(), (144, 144), 13, [plano("a", 144, 144, y=.7, pai="raiz")], 175,
+          {"raiz": {"scale": ["math.min(1.0, math.max(0.06, query.life_time / 0.4))", "1.0", "math.min(1.0, math.max(0.06, query.life_time / 0.4))"]}}, laco=12)
+EFEITOS["fm_onda_cristais"] = _fm_3d(fm_onda_cristais, 13, 128)
+EFEITOS["fm_sino"] = _fm_3d(fm_sino, 14)
+# âncora
+EFEITOS["fm_ancora"] = _fm_3d(fm_ancora, 24, segue=True)
+EFEITOS["fm_corrente"] = _fm_3d(fm_corrente, 24, segue=True)
+_fm_q = fm_linha()
+EFEITOS["fm_linha"] = _rt_faixa(_fm_q, 60)
+EFEITOS["fm_linha"]["mer"] = [0, 165, 230]
+_fm_folha("fm_agua", fm_agua(), (128, 128), 12, [plano("a", 128, 128, y=5, pai="raiz")], 140)
+EFEITOS["fm_espuma"] = _fm_3d(fm_espuma, 13, 256)
+_fm_folha("fm_varre", fm_varre(), (128, 128), 10, [plano("a", 128, 128, y=0, pai="raiz")], 160)
+EFEITOS["fm_varre_lascas"] = _fm_3d(fm_varre_lascas, 11, 128)
+# guarda
+_fm_folha("fm_g_manto", fm_g_manto(), (32, 40), 9, [{"name": "a", "parent": "raiz", "pivot": [0, 0, 0], "cubes": [
+    {"origin": [-12, -15, 0], "size": [24, 30, 0], "uv": {"north": {"uv": [0, 0], "uv_size": [32, 40]}}}]}], 140)
+EFEITOS["fm_g_petala"] = _fm_3d(fm_g_petala, 15)
+EFEITOS["fm_g_gelo"] = _fm_3d(_fm_estouro([(5, 12, 6, 3.0, _fm_grao("9fdcf0", "d8f4ff", "4f9cc4", "2a6f98", semente=74, bloco=1)),
+                                          (6, 9, 9, 1.4, _fm_g("b8ecf8"))], .45, 1905), 10)
+EFEITOS["fm_g_craca"] = _fm_3d(fm_g_craca, 10)
+EFEITOS["fm_quebrada"] = _fm_3d(fm_quebrada, 120)
+# ================ FIM: famílias de inimigos (fm_) ================
+
+
 def main():
     lp_gera()
     pr_particulas()
@@ -3907,7 +4683,11 @@ def main():
         N = len(E.get("quadros", ()))
         for k, q in enumerate(E.get("quadros", ())):
             q.save(TEX / f"{n}_{k}.png")
-            grava(TEX / f"{n}_{k}.texture_set.json", {"format_version": "1.16.100", "minecraft:texture_set": {"color": f"{n}_{k}", "metalness_emissive_roughness": E.get("mer", [0, 255, 255])}})
+            mer = E.get("mer", [0, 255, 255])
+            if "mers" in E:                                                    # um MER por quadro, pixel a pixel
+                E["mers"][k].save(TEX / f"{n}_{k}_mer.png")
+                mer = f"{n}_{k}_mer"
+            grava(TEX / f"{n}_{k}.texture_set.json", {"format_version": "1.16.100", "minecraft:texture_set": {"color": f"{n}_{k}", "metalness_emissive_roughness": mer}})
         seg = E["dura"] / 20
         dura[n] = E["dura"]
         if "frasco" in E:

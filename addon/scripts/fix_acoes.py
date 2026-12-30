@@ -88,6 +88,7 @@ for f, ids in segura.items():
     for i in ids:
         # a corrida no jogo é mais rápida que a passada do clipe (~9,5 blocos/s): acelera o galope para as patas não deslizarem
         if i.endswith(".charge"): d["animations"][i]["anim_time_update"] = "query.anim_time + query.delta_time * 1.15"
+        if i.endswith(".guard"): d["animations"][i]["loop"] = True  # a guarda é laço: não segura a última pose
         if d["animations"][i].get("loop") is not True: d["animations"][i]["loop"] = "hold_on_last_frame"
     f.write_text(json.dumps(d, indent=1))
 # golem da Rainha: o script o leva a 3 blocos/s (0,3 a cada 2 ticks) e a passada desenhada anda 1,46; o passo toca mais
@@ -97,5 +98,29 @@ if golem.exists():
     d = load(golem)
     d["animations"]["animation.fendas.golem_lua.move"]["anim_time_update"] = "query.anim_time + query.delta_time * 2.05"
     golem.write_text(json.dumps(d, indent=2))
+# famílias (0.16.10): o passo acompanha a velocidade real do corpo, para o pé não deslizar.
+# Valor: velocidade natural do clipe `move` de cada modelo, em blocos/s. Falta medir a maré.
+PASSO = {
+    "desbotado_manto": 1.25,
+    "quebra_jura_casulo": 1.13,
+    "carcereiro_besteiro": 1.31,
+    "sem_volta_abutre": 1.27,
+    "oco_catapulta": 0.93,
+    "procissao_andarilho": 2.43,
+    "procissao_lanterneiro": 1.13,
+    "procissao_carregador": 0.86,
+    "procissao_guia": 1.20,
+    "mare_marujo": 2.53,
+    "mare_arpoador": 1.25,
+    "mare_casco": 0.95,
+    "mare_capitao": 1.13,
+}
+PASSO_MAX = 2.2  # vezes o passo desenhado: acima disso a perna gira depressa demais (o pé desliza um pouco)
+for i, natural in PASSO.items():
+    f = RP / "animations" / f"{i}.animation.json"
+    if not f.exists(): continue  # modelo ainda não importado
+    d = load(f)
+    d["animations"][f"animation.fendas.{i}.move"]["anim_time_update"] = f"query.anim_time + query.delta_time * math.min(query.ground_speed / {natural}, {PASSO_MAX})"
+    f.write_text(json.dumps(d, indent=1))
 if erros: sys.exit("ANIMAÇÕES QUEBRADAS:\n" + "\n".join(erros))
 print("ações ok:", sum(map(len, segura.values())), "clipes")

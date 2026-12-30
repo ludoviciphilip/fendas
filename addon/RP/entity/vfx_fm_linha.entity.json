@@ -1,0 +1,32 @@
+{
+ "format_version": "1.10.0",
+ "minecraft:client_entity": {
+  "description": {
+   "identifier": "fendas:vfx_fm_linha",
+   "materials": {
+    "default": "entity_emissive_alpha"
+   },
+   "textures": {
+    "q0": "textures/entity/vfx/fm_linha_0",
+    "q1": "textures/entity/vfx/fm_linha_1",
+    "q2": "textures/entity/vfx/fm_linha_2",
+    "q3": "textures/entity/vfx/fm_linha_3"
+   },
+   "geometry": {
+    "default": "geometry.fendas.vfx_fm_linha"
+   },
+   "animations": {
+    "vive": "animation.fendas.vfx_fm_linha"
+   },
+   "scripts": {
+    "scale": "query.property('fendas:tam')",
+    "animate": [
+     "vive"
+    ]
+   },
+   "render_controllers": [
+    "controller.render.fendas_vfx_fm_linha"
+   ]
+  }
+ }
+}

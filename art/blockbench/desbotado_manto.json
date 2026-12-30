@@ -1,0 +1,22 @@
+{
+  "entity": "desbotado_manto",
+  "generator": "art_enemies",
+  "geometry_identifier": "geometry.fendas.desbotado_manto",
+  "animations": [
+    "idle",
+    "move",
+    "windup",
+    "attack",
+    "recovery",
+    "hit",
+    "death",
+    "guard_in",
+    "guard",
+    "guard_out"
+  ],
+  "textures": {
+    "color": "desbotado_manto",
+    "glow": "desbotado_manto_glow",
+    "mer": "desbotado_manto_mer"
+  }
+}

@@ -90,6 +90,14 @@
         "should_darken_sky": true,
         "hud_range": 60,
         "name": "Rainha de Mel-Cristal"
+      },
+      "minecraft:damage_sensor": {
+        "triggers": [
+          {
+            "cause": "fall",
+            "deals_damage": "no"
+          }
+        ]
       }
     }
   }

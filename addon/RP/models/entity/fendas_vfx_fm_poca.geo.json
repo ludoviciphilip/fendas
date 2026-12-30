@@ -1,0 +1,69 @@
+{
+ "format_version": "1.12.0",
+ "minecraft:geometry": [
+  {
+   "description": {
+    "identifier": "geometry.fendas.vfx_fm_poca",
+    "texture_width": 48,
+    "texture_height": 48,
+    "visible_bounds_width": 14,
+    "visible_bounds_height": 12,
+    "visible_bounds_offset": [
+     0,
+     2,
+     0
+    ]
+   },
+   "bones": [
+    {
+     "name": "raiz",
+     "pivot": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "a",
+     "parent": "raiz",
+     "pivot": [
+      0,
+      0.3,
+      0
+     ],
+     "rotation": [
+      0,
+      0,
+      0
+     ],
+     "cubes": [
+      {
+       "origin": [
+        -16.0,
+        0.3,
+        -16.0
+       ],
+       "size": [
+        32,
+        0,
+        32
+       ],
+       "uv": {
+        "up": {
+         "uv": [
+          48,
+          48
+         ],
+         "uv_size": [
+          -48,
+          -48
+         ]
+        }
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,7 @@
+{
+ "format_version": "1.16.100",
+ "minecraft:texture_set": {
+  "color": "fm_poca_16",
+  "metalness_emissive_roughness": "fm_poca_16_mer"
+ }
+}
