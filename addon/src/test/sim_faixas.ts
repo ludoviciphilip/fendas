@@ -100,7 +100,7 @@ async function run() {
         check(`Colosso contra ${tipo}`, Math.abs(foi - quer) < 0.6, `${foi.toFixed(1)}, esperado ${quer.toFixed(1)}`);
       }
       check("o jogador guarda o que descobriu", ["+tempestade", "-distancia"].every((x) => getData(p).afin?.oco_colosso?.includes(x)) && sabido(p, c).includes("Tempestade"), sabido(p, c));
-      const semInimigo = Object.keys(AFINIDADES).filter((k) => k !== "zefira" && !k.startsWith("experimento_") && !k.startsWith("reitor_") && !(k in MOBS));
+      const semInimigo = Object.keys(AFINIDADES).filter((k) => k !== "zefira" && !k.startsWith("experimento_") && !k.startsWith("reitor_") && !k.startsWith("ator_") && !(k in MOBS));
       const semFraqueza = Object.keys(ALVOS).filter((k) => !AFINIDADES[k === "experimento" ? "experimento_fogo" : k]?.fraco.length);
       check("toda afinidade é de inimigo que existe", !semInimigo.length, semInimigo.join());
       check("todo forte tem fraqueza", !semFraqueza.length, semFraqueza.join());

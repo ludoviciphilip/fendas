@@ -105,6 +105,9 @@ async function run() {
         // a saída certa: a cada área nova, anda para onde nada cai; o arrasto se pula
         await prepara(d);
         const vistas = new Set<Zona>();
+        // tick a tick: onde o boneco está e o que caiu nele, para explicar um acerto em quem saiu
+        const trilha: string[] = [];
+        const v2 = (q: { x: number; z: number }) => `${(q.x - c.x).toFixed(2)},${(q.z - c.z).toFixed(2)}`;
         let semSaida = 0;
         t0 = system.currentTick;
         atorTeste.usa(L, g, p);
@@ -116,13 +119,16 @@ async function run() {
             if (system.currentTick - t0 === 24) p.teleport({ x: p.location.x, y: c.y, z: p.location.z });
           } else if (novas.length) {
             const q = saida(L, p);
+            trilha.push(`${system.currentTick - t0}: área até ${novas.map((z) => z.ate - t0).join()}, de ${v2(p.location)} para ${q ? v2(q) : "nada"}`);
             if (q) p.teleport(q);
             else semSaida++;
           }
+          const antesDoPasso = soma;
           await wait(1);
+          if (soma > antesDoPasso) trilha.push(`${system.currentTick - t0}: FERIDO em ${v2(p.location)}, dentro de ${[...vistas].filter((z) => z.dentro(p.location)).map((z) => z.ate - t0).join() || "nada"}`);
         }
         await wait(2);
-        check(`${nome}: a saída certa não apanha`, vistas.size > 0 && !semSaida && soma === 0, `${vistas.size} áreas, ${semSaida} sem saída, levou ${soma.toFixed(2)}`);
+        check(`${nome}: a saída certa não apanha`, vistas.size > 0 && !semSaida && soma === 0, `${vistas.size} áreas, ${semSaida} sem saída, levou ${soma.toFixed(2)}${soma ? " | " + trilha.join(" | ") : ""}`);
         // esquivar
         await prepara(d);
         const r = getRT(p);
