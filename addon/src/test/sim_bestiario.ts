@@ -106,6 +106,15 @@ async function testCreatures(dim: ReturnType<typeof arqDim>, p: Player) {
     try {
       p.teleport({ x: loc.x, y: loc.y, z: loc.z - 2 });
     } catch {}
+    // quem fere o bicho antes da medida: golpe colado em outro é ignorado pelo jogo
+    let ultimo = -100;
+    const feridas: string[] = [];
+    const { world, system } = await import("@minecraft/server");
+    const ouvinte = world.afterEvents.entityHurt.subscribe((ev) => {
+      if (ev.hurtEntity.id !== e.id) return;
+      ultimo = system.currentTick;
+      feridas.push(`${ev.damage.toFixed(1)} de ${ev.damageSource.cause} por ${ev.damageSource.damagingEntity?.typeId ?? "ninguém"}`);
+    });
     let sawWindup = false;
     for (let i = 0; i < 60 && living(e); i++) {
       const a = getAcao(e);
@@ -114,9 +123,13 @@ async function testCreatures(dim: ReturnType<typeof arqDim>, p: Player) {
     }
     check(`${kind}: fendas:acao saiu de 0 (ciclo windup/attack/recovery)`, sawWindup, `último acao=${getAcao(e)}`);
 
+    const colado = system.currentTick - ultimo;
+    for (let i = 0; i < 60 && living(e) && system.currentTick - ultimo < 12; i++) await wait(1);
+    const antes = feridas.join("; ") || "nada";
     const before = hp(e);
     dealDamage(e, 1, undefined, "entityAttack");
-    check(`${kind}: dano aplicado via caminho de combate`, hp(e) < before || before <= 1, `${before} -> ${hp(e)}`);
+    check(`${kind}: dano aplicado via caminho de combate`, hp(e) < before || before <= 1, `${before} -> ${hp(e)}, ferido antes: ${antes}, o último há ${colado} ticks`);
+    world.afterEvents.entityHurt.unsubscribe(ouvinte);
 
     // drops na morte: mata com dano letal e confere se o item configurado em MOBS existe
     // (loot compartilhado cai direto no inventário — ver realm/mobs.ts startMobs()).
