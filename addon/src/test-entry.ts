@@ -131,6 +131,7 @@ import "./test/sim_abadia";
 import "./test/sim_abadia_lugar";
 import "./test/sim_coven";
 import "./test/sim_coven_lugar";
+import "./test/sim_anfiteatro";
 import "./test/sim_lugaresobra";
 import "./test/sim_casas";
 import "./test/sim_vida";

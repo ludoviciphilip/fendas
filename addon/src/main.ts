@@ -120,6 +120,7 @@ import { startAbadia } from "./world/abadia";
 import { startEnsinoAbadia } from "./world/abadia_ensino";
 import { startCasasBruxa } from "./world/casas_bruxa";
 import { startCoven } from "./world/coven";
+import { startAnfiteatro } from "./world/anfiteatro";
 import { startObraDePoder } from "./world/lugares_poder_obra";
 import { startLaboratorio } from "./world/laboratorio";
 import { startIrmas } from "./boss/irmas";
@@ -973,7 +974,7 @@ async function irParaLocal(p: Player, tipo: string, forcar = false, prazo: Prazo
     return;
   }
   if (forcar && !podeForcar(tipo)) {
-    msg(p, `§c"${tipo}" não pode ser erguido fora do bioma (só as casas de bruxa e o coven).`);
+    msg(p, `§c"${tipo}" não pode ser erguido fora do bioma (só as casas de bruxa, o coven e o anfiteatro).`);
     return;
   }
   if (procurando.has(p.id)) {
@@ -1105,6 +1106,7 @@ function start() {
   startEnsinoAbadia();
   startCasasBruxa();
   startCoven();
+  startAnfiteatro();
   startObraDePoder();
   startLaboratorio();
   startIrmas();

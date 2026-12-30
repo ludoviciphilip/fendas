@@ -136,6 +136,8 @@ ATMOS.casa_alquimica = { halos: [] };
 ATMOS.circulo_druida = { halos: [] };
 // o laboratório tem a fumaça e as bolhas dele (world/laboratorio.ts): aqui só a neblina
 ATMOS.laboratorio = { halos: [] };
+// o anfiteatro: só a neblina baixa e vaga-lumes; o brilho é das máscaras
+ATMOS.anfiteatro = { motes: [{ id: "fendas:mote", cor: [1, 0.82, 0.42, 0.9], alto: 5, chance: 0.45, vida: 5, soNoite: true }], halos: [] };
 /** trecho de um sítio com neblina própria: devolve o nome dela, ou undefined fora do trecho */
 export const SUBZONA: Record<string, (loc: Vector3, center: Vector3) => string | undefined> = {};
 

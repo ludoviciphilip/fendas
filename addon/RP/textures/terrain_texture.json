@@ -204,6 +204,15 @@
   },
   "fendas_feixe_lp_sombra_5": {
    "textures": "textures/blocks/fendas_feixe_lp_sombra_5"
+  },
+  "fendas_mascara_riso": {
+   "textures": "textures/blocks/fendas_mascara_riso"
+  },
+  "fendas_mascara_choro": {
+   "textures": "textures/blocks/fendas_mascara_choro"
+  },
+  "fendas_mascara_furia": {
+   "textures": "textures/blocks/fendas_mascara_furia"
   }
  }
 }
