@@ -1604,7 +1604,8 @@ def build_capitao():
         m.cbox(fa, f"mao_{t}", add(hand, (0, -.3, 0)), (2.9, 2.9, 2.9), skin(9 + s))
     lh = m.arm_rest["left"][2]
     for i, y in enumerate((-.9, -.3, .3)):
-        m.cbox("punho_corrente", f"volta{i}", add(lh, (0, y, 0)), (2.6 + .2 * (i % 2), .46, 2.7), rusty(IRON, i))
+        m.cbox("punho_corrente", f"volta{i}", add(lh, (0, y, 0)), (2.6 + .2 * (i % 2), .46, 2.7),
+               rusty(pal("4a423b", "7a6c5e", "a8957c", "d0bea0"), i))
 
     # ---- âncora enferrujada
     R = list(ANC_ROT)
