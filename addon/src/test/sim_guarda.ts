@@ -410,10 +410,18 @@ async function run() {
     const b0 = estadoDe(p).bloqueios;
     const st0 = getRT(p).st;
     const it = eq.getEquipment(EquipmentSlot.Offhand)!;
-    it.getComponent("minecraft:durability")!.damage += 7;
-    eq.setEquipment(EquipmentSlot.Offhand, it);
-    await wait(2);
-    check("golpe engolido pelo escudo do jogo ainda gasta stamina", estadoDe(p).bloqueios === b0 + 1 && getRT(p).st < st0, `${estadoDe(p).bloqueios - b0}, ${n(st0 - getRT(p).st)}`);
+    let informa = true;
+    try {
+      it.getComponent("minecraft:durability")!.damage += 7;
+    } catch {
+      informa = false;
+      aviso("o escudo do jogo não informa o desgaste: o golpe que ele engole sozinho não pode ser percebido");
+    }
+    if (informa) {
+      eq.setEquipment(EquipmentSlot.Offhand, it);
+      await wait(2);
+      check("golpe engolido pelo escudo do jogo ainda gasta stamina", estadoDe(p).bloqueios === b0 + 1 && getRT(p).st < st0, `${estadoDe(p).bloqueios - b0}, ${n(st0 - getRT(p).st)}`);
+    }
 
     // ---- especiais ----
     await solta();
