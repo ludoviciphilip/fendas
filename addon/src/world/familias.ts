@@ -124,7 +124,7 @@ const rumo = (de: Vector3, ate: Vector3): Vector3 => {
  */
 const ORIGEM: Record<string, { frente: number; altura: number; lado?: number }> = {
   sem_volta_abutre: { frente: 1.63, altura: 1.52 }, // ponta do bico
-  carcereiro_besteiro: { frente: 1.04, altura: 1.2 },
+  carcereiro_besteiro: { frente: 1.02, altura: 1.32, lado: 0.19 },
   oco_catapulta: { frente: 0.1, altura: 2.48 },
   procissao_lanterneiro: { frente: 1.38, altura: 1.07, lado: -0.47 },
   mare_arpoador: { frente: 1.25, altura: 0.93, lado: -0.18 }, // meio do arpão

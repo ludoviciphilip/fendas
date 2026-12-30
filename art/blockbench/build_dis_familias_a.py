@@ -1364,8 +1364,8 @@ IRON = pal("26252b", "57555e", "85838d", "bebcc6")
 GREY = pal("4a4248", "6a5f66", "8a7f86", "ada3a8")
 GRIP = (0, 16.0, -1.0)
 NUT_COCK, NUT_FREE = (0, 17.4, -2.0), (0, 17.0, -10.0)
-BES_REST = dict(BASE, gx=3.2, gy=16.4, gz=-2.2, yaw=28, pitch=-14, roll=26, nut=1.0, shk=1.0, pull=0, drop=0, key=0,
-                by=-12, hy=6)
+BES_REST = dict(BASE, gx=3.6, gy=16.8, gz=-4.4, yaw=40, pitch=-22, roll=0, nut=1.0, shk=1.0, pull=0, drop=0, key=0,
+                by=-18, hy=18, mete=0, gsl=0)
 
 
 def build_besteiro():
@@ -1533,11 +1533,14 @@ def besteiro_pose(m):
             ln = math.hypot(d[0], d[2])
             ang = math.degrees(math.atan2(d[2] * s, -d[0] * s))
             pose[b] = {"r": [0, ang, math.degrees(math.atan2(d[1], ln)) * -s], "s": [ln / 10.0, 1, 1]}
-        pose["grilhao"] = {"s": [P["shk"]] * 3}
+        pose["grilhao"] = {"s": [P["shk"]] * 3, "p": [0, 1.6 * min(1.0, P["gsl"] / 4), P["gsl"]]}
         # mãos presas na besta
-        holds = {"right": (.2, 14.4, .2), "left": (-.6, 14.6, -5.4)}
-        nut_hand = [nut[0] - 1.0, nut[1] + .6, nut[2] + .6]
-        holds["left"] = [a + (b - a) * P["pull"] for a, b in zip(holds["left"], nut_hand)]
+        holds = {"right": (.2, 14.4, .2), "left": (-.6, 14.6, -5.0)}
+        for side, sg in (("right", 1), ("left", -1)):  # armando: as DUAS mãos na corda, dos lados do trilho
+            corda = (1.7 * sg, nut[1] + .5, nut[2])
+            holds[side] = [a + (b - a) * P["pull"] for a, b in zip(holds[side], corda)]
+        meio = (1.6, 17.6, -12.4 + P["gsl"])  # a mão direita põe o grilhão no trilho
+        holds["right"] = [a + (b - a) * P["mete"] for a, b in zip(holds["right"], meio)]
         free = {"right": ((.55, -.82, -.12), (.25, -.85, -.45)), "left": ((-.6, -.8, -.05), (-.3, -.9, -.3))}
         for side, s, tag in SIDES:
             pose[f"{side}Arm"], pose[f"{side}Forearm"] = {}, {}
@@ -1577,29 +1580,27 @@ def besteiro_anims(m):
 
     def idle(t):
         a = TAU * t / 3.0
-        br = math.sin(a)
-        return dict(R, bx=-.8 * br, hy=6 + 10 * math.sin(a), hx=1.0 * br, gy=16.4 + .35 * br, pitch=-12 + 1.5 * br, key=3 * math.sin(a * 2),
-                    crouch=.25 * (1 - math.cos(a)) / 2)
+        # besta e tronco parados: o idle continua somado por baixo da mira
+        return dict(R, hy=R["hy"] + 3 * math.sin(a), hx=.6 * math.sin(a), key=3 * math.sin(a * 2))
 
     def move(t):
         ph = t / .9
         a = TAU * ph
-        P = dict(R, crouch=1.6 + .35 * math.cos(2 * a), bx=-9, by=-12 + 5 * math.sin(a), hy=6 - 4 * math.sin(a), hx=5,
-                 gy=15.2 + .5 * math.cos(2 * a), gx=3.4 + .3 * math.sin(a), gz=-2.2, pitch=-16 + 3 * math.cos(2 * a), key=16 * math.sin(a * 2))
+        P = dict(R, crouch=1.6 + .35 * math.cos(2 * a), bx=-7, by=R["by"] + 1.5 * math.sin(a), hy=R["hy"] - 1.5 * math.sin(a), hx=4,
+                 gy=R["gy"] - .5 + .2 * math.cos(2 * a), key=16 * math.sin(a * 2))
         P["rfz"], P["rfy"] = gait(ph, 9.4, 2.4)
         P["lfz"], P["lfy"] = gait(ph + .5, 9.4, 2.4)
         return P
 
-    wide = dict(rfz=2.8, lfz=-3.4, splay=4)
-    # preparo: baixa a besta e puxa a corda (curvado); depois sobe e mira reto, o grilhão no meio
-    load = dict(gx=2.0, gy=13.2, gz=-3.4, yaw=20, pitch=-34, roll=0, bx=-20, by=-6, hx=-6, hy=4, crouch=3.0, rfz=1.4, lfz=-2.4, splay=4, pull=1.0, nut=.0)
-    loaded = dict(load, nut=1.0, pitch=-30, gy=13.6)
-    aimp = dict(wide, gx=1.5, gy=17.6, gz=-3.0, yaw=0, pitch=0, roll=0, bx=-5, by=-30, hy=28, hx=-4, hr=8, crouch=2.6, nut=1.0, pull=0, key=-4)
-    w_end = dict(aimp, crouch=3.0, gz=-2.6, hx=-6, gy=17.4)
-    windup = track(R, [(0, dict(R, nut=.0), "lin"), (.3, load, "io"), (.46, loaded, "out"), (.78, aimp, "back"), (.92, dict(aimp, gz=-2.9), "io"), (1.1, w_end, "io")])
+    # preparo: um gesto só até o ombro direito e parada (os últimos 0,35 s não mexem)
+    aimp = dict(gx=3.0, gy=19.8, gz=-4.4, yaw=0, pitch=0, roll=0, bx=-7, by=-40, hy=40, hx=-7, hr=-9, crouch=2.6,
+                rfz=2.8, lfz=-3.4, splay=4, key=-4)
+    meio = dict(gx=3.4, gy=18.6, gz=-5.2, yaw=14, pitch=-7, bx=-5, by=-30, hy=28, crouch=1.6, rfz=1.6, lfz=-2.0, splay=2)
+    windup = track(R, [(0, {}, "lin"), (.34, meio, "in"), (.68, aimp, "out"), (1.1, aimp, "lin")])
     w0 = idle(0)
-    shot = dict(w_end, nut=0.0, shk=0.0, gz=-.2, gy=18.6, pitch=15, bx=8, hx=-1, hz_=.8, key=14)
-    s_end = dict(shot, gz=-1.0, gy=18.0, pitch=8, bx=4, key=4)
+    w_end = {**R, **aimp}
+    shot = dict(aimp, nut=0.0, shk=0.0, gz=-3.0, gy=20.0, pitch=3.5, bx=-3.5, hx=-5, hz_=.6, key=14)
+    s_end = dict(shot, gz=-3.6, pitch=1.5, bx=-5, hz_=.3, key=4)
     atk = track(R, [(0, w_end, "lin"), (.025, w_end, "lin"), (.05, shot, "out"), (.2, s_end, "io")])
 
     def attack(t):
@@ -1609,27 +1610,31 @@ def besteiro_anims(m):
             P["nut"] = 0.0
         return P
 
-    lower = dict(gx=3.0, gy=12.6, gz=-3.0, yaw=26, pitch=-40, roll=0, bx=-18, by=-8, hx=-10, hy=6, crouch=2.8, rfz=1.6, lfz=-2.2, splay=3, nut=0.0, shk=0.0)
-    reach = dict(lower, pull=1.0, bx=-22)
-    pulled = dict(reach, nut=1.0, pull=1.0, bx=-16)
-    newshk = dict(pulled, pull=0.0, shk=0.0, gy=14.4, pitch=-22, bx=-10)
-    rec = track(R, [(0, s_end, "lin"), (.26, lower, "io"), (.4, reach, "io"), (.62, pulled, "io"), (.72, newshk, "io"),
-                    (.82, dict(newshk, shk=1.25, pitch=-16, gy=14.8, bx=-6, crouch=1.4), "out"),
-                    (1.0, dict(R, shk=1.0, nut=1.0), "io")])
-    recovery = to_idle(rec, w0, 1.0, .18)
-    # em repouso a besta está armada
-    flinch = dict(bx=14, by=-24, hx=-17, hr=-8, hz_=1.4, crouch=1.2, gx=4.0, gy=16.6, gz=-.6, yaw=50, pitch=14, key=-30, rfz=1.6)
+    # armar: ponta no chão, pé direito no estribo, as duas mãos na corda, o tronco sobe puxando até a trava
+    chao = dict(gx=0, gy=11.6, gz=-8.0, yaw=0, pitch=-90, bx=-44, by=0, hy=0, hx=12, crouch=4.4, rfz=-6.2, rfy=1.3, lfz=2.4,
+                splay=4, nut=0.0, shk=0.0)
+    pega = dict(chao, pull=1.0, bx=-58, crouch=5.6, hx=20)
+    trava = dict(chao, pull=1.0, nut=1.0, bx=-12, crouch=1.8, hx=-4)
+    sobe = dict(gx=2.6, gy=16.0, gz=-5.6, yaw=16, pitch=-30, bx=-9, by=-10, hy=10, crouch=1.4, rfz=-2.0, lfz=.8, nut=1.0,
+                shk=0.0, gsl=9.0, mete=1.0)
+    poe = dict(sobe, shk=1.2, gsl=4.0, yaw=24, pitch=-26, by=-13, hy=13, rfz=-.8, lfz=.4)
+    rec = track(R, [(0, s_end, "lin"), (.24, chao, "io"), (.34, pega, "io"), (.62, trava, "io"), (.65, trava, "lin"),
+                    (.76, sobe, "io"), (.85, poe, "io"), (1.0, dict(shk=1.0, nut=1.0), "io")])
+    recovery = to_idle(rec, w0, 1.0, .1)
+    # apanhar: o corpo recua sem girar e a besta sobe um palmo, no mesmo rumo
+    flinch = dict(bx=13, hx=-17, hr=-8, hz_=1.4, crouch=1.2, gz=R["gz"] + 1.4, gy=R["gy"] + .3, pitch=R["pitch"] + 8, key=-30, rfz=1.6)
     hit = track(R, [(0, {}, "lin"), (.075, flinch, "out"), (.175, dict(flinch, bx=9, key=14), "io"), (.35, {}, "io")])
     knee = dict(crouch=6.6, hz_=-.4, rfz=4.8, lfz=3.0, bx=-12, hx=-20, by=-4, drop=.85, gx=6.5, gy=3.0, gz=-7.0, yaw=40, pitch=-6, roll=18, key=-8)
     down = dict(knee, crouch=8.8, hz_=1.4, bx=-70, hx=4, hr=22, by=10, bz=-7, rfz=6.2, lfz=5.0, drop=1.0, gx=9.5, gy=1.6, gz=-9.0,
                 yaw=58, pitch=0, roll=4, key=40, shk=1.0)
-    death = track(R, [(0, {}, "lin"), (.2, dict(flinch, bx=17, hx=-24, drop=.25, gy=18, gz=-3), "out"), (.58, knee, "in"),
+    death = track(R, [(0, {}, "lin"), (.2, dict(flinch, bx=17, hx=-24, drop=.25, gy=18, gz=-3.4), "out"), (.58, knee, "in"),
                       (.78, dict(knee, bx=-8), "io"), (1.08, down, "in"), (1.2, dict(down, bx=-68), "io")])
     bake(m, besteiro_pose(m), [("idle", 3.0, "loop", idle, None), ("move", .9, "loop", move, "idle"),
                                ("windup", 1.1, "hold", windup_from(windup, w0), "idle"),
                                ("attack", .2, "hold", attack, "windup"), ("recovery", 1.0, "once", recovery, "attack"),
                                ("hit", .35, "once", to_idle(windup_from(hit, w0), w0, .35, .15), "idle"),
                                ("death", 1.2, "hold", windup_from(death, w0), "idle")])
+    sobre_parado(m, ("windup", "attack", "recovery", "hit", "death"))
 
 
 BUILDERS = {"desbotado_manto": build_manto, "quebra_jura_casulo": build_casulo, "carcereiro_besteiro": build_besteiro}
