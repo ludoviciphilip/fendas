@@ -1,0 +1,22 @@
+{
+  "entity": "procissao_carregador",
+  "generator": "art_enemies",
+  "geometry_identifier": "geometry.fendas.procissao_carregador",
+  "animations": [
+    "idle",
+    "move",
+    "windup",
+    "attack",
+    "recovery",
+    "guard_in",
+    "guard",
+    "guard_out",
+    "hit",
+    "death"
+  ],
+  "textures": {
+    "color": "procissao_carregador",
+    "glow": "procissao_carregador_glow",
+    "mer": "procissao_carregador_mer"
+  }
+}

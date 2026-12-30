@@ -1,0 +1,19 @@
+{
+  "entity": "procissao_andarilho",
+  "generator": "art_enemies",
+  "geometry_identifier": "geometry.fendas.procissao_andarilho",
+  "animations": [
+    "idle",
+    "move",
+    "windup",
+    "attack",
+    "recovery",
+    "hit",
+    "death"
+  ],
+  "textures": {
+    "color": "procissao_andarilho",
+    "glow": "procissao_andarilho_glow",
+    "mer": "procissao_andarilho_mer"
+  }
+}
