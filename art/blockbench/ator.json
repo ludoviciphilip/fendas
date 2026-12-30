@@ -1,0 +1,42 @@
+{
+  "entity": "ator",
+  "generator": "gen_ator",
+  "geometry_identifier": "geometry.fendas.ator",
+  "animations": [
+    "idle_riso",
+    "idle_choro",
+    "idle_furia",
+    "move_riso",
+    "move_choro",
+    "move_furia",
+    "intro",
+    "duplo",
+    "finta_prep",
+    "finta_corte",
+    "estocada",
+    "mesura",
+    "resposta",
+    "arrasto",
+    "lagrimas",
+    "poca",
+    "tres",
+    "mergulho",
+    "arremesso",
+    "grito",
+    "troca_choro",
+    "troca_furia",
+    "abalo",
+    "morte",
+    "hit"
+  ],
+  "textures": {
+    "color": "ator",
+    "glow": "ator_glow",
+    "mer": "ator_mer"
+  },
+  "anim_time_update": {
+    "move_riso": "query.modified_distance_moved * 0.116",
+    "move_choro": "query.modified_distance_moved * 0.32",
+    "move_furia": "query.modified_distance_moved * 0.069"
+  }
+}
