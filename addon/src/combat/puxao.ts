@@ -60,10 +60,10 @@ function apoio(dim: Dimension, x: number, y: number, z: number): number | undefi
 }
 
 /** um passo do puxão; false = acabou (chegou, parede ou buraco) */
-function passo(p: Player, e: Entity, falta: number): number {
+function passo(p: Player, e: Entity, falta: number, maior = PASSO): number {
   const dx = p.location.x - e.location.x, dz = p.location.z - e.location.z;
   const d = Math.hypot(dx, dz);
-  const anda = Math.min(PASSO, falta, d - PARA_A);
+  const anda = Math.min(maior, falta, d - PARA_A);
   if (anda < 0.05 || Math.abs(p.location.y - e.location.y) > 2.5) return 0;
   const q = { x: e.location.x + (dx / d) * anda, y: e.location.y, z: e.location.z + (dz / d) * anda };
   const y = apoio(e.dimension, q.x, q.y, q.z);
@@ -71,7 +71,7 @@ function passo(p: Player, e: Entity, falta: number): number {
   return e.tryTeleport({ x: q.x, y, z: q.z }, { checkForBlocks: true }) ? anda : 0;
 }
 
-function puxa(p: Player, e: Entity, blocos: number) {
+function puxa(p: Player, e: Entity, blocos: number, maior = PASSO) {
   if (e.typeId === "minecraft:player") {
     // jogador não é teleportado (a câmera dele saltaria): um tranco curto, sem passar do ponto
     const dx = p.location.x - e.location.x, dz = p.location.z - e.location.z, d = Math.hypot(dx, dz);
@@ -83,7 +83,7 @@ function puxa(p: Player, e: Entity, blocos: number) {
   const anda = () => {
     try {
       if (!alive(e) || !p.isValid || e.dimension.id !== p.dimension.id) return;
-      const foi = passo(p, e, falta);
+      const foi = passo(p, e, falta, maior);
       if (!foi) return;
       falta -= foi;
       e.clearVelocity();
@@ -93,6 +93,11 @@ function puxa(p: Player, e: Entity, blocos: number) {
     }
   };
   anda();
+}
+
+/** puxa `e` até perto de `p` (arpão a vapor), sem atravessar parede nem cair em buraco; jogador leva só o tranco do PvP */
+export function puxaAte(p: Player, e: Entity, blocos: number) {
+  if (alive(e) && podeMover(e)) puxa(p, e, blocos, 0.9);
 }
 
 /** o que o golpe `act` da foice faz com o corpo de `alvo`, depois de `espera` ticks de parada */

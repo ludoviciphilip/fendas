@@ -160,6 +160,15 @@ ITEMS.update({
     "repetidor": ("Repetidor a Vapor", 1, DISPARA("bow", 900, 3600.0, "rare")),
     "asa_osso": ("Asa e Osso", 1, DISPARA("bow", 900, 3600.0, "epic")),
     "orgao": ("Órgão da Catedral", 1, DISPARA("bow", 900, None, "epic")),
+    # 0.16.9
+    "arco_roldanas": ("Arco de Roldanas", 1, DISPARA("bow", 640, 3600.0, "rare")),
+    "besta_manivela": ("Besta de Manivela", 1, DISPARA("bow", 700, 3600.0, "uncommon")),
+    "revolver_engrenagens": ("Revólver de Engrenagens", 1, DISPARA("bow", 600, None, "uncommon")),
+    "arpao_vapor": ("Arpão a Vapor", 1, DISPARA("bow", 500, None, "rare")),
+    "morteiro_mao": ("Morteiro de Mão", 1, DISPARA("bow", 400, None, "rare")),
+    "flecha_fogo": ("Flecha de Fogo", 64, {}),
+    "flecha_gelo": ("Flecha de Gelo", 64, {}),
+    "flecha_fumaca": ("Flecha de Fumaça", 64, {}),
     "bala_chumbo": ("Bala de Chumbo", 64, {}),
     "celula_raio": ("Célula de Raio", 64, {}),
 })
@@ -188,6 +197,9 @@ for _id, _nome, _extra in (
 ):
     ITEMS[_id] = (_nome, 1, _extra)
 
+# 0.16.9: até o desenho próprio existir, o ícone é o de um item parecido
+ICONE_DE = {"arco_roldanas": "arco_longo", "besta_manivela": "arco_curto", "revolver_engrenagens": "pistola", "arpao_vapor": "rifle_bobina",
+            "morteiro_mao": "bacamarte", "flecha_fogo": "celula_raio", "flecha_gelo": "celula_raio", "flecha_fumaca": "bala_chumbo"}
 for iid, (name, stack, extra) in ITEMS.items():
     comps = {"minecraft:icon": f"fendas_{iid}", "minecraft:display_name": {"value": name}, "minecraft:max_stack_size": stack}
     comps.update(extra)
@@ -231,6 +243,13 @@ shaped("bacamarte", [" CC", "FC ", "L  "], _V(C="copper_ingot", F="flint_and_ste
 shaped("pistola", ["FI", "LG"], _V(I="iron_ingot", F="flint_and_steel", L="dark_oak_log", G="gold_ingot"), "fendas:pistola")
 shaped("rifle_bobina", [" BC", "RDB", "IR "], _V(B="copper_block", C="lightning_rod", R="redstone_block", D="diamond", I="iron_block"), "fendas:rifle_bobina")
 shaped("repetidor", ["III", "BFD", "LP "], _V(I="iron_block", B="copper_block", F="blast_furnace", D="diamond", L="dark_oak_log", P="piston"), "fendas:repetidor")
+
+# 0.16.9: a besta e o revólver têm receita; roldanas, arpão e morteiro esperam um lugar no mundo (GUARDADAS)
+shaped("besta_manivela", ["ISI", "FCF", " L "], _V(I="iron_ingot", S="stick", F="string", C="copper_ingot", L="spruce_log"), "fendas:besta_manivela")
+shaped("revolver_engrenagens", ["CII", "FC ", "L  "], _V(C="copper_ingot", I="iron_ingot", F="flint_and_steel", L="dark_oak_log"), "fendas:revolver_engrenagens")
+# flechas especiais: quatro flechas em volta do ingrediente
+for _id, _ing in (("flecha_fogo", "coal"), ("flecha_gelo", "snowball"), ("flecha_fumaca", "gunpowder")):
+    shaped(_id, [" A ", "AXA", " A "], _V(A="arrow", X=_ing), f"fendas:{_id}", 4)
 
 shaped("violino_tempestade", [" AS", " TS", "P  "], _V(A="amethyst_shard", S="stick", T="string", P="copper_ingot"), "fendas:violino_tempestade")
 shaped("tambores_tempestade", ["LLL", "PCP", "PPP"], {"L": "minecraft:leather", "P": "minecraft:oak_planks", "C": "minecraft:copper_ingot"}, "fendas:tambores_tempestade")
@@ -373,7 +392,7 @@ w(RP / "texts" / "languages.json", ["pt_BR", "en_US"])
 
 # ---------------- texturas ----------------
 w(RP / "textures" / "item_texture.json", {"resource_pack_name": "fendas", "texture_name": "atlas.items",
-    "texture_data": {f"fendas_{k}": {"textures": f"textures/items/{k}"} for k in ITEMS}})
+    "texture_data": {f"fendas_{k}": {"textures": f"textures/items/{ICONE_DE.get(k, k)}"} for k in ITEMS}})
 
 rnd = random.Random(7)
 
