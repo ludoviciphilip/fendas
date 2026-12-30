@@ -82,6 +82,7 @@ node scripts/confere_carga.mjs BP/scripts/main.js  # o mod liga? (ciclo de impor
 /usr/bin/python3 scripts/gen_oleo.py >/dev/null  # 0.15.56: passar óleo em 3ª pessoa (depois de todos que mexem no jogador)
 /usr/bin/python3 scripts/brilho.py >/dev/null  # por último: acende o passe emissivo por cima do que os geradores e o bb_import gravaram
 /usr/bin/python3 scripts/gen_cede.py  # 0.16.1: o corpo que cede ao golpe (depois de tudo que grava geometria)
+/usr/bin/python3 scripts/assa_formulas.py  # 0.16.6: fórmula de 1ª pessoa só vale em quadro simples (depois de tudo que grava clipe)
 /usr/bin/python3 scripts/confere_clipes.py  # formato que o cliente aceita; recusa é calada
 /usr/bin/python3 - <<'PY'
 import io, zipfile, pathlib
