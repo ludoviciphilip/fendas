@@ -109,7 +109,8 @@ async function run() {
       L.brasa = 0;
       await golpeia(L, p, 40);
       check("um golpe forte sozinho não apaga (0.16.7)", L.velas === 8, `${L.velas}`);
-      for (let i = 0; i < 3; i++) await golpeia(L, p, 40);
+      // com dois na luta cada golpe tira 2,35% da vida: os 10% da vela pedem cinco
+      for (let i = 0; i < 4; i++) await golpeia(L, p, 40);
       await wait(4);
       check("dano forte juntado apaga uma vela e abre brecha", L.velas === 7 && L.estado === EST.cansado && L.abertaAte > system.currentTick && L.e.getProperty("fendas:velas") === 7, `${L.velas}, estado ${L.estado}`);
       await golpeia(L, p, 40);
