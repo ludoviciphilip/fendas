@@ -189,4 +189,9 @@ As mais simples têm receita; as melhores vêm de exploração e chefes.
 (`projeteis_fogo_1.jpg`, `projeteis_flechas_1.jpg`), com a bala bem menor no jogo que na folha.
 
 **Projéteis novos em todas as armas** (Luis: "hoje é bem sem graça"): bala, estilhaço, raio, virote, flecha, arpão e granada com modelo próprio.
-**Conferir:** com escudo na mão esquerda, agachar ergue o escudo; a descarga do revólver não pode brigar com isso.
+**Aprovado pelo Luis em 30/12** ("fazem bastante sentido"):
+- Arco Longo com dano base 12 (era 14) e Asa e Osso com 9 (era 11), porque o tiro no ponto e na cabeça somam por cima.
+- Segurar a corda cheia gasta stamina nos arcos do mod, menos no de Roldanas.
+- Arma de fogo longa ocupa as duas mãos e desliga artefato, catalisador e escudo. Pistola e revólver, não.
+
+**Revólver:** agachado + atacar descarrega o tambor; agachado + usar segue sendo a Cinza, e o escudo continua erguendo.
