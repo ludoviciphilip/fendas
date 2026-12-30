@@ -89,6 +89,14 @@
           "monster",
           "brisante"
         ]
+      },
+      "minecraft:damage_sensor": {
+        "triggers": [
+          {
+            "cause": "fall",
+            "deals_damage": "no"
+          }
+        ]
       }
     }
   }

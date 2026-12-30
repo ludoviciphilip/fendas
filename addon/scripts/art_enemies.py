@@ -1071,6 +1071,7 @@ def build_cleriga_corrompida():
         "minecraft:movement": {"value": 0.2},
         "minecraft:movement.hover": {},
         "minecraft:navigation.hover": {"can_path_over_water": True, "avoid_water": True},
+        "minecraft:damage_sensor": {"triggers": [{"cause": "fall", "deals_damage": "no"}]},  # quem voa não se fere ao pousar
         "minecraft:jump.static": {},
         "minecraft:nameable": {},
         "minecraft:physics": {"has_gravity": False},

@@ -88,6 +88,14 @@
       "minecraft:collision_box": {
         "width": 0.7,
         "height": 2.0
+      },
+      "minecraft:damage_sensor": {
+        "triggers": [
+          {
+            "cause": "fall",
+            "deals_damage": "no"
+          }
+        ]
       }
     },
     "component_groups": {
