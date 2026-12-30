@@ -953,7 +953,7 @@ def anim_marujo(m):
         a = TAU * t / 3.0
         br = math.sin(a)
         return dict(R, bx=-.8 * br, hy=4 * math.sin(a), hx=.8 * br, rhy=R["rhy"] + .25 * br, lhy=R["lhy"] + .2 * br,
-                    crouch=.2 * (1 - math.cos(a)) / 2, t=t / 3.0, amp=4)
+                    t=t / 3.0, amp=4)
 
     def move(t):
         T = .64
@@ -1160,8 +1160,7 @@ def anim_arpoador(m):
     def idle(t):
         a = TAU * t / 3.0
         br = math.sin(a)
-        return dict(R, bx=-.9 * br, hx=1.2 * br, hy=5 * math.sin(a), ay=R["ay"] + .25 * br, crouch=.25 * (1 - math.cos(a)) / 2,
-                    rs=.6 * br)
+        return dict(R, bx=-.9 * br, hx=1.2 * br, hy=5 * math.sin(a), ay=R["ay"] + .25 * br, rs=.6 * br)
 
     def move(t):
         T = .9
@@ -1374,8 +1373,9 @@ def casco_pose(m):
             W = add(mv(rootM[0], W), rootM[1])
             grip = inv_point(m, pose, "body", W)
             hands[side] = lerp(own, grip, P[f"{t}hold"])
+        away = min(1.0, math.dist(C, HULL_C) / 6 + abs(P["cry"] - HULL_ROT[1]) / 40)
         arm_pose(m, pose, P, hands, {"right": ((.3, -1.0, .5), min(1, P["rhold"] * 2)),
-                                     "left": ((-.8, -.7, .5), min(1, P["lhold"]))})
+                                     "left": ((-.8, -.7, .5), min(1, P["lhold"]) * away)})
         for i, n in enumerate(("alga_a", "alga_b", "alga_c")):
             a = math.sin(TAU * P["t"] + i * 2.1)
             # as algas pendem na vertical mesmo com o casco inclinado
@@ -1393,8 +1393,7 @@ def anim_casco(m):
     def idle(t):
         a = TAU * t / 3.0
         br = math.sin(a)
-        return dict(R, bx=-.9 * br, hy=4 * math.sin(a), hx=.8 * br, rhy=R["rhy"] + .3 * br, crouch=.3 * (1 - math.cos(a)) / 2,
-                    t=t / 3.0, amp=3)
+        return dict(R, bx=-.9 * br, hy=4 * math.sin(a), hx=.8 * br, rhy=R["rhy"] + .3 * br, t=t / 3.0, amp=3)
 
     def move(t):
         T = 1.2
@@ -1627,6 +1626,7 @@ def build_capitao():
 
     # ---- corrente: um osso por elo, todos presos à raiz
     pts = resample(chain_points(list(m.arm_rest["left"][2]), list(m.arm_rest["right"][2]), list(ANC_A), 0.0), N_CH)
+    pts = [[p[0], max(.85, p[1]), p[2]] for p in pts]
     m.chain_len = []
     for i, (a, b) in enumerate(zip(pts, pts[1:])):
         L = max(.6, math.dist(a, b))
@@ -1719,7 +1719,7 @@ def anim_capitao(m):
         a = TAU * t / 3.0
         br = math.sin(a)
         return dict(R, bx=-.7 * br, hy=4 * math.sin(a), hx=.8 * br, rhy=R["rhy"] + .25 * br, lhy=R["lhy"] + .25 * br,
-                    crouch=.25 * (1 - math.cos(a)) / 2, t=t / 3.0, amp=3)
+                    t=t / 3.0, amp=3)
 
     def move(t):
         T = 1.1
