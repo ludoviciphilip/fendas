@@ -30,3 +30,18 @@ como única cor quente. Tristes, não monstruosos.
 - **neve_lider (procissao_guia):** o mais alto, rosto coberto por pingentes de gelo, aro de madeira atrás da cabeça com pingentes, manto longo com
   estola, cauda de fita vermelha do lado esquerdo dele, barra de gelo no chão. Cajado com sino de gelo na mão DIREITA dele; o sino tem osso próprio e toca em `special_attack`.
   O caco azul solto no canto do recorte é da figura vizinha: ignorar.
+
+## Tripulação da maré (costa)
+Nesta família a COR DA PELE vem das vistas, não do escolhido: cinza-azulada pálida, com coral rosa e laranja em pontos pequenos e cracas brancas.
+Não pode lembrar o Afogado do Minecraft (nada de verde-água na pele). O resto segue o escolhido e `familia_costa_1.jpg`, onde as quatro figuras
+estão inteiras. Traço comum: azul-marinho e marrom de marinheiro apodrecido, corda, latão fosco, olhos amarelo-claros.
+- **costa_marujo (mare_marujo):** gorro azul, corda cruzada no peito e na cintura, gancho enferrujado na mão DIREITA dele, manga ESQUERDA
+  aberta em algas que balançam (ossos em cadeia). Corre inclinado, com o gancho puxado para trás.
+- **costa_arpoador (mare_arpoador):** magro e curvado, colete marrom aberto, barril de arpões nas costas, arpão na diagonal com as duas mãos.
+  O arpão some no tiro; na recuperação ele puxa outro do barril.
+- **costa_casco (mare_casco):** o mais largo, gola de marinheiro, calça rasgada, descalço, pedaço de casco no braço ESQUERDO dele, da altura do
+  ombro ao tornozelo, com cracas e algas. O casco tem osso próprio: na guarda vem à frente do corpo inteiro. Mão direita grande e fechada.
+- **costa_capitao (mare_capitao):** cabelo de algas que cobre parte do rosto e balança, casaco longo azul com friso de latão gasto e dragonas,
+  bota na perna direita dele e perna de PAU na esquerda (o passo manca). Âncora do lado DIREITO dele, corrente que passa pelo chão até a mão
+  esquerda. Âncora e corrente em ossos próprios: arrastam no move, giram em `attack`, somem no lançamento (`special_attack`) e voltam em
+  `special_recovery`.
