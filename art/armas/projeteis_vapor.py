@@ -32,31 +32,56 @@ def _traco(m, o, trechos, x=0.0, y=0.0):
         m.cx(o, (x, y, (a + b) / 2), (t + i * .013, t + i * .013, b - a), tinta)
 
 
+def _graos(m, o, graos):
+    """quadradinhos soltos: (x, y, z, lado, tinta)"""
+    for x, y, z, t, tinta in graos:
+        m.cx(o, (x, y, z), (t, t, t), tinta)
+
+
+def _fumo(i):
+    return fosco(*(("6c6560", "827a74", "544e4a"), ("58524e", "6e6762", "423d3a"))[i % 2])
+
+
 def bala():
-    """chumbo em brasa, pequeno, com fio de brasa e fumaça"""
+    """bolinha de chumbo escuro com rachaduras em brasa, pequena"""
     m, B = Modelo(), {}
     n = m.osso("nucleo")
-    for i, t in enumerate(((3.2, 2.1, 2.1), (2.1, 3.2, 2.1), (2.1, 2.1, 3.2))):
-        m.cx(n, (0, 0, -1.3), t, fosco("3a2c26", "54403a", "221a18"))
-    m.cx(n, (0, 0, -1.3), (3.4, .6, 2.3), luz("ff7a1c"))
-    m.cx(n, (0, 0, -1.3), (.6, 3.4, 2.3), luz("e8481a"))
-    B[n] = {"rotation": [0, 0, "query.anim_time * 900"]}
+    chumbo = fosco("352d2b", "4a403c", "1e1817")
+    z0 = -2.0
+    for t in ((4.6, 2.8, 2.8), (2.8, 4.6, 2.8), (2.8, 2.8, 4.6), (3.7, 3.7, 3.7)):
+        m.cx(n, (0, 0, z0), t, chumbo)
+    # uma rachadura quebrada em cada face da bolinha: três riscos em zigue-zague, miolo mais claro
+    for eixo in range(3):
+        for s in (1, -1):
+            u, v = [k for k in range(3) if k != eixo]
+            vira = 1 if (eixo + (s > 0)) % 2 else -1
+            for du, dv, lu, lv, cor in ((-.65, .6, .28, .9, "c83214"), (-.1, .08, 1.3, .28, "ff8c1c"), (.6, -.45, .28, .9, "e8481a")):
+                c, t = [0, 0, 0], [0, 0, 0]
+                c[eixo], c[u], c[v] = s * 2.32, du * vira, dv
+                t[eixo], t[u], t[v] = .14, lu, lv
+                m.cx(n, (c[0], c[1], c[2] + z0), t, luz(cor))
+    B[n] = {"rotation": [0, 0, "query.anim_time * 540"]}
     r = m.osso("rasto")
-    _traco(m, r, [(0, 7, 1.2, luz("ffb43c")), (7, 17, .85, luz("e8601c")), (17, 28, .55, luz("9a2c14"))])
-    for i, (x, y, z, t) in enumerate(((.7, .4, 22, 1.5), (-.8, -.3, 29, 1.8), (.3, .9, 37, 2.0), (-.4, -.6, 45, 1.6))):
-        m.cx(r, (x, y, z), (t, t, t), fosco(("77716c", "8a847e", "6a6560", "7d7771")[i]), giro=(0, 0, 25 * i + 10))
+    _graos(m, r, [(.4, .3, 1.8, 1.7, luz("ffb43c")), (-.7, -.5, 4.6, 1.4, luz("ff7a1c")), (.8, -.4, 7.6, 1.2, luz("e8481a")),
+                  (-.4, .8, 10.8, 1.0, luz("c83214")), (.2, -.8, 14.4, .8, luz("9a2c14")),
+                  (.9, .9, 6.2, 1.3, _fumo(0)), (-1.0, .1, 12.6, 1.7, _fumo(1)), (.5, -.3, 17.6, 2.0, _fumo(0)), (-.6, .7, 22.0, 1.5, _fumo(1))])
     return _fim(m, B, r, 150)
 
 
 def estilha():
-    """estilhaço do bacamarte: lasca quente torta, com risco curto (são nove de uma vez)"""
+    """estilhaço do bacamarte: lasca de chumbo rachada, com três grãos atrás (são nove de uma vez)"""
     m, B = Modelo(), {}
     n = m.osso("nucleo")
-    m.cx(n, (0, 0, -1.0), (1.5, .9, 1.9), fosco("4a4440", "645c56", "2c2826"), giro=(0, 0, 35))
-    m.cx(n, (.3, .2, -1.4), (.6, 1.4, .9), luz("ff9a28"), giro=(20, 0, -20))
+    chumbo = fosco("352d2b", "4a403c", "1e1817")
+    m.cx(n, (0, 0, -1.2), (2.4, 1.6, 2.0), chumbo)
+    m.cx(n, (.2, .2, -1.2), (1.4, 2.4, 1.3), chumbo)
+    for s in (1, -1):
+        m.cx(n, (s * 1.24, .25 * s, -1.6), (.14, .35, .7), luz("ff8c1c"))
+        m.cx(n, (s * 1.25, -.2 * s, -.85), (.14, .35, .6), luz("e8481a"))
+        m.cx(n, (.3 * s, s * .84, -1.3), (.7, .14, .35), luz("ffb43c"))
     B[n] = {"rotation": [0, 0, "query.anim_time * 1400"]}
     r = m.osso("rasto")
-    _traco(m, r, [(0, 7, .65, luz("ffb43c")), (7, 17, .4, luz("c84a18"))])
+    _graos(m, r, [(.3, .2, 1.4, 1.1, luz("ffb43c")), (-.4, -.3, 3.8, .9, luz("e8601c")), (.4, -.4, 6.6, .7, luz("9a2c14")), (-.3, .5, 9.4, 1.1, _fumo(0))])
     return _fim(m, B, r, 90)
 
 

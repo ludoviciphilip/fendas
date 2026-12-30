@@ -2233,14 +2233,14 @@
      "rotation": [
       0,
       0,
-      "query.anim_time * 900"
+      "query.anim_time * 540"
      ]
     },
     "rasto": {
      "scale": [
       1,
       1,
-      "math.min(1.0, query.anim_time * 52.4)"
+      "math.min(1.0, query.anim_time * 105.49)"
      ]
     },
     "mira": {
@@ -2275,7 +2275,7 @@
      "scale": [
       1,
       1,
-      "math.min(1.0, query.anim_time * 84.71)"
+      "math.min(1.0, query.anim_time * 144.72)"
      ]
     },
     "mira": {

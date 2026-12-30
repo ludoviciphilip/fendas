@@ -676,6 +676,24 @@
      "scale": 0.75
     }
    }
+  },
+  "animation.fendas_arma.vd_besta_manivela_84": {
+   "loop": true,
+   "bones": {
+    "mao": {
+     "position": [
+      -4.12,
+      1.68,
+      -1.75
+     ],
+     "rotation": [
+      73.83,
+      16.73,
+      -66.95
+     ],
+     "scale": 0.84
+    }
+   }
   }
  }
 }

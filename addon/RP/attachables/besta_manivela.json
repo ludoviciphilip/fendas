@@ -15,7 +15,7 @@
     "default": "geometry.fendas_arma_besta_manivela"
    },
    "animations": {
-    "primeira": "animation.fendas_arma.vd_besta_manivela_80",
+    "primeira": "animation.fendas_arma.vd_besta_manivela_84",
     "mexe": "animation.fendas_vapor.besta_manivela"
    },
    "scripts": {

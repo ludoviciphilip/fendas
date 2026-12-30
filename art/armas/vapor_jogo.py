@@ -13,7 +13,7 @@ r4 = lambda v: round(float(v), 4)
 # 1ª pessoa: punho (x direita, y cima, z frente) como se quer VER, para onde vai o y do desenho, que face olha, lado e escala
 POSE = {
     "arco_roldanas": ((8.8, 15.6, 18.0), (.24, .97, .06), (-.85, .2, -.5), 1, .80),
-    "besta_manivela": ((6.8, 16.2, 15.0), (-.16, .04, 1), (-1, .6, -.16), 1, .80),
+    "besta_manivela": ((10.0, 17.0, 13.0), (-.57, .2, .8), (-.7, -.63, -.33), 1, .84),
     "revolver_engrenagens": ((7.8, 15.0, 14.0), (-.42, .16, .9), (-.9, -.1, -.42), 1, 1.25),
     "arpao_vapor": ((7.6, 15.8, 15.0), (-.42, .10, .9), (-.9, -.1, -.42), 1, .85),
     "morteiro_mao": ((7.6, 15.4, 16.0), (-.45, .10, .89), (-.89, -.1, -.45), 1, .75),
