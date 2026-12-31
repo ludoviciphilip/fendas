@@ -518,6 +518,15 @@
   "fendas_ultimo_sineiro": {
    "textures": "textures/items/ultimo_sineiro"
   },
+  "fendas_escudo_madeira": {
+   "textures": "textures/items/escudo_madeira"
+  },
+  "fendas_escudo_ferrado": {
+   "textures": "textures/items/escudo_ferrado"
+  },
+  "fendas_escudo_ferro": {
+   "textures": "textures/items/escudo_ferro"
+  },
   "fendas_escudo_broquel": {
    "textures": "textures/items/escudo_broquel"
   },

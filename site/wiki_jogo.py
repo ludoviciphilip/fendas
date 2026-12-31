@@ -741,7 +741,7 @@ def pagina_receitas(j: Jogo) -> str:
     trajes = bloco([i for i in sorted(R) if i.startswith("mago_")])
     tiro = bloco(["arco_curto", "arco_longo", "besta_manivela", "flecha_fogo", "flecha_gelo", "flecha_fumaca", "revolver_engrenagens", "pistola", "mosquete", "bacamarte", "repetidor", "rifle_bobina", "bala_chumbo", "celula_raio"])
     transporte = bloco(["item_vassoura_bruxa"])
-    escudos = bloco(["escudo_broquel", "escudo_cavaleiro", "escudo_torre"])
+    escudos = bloco(["escudo_madeira", "escudo_ferrado", "escudo_ferro", "escudo_broquel", "escudo_cavaleiro", "escudo_torre"])
     resto = sorted(i for i in R if i not in usadas)
     blocos = bloco(resto)
     for i in resto:

@@ -20,6 +20,10 @@ export interface Escudo {
   especial?: "portao" | "lua";
 }
 export const ESCUDOS: Record<string, Escudo> = {
+  // 0.16.14: os simples, todos abaixo do de Cavaleiro
+  "fendas:escudo_madeira": { nome: "Escudo de Madeira", fis: 0.45, mag: 0.1, custo: 2.1, parry: 7, peso: 0 },
+  "fendas:escudo_ferrado": { nome: "Escudo Ferrado", fis: 0.55, mag: 0.15, custo: 2.0, parry: 7, peso: 0 },
+  "fendas:escudo_ferro": { nome: "Escudo de Ferro", fis: 0.65, mag: 0.25, custo: 1.85, parry: 6, peso: 0 },
   "fendas:escudo_broquel": { nome: "Broquel", fis: 0.4, mag: 0.15, custo: 2.2, parry: 9, peso: 0 },
   "fendas:escudo_cavaleiro": { nome: "Escudo de Cavaleiro", fis: 0.75, mag: 0.35, custo: 1.7, parry: 6, peso: 0 },
   "fendas:escudo_torre": { nome: "Escudo de Torre", fis: 0.95, mag: 0.7, custo: 1.2, parry: 0, peso: 2 },

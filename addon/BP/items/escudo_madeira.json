@@ -1,0 +1,35 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:item": {
+    "description": {
+      "identifier": "fendas:escudo_madeira",
+      "menu_category": {
+        "category": "items"
+      }
+    },
+    "components": {
+      "minecraft:icon": "fendas_escudo_madeira",
+      "minecraft:display_name": {
+        "value": "Escudo de Madeira"
+      },
+      "minecraft:max_stack_size": 1,
+      "minecraft:allow_off_hand": true,
+      "minecraft:durability": {
+        "max_durability": 125
+      },
+      "minecraft:rarity": "common",
+      "minecraft:repairable": {
+        "repair_items": [
+          {
+            "items": [
+              {
+                "tags": "q.any_tag('minecraft:planks')"
+              }
+            ],
+            "repair_amount": 31
+          }
+        ]
+      }
+    }
+  }
+}

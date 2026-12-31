@@ -406,7 +406,156 @@ def lua():
     return {"g": g, "partes": P, "voa": voa}
 
 
-ESCUDOS = {"broquel": broquel, "cavaleiro": cavaleiro, "torre": torre, "portao": portao, "lua": lua}
+# ---------------------------------------------------------------- 0.16.14: os três simples (docs/concept/escudos/escudos_simples.jpg)
+def _veios(g, m, cor, semente, escuro=.80, claro=1.13):
+    """riscos verticais curtos, o veio da tábua"""
+    img = pinta(g, m, cor, .16, degrade=.07)
+    for i in range(g.W):
+        for j in range(0, g.H, 4):
+            s = sorte(i, j, semente)
+            if s < .34:
+                k = 2 + int(sorte(j, i, semente) * 4)
+                img[j:j + k, i] = img[j:j + k, i] * (escuro if s < .22 else claro)
+    return np.clip(img, 0, 255)
+
+
+def madeira():
+    """quatro tábuas desiguais com vãos escuros, uma lascada no alto, duas travessas com pregos"""
+    g = Grade(24, 36, .38)
+    r = lambda x0, y0, x1, y1: g.ret(x0 + 1, y0, x1 + 1, y1)    # as tábuas em 22 colunas; as travessas passam 1 de cada lado
+    tabuas = (
+        (r(0, 3, 5, 33) | r(1, 2, 4, 34), "7d5330"),
+        (r(6, 1, 11, 35) | r(7, 0, 10, 1) | r(6, 35, 8, 36) | r(9, 35, 11, 36), "6b4427"),
+        # a lascada: o alto rachado em degraus e a farpa de pé à direita
+        (r(12, 8, 16, 34) | r(12, 3, 14, 8) | r(14, 6, 15, 8) | r(15, 4, 16, 8) | r(13, 34, 15, 35), "79502d"),
+        (r(17, 2, 22, 32) | r(18, 1, 21, 2) | r(17, 32, 21, 33), "674124"),
+    )
+    P = []
+    for n, (m, cor) in enumerate(tabuas):
+        P.append(parte(m, -1.0, 0, _veios(g, m, cor, 71 + n), "m", verso=_veios(g, m, "573820", 81 + n)))
+    vaos = r(5, 8, 6, 31) | r(11, 8, 12, 31) | r(16, 9, 17, 31)
+    P.append(parte(vaos, -.35, 0, "24170e", "m", verso="1b110a", nome="vao"))
+    pregos = g.vazio()
+    for y0 in (8, 26):
+        m = g.ret(0, y0, 24, y0 + 4)
+        f = _veios(g, m, "7b5231", 91 + y0, .88, 1.07)
+        f[y0] = f[y0] * 1.12
+        f[y0 + 3] = f[y0 + 3] * .60
+        P.append(parte(m, -1.55, -1.0, f, "m"))
+        for i in (2, 8, 13, 19):
+            pregos[y0 + 1, i + 1] = True
+    P.append(parte(pregos, -1.8, -1.55, "4e4b57", "f", nome="prego"))
+    sombra = np.zeros_like(pregos); sombra[1:] = pregos[:-1]
+    P.append(parte(sombra, -1.62, -1.55, "2a1c12", "f"))
+    alcas(g, P, 16.5, 7.5, 18, 12)
+    return {"g": g, "partes": P}
+
+
+def ferrado():
+    """disco de tábuas escuras, aro de ferro, uma faixa com quatro rebites; sem ponta no meio"""
+    g = Grade(29, 29, .39)
+    c = 14.5
+    fora, dentro = g.disco(c, c, 14.5), g.disco(c, c, 12.3)
+    ferro = [("8d8e92", .10), ("66676c", .10)]
+    mad = _veios(g, dentro, "51372a", 101, .82, 1.1)
+    verso = _veios(g, dentro, "4a3224", 103, .82, 1.1)
+    for i in (6, 10, 14, 18, 22):
+        mad[:, i] = rgb("241710")
+        verso[:, i] = rgb("20150e")
+    P = [parte(dentro, -.8, 0, mad, "m", verso=verso),
+         parte(fora & ~dentro, -1.35, 0, pinta(g, fora & ~dentro, "77787d", .26, ferro, degrade=.08, semente=105), "f",
+               verso=pinta(g, fora & ~dentro, "55565c", .2, degrade=.06, semente=107))]
+    faixa = g.ret(0, 12, 29, 17) & g.disco(c, c, 13.4)
+    f = pinta(g, faixa, "85868b", .16, degrade=.05, semente=109)
+    f[12] = f[12] * 1.08
+    f[16] = f[16] * .72
+    P.append(parte(faixa, -1.55, -.8, f, "f"))
+    rebites = g.vazio()
+    for i in (3, 9, 18, 24):
+        rebites[13:15, i:i + 2] = True      # quadrados, com faixa sobrando em cima e embaixo
+    fr = np.tile(rgb("3a3b41"), (29, 29, 1))
+    for i in (3, 9, 18, 24):
+        fr[13, i] = rgb("b4b5b8")
+    P.append(parte(rebites, -1.95, -1.55, fr, "f", nome="prego"))
+    sombra = np.zeros_like(rebites); sombra[1:] = rebites[:-1]
+    P.append(parte(sombra & ~rebites, -1.62, -1.55, "26272c", "f"))
+    # no verso, as cabeças batidas dos rebites
+    for i in (3, 9, 18, 24):
+        verso[14, i] = rgb("77787d")
+    P[0]["b"] = verso.astype(np.uint8)
+    alcas(g, P, 20.5, 8.5, c, 13)
+    return {"g": g, "partes": P}
+
+
+def ferro():
+    """U de ferro: topo reto, fundo redondo sem ponta, um vinco em pé, borda rebitada, amassados e ferrugem"""
+    g = Grade(24, 36, .39)
+    meia = 12 * np.clip(1 - (np.clip(g.y - 23, 0, None) / 13.0) ** 2.4, 0, 1) ** (1 / 2.4)
+    fora = np.abs(g.x - 12) <= meia
+    miolo = encolhe(fora, 3)
+    aro = fora & ~miolo
+    manchas = [("97989b", .09), ("7c7d81", .10)]
+    fa = pinta(g, aro, "8e8f93", .26, manchas, degrade=.08, semente=121)
+    fm = pinta(g, miolo, "6d6e73", .04, [("75767a", .10), ("66676c", .10)], degrade=.07, semente=123)
+    luz, sombra_ = borda(miolo)
+    fm[luz] = rgb("45464c")        # o miolo é rebaixado: a borda de cima e da esquerda fica na sombra do aro
+    fm[sombra_] = rgb("86878b")
+    ma, mm = np.full(fora.shape, "f"), np.full(fora.shape, "f")
+    # amassados: canto de sombra em cima, fio de luz embaixo
+    for i, j in ((6, 6), (16, 12), (7, 22), (15, 26)):
+        fm[j, i:i + 2] = rgb("56575d"); fm[j + 1, i] = rgb("56575d")
+        fm[j + 1, i + 1:i + 3] = rgb("85868a"); fm[j + 2, i + 1] = rgb("85868a")
+    for i, j, img, mat, cor in ((7, 9, fm, mm, "8c5434"), (17, 19, fm, mm, "8c5434"), (18, 20, fm, mm, "6f4029"), (6, 27, fm, mm, "7c4a30"),
+                                (21, 1, fa, ma, "8c5434"), (20, 2, fa, ma, "6f4029"), (2, 24, fa, ma, "7c4a30")):
+        img[j, i] = rgb(cor); mat[j, i] = "r"
+    rebites = g.vazio()
+    for i, j in ((1, 1), (7, 1), (16, 1), (22, 1), (1, 8), (22, 8), (1, 15), (22, 15), (1, 22), (22, 22), (3, 30), (20, 30), (8, 34), (15, 34)):
+        assert aro[j, i], (i, j)
+        rebites[j, i] = True
+        if aro[j + 1, i]: fa[j + 1, i] = rgb("47484e")
+    verso = pinta(g, fora, "55565c", .16, [("5d5e63", .1)], degrade=.07, semente=125)
+    bl, bs = borda(miolo)
+    verso[bl | bs] = rgb("3b3c42")
+    verso[3:32, 11:13] = rgb("44454b")
+    verso[rebites] = rgb("8f9094")
+    P = [parte(aro, -1.3, 0, fa, ma, verso=verso), parte(miolo, -.8, 0, fm, mm, verso=verso)]
+    vinco = g.ret(11, 3, 13, 32) & miolo
+    fv = np.tile(rgb("97989c"), (36, 24, 1))
+    fv[:, 11] = rgb("b0b1b4"); fv[:, 12] = rgb("74757a")
+    fv[31] = fv[31] * .72
+    P.append(parte(vinco, -1.45, -.8, fv, "f"))
+    fio = g.ret(13, 4, 14, 32) & miolo        # a sombra que o vinco joga
+    P.append(parte(fio, -.86, -.8, "4c4d53", "f"))
+    P.append(parte(rebites, -1.55, -1.3, "c4c4c2", "f", nome="prego"))
+    alcas(g, P, 17.0, 7.0, 17, 12)
+    return {"g": g, "partes": P}
+
+
+ESCUDOS = {"broquel": broquel, "cavaleiro": cavaleiro, "torre": torre, "portao": portao, "lua": lua,
+           "madeira": madeira, "ferrado": ferrado, "ferro": ferro}
+
+
+def _do_modelo(nome):
+    """ícone 32x32 tirado do próprio modelo: as partes vistas de frente, reduzidas; pregos e vãos são repostos para não sumirem"""
+    D = ESCUDOS[nome]()
+    g, P = D["g"], sorted(D["partes"], key=lambda q: -q["z"][0])
+    cheio = np.zeros((g.H, g.W, 4), np.uint8)
+    for q in P:
+        cheio[q["m"], :3] = q["f"][q["m"]]
+        cheio[q["m"], 3] = 255
+    js, is_ = np.where(cheio[..., 3] > 0)
+    cheio = cheio[js.min():js.max() + 1, is_.min():is_.max() + 1]
+    H, W = cheio.shape[:2]
+    s = 30 / max(W, H)
+    w, h = round(W * s), round(H * s)
+    peq = cheio[((np.arange(h) + .5) * H / h).astype(int)][:, ((np.arange(w) + .5) * W / w).astype(int)].copy()
+    for q in P:
+        if q["nome"] not in ("prego", "vao"): continue
+        for j, i in np.argwhere(q["m"]):
+            y, x = int((j - js.min() + .5) * h / H), int((i - is_.min() + .5) * w / W)
+            peq[y, x, :3] = q["f"][j, i]
+    ox, oy = (32 - w) // 2, (32 - h) // 2
+    return _icone(lambda d: [d.point((ox + x, oy + y), tuple(int(v) for v in peq[y, x])) for y in range(h) for x in range(w) if peq[y, x, 3]])
 
 
 # ---------------------------------------------------------------- ícones 32x32
@@ -425,6 +574,8 @@ def _hex(h): return "#" + h
 
 
 def icone(nome):
+    if nome in ("madeira", "ferrado", "ferro"):
+        return _do_modelo(nome)
     H = _hex
 
     def bro(d):

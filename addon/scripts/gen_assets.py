@@ -119,6 +119,11 @@ for _id, _nome, _dur, _raro, _rep in (("broquel", "Broquel", 250, "common", "iro
                                       ("lua", "Escudo da Meia-Lua", 800, "epic", "amethyst_shard")):
     ITEMS[f"escudo_{_id}"] = (_nome, 1, {"minecraft:allow_off_hand": True, "minecraft:durability": {"max_durability": _dur}, "minecraft:rarity": _raro,
                                          "minecraft:repairable": {"repair_items": [{"items": [f"minecraft:{_rep}"], "repair_amount": _dur // 4}]}})
+# 0.16.14: os três escudos simples; o de madeira conserta com qualquer tábua
+for _id, _nome, _dur, _rep in (("madeira", "Escudo de Madeira", 125, {"tags": "q.any_tag('minecraft:planks')"}), ("ferrado", "Escudo Ferrado", 250, "minecraft:iron_ingot"),
+                               ("ferro", "Escudo de Ferro", 330, "minecraft:iron_ingot")):
+    ITEMS[f"escudo_{_id}"] = (_nome, 1, {"minecraft:allow_off_hand": True, "minecraft:durability": {"max_durability": _dur}, "minecraft:rarity": "common",
+                                         "minecraft:repairable": {"repair_items": [{"items": [_rep], "repair_amount": _dur // 4}]}})
 # artefatos flutuantes: sem cooldown e sem modelo na mão (o que flutua é desenhado no jogador, gen_artefatos.py)
 for _id, _nome in (("fogo", "Braseiro da Serpente"), ("gelo", "Lágrima da Lua Partida"), ("raio", "Coração do Trovão"), ("sombra", "Olho do Abismo"), ("arcano", "Centelha do Aprendiz")):
     ITEMS[f"artefato_{_id}"] = (_nome, 1, {"minecraft:allow_off_hand": True, "minecraft:rarity": "common" if _id == "arcano" else "epic"})
@@ -256,6 +261,13 @@ shaped("tambores_tempestade", ["LLL", "PCP", "PPP"], {"L": "minecraft:leather", 
 shaped("escudo_broquel", [" I ", "ILI", " I "], _V(I="iron_ingot", L="leather"), "fendas:escudo_broquel")
 shaped("escudo_cavaleiro", ["ILI", "III", " I "], _V(I="iron_ingot", L="leather"), "fendas:escudo_cavaleiro")
 shaped("escudo_torre", ["IPI", "IBI", "IPI"], _V(I="iron_ingot", P="dark_oak_planks", B="iron_block"), "fendas:escudo_torre")
+# 0.16.14: os simples. Tábua é por etiqueta (qualquer madeira, até misturada). Nenhum repete padrão do jogo: o ["PIP","PPP"," P "] é o escudo dele
+for _id, _padrao, _chaves, _abre in (("madeira", ["SPS", "PPP", " P "], "SP", "stick"), ("ferrado", ["PPP", "III", " P "], "PI", "iron_ingot"),
+                                     ("ferro", ["I I", "I I", " I "], "I", "iron_ingot")):
+    _ing = {"P": {"tag": "minecraft:planks"}, "S": {"item": "minecraft:stick"}, "I": {"item": "minecraft:iron_ingot"}}
+    w(BP / "recipes" / f"escudo_{_id}.json", {"format_version": "1.21.60", "minecraft:recipe_shaped": {
+        "description": {"identifier": f"fendas:escudo_{_id}"}, "tags": ["crafting_table"], "pattern": _padrao,
+        "key": {k: _ing[k] for k in _chaves}, "unlock": [{"item": f"minecraft:{_abre}"}], "result": {"item": f"fendas:escudo_{_id}", "count": 1}}})
 
 def receita_arma(rid, padrao, ing):
     w(BP / "recipes" / f"{rid}.json", {"format_version": "1.21.60", "minecraft:recipe_shaped": {

@@ -1,0 +1,76 @@
+{
+ "format_version": "1.10.0",
+ "minecraft:attachable": {
+  "description": {
+   "identifier": "fendas:escudo_ferrado",
+   "materials": {
+    "default": "entity_alphatest",
+    "glow": "entity_emissive_alpha"
+   },
+   "textures": {
+    "default": "textures/entity/escudos/ferrado"
+   },
+   "geometry": {
+    "default": "geometry.fendas_escudo_ferrado"
+   },
+   "animations": {
+    "lado": "animation.fendas_escudo.lado",
+    "primeira": "animation.fendas_escudo.ferrado_primeira",
+    "terceira": "animation.fendas_escudo.ferrado_terceira"
+   },
+   "scripts": {
+    "initialize": [
+     "v.fendas_es_k = 0.0;",
+     "v.fendas_es_t = 9.0;",
+     "v.fendas_es_h = 9.0;",
+     "v.fendas_es_a_ant = -1.0;",
+     "v.fendas_es_n_ant = -1.0;",
+     "v.fendas_es_niv = 0.0;",
+     "v.fendas_es_r = 0.0;",
+     "v.fendas_es_p = 0.0;",
+     "v.fendas_es_q = 0.0;",
+     "v.fendas_es_j = 0.0;",
+     "v.fendas_es_saia = 0.0;",
+     "v.fendas_es_braco_d = 18.0;",
+     "v.fendas_es_braco_e = 18.0;"
+    ],
+    "pre_animation": [
+     "v.fendas_es_dt = math.min(query.delta_time, 0.05);",
+     "v.fendas_es_a = c.owning_entity -> q.property('fendas:act');",
+     "v.fendas_es_n = c.owning_entity -> q.property('fendas:act_n');",
+     "v.fendas_es_novo = (v.fendas_es_a_ant >= 0.0 && (v.fendas_es_a != v.fendas_es_a_ant || v.fendas_es_n != v.fendas_es_n_ant)) ? 1.0 : 0.0;",
+     "v.fendas_es_t = v.fendas_es_novo > 0.5 ? 0.0 : v.fendas_es_t + v.fendas_es_dt;",
+     "v.fendas_es_bateu = (v.fendas_es_novo > 0.5 && v.fendas_es_a == 257) ? 1.0 : 0.0;",
+     "v.fendas_es_h = v.fendas_es_bateu > 0.5 ? 0.0 : v.fendas_es_h + v.fendas_es_dt;",
+     "v.fendas_es_niv = v.fendas_es_bateu > 0.5 ? math.min(3.0, v.fendas_es_niv + 1.0) : ((v.fendas_es_h > 6.0 || (v.fendas_es_a == 259 && v.fendas_es_t > 0.5)) ? 0.0 : v.fendas_es_niv);",
+     "v.fendas_es_a_ant = v.fendas_es_a;",
+     "v.fendas_es_n_ant = v.fendas_es_n;",
+     "v.fendas_es_alvo = (v.fendas_es_a == 256 || v.fendas_es_a == 257 || v.fendas_es_a == 258) ? 1.0 : 0.0;",
+     "v.fendas_es_k = v.fendas_es_k + (v.fendas_es_alvo - v.fendas_es_k) * math.min(1.0, v.fendas_es_dt * 16.0);",
+     "v.fendas_es_r = (v.fendas_es_a == 257 && v.fendas_es_t < 0.3) ? math.sin(v.fendas_es_t * 600.0) : 0.0;",
+     "v.fendas_es_p = (v.fendas_es_a == 258 && v.fendas_es_t < 0.45) ? math.sin(v.fendas_es_t * 400.0) : 0.0;",
+     "v.fendas_es_q = (v.fendas_es_a == 259 && v.fendas_es_t < 1.1) ? (v.fendas_es_t < 0.15 ? v.fendas_es_t / 0.15 : (v.fendas_es_t > 0.75 ? (1.1 - v.fendas_es_t) / 0.35 : 1.0)) : 0.0;",
+     "v.fendas_es_j = (v.fendas_es_a == 258 && v.fendas_es_t < 0.7) ? (v.fendas_es_t < 0.12 ? v.fendas_es_t / 0.12 : (v.fendas_es_t < 0.45 ? 1.0 : (0.7 - v.fendas_es_t) / 0.25)) : 0.0;",
+     "v.fendas_es_calca = c.owning_entity -> q.property('fendas:arm_calca');",
+     "v.fendas_es_saia = (v.fendas_es_calca == 36 || v.fendas_es_calca == 62 || v.fendas_es_calca == 63 || v.fendas_es_calca == 64 || v.fendas_es_calca == 17 || v.fendas_es_calca == 18 || v.fendas_es_calca == 19 || v.fendas_es_calca == 20 || v.fendas_es_calca == 21 || v.fendas_es_calca == 22 || v.fendas_es_calca == 24 || v.fendas_es_calca == 25 || v.fendas_es_calca == 26 || v.fendas_es_calca == 27 || v.fendas_es_calca == 43 || v.fendas_es_calca == 44 || v.fendas_es_calca == 45 || v.fendas_es_calca == 46 || v.fendas_es_calca == 47 || v.fendas_es_calca == 48 || v.fendas_es_calca == 49 || v.fendas_es_calca == 50 || v.fendas_es_calca == 51 || v.fendas_es_calca == 52 || v.fendas_es_calca == 59 || v.fendas_es_calca == 60 || v.fendas_es_calca == 61 || v.fendas_es_calca == 65 || v.fendas_es_calca == 66 || v.fendas_es_calca == 67 || v.fendas_es_calca == 53 || v.fendas_es_calca == 54) ? 1.0 : 0.0;",
+     "v.fendas_es_passo = math.cos((c.owning_entity -> q.modified_distance_moved) * 38.17) * (c.owning_entity -> q.modified_move_speed) * 57.3;",
+     "v.fendas_es_agacha = (c.owning_entity -> q.is_sneaking) ? 5.7 : 0.0;",
+     "v.fendas_es_braco_d = 18.0 + v.fendas_es_passo * 0.5 + v.fendas_es_agacha;",
+     "v.fendas_es_braco_e = 18.0 - v.fendas_es_passo * 0.5 + v.fendas_es_agacha;"
+    ],
+    "animate": [
+     "lado",
+     {
+      "primeira": "context.is_first_person == 1.0"
+     },
+     {
+      "terceira": "context.is_first_person != 1.0"
+     }
+    ]
+   },
+   "render_controllers": [
+    "controller.render.item_default"
+   ]
+  }
+ }
+}
