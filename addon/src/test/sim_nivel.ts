@@ -78,7 +78,7 @@ function ficha(p: Player, lvl: number) {
 
 // ---------------- tabela de dano ----------------
 /** onde cada origem põe os pontos (em ordem, até 99) e o que ela usa para bater */
-const BUILD: Record<string, { pontos: AttrKey[]; corpo?: AttrKey[]; arma?: string; foco?: string; magia?: string }> = {
+export const BUILD: Record<string, { pontos: AttrKey[]; corpo?: AttrKey[]; arma?: string; foco?: string; magia?: string }> = {
   guerreiro: { pontos: ["for", "des", "vig"], arma: "minecraft:iron_sword" },
   paladino: { pontos: ["fe", "for", "vig"], corpo: ["for", "fe", "vig"], arma: "fendas:maca_ferro", foco: "fendas:selo_sagrado", magia: "luz" },
   arqueiro: { pontos: ["des", "for", "vig"], arma: "fendas:arco_curto" },
