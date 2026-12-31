@@ -875,11 +875,11 @@ export function onItemUse(p: Player, typeId: string) {
       break;
     default: {
       // armas (vanilla ou do Fendas): usar = técnica; agachar + usar = troca.
-      // Arco, arma de fogo, lança e tridente já usam o clique: a técnica sai com agachar + usar. Nos dois primeiros, segurar troca.
+      // Arco, arma de fogo, lança e tridente já usam o clique: a técnica sai com agachar + usar. Troca: combat/troca_tecnica.ts.
       const hs = handSet(p);
       if (hs?.set !== "arma" || !d.cls) break;
       if (nativeUse(p, hs.kind)) {
-        if (p.isSneaking) ehTiro(typeId) ? agachaUsa(p) : castSelected(p);
+        if (p.isSneaking) ehTiro(typeId) ? agachaUsa(p, typeId) : castSelected(p);
         else if (ehFogo(typeId)) clicaGatilho(p, typeId);
       } else tryTech(p);
       break;
