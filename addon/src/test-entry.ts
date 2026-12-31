@@ -39,6 +39,7 @@ import "./test/sim_faixas";
 import "./test/sim_distancia";
 import "./test/sim_distancia2"; // 0.16.9: regras das armas à distância
 import "./test/sim_miraalta";
+import "./test/sim_tec_troca";
 import "./test/sim_raios"; // 0.16.12: parede na diagonal bloqueia
 import "./test/sim_sondatiro"; // 0.16.11: arcos contra alvo acima e abaixo
 import "./test/sim_familias"; // 0.16.10: famílias de inimigos

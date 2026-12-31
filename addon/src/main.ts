@@ -48,6 +48,7 @@ import "./classes/cinzas3";
 import "./classes/cinzas4";
 import "./classes/cinzas5";
 import "./classes/arsenal";
+import { agachaUsa, startTrocaTecnica } from "./combat/troca_tecnica";
 import "./magia/varinhas";
 import { VARINHAS, makeVarinha } from "./magia/varinhas_dados";
 import "./classes/espadona";
@@ -805,6 +806,8 @@ export function tryTech(p: Player): boolean {
   return true;
 }
 
+const ehTiro = (id: string) => !!TIROS[id] || id === "minecraft:bow" || id === "minecraft:crossbow";
+startTrocaTecnica();
 export function onItemUse(p: Player, typeId: string) {
   const d = getData(p);
   switch (typeId) {
@@ -872,11 +875,11 @@ export function onItemUse(p: Player, typeId: string) {
       break;
     default: {
       // armas (vanilla ou do Fendas): usar = técnica; agachar + usar = troca.
-      // Arco, lança e tridente já usam o clique: a técnica sai com agachar + usar (troca no Diário).
+      // Arco, arma de fogo, lança e tridente já usam o clique: a técnica sai com agachar + usar. Nos dois primeiros, segurar troca.
       const hs = handSet(p);
       if (hs?.set !== "arma" || !d.cls) break;
       if (nativeUse(p, hs.kind)) {
-        if (p.isSneaking) castSelected(p);
+        if (p.isSneaking) ehTiro(typeId) ? agachaUsa(p) : castSelected(p);
         else if (ehFogo(typeId)) clicaGatilho(p, typeId);
       } else tryTech(p);
       break;
