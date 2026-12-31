@@ -21,6 +21,7 @@ import { noiteDeRitual } from "../world/coven_ritual";
 import { BREJO, CHEGADA, COR, FINAIS, LUTO, NOMES, SOZINHA } from "./irmas_falas";
 import { APOIO, Cena, DANO, DE, EST, GOLPES, HERANCA, INVESTIDA, Irma, PALIDO, Papel, Qual, VERDE, alcanceDe, anota, arte, clareia, efeito, em, formaDe, limpaDesenhos, mostra, passaPerigos, poe, pontas, registro, rumo, solo, sozinho, toca, vira } from "./irmas_golpes";
 import { abreNevoa, registraForma, vigiaArena } from "./nevoa";
+import { COOP, escalaPostura } from "./coop";
 
 export const TAG_IRMA = "fendas_irma";
 export const TAG_SELO = "fendas_irmas_selo";
@@ -39,8 +40,7 @@ export const REGRAS = {
   folga: 16,
   /** em volta de uma investida (e entre dois golpes grandes), nada marcado de outra irmã por 2 s */
   folgaInvestida: 44,
-  vidaPorPessoa: 0.85,
-  posturaPorPessoa: 0.6,
+  vidaPorPessoa: COOP.vida,
   brejoEm: 0.5,
   ritualEm: 0.25,
   ultimaNoMaximo: 0.6,
@@ -51,11 +51,10 @@ export const REGRAS = {
   cura: 0.12,
 };
 export const vidaPara = (n: number) => 1 + REGRAS.vidaPorPessoa * (Math.min(6, Math.max(1, n)) - 1);
-const posturaPara = (n: number) => 1 + REGRAS.posturaPorPessoa * (Math.min(6, Math.max(1, n)) - 1);
 /** passa vida e postura de um tamanho de grupo para outro; a fração da barra não muda */
 function ajusta(e: Entity, de: number, para: number) {
   e.setDynamicProperty("fendas:hpmul", (Number(e.getDynamicProperty("fendas:hpmul") ?? 1) * vidaPara(para)) / vidaPara(de));
-  e.setDynamicProperty("fendas:postmax", (Number(e.getDynamicProperty("fendas:postmax") ?? 200) * posturaPara(para)) / posturaPara(de));
+  escalaPostura(e, Math.min(6, de), Math.min(6, para), 200);
 }
 const TIPO: Record<Qual, string> = { hag: "irma_hag", triste: "irma_triste", maj: "irma_majestosa" };
 const ORDEM: Qual[] = ["hag", "triste", "maj"];

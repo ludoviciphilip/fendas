@@ -23,6 +23,7 @@ import { voando } from "./antiaereo";
 import { rumo } from "./irmas_golpes";
 import { FOLGA_LUTA, Porta, abreNevoa, registraForma, vigiaArena } from "./nevoa";
 import { CADEIAS, Corpo, DANO, EST, GOLPES, IMPACTO, LUZ, MEIO, REPERTORIO, anota, clareia, desenho, enfeite, particulas, em, mostra, ponta, redondo, toca, tomDe, vira } from "./reitor_golpes";
+import { COOP, escalaPostura } from "./coop";
 
 export const TAG = "fendas_reitor";
 /** o Reitor sentado, à espera, e a vela diante dele */
@@ -33,8 +34,7 @@ export const CERA = "fendas:cera_do_reitor";
 export const REGRAS = {
   abandono: 200, // 10 s sem ninguém de pé na arena
   parada: 3600, // 3 min sem ninguém ferir ninguém
-  vidaPorPessoa: 0.85,
-  posturaPorPessoa: 0.6,
+  vidaPorPessoa: COOP.vida,
   /** blocos por passo do jogo, por fase: perto ele anda; a mais de `longe` blocos ele corre (o jogador anda a 0,216) */
   passo: [0, 0.07, 0.08, 0.1],
   corre: [0, 0.17, 0.19, 0.24],
@@ -86,10 +86,9 @@ export const REGRAS = {
   quieto: 12000,
 };
 export const vidaPara = (n: number) => 1 + REGRAS.vidaPorPessoa * (Math.min(6, Math.max(1, n)) - 1);
-const posturaPara = (n: number) => 1 + REGRAS.posturaPorPessoa * (Math.min(6, Math.max(1, n)) - 1);
 function ajusta(e: Entity, de: number, para: number) {
   e.setDynamicProperty("fendas:hpmul", (Number(e.getDynamicProperty("fendas:hpmul") ?? 1) * vidaPara(para)) / vidaPara(de));
-  e.setDynamicProperty("fendas:postmax", (Number(e.getDynamicProperty("fendas:postmax") ?? 200) * posturaPara(para)) / posturaPara(de));
+  escalaPostura(e, Math.min(6, de), Math.min(6, para), 200);
 }
 
 export interface Sitio {

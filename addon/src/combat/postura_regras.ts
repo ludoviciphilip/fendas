@@ -11,6 +11,12 @@ export const QUEDA = { dura: 40, respiro: 30 };
 /** cada quebra seguida pede +50% da barra, até +150%; depois de 20 s sem quebrar volta um degrau a cada 10 s, aos poucos */
 export const RESISTE = { passo: 0.5, max: 3, espera: 400, volta: 200 };
 
+/** quanto a barra de um chefe cresce por pessoa extra (boss/coop.ts, `COOP.postura`); a recuperação dele cresce junto, ou
+ *  o grupo, que soma postura, quebraria mais cedo que quem luta sozinho */
+export const GRUPO_POSTURA = 1;
+/** propriedade do chefe: o fator de grupo em vigor na barra dele e na recuperação; sem ela, 1 */
+export const FATOR_GRUPO = "fendas:posturaGrupo";
+
 /** quanto a barra de chefe e mini-chefe é maior que o `fendas:postmax` gravado nele (grupo e COOP continuam por cima) */
 export const FATOR_CHEFE = { elite: 2, lendario: 1.5 };
 

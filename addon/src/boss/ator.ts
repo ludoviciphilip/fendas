@@ -18,6 +18,7 @@ import { Arena, Mascara, acendeMascara, anfiteatros, arenaDe, gancho } from "./a
 import { ACAO, CLIPE, IMPACTO } from "./ator_pontas";
 import { Corpo, GOLPES, REPERTORIO, TOM, anota, clareia, conduzPoca, conduzVoo, desenho, recolheVoo, em, mostra, secaPoca, solo, toca, vira } from "./ator_golpes";
 import { abreNevoa, registraForma, vigiaArena } from "./nevoa";
+import { COOP, escalaPostura } from "./coop";
 
 export const TAG = "fendas_ator";
 /** a figura sentada no palco, à espera: sem barra, sem família, intocável */
@@ -29,8 +30,7 @@ export const VENCEU = "fendas:venceu_ator";
 export const REGRAS = {
   abandono: 200, // 10 s sem ninguém de pé na arena
   parada: 3600, // 3 min sem ninguém ferir ninguém
-  vidaPorPessoa: 0.85,
-  posturaPorPessoa: 0.6,
+  vidaPorPessoa: COOP.vida,
   /** blocos por passo do jogo, por fase (2,2 / 1,4 / 3,2 blocos por segundo) */
   passo: [0, 0.11, 0.07, 0.16],
   /** respiro depois de um golpe */
@@ -51,10 +51,9 @@ export const REGRAS = {
   quieto: 12000,
 };
 export const vidaPara = (n: number) => 1 + REGRAS.vidaPorPessoa * (Math.min(6, Math.max(1, n)) - 1);
-const posturaPara = (n: number) => 1 + REGRAS.posturaPorPessoa * (Math.min(6, Math.max(1, n)) - 1);
 function ajusta(e: Entity, de: number, para: number) {
   e.setDynamicProperty("fendas:hpmul", (Number(e.getDynamicProperty("fendas:hpmul") ?? 1) * vidaPara(para)) / vidaPara(de));
-  e.setDynamicProperty("fendas:postmax", (Number(e.getDynamicProperty("fendas:postmax") ?? 200) * posturaPara(para)) / posturaPara(de));
+  escalaPostura(e, Math.min(6, de), Math.min(6, para), 200);
 }
 
 export interface Luta extends Corpo {

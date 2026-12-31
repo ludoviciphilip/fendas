@@ -5,11 +5,20 @@
  */
 import { Entity, Player } from "@minecraft/server";
 import { hurtHooks } from "../combat/combat";
+import { FATOR_GRUPO, GRUPO_POSTURA } from "../combat/postura_regras";
 import { distXZ, log, now, rand } from "../core/util";
 
-export const COOP = { vida: 0.85, postura: 0.6 };
+export const COOP = { vida: 0.85, postura: GRUPO_POSTURA };
 export const vidaDoGrupo = (n: number) => 1 + COOP.vida * (Math.max(1, n) - 1);
-const posturaDoGrupo = (n: number) => 1 + COOP.postura * (Math.max(1, n) - 1);
+export const posturaDoGrupo = (n: number) => 1 + COOP.postura * (Math.max(1, n) - 1);
+
+/** passa a barra de postura, e com ela a recuperação (combat.ts), de um tamanho de grupo para outro; `padrao` = barra de quem
+ *  ainda não tem uma gravada */
+export function escalaPostura(e: Entity, de: number, para: number, padrao = 100) {
+  const post = Number(e.getDynamicProperty("fendas:postmax") ?? padrao);
+  e.setDynamicProperty("fendas:postmax", (post * posturaDoGrupo(para)) / posturaDoGrupo(de));
+  e.setDynamicProperty(FATOR_GRUPO, posturaDoGrupo(para));
+}
 
 /**
  * Ajusta o chefe ao grupo. Pode ser chamado no meio da luta: `fendas:hpmul` divide o dano recebido, então a fração da barra não pula.
@@ -19,9 +28,8 @@ export function ajustaGrupo(e: Entity, n: number) {
   const antes = Number(e.getDynamicProperty("fendas:grupo") ?? 1);
   if (n <= antes) return;
   const hp = Number(e.getDynamicProperty("fendas:hpmul") ?? 1);
-  const post = Number(e.getDynamicProperty("fendas:postmax") ?? 100);
   e.setDynamicProperty("fendas:hpmul", (hp * vidaDoGrupo(n)) / vidaDoGrupo(antes));
-  e.setDynamicProperty("fendas:postmax", (post * posturaDoGrupo(n)) / posturaDoGrupo(antes));
+  escalaPostura(e, antes, n);
   e.setDynamicProperty("fendas:grupo", n);
   log("chefe em grupo:", e.typeId, `${antes} > ${n}`);
 }

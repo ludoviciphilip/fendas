@@ -410,7 +410,8 @@ e uma luta de chefe modelo (proposta: Rei Sitiado).
   por agora (ele testa sozinho) e não segura o fechamento; fica pendente para quando os amigos puderem.
 - **Medida de dificuldade (Luis, 2026-12-23):** fases 1 e 2 do Rei "no ponto"; venceu com espadona e armadura de ferro. Pediu para não facilitar
   a fase 3: quando a luta é justa, consertar controle e câmera, não o chefe.
-- **Coop dos chefes (aprovado pelo Luis, 2026-12-23):** por pessoa extra, +85% de vida e +60% de postura; golpes de longe também buscam quem não
+- **Coop dos chefes (aprovado pelo Luis, 2026-12-23):** por pessoa extra, +85% de vida e +100% de postura (era +60% até a 0.16.15; a recuperação
+  da postura do chefe cresce junto, e o grupo quebra no ritmo de quem luta sozinho); golpes de longe também buscam quem não
   está perto; dano igual. Sozinho não muda nada. Números a conferir em grupo.
 - **Ataque forte em outro botão:** investigar depois do teste da 0.13.11 (segurar o ataque). O botão direito fica para skills e magias.
 - Animações de combate do jogador melhores e mais variações de golpe por arma.

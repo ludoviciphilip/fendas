@@ -18,14 +18,14 @@ import { Desenhos } from "./chefe_vfx";
 import { poe, rumo } from "./irmas_golpes";
 import { FOLGA_LUTA, Porta, abreNevoa, registraForma, vigiaArena } from "./nevoa";
 import { voando } from "./antiaereo";
+import { COOP, escalaPostura } from "./coop";
 
 export const TAG = "fendas_experimento";
 export const CACO = "fendas:caco_cambiante";
 export const REGRAS = {
   abandono: 200, // 10 s sem ninguém de pé na arena
   parada: 3600, // 3 min sem ninguém ferir ninguém
-  vidaPorPessoa: 0.85,
-  posturaPorPessoa: 0.6,
+  vidaPorPessoa: COOP.vida,
   /** quanto um elemento dura: tempo ou pedaço da vida, o que vier primeiro */
   trocaTempo: 700,
   trocaVida: 0.18,
@@ -58,10 +58,9 @@ export const REGRAS = {
   passoAproxima: 0.13,
 };
 export const vidaPara = (n: number) => 1 + REGRAS.vidaPorPessoa * (Math.min(6, Math.max(1, n)) - 1);
-const posturaPara = (n: number) => 1 + REGRAS.posturaPorPessoa * (Math.min(6, Math.max(1, n)) - 1);
 function ajusta(e: Entity, de: number, para: number) {
   e.setDynamicProperty("fendas:hpmul", (Number(e.getDynamicProperty("fendas:hpmul") ?? 1) * vidaPara(para)) / vidaPara(de));
-  e.setDynamicProperty("fendas:postmax", (Number(e.getDynamicProperty("fendas:postmax") ?? 200) * posturaPara(para)) / posturaPara(de));
+  escalaPostura(e, Math.min(6, de), Math.min(6, para), 200);
 }
 
 export interface Sitio {

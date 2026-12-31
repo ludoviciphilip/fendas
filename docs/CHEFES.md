@@ -296,7 +296,7 @@ Código: `boss/ator.ts` (luta), `boss/ator_golpes.ts` (golpes), `boss/ator_ponta
 faz a reverência. A névoa fecha a entrada. Sem ninguém de pé por 10 s, ou 3 min sem ninguém se ferir, ele volta a sentar com
 vida cheia. Vencido, o lugar fica vazio por 10 min. Só o descanso é gravado.
 
-**Vida:** 750 sozinho, +85% por pessoa a mais (até 6), postura 340, +60% por pessoa. Elite. A fase muda aos 66% e aos 33%,
+**Vida:** 750 sozinho, +85% por pessoa a mais (até 6), postura 340, +100% por pessoa (a recuperação cresce junto). Elite. A fase muda aos 66% e aos 33%,
 com a troca de máscara em cena (protegido); a máscara de pedra correspondente acende.
 
 **Como ele luta:**

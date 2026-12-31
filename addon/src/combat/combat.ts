@@ -43,7 +43,7 @@ import { speedTrail, swingTrail } from "./trails";
 import { react } from "./reactions";
 import { somDoCorte } from "./peso";
 import { avisaCouraca, couracaDe, faixaDe, passa } from "../realm/faixas";
-import { APARA_CHEFE, FATOR_CHEFE, QUEDA, RECUPERA, acumula, limite, multDaArma, pesado, quebra } from "./postura_regras";
+import { APARA_CHEFE, FATOR_CHEFE, FATOR_GRUPO, QUEDA, RECUPERA, acumula, limite, multDaArma, pesado, quebra } from "./postura_regras";
 import { Tipo, efeitoEm, sente, tiposDoGolpe } from "../realm/afinidades";
 import { WEAPON_SCALING, bonusArma, weaponKind, weaponMult, weaponScaling } from "../build/scaling";
 import { lockTarget, onSneakTap, toqueCancela, toqueComeca, toqueSolta } from "./lockon";
@@ -268,7 +268,8 @@ function quebrou(e: Entity) {
 
 function addPosture(e: Entity, amount: number) {
   if (e.typeId === "minecraft:player") return; // jogador não tem postura: a quebra o deixaria atordoado
-  const recupera = ehChefePostura(e) ? RECUPERA.chefe : RECUPERA.comum;
+  // chefe em grupo se refaz na proporção da barra (boss/coop.ts); sozinho o fator é 1
+  const recupera = ehChefePostura(e) ? RECUPERA.chefe * Number(e.getDynamicProperty(FATOR_GRUPO) ?? 1) : RECUPERA.comum;
   if (acumula(getMarks(e), now(), amount, posturaBase(e), recupera)) quebrou(e);
 }
 
