@@ -306,37 +306,52 @@ def registra(V):
             b["rotation"] = list(rot)
         return b
 
+    # Besta num tripé, até 14 px (0,9 bloco). No arquivo a frente é -z e a DIREITA é -x. O tripé fica parado; a besta
+    # gira no eixo (x=0, z=0) e inclina na altura Y, com o virote exatamente no eixo: o cano é a mira.
     ossos = [V.RAIZ]
-    ALTO = 13.0
-    # três pernas do cubo: uma para trás e duas para a frente, abertas
-    for nome, giro in (("perna_t", 0), ("perna_d", 120), ("perna_e", 240)):
+    ALTO, Y = 7.6, 10.5
+    ANG = 40
+    L = ALTO / math.cos(math.radians(ANG))
+    # uma perna para a frente e duas para trás
+    for nome, giro in (("perna_f", 180), ("perna_d", 60), ("perna_e", -60)):
         ossos.append({"name": nome + "_g", "parent": "raiz", "pivot": [0, ALTO, 0], "rotation": [0, giro, 0]})
-        ang = 30
-        L = ALTO / math.cos(math.radians(ang))
         ossos.append(osso(nome, nome + "_g", (0, ALTO, 0), [
-            cx("noz", -.8, ALTO - L + 1.2, -.8, 1.6, L - 1.2, 1.6), cx("latao", -1.1, ALTO - L, -1.1, 2.2, 1.4, 2.2),
-            cx("latao", -1.05, ALTO - L * .55, -1.05, 2.1, 1.1, 2.1), cx("couro", -.95, ALTO - 4.5, -.95, 1.9, 2.2, 1.9)], (-ang, 0, 0)))
-    ossos.append(osso("cubo", "raiz", (0, ALTO, 0), [cx("latao", -2.2, ALTO - 1.6, -2.2, 4.4, 2.4, 4.4), cx("ferro_e", -1.2, ALTO + .8, -1.2, 2.4, 1.6, 2.4)]))
-    ossos.append(osso("cabeca", "raiz", (0, ALTO, 0), [cx("latao", -2.6, ALTO + 2.0, -1.4, 1.1, 3.6, 2.8), cx("latao", 1.5, ALTO + 2.0, -1.4, 1.1, 3.6, 2.8),
-                                                      cx("ferro", -1.6, ALTO + 2.0, -1.2, 3.2, .8, 2.4)]))
-    Y = ALTO + 4.4                                   # o eixo da besta
+            cx("noz", -.5, ALTO - L + .7, -.5, 1.0, L - .7, 1.0), cx("ferro_e", -.75, ALTO - L, -.75, 1.5, .8, 1.5),
+            cx("latao", -.65, ALTO - L * .62, -.65, 1.3, .7, 1.3)], (-ANG, 0, 0)))
+    ossos.append(osso("cubo", "raiz", (0, ALTO, 0), [cx("latao", -1.4, ALTO - .9, -1.4, 2.8, 1.4, 2.8), cx("ferro_e", -.7, ALTO + .4, -.7, 1.4, Y - ALTO - 2.0, 1.4)]))
+    ossos.append(osso("cabeca", "raiz", (0, ALTO, 0), [cx("latao", -1.8, Y - 2.0, -1.0, 3.6, .7, 2.0)]))
     ossos.append(osso("mira", "cabeca", (0, Y, 0), [
-        cx("noz", -1.5, Y - 1.2, -8, 3, 2.4, 14), cx("noz_e", -1.3, Y - 2.6, 4, 2.6, 2.4, 4.5), cx("ferro", -.6, Y + 1.2, -9, 1.2, .5, 13),
-        cx("couro", -1.65, Y - 1.35, -2.5, 3.3, 2.7, 3), cx("ferro_e", -1.9, Y - 1.5, -9.6, 3.8, 3.0, 1.6),
-        cx("latao_c", -3.6, Y - 1.8, 1.2, 2.0, 3.6, 3.6), cx("latao", -4.0, Y - .6, 2.4, .5, 1.2, 1.2),
-        cx("latao", -.5, Y + 1.7, 3.6, 1, 1.8, 1), cx("ambar", -.9, Y + 3.3, 3.2, 1.8, 1.8, 1.8), cx("latao", -1.1, Y + 5.0, 3.0, 2.2, .5, 2.2)]))
+        # coronha e canaleta
+        cx("noz", -1.0, Y - 1.4, -11.6, 2.0, 1.0, 17.4), cx("noz_e", -.9, Y - 2.2, 3.0, 1.8, 1.0, 3.2), cx("ferro", -.35, Y - .5, -12.0, .7, .2, 14.6),
+        cx("latao", -1.2, Y - 1.5, -12.0, 2.4, 1.2, .9), cx("latao", -1.15, Y - 1.45, 1.8, 2.3, 1.1, .7),
+        # caixa de virotes baixa, no meio
+        cx("noz_e", -1.3, Y + .5, -1.4, 2.6, 2.0, 3.6), cx("latao", -1.4, Y + 2.4, -1.5, 2.8, .5, 3.8), cx("latao", -1.45, Y - .4, -1.45, .45, 2.8, .6),
+        cx("latao", 1.0, Y - .4, -1.45, .45, 2.8, .6),
+        # estribo na boca
+        cx("ferro_e", -1.6, Y - 1.3, -12.8, .6, 1.0, 1.2), cx("ferro_e", 1.0, Y - 1.3, -12.8, .6, 1.0, 1.2)]))
+    # o arco: horizontal, largo e claro, na frente, voltando para as pontas
     for s, nome in ((-1, "arco_e"), (1, "arco_d")):
         X = (lambda a, w: a if s > 0 else -a - w)
-        ossos.append(osso(nome, "mira", (s * 1.2, Y, -8.6), [cx("ferro_e", X(1.2, 4.2), Y - .6, -9.2, 4.2, 1.2, 1.5), cx("ferro", X(5.2, 3.4), Y - .55, -8.4, 3.4, 1.1, 1.4),
-                                                             cx("ferro_e", X(8.2, 2.6), Y - .5, -7.2, 2.6, 1.0, 1.3), cx("latao", X(10.4, 1.2), Y - .7, -6.6, 1.2, 1.4, 1.6)]))
-    ossos.append(osso("corda", "mira", (0, Y, 0), [cx("corda", -10.6, Y + .7, -5.4, 21.2, .5, .5)]))
-    ossos.append(osso("virote", "mira", (0, Y, 0), [cx("teixo", -.4, Y + 1.6, -8, .8, .8, 8), cx("latao_c", -.7, Y + 1.4, -10.4, 1.4, 1.2, 2.4), cx("couro", -1.2, Y + 1.8, -1.6, 2.4, .3, 1.8)]))
-    ossos.append(osso("manivela", "mira", (2.0, Y, 1.0), [cx("latao", 1.5, Y - .5, .5, 1.6, 1, 1), cx("ferro", 3.0, Y - .45, .55, .9, 4.6, .9), cx("latao_c", 3.0, Y + 3.6, .2, 2.4, 1.4, 1.4),
-                                                          cx("ferro", 3.0, Y - 3.0, .55, .9, 2.6, .9), cx("latao", 2.9, Y - 3.4, .35, 1.2, 1.2, 1.2)]))
+        ossos.append(osso(nome, "mira", (s * 1.0, Y, -8.2), [
+            cx("ferro", X(1.0, 3.8), Y - 1.5, -8.8, 3.8, 1.3, 1.6), cx("ferro", X(4.6, 3.0), Y - 1.45, -8.0, 3.0, 1.2, 1.5),
+            cx("ferro_e", X(7.4, 2.6), Y - 1.4, -7.0, 2.6, 1.1, 1.4), cx("ferro_e", X(9.8, 1.8), Y - 1.35, -5.9, 1.8, 1.0, 1.3),
+            cx("latao_c", X(11.2, 1.2), Y - 1.7, -5.8, 1.2, 1.7, 1.5)]))
+    ossos.append(osso("corda", "mira", (0, Y, 0), [cx("corda", -11.6, Y - .9, -5.0, 23.2, .4, .4)]))
+    ossos.append(osso("virote", "mira", (0, Y, 0), [cx("teixo", -.3, Y - .3, -11.6, .6, .6, 10.0), cx("latao_c", -.6, Y - .5, -14.0, 1.2, 1.0, 2.4)]))
+    # a manivela grande, do lado direito (-x): roda de engrenagem de latão com punho
+    zm, R = 1.6, 3.0
+    roda = [cx("latao", -2.6, Y - .8, zm - .8, 1.2, 1.6, 1.6), cx("ferro", -2.3, Y - .35, zm - R, .7, .7, 2 * R), cx("ferro", -2.3, Y - R, zm - .35, .7, 2 * R, .7),
+            cx("latao", -2.5, Y + R - .5, zm - 1.7, 1.0, 1.0, 3.4), cx("latao", -2.5, Y - R - .5, zm - 1.7, 1.0, 1.0, 3.4),
+            cx("latao", -2.5, Y - 1.7, zm + R - .5, 1.0, 3.4, 1.0), cx("latao", -2.5, Y - 1.7, zm - R - .5, 1.0, 3.4, 1.0)]
+    for dy in (-2.2, 1.2):
+        for dz in (-2.2, 1.2):
+            roda.append(cx("latao", -2.5, Y + dy, zm + dz, 1.0, 1.0, 1.0))
+    roda += [cx("ferro", -4.0, Y + R - .6, zm - .3, 1.6, .6, .6), cx("couro", -5.6, Y + R - .9, zm - .6, 1.7, 1.2, 1.2)]
+    ossos.append(osso("manivela", "mira", (-2.0, Y, zm), roda))
     # a faísca do disparo é osso da própria besta, na ponta do virote: não tem como descolar dela
-    BICO = (0, Y + 2.0, -10.4)
-    ossos.append(osso("faisca", "mira", BICO, [cx("ambar", -.45, Y + 1.55, -13.4, .9, .9, 3.0), cx("latao_c", -2.2, Y + 1.8, -10.9, 4.4, .4, .5),
-                                               cx("latao_c", -.2, Y - .2, -10.9, .4, 4.4, .5), cx("ambar", -1.1, Y + .9, -10.7, 2.2, 2.2, .3)]))
+    BICO = (0, Y, -14.0)
+    ossos.append(osso("faisca", "mira", BICO, [cx("ambar", -.45, Y - .45, -16.8, .9, .9, 2.8), cx("latao_c", -2.0, Y - .2, -14.5, 4.0, .4, .5),
+                                               cx("latao_c", -.2, Y - 2.0, -14.5, .4, 4.0, .5), cx("ambar", -1.0, Y - 1.0, -14.3, 2.0, 2.0, .3)]))
     peles = [pele(k) for k in range(4)]
     coice = "query.property('fendas:rola') / 30.0"
     EFEITOS["tc_vigia"] = dict(quadros=[p[0] for p in peles], mers=[p[1] for p in peles], laco=6, tam=(32, 32), dura=140, longo=True, material="entity_alphatest", bones=ossos, anim={

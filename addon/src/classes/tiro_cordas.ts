@@ -1,6 +1,6 @@
 /** Técnicas das cordas (0.16.13): arco curto, arco longo, arco de roldanas e besta. Efeitos: prefixo `tc_` (scripts/vfx_tiro_cordas.py). */
 import { Dimension, Entity, Player, Vector3, system, world } from "@minecraft/server";
-import { hurtHooks } from "../combat/combat";
+import { hurtHooks, getMarks } from "../combat/combat";
 import { lockTarget } from "../combat/lockon";
 import { altura } from "../core/altura";
 import { flash } from "../core/light";
@@ -8,7 +8,7 @@ import { raioBloco } from "../core/raio";
 import { add, dealDamage, living, log, mul, norm, now, semEmpurrao, sound, sub } from "../core/util";
 import { Vfx, apaga, vfx } from "../core/vfx";
 import { freios } from "../magia/freios";
-import { faixaDe } from "../realm/faixas";
+import { couracaDe, faixaDe } from "../realm/faixas";
 import { arrastavel, chao, chefe, comeca, empurra, enemiesAlong, ferir, forte, inimigos, mira, registra, semQueda } from "./tiro_util";
 
 // ------------------------------------------------------------------ comum
@@ -369,13 +369,19 @@ function voltas(p: Player) {
 }
 
 // ------------------------------------------------------------------ Vigia de Corda
-export const VIGIA = { dura: 122, primeiro: 8, cada: 14, tiros: 8, alcance: 12, altura: 1.2, bico: 0.66 };
+// altura = eixo da besta no modelo (10,5 px) e bico = ponta do cano (14 px à frente do eixo)
+export const VIGIA = { dura: 126, primeiro: 12, cada: 20, tiros: 6, alcance: 12, altura: 10.5 / 16, bico: 14 / 16, gira: 12, ergue: 8 };
 interface Vigia {
   dono: Player;
   e: Entity;
   dim: Dimension;
   pos: Vector3;
   guinada: number;
+  /** para onde o cano está virado agora (graus, em relação ao tripé, e de cima a baixo) */
+  lado: number;
+  alto: number;
+  atirados: number;
+  proximo: number;
   dano: number;
   idade: number;
   coice: number;
@@ -407,14 +413,19 @@ function passoVigia(v: Vigia) {
   const eixo = add(v.pos, { x: 0, y: VIGIA.altura, z: 0 });
   const alvo = alvoDaVigia(v, eixo);
   const dir = alvo ? norm(sub(meio(alvo), eixo)) : undefined;
-  if (dir) {
-    const rel = ((((guinada(dir) - v.guinada) % 360) + 540) % 360) - 180;
-    v.e.setProperty("fendas:longe", limita((rel + 180) / 6, 0, 60));
-    v.e.setProperty("fendas:inclina", limita(inclina(dir), -60, 60));
-  }
   if (v.coice && !--v.coice) v.e.setProperty("fendas:rola", 0);
-  const n = v.idade - VIGIA.primeiro;
-  if (!alvo || !dir || n < 0 || n % VIGIA.cada || n / VIGIA.cada >= VIGIA.tiros) return;
+  if (!alvo || !dir) return;
+  // vira pelo lado mais curto, um tanto por tick: segue o alvo sem saltar
+  const falta = ((((guinada(dir) - v.guinada - v.lado) % 360) + 540) % 360) - 180;
+  const sobe = limita(inclina(dir), -60, 60) - v.alto;
+  v.lado = ((((v.lado + limita(falta, -VIGIA.gira, VIGIA.gira)) % 360) + 540) % 360) - 180;
+  v.alto += limita(sobe, -VIGIA.ergue, VIGIA.ergue);
+  v.e.setProperty("fendas:longe", (v.lado + 180) / 6);
+  v.e.setProperty("fendas:inclina", v.alto);
+  // só atira com o cano no alvo
+  if (v.idade < v.proximo || v.atirados >= VIGIA.tiros || Math.abs(falta) > VIGIA.gira || Math.abs(sobe) > VIGIA.ergue) return;
+  v.atirados++;
+  v.proximo = v.idade + VIGIA.cada;
   const bico = add(eixo, mul(dir, VIGIA.bico));
   const [flecha, chega] = voo(v.dim, "tc_flecha", bico, meio(alvo), 2.6);
   v.e.setProperty("fendas:rola", 30);
@@ -426,7 +437,11 @@ function passoVigia(v: Vigia) {
     // o virote já no ar acerta mesmo que seja o último; dono fora, nada
     if (!v.dono.isValid || !living(v.dono) || v.dono.dimension.id !== v.dim.id) return apaga(flecha);
     if (!living(alvo) || !visivel(v.dim, bico, meio(alvo))) return;
-    if (!dealDamage(alvo, v.dano / VIGIA.tiros, v.dono, "magic", "distancia")) return;
+    // a couraça cobra uma vez pela vigia inteira, como num golpe só das outras técnicas, e não a cada virote
+    const m = getMarks(alvo);
+    const inteira = now() < m.stunUntil || now() < (m.rachadaAte ?? 0) ? 0 : couracaDe(alvo);
+    const devolve = (inteira / 2) * (1 - 1 / VIGIA.tiros);
+    if (!dealDamage(alvo, v.dano / VIGIA.tiros + devolve, v.dono, "magic", "distancia")) return;
     semEmpurrao(alvo);
     if (living(alvo)) {
       fx(v.dim, "tc_estalo", add(meio(alvo), mul(dir, -0.35)), dir, 0.6);
@@ -451,7 +466,7 @@ function lugarDaVigia(p: Player, frente: Vector3): Vector3 {
   const d = direita(frente);
   const olhos = p.getHeadLocation();
   // à esquerda primeiro: à direita a arma na mão tapa a cópia em 1ª pessoa
-  for (const [f, l] of [[2, -1.1], [2, 1.2], [1.2, 0], [0.4, -1.2], [0.4, 1.2], [-1.1, 0]]) {
+  for (const [f, l] of [[2.6, -1.4], [2, -1.1], [2, 1.2], [1.2, 0], [0.4, -1.2], [0.4, 1.2], [-1.1, 0]]) {
     const q = chao(p.dimension, add(p.location, { x: frente.x * f + d.x * l, y: 0, z: frente.z * f + d.z * l }), 2);
     if (Math.abs(q.y - p.location.y) > 1.6) continue;
     if (corpoEm(p.dimension, q, 0.4, 1.3) === "livre" && chaoSeguro(p.dimension, q, 0) && visivel(p.dimension, olhos, add(q, { x: 0, y: 1, z: 0 }))) return q;
@@ -471,7 +486,7 @@ function vigia(p: Player) {
     if (!e) return;
     e.setProperty("fendas:longe", 30);
     e.setProperty("fendas:inclina", 0);
-    vigias.set(p.id, { dono: p, e, dim: p.dimension, pos, guinada: guinada(frente), dano: u.dano, idade: 0, coice: 0 });
+    vigias.set(p.id, { dono: p, e, dim: p.dimension, pos, guinada: guinada(frente), lado: 0, alto: 0, atirados: 0, proximo: VIGIA.primeiro, dano: u.dano, idade: 0, coice: 0 });
     fx(p.dimension, "tc_monta", add(pos, { x: 0, y: 0.07, z: 0 }), frente);
     flash(p.dimension, add(pos, { x: 0, y: 1, z: 0 }), 10, 5);
     sound(p.dimension, "random.anvil_use", pos, 0.3, 1.7);

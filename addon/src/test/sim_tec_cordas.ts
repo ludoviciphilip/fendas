@@ -385,14 +385,18 @@ simTecnicas("teccordas", 1100, ["revoo_curto", "prego_longo", "quatro_voltas", "
   await limpa();
   e = await alvo(0, -2, "guardiao_gelo");
   await arma("fendas:besta_manivela", 0, -8, em(0, -2, 1.3));
+  // o guardião bate durante a vigia inteira: sem isto o jogador morre antes do caso da morte
+  p.addEffect("resistance", 400, { amplifier: 4, showParticles: false });
   v = vida(e);
   onde = { ...e.location };
   usa("sentinela_manivela");
-  await wait(70);
+  await wait(150);
   check("vigia: chefe recebe o dano sem ser empurrado", dano(e, v) > 0 && andou(e, onde) < 0.8, `${dano(e, v).toFixed(2)} andou ${andou(e, onde).toFixed(2)}`);
 
   // morte do dono: vigia some e o preso solta
   await limpa();
+  s.respawn(); // o guardião do caso anterior pode tê-lo derrubado; vivo, não faz nada
+  await wait(5);
   e = await alvo(0, -2);
   await arma("fendas:besta_manivela", 0, -8, em(0, -2, 1.1));
   usa("sentinela_manivela");
