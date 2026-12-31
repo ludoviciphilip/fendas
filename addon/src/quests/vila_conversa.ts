@@ -8,9 +8,8 @@ import { distXZ, hashStr, log, rand } from "../core/util";
 import { RACE_BY_ID } from "../races/defs";
 import { repTierName } from "../races/reputation";
 import { conversa, retratoNpc } from "../ui/dialogo";
-import { countItem } from "../ui/menu";
 import { nearbySites, structureSites } from "../world/placement";
-import { CHAINS, ChainDef, chainState, falaCom, rumo, startChain, tryCollectTurnIn, tryTalkAdvance } from "./chains";
+import { CHAINS, ChainDef, SO_UNICO, chainState, contaEntrega, falaCom, rumo, startChain, tryCollectTurnIn, tryTalkAdvance } from "./chains";
 import { FALAS } from "./falas_vilas";
 import { temaDaVila } from "./historia1";
 import { RACE_CHAIN_ORDER } from "./side_quests";
@@ -82,7 +81,11 @@ function lembrete(p: Player, id: string, def: ChainDef): string {
   const linhas = [`§6${def.title}§r`, step.text];
   if (step.type === "kill" && need > 1) linhas.push(`§7Até agora: ${s.have} de ${need}. Os alvos aparecem em volta da vila.`);
   else if (step.type === "kill") linhas.push("§7O alvo aparece em volta da vila.");
-  else if (step.type === "collect" && step.item) linhas.push(`§7Você tem ${Math.min(need, countItem(p, step.item))} de ${need}.`);
+  else if (step.type === "collect" && step.item) {
+    const { comuns, unicos } = contaEntrega(p, step.item);
+    linhas.push(`§7Você tem ${Math.min(need, comuns)} de ${need}.`);
+    if (unicos && comuns < need) linhas.push(SO_UNICO);
+  }
   else if (step.type === "reach_site" && step.siteType) {
     const site = nearbySites(p.location, { type: step.siteType, regions: 3 })[0];
     if (site) linhas.push(`§7Fica a uns ${Math.round(site.dist / 10) * 10} blocos ao ${rumo(site.cx - p.location.x, site.cz - p.location.z)}.`);
@@ -175,7 +178,7 @@ async function postoDeMissoes(p: Player, q: QuemFala, mostra: Mostra) {
     return void (await mostra(lembrete(p, alvo, def), ["Combinado"]));
   }
   const step = def.steps[chainState(p, alvo)!.step];
-  if (step.type === "collect" && step.item && countItem(p, step.item) >= (step.need ?? 1)) {
+  if (step.type === "collect" && step.item && contaEntrega(p, step.item).comuns >= (step.need ?? 1)) {
     const r = await mostra(lembrete(p, alvo, def), [`Entregar (${step.need ?? 1})`, "§7Ainda não"]);
     if (r !== 0 || !p.isValid) return;
     tryCollectTurnIn(p, alvo);

@@ -11,6 +11,8 @@ import { distXZ, foraDeCena, isOverworld, log, msg, rand } from "../core/util";
 import { addXp } from "../combat/state";
 import { MOBS, killHooks, spawnMob } from "../realm/mobs";
 import { nearbySites } from "../world/placement";
+import { scrollSkill } from "../build/memory";
+import { saiEmPergaminho } from "../magia/onde_aprende";
 
 export type ChainStepType = "talk" | "kill" | "collect" | "reach" | "boss" | "reach_site";
 
@@ -224,6 +226,23 @@ export function tryTalkAdvance(p: Player, npcTag: string, raceId?: string, so?: 
   for (const id of falaCom(p, npcTag, raceId)) if (!so || so === id) nextStep(p, id, CHAINS.get(id)!);
 }
 
+/** dá para gastar este item numa entrega? O que não volta por sorteio (prêmio único) fica com a pessoa */
+export function podeEntregar(it: ItemStack): boolean {
+  const id = scrollSkill(it);
+  return !id || saiEmPergaminho(id);
+}
+/** quantos do item pedido podem ser entregues e quantos ficam guardados por serem únicos */
+export function contaEntrega(p: Player, typeId: string): { comuns: number; unicos: number } {
+  const inv = p.getComponent("minecraft:inventory")?.container;
+  const n = { comuns: 0, unicos: 0 };
+  for (let i = 0; inv && i < inv.size; i++) {
+    const it = inv.getItem(i);
+    if (it?.typeId === typeId) n[podeEntregar(it) ? "comuns" : "unicos"] += it.amount;
+  }
+  return n;
+}
+export const SO_UNICO = "§7O pergaminho que você leva é raro e fica com você: traga um comum.";
+
 /** chamado pelo posto de Missões — entrega o item do passo "collect" se já tiver o suficiente.
  *  Retorna uma mensagem para mostrar ao jogador, ou undefined se o passo atual não é "collect". */
 export function tryCollectTurnIn(p: Player, chainId: string): string | undefined {
@@ -235,13 +254,12 @@ export function tryCollectTurnIn(p: Player, chainId: string): string | undefined
   const inv = p.getComponent("minecraft:inventory")?.container;
   if (!inv) return undefined;
   const need = step.need ?? 1;
-  let have = 0;
-  for (let i = 0; i < inv.size; i++) if (inv.getItem(i)?.typeId === step.item) have += inv.getItem(i)!.amount;
-  if (have < need) return `§7Você tem ${have}/${need} para entregar.`;
+  const { comuns, unicos } = contaEntrega(p, step.item);
+  if (comuns < need) return unicos ? SO_UNICO : `§7Você tem ${comuns}/${need} para entregar.`;
   let left = need;
   for (let i = 0; i < inv.size && left > 0; i++) {
     const it = inv.getItem(i);
-    if (it?.typeId !== step.item) continue;
+    if (it?.typeId !== step.item || !podeEntregar(it)) continue;
     const take = Math.min(left, it.amount);
     left -= take;
     if (take >= it.amount) inv.setItem(i, undefined);
