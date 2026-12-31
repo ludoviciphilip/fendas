@@ -66,6 +66,13 @@ def monta(nome, primeira):
     return ossos, mundo
 
 
+def terceira(x):
+    """no build os clipes ainda trazem fórmulas (`v.is_first_person ? 0.0 : (y)`): aqui vale o número da 3ª pessoa"""
+    if isinstance(x, dict): return {k: (v if k == "lerp_mode" else terceira(v)) for k, v in x.items()}
+    if isinstance(x, list): return [terceira(v) for v in x]
+    return molang(x, {}) if isinstance(x, str) else x
+
+
 def boca_local(ossos):
     """o fim do cano no osso `arma`: o meio das caixas que chegam mais alto"""
     filhos = {"arma"}
@@ -78,6 +85,7 @@ def boca_local(ossos):
 
 def bocas():
     A = json.loads((RP / "animations/fendas_player_acts.animation.json").read_text())["animations"]
+    A = {k: {**a, "bones": terceira(a.get("bones", {}))} for k, a in A.items()}
     out = {}
     for nome, clipe in ARMAS.items():
         ossos, m = monta(nome, True)

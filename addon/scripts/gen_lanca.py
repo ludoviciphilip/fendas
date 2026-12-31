@@ -11,7 +11,7 @@ RP = ADDON / "RP"
 sys.path.insert(0, str(AQUI))
 import anim_eval as ae
 import lamina
-from gen_boca import monta
+from gen_boca import monta, terceira
 
 ARMA, FOLEGO = "espinha_dragao", ("sp_dragao", 10)     # o crânio se solta 10 ticks depois (classes/arsenal.ts)
 
@@ -35,6 +35,7 @@ def impactos():
 def pontas():
     A = json.loads((RP / "animations/fendas_player.animation.json").read_text())["animations"]
     A.update(json.loads((RP / "animations/fendas_player_acts.animation.json").read_text())["animations"])
+    A = {k: {**a, "bones": terceira(a.get("bones", {}))} for k, a in A.items()}
     ossos, m = monta(ARMA, False)
     M, T = m("arma")
     p = M @ ponta_local(ossos) + T

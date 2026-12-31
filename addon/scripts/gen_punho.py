@@ -11,6 +11,7 @@ RP = ADDON / "RP"
 sys.path.insert(0, str(AQUI))
 import anim_eval as ae
 import lamina
+from gen_boca import terceira
 
 PISTAO_FIM = 22                          # o tick em que o Soco a Vapor sai (classes/luvas.ts)
 NO = (("rightArm", -6.2, "r"), ("leftArm", 6.2, "l"))
@@ -20,7 +21,7 @@ PUNHO_Y, ENG = 8.0, (6.2, 12.15, -3.2)   # o meio dos nós dos dedos e o eixo da
 def clipes():
     A = json.loads((RP / "animations/fendas_player.animation.json").read_text())["animations"]
     A.update(json.loads((RP / "animations/fendas_player_acts.animation.json").read_text())["animations"])
-    return A
+    return {k: {**a, "bones": terceira(a.get("bones", {}))} for k, a in A.items()}
 
 
 def impactos():

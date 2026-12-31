@@ -23,9 +23,9 @@ VARINHAS = ("varinha_aprendiz", "varinha_bruxa", "varinha_estrelas", "varinha_lu
 ITENS = CAJADOS + VARINHAS
 COMP = 96                       # px do comprimento das placas
 UNID = 16 / .9375               # o jogador é desenhado em 0,9375: px do modelo por bloco
-# 1ª pessoa: o jorro vai da ponta para a frente e passa TANGENTE à mira, a FP_RAIO graus dela (por baixo), seguindo até
-# FP_VAI graus de tela: comprido o bastante para se ver e sem nunca passar por cima. Jorro curto afina (o fim fica perto do olho)
-FP_RAIO, FP_VAI, FP_LONGE = 7.0, 30.0, 8.0
+# 1ª pessoa: o jorro sai da ponta rumo ao meio da tela e passa RENTE à mira, FP_RAIO graus acima dela (ou abaixo, se a ponta
+# já está abaixo), indo FP_ALEM além do ponto mais perto: vai para onde se olha sem nunca passar por cima.
+FP_RAIO, FP_ALEM, FP_LONGE = 9.0, .5, 200.0
 FP_LARG = {"mg_rajada": .2, "mg_jato_gelo": .4, "mg_feixe_raio": .45, "mg_mare": .24}
 INI, INI_3P, INI_1P = 7, 22.0, 4.5   # quadros do clarão de abertura (a arte de antes) e o lado dele em px
 R = lambda r: rm(-r[0], r[1], -r[2])
@@ -230,15 +230,10 @@ def resolve(d):
 
 
 def fuga(ponta):
-    """para onde o jorro foge na tela (em tangentes): pela reta que sai da ponta e só encosta no círculo da mira"""
-    r, d = math.tan(math.radians(FP_RAIO)), float(np.linalg.norm(ponta))
-    a, vai = math.atan2(ponta[1], ponta[0]), math.tan(math.radians(FP_VAI))
-    if d <= r * 1.02:                                       # ponta já junto da mira: sai para fora dela
-        return ponta + ponta / d * vai
-    ab = math.acos(r / d)
-    toque = min((np.array([math.cos(a + s * ab), math.sin(a + s * ab)]) * r for s in (1, -1)), key=lambda t: t[1])
-    u = (toque - ponta) / np.linalg.norm(toque - ponta)
-    return ponta + u * vai
+    """para onde o jorro vai na tela (em tangentes)"""
+    r = math.tan(math.radians(FP_RAIO))
+    rente = np.array([0.0, -r if ponta[1] < 0.0 else r])
+    return rente + (rente - ponta) * FP_ALEM
 
 
 def primeira_pessoa(V, G, RP, focos, nomes):
