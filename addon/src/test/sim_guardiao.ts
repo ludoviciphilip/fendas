@@ -288,8 +288,8 @@ async function run() {
       const onde: string[] = [];
       const caca: Record<string, number> = {};
       let deMao = 0; // golpes de corpo dados com o alvo a até 7 blocos; a esmagada também é um deles
-      // o golpe é sorteado: numa luta curta pode faltar variedade por azar, então olha até o dobro do tempo
-      for (let i = 0; i < 600 && (i < 300 || Object.keys(uso).length < 5 || deMao < 2); i++) {
+      // o golpe é sorteado: numa luta curta pode faltar variedade por azar (ou ele nunca precisar ir atrás de ninguém), então olha até o dobro do tempo
+      for (let i = 0; i < 600 && (i < 300 || Object.keys(uso).length < 5 || deMao < 2 || !caca["caca:chegou"]); i++) {
         vida(0.25);
         cura();
         if (i % 25 === 0) p.teleport({ x: C.x + Math.cos(i / 18) * (i % 100 < 50 ? 3 : 9), y: Y, z: C.z + Math.sin(i / 18) * (i % 100 < 50 ? 3 : 9) });
