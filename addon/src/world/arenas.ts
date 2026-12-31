@@ -261,7 +261,8 @@ function raizes(o: Obra) {
   nichos(o, "minecraft:shroomlight", "minecraft:chiseled_stone_bricks");
   for (const [su, sv] of CANTOS) {
     coluna(o, su * 9, sv * 9, o.altura, raiz, "minecraft:shroomlight");
-    for (const [du, dv, n] of [[1, 0, 3], [0, 1, 2], [-1, 0, 1], [0, -1, 1]]) coluna(o, su * 9 + du, sv * 9 + dv, n, lamaRaiz);
+    // as raízes correm rente ao chão: em degraus, viravam escada até um lugar que golpe nenhum alcança
+    for (const [du, dv] of [[1, 0], [0, 1], [-1, 0], [0, -1]]) o.poe(su * 9 + du, sv * 9 + dv, 0, lamaRaiz);
     for (const [u, v] of [[MEIO, MEIO], [11, MEIO], [MEIO, 11], [9, MEIO], [MEIO, 9]]) o.poe(su * u, sv * v, 1, musgo);
     o.poe(su * MEIO, sv * MEIO, 2, "minecraft:moss_carpet");
     for (const [u, v] of [[8, MEIO], [MEIO, 8], [11, 11]]) o.poe(su * u, sv * v, 1, "minecraft:moss_carpet");

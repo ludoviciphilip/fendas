@@ -74,6 +74,8 @@ function checaSalao(d: Dimension, nome: string, siteId: string, S: Salao, altura
   check(`${nome}: ${2 * MEIO + 1}×${2 * MEIO + 1}, teto a ${altura}, casca fechada`, !teto && !parede, `furos no teto ${teto}, na casca ${parede}`);
   check(`${nome}: miolo livre num raio de ${MEIO - 1}`, obst === 0, String(obst));
   check(`${nome}: chão contínuo`, buraco === 0, String(buraco));
+  const alto = maisAlto(d, S, altura);
+  check(`${nome}: pulando não se passa de 2 blocos do chão`, alto.h <= 2, `${alto.h} em ${alto.onde}`);
 
   const porta = portaDaArena(siteId), abertas = entradas(d, S, altura);
   const bate = !!porta && abertas.length === 12 && abertas.every((p) =>
@@ -107,6 +109,38 @@ function checaSalao(d: Dimension, nome: string, siteId: string, S: Salao, altura
   for (let u = -MEIO; u <= MEIO; u++)
     for (let v = -MEIO; v <= MEIO; v++) if (passa(d, S.cx + u, S.y + 1, S.cz + v)) min = Math.min(min, luz.get(`${S.cx + u},${S.y + 1},${S.cz + v}`) ?? 0);
   check(`${nome}: luz mínima no chão`, min >= 7, String(min));
+}
+
+/** o lugar mais alto a que se chega só pulando (1,25) a partir do chão do salão, e onde fica */
+function maisAlto(d: Dimension, S: Salao, altura: number): { h: number; onde: string } {
+  const topo = (x: number, y: number, z: number) => {
+    const t = id(d, x, y, z);
+    return PASSA.test(t) || t.endsWith("snow_layer") ? 0 : t.endsWith("_slab") ? 0.5 : 1;
+  };
+  const apoios = new Map<string, number[]>();
+  for (let u = -MEIO; u <= MEIO; u++)
+    for (let v = -MEIO; v <= MEIO; v++) {
+      const lista: number[] = [];
+      for (let y = S.y; y <= S.y + altura; y++) {
+        const h = topo(S.cx + u, y, S.cz + v);
+        if (h && !topo(S.cx + u, y + 1, S.cz + v) && !topo(S.cx + u, y + 2, S.cz + v)) lista.push(y - S.y - 1 + h);
+      }
+      apoios.set(`${u},${v}`, lista);
+    }
+  const fila: [number, number, number][] = [], visto = new Set<string>();
+  const entra = (u: number, v: number, h: number) => {
+    const k = `${u},${v},${h}`;
+    if (!visto.has(k)) visto.add(k), fila.push([u, v, h]);
+  };
+  for (const [k, l] of apoios) if (l.includes(0)) entra(...(k.split(",").map(Number) as [number, number]), 0);
+  let max = 0, onde = "";
+  for (let i = 0; i < fila.length; i++) {
+    const [u, v, h] = fila[i];
+    if (h > max) (max = h), (onde = `u ${u} v ${v}`);
+    for (let a = -1; a <= 1; a++)
+      for (let b = -1; b <= 1; b++) for (const t of apoios.get(`${u + a},${v + b}`) ?? []) if (t - h <= 1.25) entra(u + a, v + b, t);
+  }
+  return { h: max, onde };
 }
 
 /** a pé e sem pular, no mesmo nível */
