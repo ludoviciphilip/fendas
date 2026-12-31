@@ -101,6 +101,9 @@ function formaDoVigia(v: Vigia): Forma {
   return { t: "circulo", x: c.x, z: c.z, r: v.raio, y0: c.y - 3, y1: c.y + 10, chao: c.y };
 }
 
+/** quem luta conta como na arena até aqui além da borda: mais que os 0,25 em que a névoa devolve, ou quem encosta na parede
+ *  fica de fora para o chefe e de dentro para a névoa, e a luta se desfaz com ele ali */
+export const FOLGA_LUTA = 0.6;
 /** folga > 0 alarga a arena, < 0 encolhe */
 export function contem(f: Forma, p: Vector3, folga = 0): boolean {
   if (p.y < f.y0 || p.y > f.y1) return false;

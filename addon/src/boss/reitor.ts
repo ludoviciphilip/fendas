@@ -21,7 +21,7 @@ import { TAG_GUARDA, academias, alaEmLuta, pontoNoMundo } from "../world/academi
 import { ACADEMIA } from "../world/academia_dados";
 import { voando } from "./antiaereo";
 import { rumo } from "./irmas_golpes";
-import { Porta, abreNevoa, registraForma, vigiaArena } from "./nevoa";
+import { FOLGA_LUTA, Porta, abreNevoa, registraForma, vigiaArena } from "./nevoa";
 import { CADEIAS, Corpo, DANO, EST, GOLPES, IMPACTO, LUZ, MEIO, REPERTORIO, anota, clareia, desenho, enfeite, particulas, em, mostra, ponta, redondo, toca, tomDe, vira } from "./reitor_golpes";
 
 export const TAG = "fendas_reitor";
@@ -211,7 +211,7 @@ const naArena = (s: Sitio, p: Vector3, folga = 0) => {
   return p.x >= c.x0 - folga && p.x <= c.x1 + folga && p.z >= c.z0 - folga && p.z <= c.z1 + folga && p.y > s.center.y - 4 && p.y < s.center.y + 16;
 };
 const daArena = (s: Sitio, dimensao: string) =>
-  world.getDimension(dimensao).getPlayers({ location: s.center, maxDistance: 30 }).filter((p) => living(p) && naArena(s, p.location));
+  world.getDimension(dimensao).getPlayers({ location: s.center, maxDistance: 30 }).filter((p) => living(p) && naArena(s, p.location, FOLGA_LUTA));
 
 /** uma fala de professor para quem está na sala */
 function diz(L: Luta, texto: string) {
@@ -466,8 +466,12 @@ function ataca(L: Luta, alvo: Player): boolean {
     // quem abriu distância no meio da sequência é alcançado: perto ele reaparece junto, longe manda as marcas
     const d = distXZ(alvo.location, L.e.location);
     if (d > GOLPES[g].longe) g = d > 9 || L.historia[0] === "folheada" ? "ditado" : "folheada";
-    usa(L, g, alvo);
-    return true;
+    if (g !== L.historia[0] && !repetePar(L.historia, [g])) {
+      usa(L, g, alvo);
+      return true;
+    }
+    // a troca faria o jogador ver o mesmo de novo: larga a sequência e escolhe outra coisa
+    L.seq = [];
   }
   let c: string[] | undefined;
   const castigado = L.castigo && L.gente.find((p) => p.id === L.castigo!.id);
