@@ -7,7 +7,7 @@
 import { Entity, GameMode, Player, Vector3, system, world } from "@minecraft/server";
 import { chao } from "../classes/golpe_util";
 import { hurtHooks } from "../combat/combat";
-import { fx, isEnemy, isOverworld, living, log, msg, now, sound } from "../core/util";
+import { causaDe, fx, isEnemy, isOverworld, living, log, msg, now, sound } from "../core/util";
 import { vfx } from "../core/vfx";
 import { VFX_DURA } from "../core/vfx_dados";
 import { FAIXAS, faixaDoTipo } from "../realm/faixas";
@@ -438,7 +438,7 @@ world.afterEvents.entityHurt.subscribe((ev) => {
       const jogadorDaqui = (e: Entity) => e.typeId === "minecraft:player" && (A.dentro.has(e.id) || contem(A.forma, e.location, 1));
       // o ataque nativo dos ajudantes dá zero: encostar em alguém não é luta, e manteria a névoa fechada à toa
       if ((daLuta(ferido) && jogadorDaqui(autor)) || (ev.damage > 0 && daLuta(autor) && jogadorDaqui(ferido))) {
-        if (A.esperaDano) log("névoa: a luta voltou", autor.typeId, ev.damageSource.cause, ev.damage.toFixed(2), "em", ferido.typeId);
+        if (A.esperaDano) log("névoa: a luta voltou", autor.typeId, causaDe(ev), ev.damage.toFixed(2), "em", ferido.typeId);
         A.ultimoDano = now();
         A.esperaDano = false;
       }

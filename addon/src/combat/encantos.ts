@@ -8,7 +8,7 @@
  */
 import { marcasDe } from "../core/marcas";
 import { EnchantmentType, Entity, EntityDamageCause, EquipmentSlot, ItemStack, Player, Vector3, system, world } from "@minecraft/server";
-import { health, log, msg, norm } from "../core/util";
+import { causaDe, health, log, msg, norm } from "../core/util";
 import { Vfx, vfx } from "../core/vfx";
 import { lastAct } from "./anim";
 import { ASSINATURA } from "./assinatura";
@@ -158,7 +158,7 @@ export function startEncantos() {
     const alvo = ev.hurtEntity;
     if (!(p instanceof Player) || alvo.typeId === "minecraft:player") return;
     try {
-      const causa = ev.damageSource.cause;
+      const causa = causaDe(ev);
       if (causa === EntityDamageCause.entityAttack) impacto(p, alvo, naMao(p));
       else if (causa === EntityDamageCause.projectile) {
         const tipo = ev.damageSource.damagingProjectile?.typeId;

@@ -21,7 +21,7 @@ import {
   RGBA,
   alive,
   basisFromYaw,
-  danoDoMod, dealDamage,
+  abreGolpe, fechaGolpe, danoDoMod, dealDamage,
   enemiesNear,
   fx,
   dot,
@@ -357,11 +357,14 @@ function onHurtBefore(ev: EntityHurtBeforeEvent) {
   golpeAgora.em = ev.hurtEntity.id;
   golpeAgora.bruto = ev.damage;
   tiroEmCurso.aplicado = 1;
+  // golpe que veio pela porta (core/util.ts): daqui para baixo o mod vê a causa verdadeira
+  const g = abreGolpe(ev);
   try {
-    resolveGolpe(ev);
+    resolveGolpe(g.ev);
   } finally {
     golpeAgora.em = undefined;
   }
+  if (!ev.cancel) fechaGolpe(ev, g.k, g.bruto);
 }
 function resolveGolpe(ev: EntityHurtBeforeEvent) {
   // arma especial gasta não fere (e o jogo não tira dela o último ponto)

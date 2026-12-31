@@ -5,7 +5,7 @@
 // 10 ticks. Só visual: nada de dano, empurrão ou postura passa por aqui.
 import { Entity, EntityDamageCause, MolangVariableMap, Player, Vector3, system, world } from "@minecraft/server";
 import { getData } from "../core/data";
-import { danoDoMod, now, vidaExtra } from "../core/util";
+import { causaDe, danoDoMod, now, vidaExtra } from "../core/util";
 import { opcoesExtras } from "../magia/ajustes";
 import { golpeForte } from "./cede";
 import { isBehind } from "./combat";
@@ -123,7 +123,7 @@ world.beforeEvents.entityHurt.subscribe((ev) => {
   try {
     if (!verNumeros(src)) return;
     const e = ev.hurtEntity;
-    const causa = ev.damageSource.cause;
+    const causa = causaDe(ev);
     const golpe = causa === EntityDamageCause.entityAttack || causa === EntityDamageCause.projectile || causa === EntityDamageCause.magic;
     const onde = e.location;
     golpes.set(`${src.id}|${e.id}`, {
@@ -143,7 +143,7 @@ world.afterEvents.entityHurt.subscribe((ev) => {
   const src = ev.damageSource.damagingEntity;
   if (!NUMEROS.ligado || !(src instanceof Player) || ev.damage <= 0) return;
   try {
-    if (verNumeros(src)) acertou(src, ev.hurtEntity, ev.damageSource.cause, ev.damage);
+    if (verNumeros(src)) acertou(src, ev.hurtEntity, causaDe(ev), ev.damage);
   } catch {} // o alvo pode sumir no mesmo tick
 });
 

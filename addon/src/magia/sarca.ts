@@ -11,7 +11,7 @@ import { alturaVista, altura } from "../core/altura";
 import { lightAt } from "../core/light";
 import { raioBloco } from "../core/raio";
 import { efeitoHostil } from "../combat/pvp";
-import { JANELA_GOLPE, add, alive, dealDamage, golpeEm, janelaGuardada, living, marcaGolpe, morador, mul, now, semEmpurrao, sound, up } from "../core/util";
+import { add, alive, dealDamage, living, marcaGolpe, morador, mul, now, semEmpurrao, sound, up, naVez } from "../core/util";
 import { vfx } from "../core/vfx";
 import { defineConjuracao } from "./conjuracao";
 import { forte } from "./estados";
@@ -31,7 +31,7 @@ export const SARCA = {
   espera: 30,
 };
 // golpe de fora do mod (braço, bicho) também fecha a janela
-world.afterEvents.entityHurt.subscribe((ev) => marcaGolpe(ev.hurtEntity));
+world.afterEvents.entityHurt.subscribe((ev) => marcaGolpe(ev.hurtEntity, ev.damageSource.damagingEntity));
 
 /** topo do chão na coluna de `q`, no máximo um degrau acima ou abaixo de `y`; undefined = muro ou buraco */
 export function degrau(dim: Dimension, q: Vector3, y: number): number | undefined {
@@ -86,15 +86,13 @@ export function caminho(p: Player, dir: Vector3, alcance: number): Vector3[] {
 
 /** o espinho vale inteiro: entra quando o alvo não está no meio segundo de outro golpe (o tiro da Centelha) e
  * guarda o seu, para o próximo tiro esperar em vez de sumir */
-function entrega(p: Player, e: Entity, dano: number, desde: number) {
-  if (!p.isValid || !alive(e) || !living(e)) return;
-  const falta = (golpeEm.get(e.id) ?? -99) + JANELA_GOLPE - now();
-  if (falta > 0 && now() - desde < SARCA.espera) return void system.runTimeout(() => entrega(p, e, dano, desde), falta);
-  if (!dealDamage(e, dano, p, "magic", "fisico")) return;
-  if (janelaGuardada.size > 300) janelaGuardada.clear();
-  janelaGuardada.set(e.id, now() + JANELA_GOLPE);
-  semEmpurrao(e);
-  efeitoHostil(e, "slowness", SARCA.lento, { amplifier: forte(e) ? 0 : 1, showParticles: false });
+function entrega(p: Player, e: Entity, dano: number) {
+  naVez(e, p, SARCA.espera, () => {
+    if (!dealDamage(e, dano, p, "magic", "fisico")) return false;
+    semEmpurrao(e);
+    efeitoHostil(e, "slowness", SARCA.lento, { amplifier: forte(e) ? 0 : 1, showParticles: false });
+    return true;
+  });
 }
 
 function solta(p: Player, dano: number): boolean {
@@ -127,7 +125,7 @@ function solta(p: Player, dano: number): boolean {
         // morador e golem não são alvo daqui: a linha pega o que estiver em cima dela, sem escolher
         if (pegos.has(e.id) || morador(e) || Math.abs(e.location.y - q.y) > 1.3) continue;
         pegos.add(e.id);
-        entrega(p, e, dano, now());
+        entrega(p, e, dano);
       }
       if (i % 2 === 0) sound(dim, "dig.grass", q, 0.9, 0.55);
       sound(dim, "block.sweet_berry_bush.hurt", q, 0.6, 0.6 + i * 0.05);

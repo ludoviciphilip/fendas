@@ -6,7 +6,7 @@
  */
 import { BlockVolume, Entity, EntityInitializationCause, Player, Vector3, world } from "@minecraft/server";
 import { getData } from "../core/data";
-import { distXZ, log, msg, now } from "../core/util";
+import { donoDoGolpe, distXZ, log, msg, now } from "../core/util";
 import { aoSoltar } from "../magia/ajustes";
 import { DISSIDENTES } from "../world/dissidentes_dados";
 import { addXp } from "./state";
@@ -82,17 +82,7 @@ export function participa(id: string, inimigo: Entity) {
 }
 export const lutou = (p: Player, janela = XP.janelaChefe) => xpMundo.agora() - (ativo.get(p.id) ?? -1e9) <= janela;
 
-/** quem está por trás do golpe: o jogador ou o dono da criatura */
-export function jogadorDe(e: Entity | undefined): string | undefined {
-  try {
-    if (!e) return undefined;
-    if (e.typeId === "minecraft:player") return e.id;
-    const d = e.getComponent("minecraft:tameable")?.tamedToPlayerId ?? e.getDynamicProperty("fendas:dono");
-    return typeof d === "string" ? d : undefined;
-  } catch {
-    return undefined;
-  }
-}
+export const jogadorDe = donoDoGolpe;
 /** um golpe em inimigo conta para quem o deu; apanhar ou bater em bicho manso não conta */
 export function feriu(alvo: Entity, autor: Entity | undefined, dano: number) {
   if (dano <= 0 || !alvo.isValid || alvo.typeId === "minecraft:player") return;

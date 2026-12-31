@@ -2,7 +2,7 @@
 // Todo golpe do jogador faz o alvo recuar (flinch), golpes fortes o jogam para trás, e quebrar a
 // postura o deixa cambaleando. Mais um impacto visual no ponto do golpe (clarão + faíscas na cor da arma).
 import { Entity, EntityDamageCause, EquipmentSlot, Player, system, world } from "@minecraft/server";
-import { COL, RGBA, fx, now } from "../core/util";
+import { causaDe, COL, RGBA, fx, now } from "../core/util";
 import { getRT } from "./state";
 import { hitFeel } from "./feel";
 import { TIPOS, mao } from "./golpes";
@@ -51,12 +51,13 @@ export function startReactions() {
     const src = ev.damageSource.damagingEntity;
     const tgt = ev.hurtEntity;
     if (!(src instanceof Player) || tgt.typeId === "minecraft:player") return;
-    const melee = ev.damageSource.cause === EntityDamageCause.entityAttack;
+    const causa = causaDe(ev);
+    const melee = causa === EntityDamageCause.entityAttack;
     const r = getRT(src);
     // o que joga o corpo para trás: golpe pesado ou magia forte. Só o dano alto fazia golpe comum parecer quebra (0.16.7)
-    const big = (melee && now() < r.heavyUntil) || (ev.damageSource.cause === EntityDamageCause.magic && ev.damage >= MAGIA_FORTE);
+    const big = (melee && now() < r.heavyUntil) || (causa === EntityDamageCause.magic && ev.damage >= MAGIA_FORTE);
     // o corpo cede pelo lado do golpe (cede.ts); cambaleando, ou sem clipe próprio, fica o recuo de sempre
-    if ((stagUntil.get(tgt.id) ?? 0) > now() || !cede(src, tgt, ev.damageSource.cause, big)) react(tgt, golpeForte(src, ev.damageSource.cause, big) || now() <= (r.finalAte ?? 0) ? "heavy" : "flinch");
+    if ((stagUntil.get(tgt.id) ?? 0) > now() || !cede(src, tgt, causa, big)) react(tgt, golpeForte(src, causa, big) || now() <= (r.finalAte ?? 0) ? "heavy" : "flinch");
     if (!melee) return;
     // lança, tridente e punhos ainda acertam no clique: sem parada, mas com o som e o tremor do acerto
     if (!r.doMod && !TIPOS[weaponKind(mao(src))]) hitFeel(src, big ? "heavy" : "light");
