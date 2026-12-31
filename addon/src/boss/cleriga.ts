@@ -34,7 +34,7 @@ export const DANO = { lanca: 8, espinhos: 12, varre: 12, pulso: 8, chuva: 8, cor
 export const RITUAL = { prazo: 500, caida: 100, guarda: 0.15, cura: 0.01, teto: 0.12, aviso: 30, raioOnda: 11, passoOnda: 0.5 };
 export const PRISAO = 20; // 1 s
 const SOME_RECARGA = 240; // 12 s
-const ARENA = 9; // até onde ela se afasta do centro (salão de 21 x 21)
+const ARENA = 11; // até onde ela surge longe do centro (salão de 25 x 25: fica a um bloco ou mais da parede)
 /** desenhos vivos na luta, avisos incluídos; o enfeite para 12 antes */
 export const MAX_EFEITOS = 40;
 export const numSelos = (jogadores: number) => Math.min(6, 2 + Math.max(1, jogadores));
