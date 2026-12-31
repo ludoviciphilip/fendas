@@ -107,6 +107,8 @@ const FAM: Record<string, WeaponFamily> = {
   fists: { id: "fists", steps: 4, window: 12, minGap: 3, dmgMult: [1, 1.1, 1.2, 1.4], postureAdd: [6, 7, 8, 16], animSteps: ["combo1", "combo2", "combo3", "finisher"], color: COL.esmeralda, lungeSpeed: 0.45, sweepRadius: 1.4 },
 };
 /** dano do golpe leve com os atributos do jogador, antes da armadura do alvo; `mais` = como ficaria com 1 ponto a mais ali */
+/** parte do golpe final que chega a quem está em volta */
+export const VARREDURA = 0.4;
 export function danoReal(p: Player, item: ItemStack | undefined, mais?: AttrKey): number | undefined {
   const k = weaponKind(item);
   const tiro = item && TIROS[item.typeId];
@@ -428,7 +430,10 @@ function resolveGolpe(ev: EntityHurtBeforeEvent) {
     const r = getRT(ap);
     r.lastCombat = t;
     let mult = 1;
-    if (cause === EntityDamageCause.entityAttack) {
+    if (cause === EntityDamageCause.entityAttack && danoDoMod.agora && r.varredura !== undefined) {
+      ev.damage = r.varredura;
+      addPosture(target, 8 * multDaArma(weaponKind(ap.getComponent("minecraft:equippable")?.getEquipment(EquipmentSlot.Mainhand))));
+    } else if (cause === EntityDamageCause.entityAttack) {
       const mainhand = ap.getComponent("minecraft:equippable")?.getEquipment(EquipmentSlot.Mainhand);
       if (danoDoMod.agora && r.jaCalculado !== undefined) ev.damage = r.jaCalculado; // senão a armadura descontaria duas vezes
       let base = ev.damage;
@@ -545,7 +550,12 @@ function resolveGolpe(ev: EntityHurtBeforeEvent) {
           if (comboFam!.sweepRadius > 0) {
             for (const e of enemiesNear(target.dimension, target.location, comboFam!.sweepRadius)) {
               if (e.id === target.id) continue;
-              dealDamage(e, Math.max(1, dmgSnapshot * 0.4), ap, "entityAttack");
+              r.varredura = Math.max(1, dmgSnapshot * VARREDURA);
+              try {
+                dealDamage(e, r.varredura, ap, "entityAttack");
+              } finally {
+                r.varredura = undefined;
+              }
             }
           }
         });
