@@ -10,7 +10,7 @@ import { lockTarget } from "../combat/lockon";
 import { getRT, maxSt } from "../combat/state";
 import { getData } from "../core/data";
 import { flash } from "../core/light";
-import { add, living, mul, norm, now, sound, sub, up } from "../core/util";
+import { add, living, mul, norm, now, semEmpurrao, sound, sub, up } from "../core/util";
 import { Vfx, vfx } from "../core/vfx";
 import { sinalDoGesto } from "../combat/anim";
 import { ganchos } from "../magia/ganchos_adivinha";
@@ -101,6 +101,41 @@ function estampido(p: Player, boca: Vector3, grave: number, volume = 1) {
   flash(dim, boca, 12, 2);
 }
 
+// ------------------------------------------------------------------ golpes
+/** o jogo descarta um dano que chegue menos que isto (ticks) depois do anterior no mesmo alvo */
+const JANELA = 10;
+/*
+ * Todo dano dá um tranco do próprio jogo, e só o clearVelocity no mesmo tick o segura (visto no servidor). Todo golpe daqui
+ * é segurado; o empurrão que queremos (só em comum e forte) vem depois, num system.run.
+ */
+function bate(p: Player, e: Entity, dano: number, postura: number): boolean {
+  const foi = ferir(p, e, dano, postura);
+  if (foi) semEmpurrao(e);
+  return foi;
+}
+/** vários tiros no mesmo alvo: o primeiro sai na hora; os que caem dentro da janela são somados e saem quando ela abre */
+function porJanelas(p: Player) {
+  const seq = sequencia(p, "distancia");
+  const deve = new Map<string, { e: Entity; d: number; post: number; ult: number }>();
+  const entrega = (q: { e: Entity; d: number; post: number; ult: number }) => {
+    if (!q.d || !p.isValid || !living(q.e) || now() - q.ult < JANELA) return;
+    const [d, post] = [q.d, q.post];
+    q.d = q.post = 0;
+    q.ult = now();
+    if (seq(q.e, d, post, true)) semEmpurrao(q.e);
+  };
+  return (e: Entity, d: number, postura: number) => {
+    let q = deve.get(e.id);
+    if (!q) deve.set(e.id, (q = { e, d: 0, post: 0, ult: -99 }));
+    q.d += d;
+    q.post += postura;
+    const falta = q.ult + JANELA - now();
+    const g = q;
+    if (falta <= 0) entrega(g);
+    else system.runTimeout(() => entrega(g), falta);
+  };
+}
+
 // ------------------------------------------------------------------ quem perde o golpe
 /** quem levou a Palavra Final (ou caiu com o Chão de Pólvora) fica sem agir até este tick */
 const calados = new Map<string, number>();
@@ -176,7 +211,7 @@ function baioneta(p: Player): boolean {
   const travado = lockTarget(p);
   const dir = deitado(travado && living(travado) ? sub(travado.location, p.location) : mira(p, C.alcance + 2).dir);
   const de = { ...p.location };
-  const seq = sequencia(p, "distancia", C.tiro - C.estocada);
+  const golpe = porJanelas(p);
   let parou = false;
   let ferido: Entity | undefined;
   const para = () => {
@@ -228,7 +263,7 @@ function baioneta(p: Player): boolean {
     if (!e) return;
     ferido = e;
     solto(u, "tp_furo", add(meio(e), mul(d, -0.4)), d, 1.1);
-    seq(e, u.dano * C.parte, posturaTiro(e, 10));
+    golpe(e, u.dano * C.parte, posturaTiro(e, 10));
   });
   u.passo(C.tiro, () => {
     const o = olho(p);
@@ -247,8 +282,10 @@ function baioneta(p: Player): boolean {
     dispara(u, "tp_estouro");
     estampido(p, boca_da(p, "fendas:mosquete", d), 0.9);
     solto(u, "tp_furo", add(meio(e), mul(d, -0.4)), d, 1.6);
-    seq(e, u.dano * (1 - C.parte), posturaTiro(e, 20), true);
-    if (living(e) && arrastavel(e)) empurra(e, dir, forte(e) ? 0.3 : 0.8, 0.2);
+    golpe(e, u.dano * (1 - C.parte), posturaTiro(e, 20));
+    system.run(() => {
+      if (living(e) && arrastavel(e)) empurra(e, dir, forte(e) ? 0.3 : 0.8, 0.2);
+    });
   });
   return true;
 }
@@ -265,6 +302,19 @@ function folga(p: Player, max: number): number {
         if (b && !b.isAir && !b.isLiquid && !/light_block|fendas:luz/.test(b.typeId)) return Math.max(0, Math.min(max, y - topo));
       }
   return max;
+}
+/** no chão de verdade: logo depois de um teleporte o jogo ainda diz isOnGround, então confere o bloco sob os pés */
+export function firme(p: Player): boolean {
+  if (!p.isOnGround) return false;
+  const L = p.location;
+  return [0.1, 0.6].some((dy) =>
+    [-0.3, 0.3].some((dx) =>
+      [-0.3, 0.3].some((dz) => {
+        const b = p.dimension.getBlock({ x: Math.floor(L.x + dx), y: Math.floor(L.y - dy), z: Math.floor(L.z + dz) });
+        return !!b && !b.isAir && !b.isLiquid && !/light_block|fendas:luz/.test(b.typeId);
+      }),
+    ),
+  );
 }
 /** velocidade de subida que leva o corpo a `alto` blocos (gravidade e arrasto do jogo) */
 export function velocidadePara(alto: number): number {
@@ -286,7 +336,7 @@ export function velocidadePara(alto: number): number {
 }
 function chaoDePolvora(p: Player): boolean {
   const C = POLVORA.chao;
-  if (!p.isOnGround) return false;
+  if (!firme(p)) return false;
   const u = comeca(p, "coice_chao", { dura: C.dura, preparo: C.preparo });
   if (!u) return false;
   u.gesto();
@@ -307,14 +357,16 @@ function chaoDePolvora(p: Player): boolean {
     for (const e of inimigos(p, c, C.raio + 0.5)) {
       if (distPlana(e.location, c) > C.raio || Math.abs(e.location.y - c.y) > 2.5 || !visivel(dim, up(c, 0.6), meio(e))) continue;
       const fora = deitado(sub(e.location, c));
-      ferir(p, e, u.dano, 30);
+      bate(p, e, u.dano, 30);
       if (!living(e) || !arrastavel(e)) continue; // chefe: só o dano e a postura
-      if (forte(e)) empurra(e, fora, 0.35, 0.15);
-      else {
+      const pesado = forte(e);
+      if (!pesado) {
         cala(e, 30);
         aparar(e); // caído: cambaleia e perde o golpe que armava
-        empurra(e, fora, 0.8, 0.42);
       }
+      system.run(() => {
+        if (living(e)) empurra(e, fora, pesado ? 0.35 : 0.8, pesado ? 0.15 : 0.42);
+      });
     }
     // o clarão por último: a luz é um bloco de verdade, e a conta de parede de cima não pode esbarrar nela
     estampido(p, boca, 0.75, 1.2);
@@ -357,7 +409,7 @@ function palavraFinal(p: Player): boolean {
     const armava = preparando(e);
     solto(u, "tp_furo", add(fim, mul(m.dir, -0.4)), m.dir, 1.2);
     // armando golpe, a postura é o dobro da do tiro da pistola (14), também em chefe
-    ferir(p, e, u.dano, armava ? C.postura : C.postura / 2);
+    bate(p, e, u.dano, armava ? C.postura : C.postura / 2);
     if (!armava || !living(e)) return;
     solto(u, "tp_selo", add(meio(e), mul(m.dir, -0.6)), m.dir, chefe(e) ? 1.2 : 1);
     if (chefe(e) || e.typeId === "minecraft:player") return sound(dim, "random.anvil_land", e.location, 0.4, 1.3);
@@ -384,7 +436,7 @@ function seisNomes(p: Player): boolean {
   const marcados: Entity[] = []; // quem tem marca, na ordem
   let fila: Entity[] = []; // as seis balas
   let tiro = 0;
-  const seq = sequencia(p, "distancia", 5 * C.entre);
+  const golpe = porJanelas(p);
   const nomes = () => polvoraTeste.marcas.set(p.id, (fila.length ? fila : marcados).map((e) => e.id));
   nomes();
   const anota = (e: Entity) => {
@@ -455,7 +507,7 @@ function seisNomes(p: Player): boolean {
       if (polvoraTeste.tiros.length > 40) polvoraTeste.tiros.shift();
       if (perdeu) return sound(dim, "random.anvil_land", fim, 0.25, 2);
       solto(u, "tp_furo", add(q, mul(d, -0.35)), d);
-      seq(e, u.dano / 6, posturaTiro(e, 6), !fila.slice(i + 1).includes(e));
+      golpe(e, u.dano / 6, posturaTiro(e, 6));
     });
   return true;
 }

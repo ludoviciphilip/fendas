@@ -1,12 +1,13 @@
 /** Técnicas da pólvora. scriptevent fendas:simtecpolvora */
-import { Entity, EquipmentSlot, GameMode, ItemStack, Player, system, world } from "@minecraft/server";
+import { Entity, EntityHurtAfterEvent, EquipmentSlot, GameMode, ItemStack, Player, system, world } from "@minecraft/server";
 import { LookDuration, spawnSimulatedPlayer } from "@minecraft/server-gametest";
 import { semRequisito } from "../build/memory";
 import { potencia } from "../classes/abilities";
-import { POLVORA, polvoraTeste, preparando } from "../classes/tiro_polvora";
+import { POLVORA, firme, polvoraTeste, preparando } from "../classes/tiro_polvora";
 import { emUso, tecTeste } from "../classes/tiro_util";
 import { TECNICAS_TIRO } from "../build/tecnicas_tiro";
 import { getMarks, tryDodge } from "../combat/combat";
+import { dispara, tiroTeste } from "../combat/distancia";
 import { getRT, maxSt } from "../combat/state";
 import { getData } from "../core/data";
 import { log, vidaEfetiva } from "../core/util";
@@ -41,6 +42,43 @@ simTecnicas("tecpolvora", 1160, ["baioneta", "coice_chao", "tiro_quebra", "seis_
   const longe = (a: { x: number; z: number }, b: { x: number; z: number }) => Math.hypot(a.x - b.x, a.z - b.z);
   const efeitosNoAr = () => dim.getEntities({ location: O, maxDistance: 40 }).filter((e) => e.typeId.startsWith("fendas:vfx_tp_")).length;
 
+  /** todo dano na bancada, com tick e autor: é o que a conferência que falhar imprime */
+  const golpesVistos: { t: number; em: string; de: string; d: number }[] = [];
+  const anota = world.afterEvents.entityHurt.subscribe((ev: EntityHurtAfterEvent) => {
+    const de = ev.damageSource.damagingEntity;
+    golpesVistos.push({ t: system.currentTick, em: ev.hurtEntity.id, de: !de ? ev.damageSource.cause : de.id === p.id ? "jogador" : de.typeId, d: ev.damage });
+    if (golpesVistos.length > 300) golpesVistos.shift();
+  });
+  const golpesEm = (id: string, t0: number) => golpesVistos.filter((g) => g.em === id && g.t >= t0).map((g) => `+${g.t - t0}:${g.d.toFixed(1)}(${g.de})`).join(" ") || "nenhum";
+  const onde = (v: { x: number; y: number; z: number }) => `${(v.x - O.x).toFixed(2)},${(v.y - O.y).toFixed(2)},${(v.z - O.z).toFixed(2)}`;
+  const andou = (a: { x: number; y: number; z: number }, b: { x: number; y: number; z: number }) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
+  const tiroComum = () => {
+    tiroTeste.carga.set(tiroTeste.k(p, "fendas:pistola"), 1);
+    Object.assign(getRT(p), { livreEm: 0, exhaustedUntil: 0 });
+    return dispara(p, "fendas:pistola");
+  };
+  /** dois chefes iguais para comparar: um que não apanha e um que leva um tiro comum da pistola */
+  const controles = async (z: number) => {
+    await prepara("fendas:pistola", "nenhuma");
+    const quieto = await boneco(z, 0, true);
+    const a0 = { ...quieto.location };
+    await wait(30);
+    const parado = andou(a0, quieto.location);
+    await limpa();
+    await prepara("fendas:pistola", "nenhuma");
+    const b = await boneco(z, 0, true);
+    olha(b);
+    await wait(2);
+    const b0 = { ...b.location };
+    const t0 = system.currentTick;
+    const saiu = tiroComum();
+    await wait(30);
+    const comum = andou(b0, b.location);
+    const texto = `controles: sem golpe andou ${parado.toFixed(2)}; tiro comum (saiu ${saiu}) andou ${comum.toFixed(2)} [${golpesEm(b.id, t0)}]`;
+    await limpa();
+    return { parado, comum, texto };
+  };
+
   /** usa e espera o fim; devolve os ticks */
   const roda = async (id: string) => {
     tecTeste.fins.length = 0;
@@ -63,13 +101,14 @@ simTecnicas("tecpolvora", 1160, ["baioneta", "coice_chao", "tiro_quebra", "seis_
     olha(e);
     await wait(2);
     const v0 = vida(e);
-    const onde = { ...e.location };
+    const antes = { ...e.location };
+    const t0 = system.currentTick;
     const ticks = await roda(id);
     await wait(12);
     const dano = v0 - vida(e);
     const quer = TECNICAS_TIRO[id].base * potencia();
-    check(`${id}${chefe ? " (chefe)" : ""}: acerta parado, dano ${dano.toFixed(1)} de ${quer.toFixed(1)}`, Math.abs(dano - quer) <= quer * 0.1 + 1, `${ticks} ticks, v ${v0} -> ${vida(e)}`);
-    return { e, onde, ticks };
+    check(`${id}${chefe ? " (chefe)" : ""}: acerta parado, dano ${dano.toFixed(1)} de ${quer.toFixed(1)}`, Math.abs(dano - quer) <= quer * 0.1 + 1, `${ticks} ticks, v ${v0} -> ${vida(e)}; golpes ${golpesEm(e.id, t0)}; pos ${onde(antes)} -> ${onde(e.location)}`);
+    return { e, antes, t0, ticks };
   };
 
   // ---------------- dano, parede, aliado, chefe ----------------
@@ -79,8 +118,11 @@ simTecnicas("tecpolvora", 1160, ["baioneta", "coice_chao", "tiro_quebra", "seis_
     check(`${id}: não sobra efeito`, efeitosNoAr() === 0, `${efeitosNoAr()}`);
     await limpa();
 
+    const ctl = await controles(DIST[id]);
     const c = await mede(id, DIST[id], true);
-    check(`${id}: chefe não é lançado nem derrubado`, longe(c.e.location, c.onde) < 0.6 && Math.abs(c.e.location.y - c.onde.y) < 0.6 && system.currentTick >= getMarks(c.e).stunUntil, `andou ${longe(c.e.location, c.onde).toFixed(2)}`);
+    const saiuDoLugar = andou(c.antes, c.e.location);
+    check(`${id}: chefe não é lançado nem derrubado`, saiuDoLugar <= ctl.parado + 0.2 && system.currentTick >= getMarks(c.e).stunUntil,
+      `andou ${saiuDoLugar.toFixed(2)} (${onde(c.antes)} -> ${onde(c.e.location)}), jogador em ${onde(p.location)}, golpes ${golpesEm(c.e.id, c.t0)}; ${ctl.texto}`);
     await limpa();
 
     // parede na diagonal entre os dois
@@ -147,8 +189,9 @@ simTecnicas("tecpolvora", 1160, ["baioneta", "coice_chao", "tiro_quebra", "seis_
   await prepara("fendas:bacamarte", "coice_chao");
   p.teleport(em(0, -9.5, 5));
   const st0 = getRT(p).st;
+  const noAr = `isOnGround ${p.isOnGround}, bloco firme ${firme(p)}, pés ${onde(p.location)}`;
   usa("coice_chao");
-  check("coice_chao: no ar não funciona nem cobra", !emUso(p) && getRT(p).st >= st0, `st ${st0} -> ${getRT(p).st}`);
+  check("coice_chao: no ar não funciona nem cobra", !emUso(p) && getRT(p).st >= st0, `st ${st0} -> ${getRT(p).st}; ${noAr}`);
   await wait(40);
   await prepara("fendas:bacamarte", "coice_chao");
   const em4 = [await boneco(-9.5, 2.5), await boneco(-7, -1), await boneco(-3.5, 0)];
@@ -159,6 +202,7 @@ simTecnicas("tecpolvora", 1160, ["baioneta", "coice_chao", "tiro_quebra", "seis_
   const pv = vivo(p);
   let topo = y0;
   tecTeste.fins.length = 0;
+  const tc = system.currentTick;
   usa("coice_chao");
   for (let i = 0; i < 60; i++) {
     await wait(1);
@@ -169,7 +213,7 @@ simTecnicas("tecpolvora", 1160, ["baioneta", "coice_chao", "tiro_quebra", "seis_
   check("coice_chao: sem dano da própria queda", vivo(p) >= pv, `${pv} -> ${vivo(p)}`);
   check("coice_chao: quem está a até 4 leva, quem está longe não", vida(em4[0]) < v4[0] && vida(em4[1]) < v4[1] && vida(em4[2]) >= v4[2], v4.join() + " -> " + em4.map(vida).join());
   check("coice_chao: derruba o comum", longe(em4[0].location, antes[0]) > 0.4 && longe(em4[1].location, antes[1]) > 0.4, em4.map((e, i) => longe(e.location, antes[i]).toFixed(1)).join());
-  check("coice_chao: chefe leva e fica onde está", vida(chefao) < v4[3] && longe(chefao.location, antes[3]) < 0.6, `${v4[3]} -> ${vida(chefao)}`);
+  check("coice_chao: chefe leva e fica onde está", vida(chefao) < v4[3] && andou(chefao.location, antes[3]) <= 0.2, `v ${v4[3]} -> ${vida(chefao)}, pos ${onde(antes[3])} -> ${onde(chefao.location)}, golpes ${golpesEm(chefao.id, tc)}`);
   await limpa();
   // teto baixo: sobe menos
   for (let x = -1; x <= 1; x++) for (let z = -11; z <= -9; z++) dim.getBlock(em(x, z, 3))?.setType("minecraft:stone");
@@ -180,40 +224,66 @@ simTecnicas("tecpolvora", 1160, ["baioneta", "coice_chao", "tiro_quebra", "seis_
   await wait(20);
 
   // ---------------- Palavra Final: quem prepara golpe ----------------
-  for (const ehChefe of [false, true]) {
+  /** um bandido arma o golpe; no preparo: nada, um tiro comum ou a Palavra Final */
+  const duelo = async (ehChefe: boolean, modo: "nada" | "comum" | "tecnica") => {
     await prepara("fendas:pistola", "tiro_quebra");
     // sem a resistência: golpe zerado não conta como golpe levado
     p.removeEffect("resistance");
     p.getComponent("minecraft:health")?.resetToMaxValue();
-    const golpes: number[] = [];
-    let quemBate = "";
-    const escuta = world.afterEvents.entityHurt.subscribe((ev) => {
-      if (ev.hurtEntity.id === p.id && ev.damageSource.damagingEntity?.id === quemBate) golpes.push(system.currentTick);
-    });
     const b = spawnMob(dim, "bandido_raso", em(0, -7.2), { tag: "fendas_teste", hpmul: 4 })!;
     criados.push(b);
-    quemBate = b.id;
     if (ehChefe) b.addTag("fendas_nomeado");
     for (let i = 0; i < 200 && !preparando(b); i++) await wait(1);
     const pegou = preparando(b);
     olha(b);
     const t0 = system.currentTick;
-    usa("tiro_quebra");
-    await wait(POLVORA.palavra.tiro + 2);
-    const atordoado = system.currentTick < getMarks(b).stunUntil;
-    const acao = b.getProperty("fendas:acao");
-    await wait(30);
-    const cedo = golpes.filter((t) => t > t0 && t < t0 + 36).length;
-    if (!ehChefe) {
-      check("tiro_quebra: interrompe quem prepara e abre a guarda", pegou && atordoado && cedo === 0, `preparava ${pegou}, stun ${atordoado}, acao ${acao}, golpes ${cedo}`);
-      golpes.length = 0;
-      for (let i = 0; i < 200 && !golpes.length; i++) await wait(1);
-      check("tiro_quebra: depois ele volta a lutar", golpes.length > 0, `golpes ${golpes.length}`);
-    } else check("tiro_quebra: chefe só perde postura, o golpe sai", pegou && !atordoado && cedo > 0 && getMarks(b).post > 0, `preparava ${pegou}, stun ${atordoado}, golpes ${cedo}, postura ${getMarks(b).post.toFixed(1)}`);
-    world.afterEvents.entityHurt.unsubscribe(escuta);
+    const b0 = { ...b.location };
+    const dist0 = longe(b0, p.location);
+    if (modo === "tecnica") usa("tiro_quebra");
+    else if (modo === "comum") tiroComum();
+    const linha: string[] = [];
+    let atordoado = false;
+    let visto = "";
+    let longeNoGolpe = dist0;
+    for (let k = 1; k <= 36; k++) {
+      await wait(1);
+      if (system.currentTick < getMarks(b).stunUntil) atordoado = true;
+      const agora = `acao ${b.getProperty("fendas:acao") ?? "-"}`;
+      if (agora !== visto) linha.push(`+${k} ${agora} a ${longe(b.location, p.location).toFixed(2)}`);
+      if (agora === "acao 2" && visto !== agora) longeNoGolpe = longe(b.location, p.location);
+      visto = agora;
+    }
+    const golpes = golpesVistos.filter((g) => g.em === p.id && g.de === b.typeId && g.t > t0 && g.t < t0 + 36).length;
+    const texto = `preparava ${pegou}, stun ${atordoado}, golpes ${golpes}, dist ${dist0.toFixed(2)} -> ${longe(b.location, p.location).toFixed(2)} (no golpe ${longeNoGolpe.toFixed(2)}), chefe andou ${andou(b0, b.location).toFixed(2)}, jogador em ${onde(p.location)}, postura ${getMarks(b).post.toFixed(1)}; [${linha.join("; ")}]; no bandido ${golpesEm(b.id, t0)}; no jogador ${golpesEm(p.id, t0)}`;
+    const r = { b, pegou, atordoado, golpes, andou: andou(b0, b.location), post: getMarks(b).post, texto, t0 };
+    return r;
+  };
+  const fimDuelo = async () => {
     p.addEffect("resistance", 20000, { amplifier: 4, showParticles: false });
     p.getComponent("minecraft:health")?.resetToMaxValue();
     await limpa();
+  };
+  {
+    const c = await duelo(false, "tecnica");
+    check("tiro_quebra: interrompe quem prepara e abre a guarda", c.pegou && c.atordoado && c.golpes === 0, c.texto);
+    const t1 = system.currentTick;
+    let voltou = false;
+    for (let i = 0; i < 200 && !voltou; i++) {
+      await wait(1);
+      voltou = golpesVistos.some((g) => g.em === p.id && g.de === c.b.typeId && g.t > t1);
+    }
+    check("tiro_quebra: depois ele volta a lutar", voltou, `golpes no jogador desde o fim do duelo: ${golpesEm(p.id, t1)}; bandido em ${onde(c.b.location)}`);
+    await fimDuelo();
+    const quieto = await duelo(true, "nada");
+    await fimDuelo();
+    const comum = await duelo(true, "comum");
+    await fimDuelo();
+    const chefe = await duelo(true, "tecnica");
+    const controle = `SEM TIRO: ${quieto.texto} || TIRO COMUM: ${comum.texto}`;
+    log(`[simtecpolvora] chefe sem tiro: ${quieto.texto}`);
+    log(`[simtecpolvora] chefe com tiro comum: ${comum.texto}`);
+    check("tiro_quebra: chefe só perde postura, o golpe sai", quieto.golpes > 0 && chefe.pegou && !chefe.atordoado && chefe.golpes > 0 && chefe.post > 0 && chefe.andou <= quieto.andou + 0.2, `${chefe.texto} || ${controle}`);
+    await fimDuelo();
   }
 
   // ---------------- Seis Nomes ----------------
@@ -232,7 +302,7 @@ simTecnicas("tecpolvora", 1160, ["baioneta", "coice_chao", "tiro_quebra", "seis_
   const d3 = tres.map((e, i) => v3[i] - vida(e));
   const soma = d3.reduce((a, x) => a + x, 0);
   const passos = polvoraTeste.tiros.map((t, i, a) => (i ? t.t - a[i - 1].t : 0)).slice(1);
-  check("seis_nomes: três marcados dividem as seis balas", d3.every((d) => d > 0) && Math.abs(soma - 26 * potencia()) <= 26 * potencia() * 0.1 + 2, d3.join());
+  check("seis_nomes: três marcados dividem as seis balas", d3.every((d) => d > 0) && Math.abs(soma - 26 * potencia()) <= 26 * potencia() * 0.1 + 2, `${d3.join()}; ${tres.map((e) => golpesEm(e.id, system.currentTick - 80)).join(" | ")}`);
   check("seis_nomes: seis tiros em ritmo regular", polvoraTeste.tiros.length === 6 && passos.every((x) => x === POLVORA.nomes.entre), passos.join());
   await limpa();
   // o marcado morre no meio: as balas passam ao próximo
@@ -248,7 +318,7 @@ simTecnicas("tecpolvora", 1160, ["baioneta", "coice_chao", "tiro_quebra", "seis_
   dois[0].kill();
   const vb = vida(dois[1]);
   await wait(60);
-  check("seis_nomes: morto passa as balas ao próximo", polvoraTeste.tiros.length === 6 && polvoraTeste.tiros.every((t) => t.alvo === dois[1].id) && vb - vida(dois[1]) > 20, `${polvoraTeste.tiros.length} tiros, dano ${vb - vida(dois[1])}`);
+  check("seis_nomes: morto passa as balas ao próximo", polvoraTeste.tiros.length === 6 && polvoraTeste.tiros.every((t) => t.alvo === dois[1].id) && vb - vida(dois[1]) >= 26 * potencia() * 0.9 - 1, `${polvoraTeste.tiros.length} tiros, dano ${vb - vida(dois[1])}; tiros ${polvoraTeste.tiros.map((t) => `${t.t - polvoraTeste.tiros[0].t}:${t.alvo === dois[1].id ? "vivo" : t.alvo}`).join(" ")}; golpes ${golpesEm(dois[1].id, system.currentTick - 80)}`);
   await limpa();
   // parede sobe depois da marca: aquela bala se perde
   await prepara("fendas:revolver_engrenagens", "seis_nomes");
@@ -323,5 +393,6 @@ simTecnicas("tecpolvora", 1160, ["baioneta", "coice_chao", "tiro_quebra", "seis_
   await wait(8);
   check("baioneta: sair do jogo encerra", tinha && tecTeste.fins.includes("baioneta:saiu") && efeitosNoAr() === 0, `${tinha} ${tecTeste.fins.join()}`);
   semRequisito.delete(vai.id);
+  world.afterEvents.entityHurt.unsubscribe(anota);
   log("[simtecpolvora] fim dos testes das técnicas");
 });
