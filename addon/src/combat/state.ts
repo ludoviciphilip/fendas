@@ -223,6 +223,15 @@ export function exhaust(p: Player) {
 export const exhausted = (p: Player) => now() < getRT(p).exhaustedUntil;
 
 /** gasta mana; Bruxo pode pagar com vida */
+/** vida que o Bruxo paga pela mana que falta */
+const vidaPelaMana = (falta: number) => Math.ceil((falta / 10) * 2);
+/** há mana para isto? O Bruxo completa com vida, mas nunca a última: sem vida que chegue, a magia não sai */
+export function podePagarMp(p: Player, amount: number): boolean {
+  const falta = amount - getRT(p).mp;
+  if (falta <= 0) return true;
+  if (getData(p).cls !== "bruxo") return false;
+  return (p.getComponent("minecraft:health")?.currentValue ?? 0) > vidaPelaMana(falta) + 1;
+}
 export function spendMp(p: Player, amount: number): boolean {
   const r = getRT(p);
   const d = getData(p);
@@ -232,11 +241,11 @@ export function spendMp(p: Player, amount: number): boolean {
   }
   if (d.cls === "bruxo") {
     const falta = amount - r.mp;
-    const vida = Math.ceil((falta / 10) * 2);
+    const vida = vidaPelaMana(falta);
     const h = p.getComponent("minecraft:health");
     if (h && h.currentValue > vida + 1) {
       r.mp = 0;
-      p.applyDamage(vida, { cause: EntityDamageCause.magic });
+      h.setCurrentValue(h.currentValue - vida); // como dano, o jogo descartava a cobrança logo depois de um golpe recebido
       particle(p.dimension, "minecraft:soul_particle", { ...p.location, y: p.location.y + 1 });
       return true;
     }

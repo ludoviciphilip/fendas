@@ -26,7 +26,7 @@ import {
   up, naMira,
   semEmpurrao,
 } from "../core/util";
-import { custoPossivel, getRT, maxMp, maxSt, spendMp, spendSt, total, naVassoura } from "../combat/state";
+import { custoPossivel, getRT, maxMp, maxSt, podePagarMp, spendMp, spendSt, total, naVassoura } from "../combat/state";
 import { semFoice } from "../combat/foice_base";
 import { addPostureExt, aoEsquivar, ehChefePostura, getMarks, hurtHooks, posturaBase, posturaCheia } from "../combat/combat";
 import { playAct as anim } from "../combat/anim";
@@ -1429,8 +1429,8 @@ export function castSelected(p: Player) {
   const recarga = Math.round(a.cd * (aj?.recarga ?? 1));
   curPower = power;
   let mpCost = custoMana(p, a);
-  if (mpCost && r.mp < mpCost && d.cls !== "bruxo") {
-    p.onScreenDisplay.setActionBar("§bMana insuficiente");
+  if (mpCost && !podePagarMp(p, mpCost)) {
+    p.onScreenDisplay.setActionBar(d.cls === "bruxo" ? "§bSem mana, e sem vida para pagar por ela" : "§bMana insuficiente");
     return;
   }
   if (a.st && r.st < a.st) {
@@ -1447,8 +1447,8 @@ export function castSelected(p: Player) {
         if (formaDe(p)?.def.semTecnicas) return false; // mudou de pele durante o ritual
         // a noite pode ter caído, ou quem conjura ter entrado num lugar de poder, durante o ritual
         mpCost = custoMana(p, a);
-        if (mpCost && r.mp < mpCost && d.cls !== "bruxo") {
-          p.onScreenDisplay.setActionBar("§bMana insuficiente");
+        if (mpCost && !podePagarMp(p, mpCost)) {
+          p.onScreenDisplay.setActionBar(d.cls === "bruxo" ? "§bSem mana, e sem vida para pagar por ela" : "§bMana insuficiente");
           return false;
         }
         curPower = power;
