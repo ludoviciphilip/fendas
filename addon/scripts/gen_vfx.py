@@ -5363,6 +5363,19 @@ EFEITOS["fm_porta"] = _fm_3d(fm_porta, 24, 128)
 # ================ FIM: porta do Carregador (fm_porta) ================
 
 
+# ================ técnicas de tiro (0.16.13): um arquivo por equipe, para não disputarem o fim deste ================
+import types as _types
+sys_tiro = __import__("sys")
+sys_tiro.path.insert(0, str(Path(__file__).resolve().parent))
+for _equipe in ("cordas", "polvora", "vapor"):
+    _m = __import__(f"vfx_tiro_{_equipe}")
+    _m.EFEITOS.clear()
+    _m.registra(_types.SimpleNamespace(**globals()))
+    _ruins = [n for n in _m.EFEITOS if not n.startswith(_m.PREFIXO) or n in EFEITOS]
+    assert not _ruins, f"vfx_tiro_{_equipe}: nomes sem o prefixo {_m.PREFIXO} ou repetidos: {_ruins}"
+    EFEITOS.update(_m.EFEITOS)
+
+
 if __name__ == "__main__":
     import sys
     SO = sys.argv[2:]

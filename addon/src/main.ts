@@ -48,6 +48,7 @@ import "./classes/cinzas3";
 import "./classes/cinzas4";
 import "./classes/cinzas5";
 import "./classes/arsenal";
+import { agachaUsa, startTrocaTecnica } from "./combat/troca_tecnica";
 import "./magia/varinhas";
 import { VARINHAS, makeVarinha } from "./magia/varinhas_dados";
 import "./classes/espadona";
@@ -81,6 +82,10 @@ import { startNecromancia } from "./magia/necromancia";
 import { clicaGatilho, startDistancia } from "./combat/distancia";
 import { FLECHAS, TIROS, ehFogo } from "./combat/tiro_dados";
 import "./classes/proprias";
+import "./classes/tiro_cordas"; // 0.16.13: técnicas próprias das armas à distância, um arquivo por equipe
+import "./classes/tiro_polvora";
+import "./classes/tiro_vapor";
+import { TECNICAS_TIRO } from "./build/tecnicas_tiro";
 import { ABILITIES, castSelected, cycleAbility, handSet, nativeUse, startAbilities } from "./classes/abilities";
 import { startMobs } from "./realm/mobs";
 import { startFaixas } from "./realm/faixas";
@@ -89,6 +94,7 @@ import { isBellAt, startBoss, summonZefira } from "./boss/zefira";
 import { mesmaExpedicao, startExpeditions } from "./dungeon/expedicao";
 import { ensureDaily, startQuests } from "./quests/quests";
 import { startChains } from "./quests/chains";
+import { startFeitosTiro } from "./quests/feitos_tiro";
 import { NOMADE_TIPOS, invocaNomade, startNomades } from "./quests/nomades";
 import { invocaAndarilho, startAndarilho } from "./quests/andarilho";
 import { startMagos } from "./world/magos";
@@ -333,6 +339,15 @@ system.beforeEvents.startup.subscribe((ev) => {
       optionalParameters: [{ name: "tipo", type: CustomCommandParamType.String }],
     },
     (origin, tipo?: string) => asPlayer(origin, (p) => kitCinzas(p, tipo))
+  );
+  cr.registerCommand(
+    {
+      name: "fendas:tecnicas",
+      description: "Entrega as 12 armas à distância e libera as técnicas delas (admin, teste)",
+      permissionLevel: CommandPermissionLevel.GameDirectors,
+      cheatsRequired: false,
+    },
+    (origin) => asPlayer(origin, (p) => kitTecnicas(p))
   );
   cr.registerCommand(
     {
@@ -738,6 +753,17 @@ export function kitTiro(p: Player) {
   msg(p, "§eArcos, armas de fogo e munição entregues. Agachar + usar solta a Cinza do arco.");
 }
 const KIT_TIPOS: Record<string, string> = { espada: "sword", machado: "axe", adaga: "dagger", alabarda: "halberd", maca: "mace", lanca: "spear", katana: "katana", espadona: "greatsword", foice: "scythe", curta: "shortsword", machadinha: "hatchet", luvas: "gauntlet", tridente: "trident", fogo: "gun", qualquer: "melee" };
+/** as 12 armas das técnicas próprias, com munição, e tudo liberado para este personagem até sair */
+export function kitTecnicas(p: Player) {
+  const inv = p.getComponent("minecraft:inventory")!.container;
+  semRequisito.add(p.id);
+  const itens: [string, number][] = [...Object.values(TECNICAS_TIRO).map((t): [string, number] => [t.arma, 1]), ["minecraft:arrow", 64], ["fendas:bala_chumbo", 64], ["fendas:celula_raio", 32]];
+  for (const [id, n] of itens) {
+    const resto = inv.addItem(new ItemStack(id, n));
+    if (resto) p.dimension.spawnItem(resto, p.location);
+  }
+  msg(p, "§eAs doze armas e a munição. §7Agachar + usar solta a técnica.");
+}
 /** um tipo de arma por vez: todas juntas não cabem no inventário */
 export function kitCinzas(p: Player, tipo = "") {
   const t = tipo.toLowerCase().normalize("NFD").replace(/[^a-z]/g, "");
@@ -781,6 +807,8 @@ export function tryTech(p: Player): boolean {
   return true;
 }
 
+const ehTiro = (id: string) => !!TIROS[id] || id === "minecraft:bow" || id === "minecraft:crossbow";
+startTrocaTecnica();
 export function onItemUse(p: Player, typeId: string) {
   const d = getData(p);
   switch (typeId) {
@@ -848,11 +876,11 @@ export function onItemUse(p: Player, typeId: string) {
       break;
     default: {
       // armas (vanilla ou do Fendas): usar = técnica; agachar + usar = troca.
-      // Arco, lança e tridente já usam o clique: a técnica sai com agachar + usar (troca no Diário).
+      // Arco, arma de fogo, lança e tridente já usam o clique: a técnica sai com agachar + usar. Troca: combat/troca_tecnica.ts.
       const hs = handSet(p);
       if (hs?.set !== "arma" || !d.cls) break;
       if (nativeUse(p, hs.kind)) {
-        if (p.isSneaking) castSelected(p);
+        if (p.isSneaking) ehTiro(typeId) ? agachaUsa(p, typeId) : castSelected(p);
         else if (ehFogo(typeId)) clicaGatilho(p, typeId);
       } else tryTech(p);
       break;
@@ -1092,6 +1120,7 @@ function start() {
   startVassouras();
   startQuests();
   startChains();
+  startFeitosTiro();
   startNomades();
   startAndarilho();
   startMagos();

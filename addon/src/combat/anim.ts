@@ -81,6 +81,8 @@ export const ACTS = [
   "esc_ergue", "esc_segura", "esc_parry", "esc_quebra",
   // armas a vapor (0.16.9); vd_ar_volta é só sinal para o modelo na mão
   "vd_bs_tiro", "vd_bs_recarga", "vd_rv_tiro", "vd_rv_descarga", "vd_rv_recarga", "vd_ar_tiro", "vd_ar_volta", "vd_ar_recarga", "vd_mo_tiro", "vd_mo_recarga",
+  // técnicas de tiro (0.16.13), no fim: tt_<arma>; duração em art/blockbench/build_player_tiro_<equipe>.py
+  "tt_arco_curto", "tt_arco_longo", "tt_arco_roldanas", "tt_besta_manivela", "tt_mosquete", "tt_bacamarte", "tt_pistola", "tt_revolver_engrenagens", "tt_rifle_bobina", "tt_repetidor", "tt_arpao_vapor", "tt_morteiro_mao",
 ] as const;
 export type ActName = (typeof ACTS)[number];
 const ACT_INDEX: Record<string, number> = Object.fromEntries(ACTS.map((a, i) => [a, i]));

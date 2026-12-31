@@ -334,3 +334,12 @@ for _n, _L in {'ss_c1': 0.6, 'ss_c2': 0.6, 'ss_c3': 0.66, 'ss_fin': 0.96, 'ss_he
     MOVES[_n] = (_L, MOVES["s_c1"][1])
 for _p in ("ss", "hx", "gl", "tr"): HOLDS[f"{_p}_charge"] = HOLDS["s_charge"]
 for _p in ("gl", "tr"): HOLDS[f"hold_{_p}_guard"] = HOLDS[f"hold_{_p}_descanso"] = HOLDS["s_charge"]   # trocadas pelas do Blockbench
+
+# técnicas de tiro (0.16.13): a duração de cada `tt_<arma>` mora no construtor da equipe (art/blockbench/build_player_tiro_*.py);
+# o clipe daqui é só a reserva, que o .bbmodel do construtor substitui em bb_player_anims.py
+import sys as _sys
+from pathlib import Path as _Path
+_sys.path.insert(0, str(_Path(__file__).resolve().parents[2] / "art/blockbench"))
+for _equipe in ("cordas", "polvora", "vapor"):
+    for _n, _L in __import__(f"build_player_tiro_{_equipe}").DURA.items():
+        MOVES[_n] = (_L, MOVES["s_c1"][1])

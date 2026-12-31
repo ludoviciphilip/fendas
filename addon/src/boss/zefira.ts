@@ -3,6 +3,7 @@ import { SKILLS, makeAsh } from "../build/memory";
 import { ABILITIES } from "../classes/abilities";
 import { CONQUISTA } from "../build/fontes";
 import { cinzasPara, premioDoChefe } from "../magia/supremas";
+import { ensinaDoChefe } from "../build/tecnicas_tiro";
 function randomAsh(p: Player) {
   const arts = CONQUISTA.ligada ? cinzasPara(p) : Object.keys(SKILLS).filter((k) => SKILLS[k].art);
   const id = arts[Math.floor(Math.random() * arts.length)];
@@ -457,7 +458,8 @@ function tick() {
   }
 }
 
-function onDeath(dead: Entity) {
+/** exportada para o teste chamar o mesmo caminho da morte */
+export function onDeath(dead: Entity) {
   let loc: Vector3;
   try {
     loc = dead.location;
@@ -474,6 +476,7 @@ function onDeath(dead: Entity) {
   for (const p of players) {
     rewardItems(p, [new ItemStack("fendas:pena_celeste", 40), new ItemStack("fendas:coracao_tempestade", 1), new ItemStack("fendas:pedra_memoria", 1), randomAsh(p), makeLegendary(legs[Math.floor(Math.random() * legs.length)]), makeKey(3)]);
     const ganhou = CONQUISTA.ligada ? premioDoChefe(p, "zefira") : undefined;
+    ensinaDoChefe(p, "zefira", 200); // depois do título da vitória e do da conquista
     // o título da vitória cobre o da conquista na hora; o nome volta quando ele sai
     if (ganhou) system.runTimeout(() => p.isValid && showTitle(p, SKILLS[ganhou].art ? "§6Cinza de Guerra" : "§bHabilidade conquistada", { subtitle: `§f${ABILITIES.get(ganhou)?.name ?? ganhou}`, fadeInDuration: 8, stayDuration: 50, fadeOutDuration: 12 }), 115);
     try {

@@ -9,6 +9,7 @@ import { hashStr, isOverworld, log, rng } from "../core/util";
 import { CONQUISTA, type Destino } from "../build/fontes";
 import { listaDoLugar, preferidas, premioDoBau } from "../magia/supremas";
 import { registerStructureType, structureSites } from "./placement";
+import { ensinaDoBau } from "../build/tecnicas_tiro";
 import { spawnMob } from "../realm/mobs";
 import { ABILITIES } from "../classes/abilities";
 import { makeScroll, SKILLS } from "../build/memory";
@@ -171,7 +172,9 @@ export function bausDePremio(agora = false): BauDePremio[] {
 /** vale com o baú já vazio: o prêmio não está dentro dele */
 export const abreBauDePremio = (p: Player, b: BauDePremio) => {
   entregaDoLugar(p, b.destino);
-  return premioDoBau(p, b.lugar, listaDoLugar(b.destino));
+  const r = premioDoBau(p, b.lugar, listaDoLugar(b.destino));
+  ensinaDoBau(p, b.destino, r === "habilidade" ? 80 : 0);
+  return r;
 };
 
 const bauEm = (b: { typeId: string; location: Vector3; dimension: Dimension }) =>
