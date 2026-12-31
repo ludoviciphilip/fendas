@@ -63,6 +63,7 @@ async function run() {
     // ================= quanto o time tira =================
     const TEMPO = 300;
     let ultimoNativo = { sim: 0, nao: 0 };
+    let ultimosGolpes: [number, number][] = [];
     const mede = async (n: number, arma: string, junto: boolean) => {
       T.limpa();
       const e = await T.alvo(0, 0);
@@ -83,6 +84,7 @@ async function run() {
       const nome = (s: string) => gente.reduce((q, { p }, i) => q.replace(new RegExp(`(de |alvo )${p.id}(?![0-9.])`, "g"), `$1${"ABC"[i]}`), s).replace(new RegExp(`alvo ${e.id}(?![0-9.])`, "g"), "alvo alvo");
       // o ataque do jogo muda o dano do golpe quando chega: conta-se na medida inteira, para comparar maçã com maçã
       const nativo = (ultimoNativo = { sim: 0, nao: 0 });
+      const lista: [number, number][] = (ultimosGolpes = []);
       const linha = (s: string) => {
         if (s.startsWith("impacto ")) s.includes("nativo sim") ? nativo.sim++ : nativo.nao++;
         if (system.currentTick <= fim) log(`[rastro] t${system.currentTick - t0} ${nome(s)}`);
@@ -117,7 +119,10 @@ async function run() {
         await wait(1);
         const v = hp.currentValue;
         total += Math.max(0, antes - v);
-        if (antes - v > 0) linha(`vida tirada ${(antes - v).toFixed(3)}`);
+        if (antes - v > 0) {
+          lista.push([system.currentTick - t0, antes - v]);
+          linha(`vida tirada ${(antes - v).toFixed(3)}`);
+        }
         if (v < hp.effectiveMax * 0.5) hp.resetToMaxValue();
         antes = hp.currentValue;
       }
@@ -130,27 +135,77 @@ async function run() {
       await wait(20);
       return total;
     };
+    /** um jogador só, sem corrida de tick: alvo, posição e mira refeitos antes de cada clique, e o clique só depois de a
+     *  janela do golpe anterior fechar, então o ataque do jogo chega sempre */
+    const passo = async (arma: string) => {
+      T.limpa();
+      const e = await T.alvo(0, 0);
+      e.setDynamicProperty("fendas:couraca", 0);
+      e.setDynamicProperty("fendas:postmax", 1e6);
+      const onde = { ...e.location };
+      gente.forEach(({ p }, i) => p.getComponent("minecraft:equippable")!.setEquipment(EquipmentSlot.Mainhand, i ? undefined : new ItemStack(arma, 1)));
+      posta();
+      for (let i = 1; i < gente.length; i++) gente[i].p.teleport(T.em(14, 14 - i));
+      await wait(30);
+      const { p, s } = gente[0];
+      Object.assign(getRT(p), { comboStep: 0, comboDeadline: 0, lastSwingTick: -999, livreEm: 0, fila: undefined, atual: undefined, heavyUntil: 0 });
+      const golpes: number[] = [];
+      let sim = 0, nao = 0;
+      rastro.f = (l) => void (l.startsWith("impacto ") && (l.includes("nativo sim") ? sim++ : nao++));
+      const hp = health(e)!;
+      for (let c = 0; c < 12; c++) {
+        Object.assign(getRT(p), { st: maxSt(getData(p)), exhaustedUntil: 0, weakUntil: 0 });
+        p.teleport(lugar[0], { keepVelocity: false, facingLocation: { ...casa, y: casa.y + 1.2 } });
+        e.teleport(onde, DE_FRENTE);
+        s.lookAtLocation({ ...casa, y: casa.y + 1.2 });
+        hp.resetToMaxValue();
+        await wait(2);
+        const v = hp.currentValue;
+        s.attack();
+        await wait(40);
+        golpes.push(v - hp.currentValue);
+      }
+      rastro.f = undefined;
+      return { golpes, sim, nao };
+    };
+    const lista = (l: number[]) => l.map((v) => v.toFixed(3)).join();
+    for (const arma of ["minecraft:iron_sword", "fendas:espadona_ferro"]) {
+      const voltas: Awaited<ReturnType<typeof passo>>[] = [];
+      for (const ligada of [false, true, false, true]) {
+        liga(ligada);
+        const u0 = usos();
+        voltas.push(await passo(arma));
+        check(`sozinho, nenhum golpe pela porta (${arma}, golpe a golpe)`, usos() === u0, `${usos() - u0}`);
+      }
+      const base = voltas[0].golpes;
+      const iguais = voltas.every((x) => x.golpes.length === base.length && x.golpes.every((v, i) => v > 0 && Math.abs(v - base[i]) <= 0.001));
+      const cru = voltas.map((x, i) => `${i % 2 ? "ligada" : "desligada"} [${lista(x.golpes)}] ataque do jogo ${x.sim}/${x.nao}`).join(" | ");
+      log(`[simtime] SOZINHO ${arma}: ${cru}`);
+      check(`sozinho idêntico golpe a golpe (${arma})`, iguais && voltas.every((x) => x.sim > 0 && x.nao === 0), cru);
+    }
     for (const arma of ["minecraft:iron_sword", "fendas:espadona_ferro"]) {
       for (const junto of [true, false]) {
-        // o ataque do jogo (NATIVO) muda o dano do golpe, e o do boneco às vezes não chega: só vale o par em que chegou
-        // em todos os impactos (ou em nenhum) dos dois lados. Senão descarta e repete
-        let so: number[] | undefined;
         const ritmo = junto ? "junto" : "solto";
-        for (let vez = 1; vez <= 6 && !so; vez++) {
-          liga(false);
-          const a1 = await mede(1, arma, junto), na = { ...ultimoNativo };
-          liga(true);
-          const d1 = await mede(1, arma, junto), nd = { ...ultimoNativo };
-          if ((na.nao === 0 && nd.nao === 0) || (na.sim === 0 && nd.sim === 0 && na.nao === nd.nao)) so = [a1, d1];
-          else log(`[simtime] DESCARTADO ${arma} ${ritmo}, vez ${vez}: ataque do jogo desligada ${na.sim}/${na.nao}, ligada ${nd.sim}/${nd.nao} (com/sem); vida ${n2(a1)} e ${n2(d1)}`);
-          if (!so) for (const [i, { p }] of gente.entries()) p.teleport(T.em(14, 14 - i));
+        // no ritmo de luta, desligada, ligada, desligada, ligada: o que varia na MESMA posição do interruptor é o boneco
+        const voltas: { total: number; golpes: [number, number][] }[] = [];
+        for (const ligada of [false, true, false, true]) {
+          liga(ligada);
+          const total = await mede(1, arma, junto);
+          voltas.push({ total, golpes: ultimosGolpes });
         }
-        check(`sozinho idêntico (${arma}, ${ritmo})`, !!so && Math.abs(so[1] - so[0]) <= 0.01, so ? `${so[0].toFixed(3)} -> ${so[1].toFixed(3)}` : "nenhum par comparável em 6 vezes");
-        if (!so) continue;
+        const texto = (i: number) => voltas[i].golpes.map(([t, v]) => `t${t} ${v.toFixed(3)}`);
+        const difere = (i: number, j: number) => {
+          const x = texto(i), y = texto(j);
+          return Array.from({ length: Math.max(x.length, y.length) }, (_, n) => (x[n] === y[n] ? "" : `golpe ${n}: ${x[n]} / ${y[n]}`)).filter(Boolean);
+        };
+        const d1 = difere(0, 1), mesma = [...difere(0, 2), ...difere(1, 3)];
+        log(`[simtime] SOZINHO ritmo ${ritmo} ${arma}: ${voltas.map((x) => x.total.toFixed(3))}; desligada x ligada [${d1.join("; ")}]; mesma posição, duas vezes [${mesma.join("; ")}]`);
+        // diferença que se repete igual nas duas voltas é do código, não do boneco
+        check(`sozinho no ritmo: a porta não muda nada de forma repetida (${arma}, ${ritmo})`, !(mesma.length === 0 && d1.length > 0), d1.join("; "));
         liga(false);
-        const antes = [so[0], await mede(2, arma, junto), await mede(3, arma, junto)];
+        const antes = [voltas[0].total, await mede(2, arma, junto), await mede(3, arma, junto)];
         liga(true);
-        const depois = [so[1], await mede(2, arma, junto), await mede(3, arma, junto)];
+        const depois = [voltas[1].total, await mede(2, arma, junto), await mede(3, arma, junto)];
         const r = (l: number[]) => `1: ${n2(l[0])}, 2: ${n2(l[1] / l[0])}x, 3: ${n2(l[2] / l[0])}x`;
         log(`[simtime] RESULTADO ${arma} ${ritmo}: ANTES ${r(antes)} | DEPOIS ${r(depois)}`);
         if (junto && arma === "minecraft:iron_sword") {
@@ -321,20 +376,26 @@ async function run() {
         await cheio(e);
         const h = health(e)!, id = e.id;
         const unidade = await bate(e, quem[0], 4, "magic", 3);
-        let errados = 0, eventos = 0, golpe = 0, fim = "";
+        let errados = 0, eventos = 0, golpe = 0, fim = "", andou = 0, maisLonge = 0, ultimo = { ...e.location };
         const primeiro: string[] = [];
         const olhos = [
           world.afterEvents.entityHurt.subscribe((ev) => void (ev.hurtEntity.id === id && eventos++)),
           world.afterEvents.entityDie.subscribe((ev) => void (ev.deadEntity.id === id && (fim += ` MORREU no golpe ${golpe}: causa ${ev.damageSource.cause}, autor ${ev.damageSource.damagingEntity?.typeId}`))),
-          world.afterEvents.entityRemove.subscribe((ev) => void (ev.removedEntityId === id && (fim += ` REMOVIDO no golpe ${golpe}`))),
+          world.afterEvents.entityRemove.subscribe((ev) => void (ev.removedEntityId === id && (fim += ` REMOVIDO no golpe ${golpe}, visto por último a ${n2(ultimo.x - casa.x)},${n2(ultimo.y - casa.y)},${n2(ultimo.z - casa.z)} do centro`))),
         ];
         const GOLPES = 200;
         for (golpe = 0; golpe < GOLPES && e.isValid; golpe++) {
+          // o empurrão de cada golpe leva o boneco: sem isto ele sai da plataforma de 20 blocos e o jogo o descarrega
+          e.teleport(casa, DE_FRENTE);
           h.resetToMaxValue();
           const v = h.currentValue;
           dealDamage(e, 4, quem[(golpe + 1) % n], "magic");
           await wait(n === 3 ? 4 : 3); // cada dono volta depois da própria janela (12 e 15 ticks)
           if (!e.isValid) break;
+          ultimo = { ...e.location };
+          const longe = Math.hypot(ultimo.x - casa.x, ultimo.z - casa.z);
+          andou += longe;
+          maisLonge = Math.max(maisLonge, longe);
           const tirou = v - h.currentValue;
           if (!perto(tirou, unidade)) {
             errados++;
@@ -344,7 +405,7 @@ async function run() {
         world.afterEvents.entityHurt.unsubscribe(olhos[0] as never);
         world.afterEvents.entityDie.unsubscribe(olhos[1] as never);
         world.afterEvents.entityRemove.unsubscribe(olhos[2] as never);
-        const cru = `unidade ${n2(unidade)}, ${golpe} golpes, errados ${errados} ${primeiro}, sem afterEvent ${golpe - eventos}${fim}`;
+        const cru = `unidade ${n2(unidade)}, ${golpe} golpes, errados ${errados} ${primeiro}, sem afterEvent ${golpe - eventos}, empurrão por golpe ${n2(andou / Math.max(1, golpe))} (maior ${n2(maisLonge)})${fim}`;
         log(`[simtime] SEGUIDOS ${n} atacantes: ${cru}`);
         check(`todos entram com afterEvent: ${n} atacantes`, golpe === GOLPES && unidade > 0 && errados === 0 && eventos === GOLPES, cru);
       }
@@ -540,15 +601,17 @@ async function run() {
         const ficou = e.isValid ? h.currentValue : 0;
         check(`chefe segura a vida pela porta: ${nome}`, e.isValid && perto(ficou, esperado(v)), `antes ${n2(v)} ficou ${n2(ficou)} ${diz()}`);
       }
-      // o pedido passa da vida, o dano depois dos ganchos não: não pode morrer
+      // o pedido passa da vida, o dano depois dos ganchos não: não pode morrer, e fica a vida menos o golpe
       e = await novo(tipos[1]);
+      await cheio(e);
+      const tira8 = await bate(e, B, 8);
       await cheio(e);
       await bate(e, A, 2);
       h = health(e)!;
       h.setCurrentValue(3);
       dealDamage(e, 8, B, "entityAttack");
       await wait(3);
-      check("pedido maior que a vida, dano menor: sobrevive", e.isValid && h.currentValue > 0.5 && h.currentValue < 2, e.isValid ? n2(h.currentValue) : "morreu");
+      check("pedido maior que a vida, dano menor: sobrevive com a vida certa", tira8 > 0 && tira8 < 3 && e.isValid && perto(h.currentValue, 3 - tira8), `esperado ${n2(3 - tira8)} ficou ${e.isValid ? n2(h.currentValue) : "morreu"}`);
 
       // ---- o próximo golpe comum de cada um não se perde nem encolhe ----
       e = await novo(tipos[1]);
@@ -683,7 +746,7 @@ async function run() {
         return { um, dois };
       };
       for (const tipo of [tipos[0], tipos[1]])
-        for (const segundo of [3, 1.5, 6, 20]) {
+        for (const segundo of [3, 1.5, 3.2, 5, 6, 20]) {
           const so = await seq(tipo, false, segundo), junto = await seq(tipo, true, segundo);
           check(`meu ${segundo} depois do meu 3: igual sozinho e em grupo (${tipo.nome})`, perto(junto.dois, so.dois), `sozinho ${n2(so.um)}+${n2(so.dois)} grupo ${n2(junto.um)}+${n2(junto.dois)}`);
           log(`[simtime] REGRA DO JOGO sozinho (${tipo.nome}): meu 3 tira ${n2(so.um)}, meu ${segundo} em seguida tira ${n2(so.dois)}`);

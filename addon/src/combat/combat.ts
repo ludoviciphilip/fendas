@@ -360,7 +360,9 @@ function onHurtBefore(ev: EntityHurtBeforeEvent) {
   // golpe que veio pela porta (core/util.ts): daqui para baixo o mod vê a causa verdadeira
   const g = abreGolpe(ev);
   try {
-    resolveGolpe(g.ev);
+    // o meu golpe anterior já cobre este: como no golpe que o jogo engole, os ganchos nem rodam
+    if (g.k?.nada) ev.cancel = true;
+    else resolveGolpe(g.ev);
   } finally {
     golpeAgora.em = undefined;
   }

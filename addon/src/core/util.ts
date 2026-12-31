@@ -441,7 +441,7 @@ export function naVez(alvo: Entity, autor: Player, espera: number, bate: () => b
 // O jogo guarda a janela por ALVO: o golpe de um jogador apagava o do outro. Quando a janela guarda dano de outro dono, o
 // golpe deste entra pela causa "selfDestruct" (a porta), e o mod inteiro continua vendo a causa verdadeira. Medido no
 // servidor (31/12): a janela guarda a SOMA do que já tirou; um golpe comum dentro dela chega ao beforeEvent já sem essa
-// soma; "selfDestruct" passa sempre, inteiro, com evento e autor, mas soma e reabre a janela como os outros.
+// soma, e só entra se o dano DEPOIS dos ganchos ainda passar da soma; "selfDestruct" passa sempre, inteiro, com evento e autor, mas soma e reabre a janela como os outros.
 // Um "selfDestruct" de verdade (/kill, kill()) nunca sai do dealDamage pela porta, e é o que o mod vê como tal.
 /** interruptor de teste: false = como antes. `usos` conta os golpes pela porta */
 export const porta = { ligada: true, usos: 0 };
@@ -469,7 +469,7 @@ export interface Chamada {
   causa: string;
   pedido: number;
   porta: boolean;
-  /** pela porta: o meu golpe anterior, a vida do alvo antes do applyDamage, e (do beforeEvent) se o meu já cobriu este */
+  /** pela porta: o meu golpe anterior, a vida do alvo antes do applyDamage, e se o meu já cobre este (o jogo o engoliria) */
   meu?: Toque;
   vida: number;
   nada?: boolean;
@@ -584,10 +584,11 @@ export function abreGolpe(cru: EntityHurtBeforeEvent): { ev: EntityHurtBeforeEve
   }
   const jogo = bruto / k.pedido;
   cru.damage = k.pedido * (jogo < 0.999 ? jogo : resistencia(alvo) * (1 - reducao(armaduraDe(alvo, k.causa), k.pedido)));
-  // contra o meu próprio golpe, a regra do jogo: menor ou igual ao que já tirei some, maior só cobra a diferença
+  // contra o meu próprio golpe, a regra do jogo: os ganchos recebem o golpe sem o que já tirei, e depois deles
+  // (fechaGolpe) ele só entra se ainda passar disso
   if (k.meu) {
-    k.nada = cru.damage <= k.meu.final + 1e-6;
-    if (!k.nada) cru.damage -= k.meu.final;
+    cru.damage = Math.max(0, cru.damage - k.meu.final);
+    k.nada = cru.damage <= 0;
   }
   const fonte = cru.damageSource;
   const ev = {
@@ -612,10 +613,14 @@ export function abreGolpe(cru: EntityHurtBeforeEvent): { ev: EntityHurtBeforeEve
 export function fechaGolpe(cru: EntityHurtBeforeEvent, k: Chamada | undefined) {
   const alvo = cru.hurtEntity, autor = cru.damageSource.damagingEntity;
   if (alvo.typeId === "minecraft:player") return;
-  if (k?.nada) return void (cru.cancel = true);
   const final = cru.damage;
+  if (k?.meu && final <= k.meu.final + 1e-6) k.nada = true;
+  if (k?.nada) return void (cru.cancel = true);
   if (final <= 0) return;
   const causa = k?.causa ?? (cru.damageSource.cause as string);
+  // o jogo vai engolir este golpe comum: não conta na janela
+  const solto = cru.damageSource.cause as string;
+  if (solto !== PORTA && solto !== "void" && final <= janelaDoJogo(alvo.id, "").soma + 1e-6) return;
   if (k?.porta) {
     traducoes = traducoes.filter((x) => now() - x.t <= 2);
     traducoes.push({ chave: `${alvo.id}|${autor?.id}`, t: now(), causa, dano: final });
@@ -675,7 +680,7 @@ export function dealDamage(target: Entity, amount: number, source?: Entity, caus
     const feriu = target.applyDamage(amount, { cause: (pelaPorta ? PORTA : cause) as any, damagingEntity: source });
     if (source?.typeId === "minecraft:player") rastro.f?.(`dealDamage ${cause} pedido ${amount.toFixed(2)} de ${source.id} porta ${pelaPorta ? `SIM (meu ${(meu?.final ?? 0).toFixed(3)})` : "não"} resposta ${feriu} tirou ${(k.vida - (h && target.isValid ? h.currentValue : 0)).toFixed(3)}`);
     if (feriu) marcaGolpe(target, source);
-    return feriu;
+    return feriu || !!k.nada; // golpe coberto pelo meu: o jogo responde true ao que engole
   } catch (e) {
     log("dealDamage falhou", cause, String(e));
     return false;
