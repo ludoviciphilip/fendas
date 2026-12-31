@@ -40,6 +40,8 @@ export function restoreEssentials(p: Player, quiet = false) {
   const back: string[] = [];
   for (const [id, name] of [["fendas:emblema", "Emblema"], ["fendas:diario", "Diário"], ["fendas:grimorio", "Grimório"]] as const) {
     if (has(p, id)) continue;
+    // sem vaga, fica para a próxima vez: no chão, cada morte deixaria mais uma cópia
+    if (!p.getComponent("minecraft:inventory")?.container?.emptySlotsCount) continue;
     const it = new ItemStack(id, 1);
     it.keepOnDeath = true;
     const left = p.getComponent("minecraft:inventory")?.container?.addItem(it);
