@@ -103,11 +103,11 @@ def anel_chao(T=128):
             a0 = i * 360 / 14 + 7 * t * 10
             vao = 6 + 18 * t + (i % 3) * 2
             if t < .92 and 360 / 14 - vao - 4 > 9:
-                d.arc([c - r, c - r, c + r, c + r], a0, a0 + 360 / 14 - vao, fill=cor(FAISCA, t * 4.2), width=max(1, int(5 * (1 - t))))
+                d.arc([c - r, c - r, c + r, c + r], a0, a0 + 360 / 14 - vao, fill=cor(FAISCA, 1 + t * 3.2), width=max(1, int(5 * (1 - t))))
                 r2 = r * .9
                 d.arc([c - r2, c - r2, c + r2, c + r2], a0 + 9, a0 + 360 / 14 - vao - 4, fill=cor(LATAO, 1 + t * 3), width=1)
             elif t < .92:
-                d.arc([c - r, c - r, c + r, c + r], a0, a0 + max(2, 360 / 14 - vao), fill=cor(FAISCA, t * 4.2), width=1)
+                d.arc([c - r, c - r, c + r, c + r], a0, a0 + max(2, 360 / 14 - vao), fill=cor(FAISCA, 1 + t * 3.2), width=1)
         for a, l in raios:
             if t < .7:
                 de, ate = r * (.25 + .6 * t), r * l
@@ -121,23 +121,49 @@ def anel_chao(T=128):
     return quadros(T, T, f, 10)
 
 
-# ------------------------------------------------------------------ riscos de quem sobe
-def subida(W=24, H=48):
+def brasa(folhas):
+    """um ponto âmbar que fica rente ao cano enquanto o resto do clarão se afasta: nada nasce solto da arma"""
+    for k, q in enumerate(folhas):
+        d = ImageDraw.Draw(q)
+        x, y = q.width // 2, q.height - 1
+        d.rectangle([x - 1, y - (1 if k > len(folhas) - 3 else 2), x, y], fill=cor(FAISCA, 1 + k * .35))
+
+
+# ------------------------------------------------------------------ a coluna de poeira de quem sobe
+def subida(W=64, H=80):
+    """quatro línguas irregulares de pólvora e terra que sobem do chão, abrem para os lados e se desfazem"""
     base = np.random.default_rng(11)
-    fios = [(base.uniform(2, W - 3), base.uniform(0, .35), base.uniform(.14, .3)) for _ in range(5)]
+    linguas = [(dx + base.uniform(-2, 2), abre, base.uniform(.62, 1.0), base.uniform(0, 6), base.uniform(5, 8))
+               for dx, abre in ((-7, -20), (-2, -7), (3, 9), (8, 21))]
+    graos = [(base.integers(0, 4), base.uniform(.3, 1.15), base.uniform(-5, 5)) for _ in range(36)]
 
     def f(d, t, rng):
-        for x, atraso, comp in fios:
-            u = (t - atraso * .6) * 1.5
-            if u <= 0:
-                continue
-            topo = H - 2 - H * min(1, u * 1.1)
-            fim = H - 2 - H * max(0, u - comp)
-            if fim - topo > 2 and t < .7:
-                d.line([(x, max(0, topo)), (x, fim)], fill=cor(FAISCA, 1 + t * 3.5), width=1)
-                d.point((x, max(0, topo)), fill=cor(FAISCA, t * 2))
-                d.line([(x + 1, fim - 3), (x + 1, fim)], fill=cor(FIAPO, 2 + t * 2))
-    return quadros(W, H, f, 9)
+        sobe = 1 - (1 - t) ** 2.2
+        def em(k, u):
+            x0, abre, alto, fase, _ = linguas[k]
+            return (W / 2 + x0 + abre * u * u * (.4 + .8 * sobe) + math.sin(u * 9 + fase + t * 4) * 2.2 * u,
+                    H - 2 - (H - 6) * alto * u * (.25 + .75 * sobe))
+        for k, (_, _, _, _, grossa) in enumerate(linguas):
+            us = np.linspace(max(0, t * 1.15 - .45), 1, 9)          # o pé da língua se solta do chão
+            esq, dir_ = [], []
+            for u in us:
+                x, y = em(k, u)
+                l = grossa * math.sin(math.pi * min(1, u * .8 + .12)) * (1 - .75 * t) * (.75 + .5 * rng.random())
+                esq.append((x - l, y))
+                dir_.append((x + l, y))
+            if t < .85:
+                d.polygon(esq + dir_[::-1], fill=cor(TERRA, 1 + t * 3 + k % 2))
+                miolo = [em(k, u) for u in us[:6]]
+                d.line(miolo, fill=cor(FAISCA, 2 + t * 3), width=2)
+        for k, u, lado in graos:                                     # faíscas e torrões adiante das línguas
+            if rng.random() > t * .7:
+                x, y = em(int(k), min(1.15, u * (.5 + sobe * .7)))
+                x += lado * sobe
+                if lado > 0:
+                    d.line([(x, y), (x, y + 3)], fill=cor(FAISCA, 1 + t * 3))
+                else:
+                    d.rectangle([x, y, x + 1, y + 1], fill=cor(TERRA, t * 3))
+    return quadros(W, H, f, 8)
 
 
 # ------------------------------------------------------------------ Palavra Final: o selo que se parte
@@ -248,7 +274,9 @@ def registra(V):
         V.RAIZ, {"name": "mira", "parent": "raiz", "pivot": [0, 0, 0]}, V.pe("p0", 6, 6, 20, 20, 0, (0, -3, 0), pai="mira")],
         anim={"mira": {"rotation": ["query.property('fendas:inclina')", 0, 0]}})
     EFEITOS["tp_chao"] = dict(quadros=anel_chao(), tam=(128, 128), dura=15, bones=[V.RAIZ, V.plano("a", 120, 128, pai="raiz")], anim={"raiz": {"scale": 1.0}})
-    EFEITOS["tp_subida"] = dict(quadros=subida(), tam=(24, 48), dura=12, bones=[V.RAIZ] + [V.pe(f"p{i}", 14, 22, 24, 48, i * 60, (0, -16, 0)) for i in range(2)], anim={"raiz": {"scale": 1.0}})
+    for n in ("tp_boca", "tp_estouro", "tp_estocada"):
+        brasa(EFEITOS[n]["quadros"])
+    EFEITOS["tp_subida"] = dict(quadros=subida(), tam=(64, 80), dura=8, bones=[V.RAIZ] + [V.pe(f"p{i}", 34, 42, 64, 80, i * 90 + 20) for i in range(2)], anim={"raiz": {"scale": 1.0}})
     # a marca é partícula (só quem usa vê): gravada uma vez, na montagem de verdade, não na folha de revisão
     if V.__name__ == "__main__" and len(sys.argv) == 1:
         particula(V)

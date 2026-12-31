@@ -12,17 +12,23 @@ import { getData } from "../core/data";
 import { flash } from "../core/light";
 import { add, living, mul, norm, now, sound, sub, up } from "../core/util";
 import { Vfx, vfx } from "../core/vfx";
+import { sinalDoGesto } from "../combat/anim";
 import { ganchos } from "../magia/ganchos_adivinha";
 import { freios } from "../magia/freios";
-import { Uso, arrastavel, chao, chefe, comeca, empurra, enemiesAlong, ferir, forte, inimigos, mira, olho, posturaTiro, rayReach, registra, semQueda, sequencia, visivel } from "./tiro_util";
+import { Uso, arrastavel, chao, chefe, clipeDaArma, comeca, empurra, enemiesAlong, ferir, forte, inimigos, mira, olho, posturaTiro, rayReach, registra, semQueda, sequencia, visivel } from "./tiro_util";
 
 /** números de cada técnica: os testes leem daqui */
 export const POLVORA = {
-  baioneta: { dura: 34, preparo: 6, investe: 6, para: 1.7, alcance: 6, passo: 0.8, estocada: 14, tiro: 24, parte: 0.35, alcanceLamina: 2.8, encostado: 2.2 },
+  baioneta: { dura: 34, preparo: 6, investe: 6, para: 1.7, alcance: 6, estocada: 14, tiro: 24, parte: 0.35, alcanceLamina: 2.8, encostado: 2.2 },
   chao: { dura: 28, preparo: 7, tiro: 7, sobe: 5, raio: 4, semQueda: 140 },
   palavra: { dura: 12, preparo: 3, tiro: 4, alcance: 22, postura: 28, atordoa: 40 },
   nomes: { dura: 56, marcar: 24, primeiro: 26, entre: 4, alcance: 22, largura: 0.6 },
 };
+
+/** investida da baioneta, um impulso só: h = fator x distância, com o y abaixo (medido no servidor, linear até h 1,2) */
+export const IMPULSO_INVESTIDA = { y: 0.2, fator: 0.27 };
+/** multiplica a velocidade vertical do Chão de Pólvora; a altura real ainda não foi medida no servidor */
+export const FATOR_SALTO = 1;
 
 // ------------------------------------------------------------------ comum
 /** para os testes: o que cada técnica fez por último */
@@ -47,7 +53,7 @@ const deitado = (d: Vector3): Vector3 => {
 const distPlana = (a: Vector3, b: Vector3) => Math.hypot(a.x - b.x, a.z - b.z);
 const pertoDe = (p: Player, o: Vector3) => (a: Entity, b: Entity) => distPlana(a.location, o) - distPlana(b.location, o);
 
-/** a boca do cano como a mão a mostra nas duas câmeras: [para o lado, para baixo] do olho, por arma (medido nas folhas) */
+/** de onde a bala visível sai (a boca do cano na mão, em 1ª pessoa): [para o lado, para baixo] do olho, medido nas folhas */
 const BOCA: Record<string, [number, number]> = {
   "fendas:mosquete": [0.22, 0.4],
   "fendas:bacamarte": [0.22, 0.4],
@@ -59,21 +65,28 @@ const boca_da = (p: Player, arma: string, d: Vector3): Vector3 => {
   const [lado, baixo] = BOCA[arma];
   return { x: o.x + d.x * 1.25 - d.z * lado, y: o.y + d.y * 1.25 - baixo, z: o.z + d.z * 1.25 + d.x * lado };
 };
-/** efeito na ponta da arma: nasce em `onde()` virado para `dir` e a acompanha enquanto durar */
-function naPonta(u: Uso, qual: Vfx, onde: () => Vector3, dir: Vector3, ticks: number, tam = 1) {
-  anota_efeito(qual);
-  const e = u.efeito(vfx(u.p.dimension, qual, onde(), dir, { tam }));
-  if (!e) return;
+/** onde o tiro pega no corpo: na altura da arma, para o cano sair na horizontal contra quem está no mesmo chão */
+const peitoDe = (p: Player, e: Entity, abaixo: number): Vector3 => {
+  const y = p.getHeadLocation().y - abaixo;
+  return { x: e.location.x, y: Math.max(e.location.y + 0.5, Math.min(e.location.y + Math.max(0.6, meio(e).y - e.location.y + 0.45), y)), z: e.location.z };
+};
+/**
+ * Para onde o cano aponta: o clipe de 3ª pessoa gira o braço até lá (e o modelo de 1ª inclina de leve). Usa a direção ditada
+ * que o jogo já leva ao cliente (`fendas:jorro_x/y`, parada enquanto `fendas:jorro` é 0).
+ */
+function apontaCano(p: Player, d: Vector3) {
   try {
-    e.setProperty("fendas:inclina", (-Math.atan2(dir.y, Math.hypot(dir.x, dir.z)) * 180) / Math.PI);
-  } catch {} // efeito sem inclinação
-  const ate = u.k + ticks;
-  u.sempre((k) => {
-    if (k > ate || !e.isValid) return;
-    try {
-      e.teleport(onde());
-    } catch {}
-  });
+    p.setProperty("fendas:jorro_x", Math.max(-90, Math.min(90, (-Math.atan2(d.y, Math.hypot(d.x, d.z)) * 180) / Math.PI)));
+    p.setProperty("fendas:jorro_y", Math.max(-180, Math.min(180, (Math.atan2(-d.x, d.z) * 180) / Math.PI)));
+  } catch {} // jogador sem as propriedades (mundo antigo)
+}
+/**
+ * Disparo (ou estocada): o modelo na mão acende o efeito preso ao cano. É o mesmo sinal do gesto repetido (`fendas:act_n`
+ * muda sem `fendas:act` mudar), que o attachable lê como "agora".
+ */
+function dispara(u: Uso, qual: string) {
+  anota_efeito(qual);
+  sinalDoGesto(u.p, clipeDaArma(u.tec.arma));
 }
 /** efeito solto no mundo, que some com o uso */
 function solto(u: Uso, qual: Vfx, pos: Vector3, dir: Vector3, tam = 1) {
@@ -131,6 +144,30 @@ function barrado(p: Player, dir: Vector3, passo: number): boolean {
     return !!b && !b.isAir && !b.isLiquid;
   });
 }
+/** quanto dá para investir sem bater em parede, cair de beirada nem encostar além do preciso num inimigo */
+function caminho(p: Player, dir: Vector3, max: number, para: number): number {
+  const dim = p.dimension;
+  const L = p.location;
+  let livre = max;
+  for (const y of [0.45, 1.5]) livre = Math.min(livre, rayReach(p, up(L, y), dir, max + 0.6) - 0.6);
+  for (let d = 0.4; d <= livre + 0.45; d += 0.4) {
+    const q = add(L, mul(dir, d));
+    const temChao = [-0.2, -1.2].some((y) => {
+      const b = dim.getBlock({ x: Math.floor(q.x), y: Math.floor(L.y + y), z: Math.floor(q.z) });
+      return !!b && !b.isAir && !b.isLiquid;
+    });
+    if (!temChao) {
+      livre = Math.min(livre, d - 0.7);
+      break;
+    }
+  }
+  for (const e of inimigos(p, L, max + para)) {
+    const v = sub(e.location, L);
+    const adiante = v.x * dir.x + v.z * dir.z;
+    if (adiante > 0 && Math.abs(v.x * dir.z - v.z * dir.x) < 1 && Math.abs(v.y) < 2) livre = Math.min(livre, adiante - para);
+  }
+  return Math.max(0, livre);
+}
 function baioneta(p: Player): boolean {
   const C = POLVORA.baioneta;
   const u = comeca(p, "baioneta", { dura: C.dura, preparo: C.preparo, esquivaEncerra: true });
@@ -150,31 +187,38 @@ function baioneta(p: Player): boolean {
     } catch {}
   };
   u.aoFim(para);
-  /** ponta da lâmina: adiante da boca do cano */
-  const lamina = () => add(boca_da(p, "fendas:mosquete", dir), mul(dir, 0.45));
+  apontaCano(p, dir);
   u.passo(2, () => sound(p.dimension, "armor.equip_iron", p.location, 0.9, 1.3));
   u.passo(C.investe, () => sound(p.dimension, "item.trident.throw", p.location, 0.8, 0.8));
+  // um impulso só (empurrar a cada tick anda bem menos e sai aos trancos); a distância é conferida antes
+  let vai = 0;
+  u.passo(C.investe, () => {
+    vai = caminho(p, dir, C.alcance, C.para);
+    if (vai < 0.3) return para();
+    try {
+      const h = vai * IMPULSO_INVESTIDA.fator;
+      p.applyImpulse({ x: dir.x * h, y: IMPULSO_INVESTIDA.y, z: dir.z * h });
+    } catch {
+      para();
+    }
+  });
   u.sempre((k) => {
-    if (parou || k < C.investe || k >= C.estocada) return;
+    if (parou || k <= C.investe || k >= C.estocada) return;
+    // chegou, há parede ou beirada logo adiante, ou um inimigo entrou na frente: para uma vez
     const perto = inimigos(p, p.location, C.para + 1).some((e) => {
       const v = sub(e.location, p.location);
       const d = Math.hypot(v.x, v.z);
       return d < C.para && (d < 0.4 || (v.x * dir.x + v.z * dir.z) / d > 0.4) && Math.abs(v.y) < 2;
     });
-    const v = Math.min(C.passo, C.alcance - distPlana(p.location, de));
-    if (perto || v < 0.3 || barrado(p, dir, v)) return para();
-    try {
-      p.applyKnockback({ x: dir.x * v, z: dir.z * v }, 0);
-    } catch {
-      para();
-    }
+    if (perto || distPlana(p.location, de) >= vai - 0.2 || barrado(p, dir, 0.3)) para();
   });
   u.passo(C.estocada, () => {
     para();
     const peito = up(p.location, 1.2);
     const alvo0 = travado && living(travado) ? travado : undefined;
     const d = alvo0 ? norm(sub(meio(alvo0), peito)) : dir;
-    naPonta(u, "tp_estocada", lamina, d, 6);
+    apontaCano(p, dir);
+    dispara(u, "tp_estocada");
     sound(p.dimension, "item.trident.hit", p.location, 0.9, 1.4);
     const perto = inimigos(p, p.location, C.alcanceLamina + 2);
     const alvos = enemiesAlong(p.dimension, peito, d, C.alcanceLamina, 0.7, p)
@@ -197,10 +241,11 @@ function baioneta(p: Player): boolean {
             .filter((x) => vale(x) && (x.location.x - p.location.x) * dir.x + (x.location.z - p.location.z) * dir.z > 0)
             .sort(pertoDe(p, p.location))[0];
     if (!e) return sound(p.dimension, "random.click", p.location, 0.7, 0.8);
-    const d = norm(sub(meio(e), o));
-    const boca = () => boca_da(p, "fendas:mosquete", d);
-    naPonta(u, "tp_estouro", boca, d, 9, 0.8);
-    estampido(p, boca(), 0.9);
+    const q = peitoDe(p, e, 0.4);
+    const d = norm(sub(q, up(o, -0.4))); // da altura da arma: cano na horizontal contra quem está no mesmo chão
+    apontaCano(p, d);
+    dispara(u, "tp_estouro");
+    estampido(p, boca_da(p, "fendas:mosquete", d), 0.9);
     solto(u, "tp_furo", add(meio(e), mul(d, -0.4)), d, 1.6);
     seq(e, u.dano * (1 - C.parte), posturaTiro(e, 20), true);
     if (living(e) && arrastavel(e)) empurra(e, dir, forte(e) ? 0.3 : 0.8, 0.2);
@@ -245,6 +290,7 @@ function chaoDePolvora(p: Player): boolean {
   const u = comeca(p, "coice_chao", { dura: C.dura, preparo: C.preparo });
   if (!u) return false;
   u.gesto();
+  apontaCano(p, mira(p, 16).dir);
   u.passo(2, () => sound(p.dimension, "random.click", p.location, 0.8, 0.7));
   u.passo(C.tiro, () => {
     const dim = p.dimension;
@@ -252,7 +298,7 @@ function chaoDePolvora(p: Player): boolean {
     const f = deitado(p.getViewDirection());
     // o cano aponta para o chão à frente dos pés
     const boca = add(c, { x: f.x * 0.55, y: 0.55, z: f.z * 0.55 });
-    naPonta(u, "tp_estouro", () => boca, norm({ x: f.x * 0.25, y: -1, z: f.z * 0.25 }), 3);
+    dispara(u, "tp_estouro");
     solto(u, "tp_chao", up(chao(dim, c, 2), 0.04), f);
     sound(dim, "mob.blaze.shoot", c, 0.6, 0.6);
     semQueda(p, C.semQueda);
@@ -274,17 +320,11 @@ function chaoDePolvora(p: Player): boolean {
     estampido(p, boca, 0.75, 1.2);
     if (alto < 0.5) return; // teto colado na cabeça: só o tiro
     try {
-      p.applyKnockback({ x: 0, z: 0 }, velocidadePara(alto));
+      p.applyKnockback({ x: 0, z: 0 }, velocidadePara(alto) * FATOR_SALTO);
     } catch {
       return;
     }
-    const s = solto(u, "tp_subida", up(c, 1), f);
-    u.sempre((k) => {
-      if (k > C.tiro + 10 || !s?.isValid) return;
-      try {
-        s.teleport(up(p.location, 0.6));
-      } catch {}
-    });
+    solto(u, "tp_subida", up(chao(dim, c, 2), 0.02), f); // a poeira fica no chão, de onde ele saiu
   });
   return true;
 }
@@ -295,6 +335,7 @@ function palavraFinal(p: Player): boolean {
   const u = comeca(p, "tiro_quebra", { dura: C.dura, preparo: C.preparo });
   if (!u) return false;
   u.gesto();
+  apontaCano(p, mira(p, 16).dir);
   sound(p.dimension, "random.click", p.location, 0.9, 1.6);
   u.passo(C.tiro, () => {
     const dim = p.dimension;
@@ -305,11 +346,13 @@ function palavraFinal(p: Player): boolean {
     const e = enemiesAlong(dim, o, m.dir, L, 0.55, p)
       .filter((x) => perto.includes(x) && visivel(dim, o, meio(x)))
       .sort(pertoDe(p, o))[0];
-    const fim = e ? meio(e) : add(o, mul(m.dir, L));
-    const boca = () => boca_da(p, "fendas:pistola", m.dir);
-    naPonta(u, "tp_boca", boca, m.dir, 6);
-    M.projetil(dim, "bala", boca(), fim, 1.2);
-    estampido(p, boca(), 1.7);
+    const fim = e ? peitoDe(p, e, 0.25) : add(o, mul(m.dir, L));
+    const d = norm(sub(fim, o)); // do olho ao alvo
+    const boca = boca_da(p, "fendas:pistola", d);
+    apontaCano(p, d);
+    dispara(u, "tp_boca");
+    M.projetil(dim, "bala", boca, fim, 1.2);
+    estampido(p, boca, 1.7);
     if (!e) return;
     const armava = preparando(e);
     solto(u, "tp_furo", add(fim, mul(m.dir, -0.4)), m.dir, 1.2);
@@ -337,6 +380,7 @@ function seisNomes(p: Player): boolean {
   const u = comeca(p, "seis_nomes", { dura: C.dura, preparo: C.marcar, esquivaEncerra: true });
   if (!u) return false;
   u.gesto();
+  apontaCano(p, mira(p, 16).dir);
   const marcados: Entity[] = []; // quem tem marca, na ordem
   let fila: Entity[] = []; // as seis balas
   let tiro = 0;
@@ -394,13 +438,12 @@ function seisNomes(p: Player): boolean {
       if (!e) return;
       const dim = p.dimension;
       const o = olho(p);
-      const q = meio(e);
+      const q = peitoDe(p, e, 0.25);
       const d = norm(sub(q, o));
-      const boca = () => boca_da(p, "fendas:revolver_engrenagens", d);
-      const de = boca();
+      const de = boca_da(p, "fendas:revolver_engrenagens", d);
       const perdeu = !visivel(dim, o, q) || !visivel(dim, de, q);
-      naPonta(u, "tp_engrenagem", boca, d, 4, 0.65);
-      naPonta(u, "tp_boca", boca, d, 3, 0.65);
+      apontaCano(p, d);
+      dispara(u, "tp_boca");
       const L = Math.hypot(q.x - de.x, q.y - de.y, q.z - de.z);
       const fim = perdeu ? add(de, mul(d, rayReach(p, de, d, L))) : q;
       M.projetil(dim, "bala", de, fim);

@@ -164,6 +164,7 @@ simTecnicas("tecpolvora", 1160, ["baioneta", "coice_chao", "tiro_quebra", "seis_
     await wait(1);
     topo = Math.max(topo, p.location.y);
   }
+  log(`[simtecpolvora] altura real do salto: ${(topo - y0).toFixed(2)} (pedida ${polvoraTeste.alto.toFixed(2)})`);
   check("coice_chao: sobe uns 5 blocos", topo - y0 > 3.5 && topo - y0 < 6.5, `subiu ${(topo - y0).toFixed(1)}`);
   check("coice_chao: sem dano da própria queda", vivo(p) >= pv, `${pv} -> ${vivo(p)}`);
   check("coice_chao: quem está a até 4 leva, quem está longe não", vida(em4[0]) < v4[0] && vida(em4[1]) < v4[1] && vida(em4[2]) >= v4[2], v4.join() + " -> " + em4.map(vida).join());

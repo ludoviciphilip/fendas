@@ -3,6 +3,7 @@ Deslocamentos pensados na TELA (x direita, y cima, z frente, em px da conta de g
 peça na mão (x negativo levanta o cano). Os tempos são os de POLVORA (classes/tiro_polvora.ts), em segundos.
 A baioneta do mosquete nasce aqui: cubos num osso próprio da geometria, visíveis (nas duas câmeras) só durante a técnica."""
 import json
+import math
 
 
 def _curva(t, pontos):
@@ -38,49 +39,56 @@ Z = (0, 0, 0)
 
 def mosquete(G, t):
     lamina(G)
-    return _gesto(G, t, [
+    boca(G, "mosquete")
+    return _mira(G, t, "mosquete", [1.17, 1.32], [
         (0.00, Z, Z),
-        (0.14, (1.0, 2.8, -2.2), (-4, 0, -10)),        # recolhe para o quadril, a lâmina à vista
-        (0.30, (1.6, 3.2, -3.2), (-6, 0, -14)),
-        (0.45, (.2, 2.4, -1.0), (2, 0, -8)),           # avança baixo
-        (0.60, (-.4, 2.4, -.6), (2, 0, -6)),
-        (0.70, (-3.0, 5.8, 6.0), (6, 0, 8)),           # estocada: vai fundo em direção ao centro
-        (0.84, (-3.0, 5.6, 5.8), (6, 0, 8)),
-        (1.04, (-.6, 3.0, .4), (0, 0, 0)),             # puxa
-        (1.19, (-1.4, 4.0, 1.6), (0, 0, 0)),
-        (1.25, (.2, 4.6, -3.2), (-18, 0, -6)),         # coice do tiro
-        (1.40, (.2, 3.8, -2.0), (-12, 0, -4)),
+        (0.14, (1.2, 2.8, -2.4), (-4, 0, -10)),        # recolhe para o quadril, a lâmina à vista
+        (0.34, (2.2, 2.6, -4.6), (-2, 0, -12)),
+        (0.56, (4.0, 1.6, -7.0), (0, 0, -12)),         # o recuo: a arma volta antes de ir
+        (0.63, (1.6, 3.4, -1.0), (4, 0, -4)),
+        (0.70, (-3.4, 9.0, 9.0), (10, 0, 12)),         # estocada rápida, a lâmina passa rente à mira
+        (0.84, (-3.4, 8.6, 8.6), (10, 0, 12)),
+        (1.00, (-.6, 3.0, .4), (0, 0, 0)),             # puxa
+        (1.17, (-1.4, 4.0, 1.4), (0, 0, 0)),           # mira: o cano vai à cruz (calculado)
+        (1.32, (-1.4, 4.0, 1.4), (0, 0, 0)),
+        (1.42, (-.6, 4.8, -3.2), (-20, 0, -6)),        # coice, só depois do clarão
+        (1.54, (.2, 3.8, -2.0), (-12, 0, -4)),
         (1.70, Z, Z),
     ])
 
 
 def bacamarte(G, t):
-    return _gesto(G, t, [
+    boca(G, "bacamarte")
+    return _mira(G, t, "bacamarte", [.35, .46, .54], [
         (0.00, Z, Z),
         (0.14, (.0, 2.8, -1.0), (-22, 0, -6)),         # ergue
         (0.24, (-.6, 2.4, .2), (-6, 0, -4)),
-        (0.35, (-2.6, 4.2, 1.6), (22, 0, 10)),         # o cano vira para o chão
-        (0.44, (-1.6, 4.2, -2.6), (-12, 0, -10)),      # coice que atira o corpo para cima
-        (0.66, (-.2, 2.6, -1.2), (-18, 0, -16)),
+        (0.35, (1.0, 33.0, 12.0), (22, 0, 10)),        # o cano vira para o chão (calculado)
+        (0.46, (1.0, 33.0, 12.0), (22, 0, 10)),
+        (0.54, (1.0, 33.0, 12.0), (22, 0, 10)),        # o coice começa depois do clarão
+        (0.64, (-1.6, 4.2, -2.6), (-12, 0, -10)),      # coice que atira o corpo para cima
+        (0.72, (-.2, 2.6, -1.2), (-18, 0, -16)),
         (1.05, (.0, 2.2, -.4), (4, 0, -8)),            # queda
         (1.18, (-.4, 1.6, -.2), (8, 0, -2)),           # pouso
         (1.40, Z, Z),
-    ])
+    ], alvo=(0, -.97, .25))
 
 
 def pistola(G, t):
-    return _gesto(G, t, [
+    boca(G, "pistola")
+    return _mira(G, t, "pistola", [.16, .33], [
         (0.00, Z, Z),
         (0.08, (1.0, -1.6, -1.6), (-30, 0, -14)),      # recolhe com o cano ao alto
-        (0.16, (-2.0, .9, 2.2), (0, 0, 8)),            # estalo: o braço estica rumo à mira
-        (0.20, (-2.0, .9, 2.4), (0, 0, 8)),
-        (0.25, (-1.2, 1.6, -1.8), (-38, 0, 2)),        # o cano salta
-        (0.38, (-.8, 1.0, -.8), (-22, 0, 0)),
+        (0.16, (-2.0, .9, 2.2), (0, 0, 0)),            # estalo: o braço estica rumo à mira
+        (0.33, (-2.0, .9, 2.4), (0, 0, 0)),
+        (0.39, (-1.2, 1.6, -1.8), (-24, 0, 2)),        # o cano salta
+        (0.48, (-.8, 1.0, -.8), (-14, 0, 0)),
         (0.60, Z, Z),
     ])
 
 
 def revolver_engrenagens(G, t):
+    boca(G, "revolver_engrenagens")
     q = [
         (0.00, Z, Z),
         (0.16, (-.4, -1.2, -.8), (14, 0, -10)),
@@ -91,9 +99,184 @@ def revolver_engrenagens(G, t):
     ]
     for i in range(6):
         a = round(1.30 + i * 0.20, 2)
-        q += [(a, (-1.4, .4, 1.0), (0, 0, 10)), (round(a + 0.05, 2), (-.6 + (.5 if i % 2 else -.5), .5, -1.8), (-17, 0, 3 if i % 2 else 17))]
+        q += [(a, (-1.4, .4, 1.0), (0, 0, 0)), (round(a + 0.11, 2), (-1.4, .4, 1.0), (0, 0, 0)), (round(a + 0.16, 2), (-.8 + (.4 if i % 2 else -.4), .5, -1.2), (-13, 0, 3 if i % 2 else 13))]
     q += [(2.40, (.4, -.4, .0), (-24, 0, -10)), (2.58, (.4, -.3, .0), (-26, 0, -10)), (2.80, Z, Z)]
-    return _gesto(G, t, q)
+    return _mira(G, t, "revolver_engrenagens", [round(1.30 + i * .2 + d, 2) for i in range(6) for d in (0, .11)], q, vira=.22)
+
+
+# ------------------------------------------------------------------ o cano aponta para a cruz
+S_PX = 1.0147 / 3.0
+
+
+def _ossos(G, arma):
+    g = json.loads((G["RP"] / f"models/entity/fendas_arma_{arma}.geo.json").read_text())["minecraft:geometry"][0]
+    return {b["name"]: b for b in g["bones"]}
+
+
+def _da_arma(ossos, nome):
+    while nome:
+        if nome == "arma":
+            return True
+        nome = ossos[nome].get("parent")
+    return False
+
+
+def _boca(ossos):
+    """(osso, ponto) da boca do cano: a face mais alta (ao longo do cano) entre os cubos da arma"""
+    cubos = [(c["origin"][1] + c["size"][1], n, c) for n, b in ossos.items() if n != "baioneta" and _da_arma(ossos, n) for c in b.get("cubes", [])]
+    topo, nome, c = max(cubos, key=lambda q: q[0])
+    return nome, (c["origin"][0] + c["size"][0] / 2, topo, c["origin"][2] + c["size"][2] / 2)
+
+
+def _cena(G, arma, desloca, giro):
+    """(boca, direção do cano) na câmera em 1ª pessoa, já com o desvio do cliente (o que se segura aparece .21 abaixo)"""
+    import numpy as np
+    import fp_cena as F
+    from render_geo import rot_matrix as rm
+    d = json.loads((G["RP"] / f"attachables/{arma}.json").read_text())["minecraft:attachable"]["description"]
+    nome = d["animations"]["primeira"]
+    for f in (G["RP"] / "animations").glob("*.json"):
+        a = json.loads(f.read_text()).get("animations", {}).get(nome)
+        if a:
+            break
+    mao = a["bones"]["mao"]
+    ossos = _ossos(G, arma)
+    pac = type("P", (), {"anims": {}})()
+    pos = np.array([float(x) for x in mao["position"]]) + rm(-95, -45, -115).T @ np.array(desloca, float)
+    e = mao.get("scale", 1)
+    e = [float(x) for x in e] if isinstance(e, list) else [float(e)] * 3
+    M = F.corpo(pac, None, 0, 0, {}) @ F.monta(pos, [float(x) for x in mao["rotation"]], e, ossos["mao"]["pivot"])
+    M = M @ F.monta((0, 0, 0), np.array(ossos["arma"].get("rotation", (0, 0, 0))) + giro, piv=ossos["arma"]["pivot"])
+    _, boca = _boca(ossos)
+    v = lambda w: np.array((w[0], w[1] - F.DESVIO / F.FOCO * w[2], w[2]))
+    a0 = v(M[:3, :3] @ boca + M[:3, 3] - F.CAM)
+    a1 = v(M[:3, :3] @ (np.array(boca) + (0, 6, 0)) + M[:3, 3] - F.CAM)
+    u = (a1 - a0) / np.linalg.norm(a1 - a0)
+    return a0, u
+
+
+def _erro(G, arma, desloca, giro, alvo=None):
+    """graus entre o cano e a direção da boca até a cruz, a 8 blocos"""
+    import numpy as np
+    boca, u = _cena(G, arma, desloca, giro)
+    d = np.array((0, 0, 128.0)) - boca if alvo is None else np.array(alvo, float)
+    return math.degrees(math.acos(max(-1.0, min(1.0, float(u @ d / np.linalg.norm(d))))))
+
+
+def resolve(G, arma, desloca, alvo=None):
+    """o giro (x, 0, z) do osso `arma` que aponta o cano para a cruz"""
+    import numpy as np
+    melhor, passo = np.zeros(3), 16.0
+    while passo > .2:
+        viz = [melhor + np.array((i * passo, j * passo, k * passo)) for i in (-1, 0, 1) for j in (-1, 0, 1) for k in (-1, 0, 1)]
+        novo = min(viz, key=lambda g: _erro(G, arma, desloca, g, alvo) + .002 * float(np.abs(g).sum()))
+        if np.allclose(novo, melhor):
+            passo /= 2
+        melhor = novo
+    print(f"tiro_fp_polvora: {arma} cano a {_erro(G, arma, desloca, melhor, alvo):.1f} graus da cruz com giro {melhor.round(1)}")
+    return tuple(round(float(x), 1) for x in melhor)
+
+
+def _mira(G, t, arma, tempos, quadros, vira=0.0, alvo=None):
+    """nos `tempos` do disparo troca o giro do quadro pelo calculado; `vira`: parte do desvio do alvo que o cano acompanha"""
+    feitos = {}
+    for i, (tq, p, g) in enumerate(quadros):
+        if tq in tempos:
+            if p not in feitos:
+                feitos[p] = resolve(G, arma, p, alvo)
+            quadros[i] = (tq, p, feitos[p])
+    ossos = _gesto(G, t, quadros)
+    if vira:
+        # para que lado o giro y leva o cano: medido, não adivinhado
+        p, g = next(iter(feitos.items()))
+        sinal = 1 if _cena(G, arma, p, (g[0], g[1] + 8, g[2]))[1][0] > _cena(G, arma, p, g)[1][0] else -1
+        r = ossos["arma"]["rotation"]
+        r[1] = f"({r[1]}) + {sinal * vira} * v.tp_rel * ({t} >= 1.25 && {t} < 2.42)"
+    return ossos
+
+
+# ------------------------------------------------------------------ clarão, faíscas e engrenagem presos ao cano
+#: por arma: (efeito, em qual sinal depois do começo (None = todos), segundos, largura e comprimento em px do modelo)
+BOCAS = {
+    "mosquete": (("estocada", 1, .3, 6, 22), ("estouro", 2, .45, 11, 17)),
+    "bacamarte": (("estouro", 1, .45, 13, 17),),
+    "pistola": (("boca", 1, .3, 7, 12),),
+    "revolver_engrenagens": (("boca", None, .17, 5, 8), ("engrenagem", None, .2, 5, 5)),
+}
+FP_TAM = .95           # em 1ª pessoa o cano é visto quase de ponta: as lâminas encurtam na tela
+QUADROS = {"estocada": 9, "estouro": 9, "boca": 9, "engrenagem": 8}
+TAMANHO = {"estocada": (16, 64), "estouro": (40, 56), "boca": (24, 40), "engrenagem": (20, 20)}
+
+
+def _placas(ef, ponto, larg, comp):
+    x, y, z = (round(v, 4) for v in ponto)
+    W, H = TAMANHO[ef]
+    cheio = {"uv": [0, 0], "uv_size": [W, H]}
+    if ef == "engrenagem":                         # de face para quem atira, atravessada no cano
+        return [{"origin": [x - larg / 2, y, z - larg / 2], "size": [larg, 0, larg], "uv": {"up": cheio, "down": cheio}}]
+    return [{"origin": [x - larg / 2, y, z], "size": [larg, comp, 0], "uv": {"north": cheio}},
+            {"origin": [x, y, z - larg / 2], "size": [0, comp, larg], "uv": {"east": cheio}}]
+
+
+def boca(G, arma):
+    """põe no attachable os efeitos de boca: geometria com o mesmo esqueleto da arma (os gestos os levam junto), nas duas
+    câmeras, acesos pelo sinal de disparo (fendas:act_n muda sem fendas:act mudar)"""
+    import vapor_jogo
+    RP, grava = G["RP"], G["grava"]
+    ossos = _ossos(G, arma)
+    pai, ponto = _boca(ossos)
+    cadeia, n = [], pai
+    while n:
+        cadeia.append({k: v for k, v in ossos[n].items() if k != "cubes"})
+        n = ossos[n].get("parent")
+    cadeia.reverse()
+    extras, rcs = {"materials": {"tp_fx": "entity_emissive_alpha"}, "textures": {}, "geometry": {}}, {}
+    for ef, sinal, dura, larg, comp in BOCAS[arma]:
+        N = QUADROS[ef]
+        for vista, f in (("3", 1.0), ("1", FP_TAM)):
+            ident = f"geometry.fendas_tp_{arma}_{ef}_{vista}"
+            cubos = _placas(ef, ponto, larg * f, comp * f)
+            if vista == "1" and ef != "engrenagem":   # mais duas lâminas cruzadas: uma estrela na boca, não um risco
+                pivo = [round(v, 4) for v in ponto]
+                cubos = cubos + [{**c, "pivot": pivo, "rotation": [0, 45, 0]} for c in cubos]
+            placas = {"name": f"tp_{ef}", "parent": pai, "pivot": [round(v, 4) for v in ponto], "cubes": cubos}
+            grava(RP / f"models/entity/fendas_tp_{arma}_{ef}_{vista}.geo.json", {"format_version": "1.16.0", "minecraft:geometry": [{"description": {
+                "identifier": ident, "texture_width": TAMANHO[ef][0], "texture_height": TAMANHO[ef][1], "visible_bounds_width": 8, "visible_bounds_height": 8,
+                "visible_bounds_offset": [0, 1.5, 0]}, "bones": cadeia + [placas]}]})
+            extras["geometry"][f"tp_{ef}_{vista}"] = ident
+        for k in range(N):
+            extras["textures"][f"tp_{ef}{k}"] = f"textures/entity/vfx/tp_{ef}_{k}"
+        cond = f"v.tp_f < {dura}" + (f" && v.tp_n == {sinal}.0" if sinal else "")
+        rcs[f"controller.render.fendas_tp_{arma}_{ef}"] = ({
+            "arrays": {"textures": {"Array.q": [f"Texture.tp_{ef}{k}" for k in range(N)]}, "geometries": {"Array.g": [f"Geometry.tp_{ef}_3", f"Geometry.tp_{ef}_1"]}},
+            "geometry": "Array.g[context.is_first_person == 1.0 ? 1 : 0]", "materials": [{"*": "Material.tp_fx"}],
+            "textures": [f"Array.q[math.min({N - 1}, math.floor(v.tp_f * {round((N - 1) / dura, 2)}))]"], "ignore_lighting": True}, cond)
+    grava(RP / f"render_controllers/fendas_tp_{arma}.rc.json", {"format_version": "1.10.0", "render_controllers": {k: v[0] for k, v in rcs.items()}})
+    i = vapor_jogo.atos()[f"tt_{arma}"]
+    dono = "c.owning_entity -> q."
+
+    # o attachable é gravado logo depois do gesto (tiro_fp.aplica): as camadas entram nessa gravação
+    def com_boca(caminho, obj):
+        if caminho.name == f"{arma}.json" and "minecraft:attachable" in obj:
+            d = obj["minecraft:attachable"]["description"]
+            for chave, v in extras.items():
+                d.setdefault(chave, {}).update(v)
+            s = d["scripts"]
+            s["initialize"] += ["v.tp_a = -1.0;", "v.tp_b = -1.0;", "v.tp_n = 0.0;", "v.tp_f = 99.0;", "v.tp_rel = 0.0;"]
+            pre = s["pre_animation"]
+            # o gesto recomeça só quando o ato muda; o mesmo ato com act_n novo é um disparo
+            j = next(k for k, x in enumerate(pre) if x.startswith("v.tt_novo"))
+            pre[j] = f"v.tt_novo = (v.tt_a_ant >= 0.0 && v.tt_a == {i} && v.tt_a != v.tt_a_ant) ? 1.0 : 0.0;"
+            pre += [f"v.tp_novo = (v.tt_a == {i} && v.tp_a == {i} && v.tt_b != v.tp_b) ? 1.0 : 0.0;",
+                    f"v.tp_n = (v.tt_a == {i} && v.tp_a == {i}) ? v.tp_n + v.tp_novo : 0.0;",
+                    f"v.tp_f = v.tp_novo > 0.5 ? 0.0 : ((v.tt_a == {i}) ? v.tp_f + math.min(query.delta_time, 0.05) : 99.0);",
+                    "v.tp_a = v.tt_a;", "v.tp_b = v.tt_b;",
+                    f"v.tp_rel = math.clamp(math.mod({dono}property('fendas:jorro_y') - {dono}body_y_rotation - {dono}target_y_rotation + 900.0, 360.0) - 180.0, -40.0, 40.0);"]
+            d["render_controllers"] += [{k: v[1]} for k, v in rcs.items()]
+            G["grava"] = grava
+        grava(caminho, obj)
+
+    G["grava"] = com_boca
 
 
 def lamina(G):
@@ -132,7 +315,6 @@ def lamina(G):
             d = obj["minecraft:attachable"]["description"]
             d["animations"]["lamina"] = "animation.fendas_tec.mosquete_lamina"
             d["scripts"]["animate"].append("lamina")
-            G["grava"] = grava
         grava(caminho, obj)
 
     G["grava"] = com_lamina
