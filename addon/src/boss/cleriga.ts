@@ -19,6 +19,7 @@ import { Vfx, vfx } from "../core/vfx";
 import { Desenhos } from "./chefe_vfx";
 import { alvoDaVez, esqueceChefe } from "./coop";
 import { antiaereo } from "./antiaereo";
+import { raioBloco } from "../core/raio";
 
 const VIOLETA: RGBA = [0.6, 0.25, 0.92, 1];
 const TREVA: RGBA = [0.14, 0.07, 0.22, 0.9];
@@ -173,11 +174,8 @@ function livre(e: Entity, a: Vector3, b: Vector3): boolean {
     const d = sub(b, a);
     const l = Math.hypot(d.x, d.y, d.z);
     if (l < 0.1) return true;
-    const h = e.dimension.getBlockFromRay(a, norm(d), { maxDistance: Math.max(1, l), includePassableBlocks: false, includeLiquidBlocks: false });
-    if (!h || vago(h.block)) return true;
-    // o raio não mede menos de 1 bloco: confere se a parede está mesmo antes do destino
-    const c = add(h.block.location, h.faceLocation);
-    return Math.hypot(c.x - a.x, c.y - a.y, c.z - a.z) > l;
+    const h = raioBloco(e.dimension, a, d, l, { includePassableBlocks: false, includeLiquidBlocks: false });
+    return !h || vago(h.block);
   } catch (x) {
     umaVez("raio falhou", x);
     return false;

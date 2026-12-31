@@ -7,6 +7,7 @@
 import { MolangVariableMap, Player, Vector3, WeatherType, system, world } from "@minecraft/server";
 import { isOverworld, living, log } from "../core/util";
 import { lua, modoDe } from "./rainha_lua";
+import { raioBloco } from "../core/raio";
 
 /** números de ajuste (graus, blocos, ticks) */
 export const LUA_CEU = {
@@ -100,7 +101,7 @@ function altura(dir: Vector3): number {
 function tapada(p: Player, dir: Vector3): boolean {
   try {
     const olho = olhos(p);
-    const hit = p.dimension.getBlockFromRay(olho, dir, { maxDistance: 200, includeLiquidBlocks: false, includePassableBlocks: false });
+    const hit = raioBloco(p.dimension, olho, dir, 200, { includeLiquidBlocks: false, includePassableBlocks: false });
     if (!hit) return false;
     const b = hit.block.location;
     if (Math.hypot(b.x + 0.5 - olho.x, b.y + 0.5 - olho.y, b.z + 0.5 - olho.z) > LUA_CEU.distancia) return true;

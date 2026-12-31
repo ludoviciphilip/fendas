@@ -14,6 +14,7 @@ import { acende, apaga, conta, valorNoCorpo, EFEITOS_CORPO } from "../core/camad
 import { add, alive, basisFromYaw, dealDamage, distXZ, fx, health, living, msg, mul, now, sound, up } from "../core/util";
 import { MARCA, estado, inimigoDeCompanheiro, nasce, passo, some } from "./seguidores";
 import { OMBRO, OMBRO_PEITO } from "./passaro_dados";
+import { raioBloco } from "../core/raio";
 
 export const TIPO_PASSARO = "fendas:fam_passaro";
 export const PASSARO = {
@@ -179,7 +180,7 @@ function espia(a: DonoDaAve) {
     const ate = up(e.location, 1);
     const v = { x: ate.x - olhos.x, y: ate.y - olhos.y, z: ate.z - olhos.z };
     const n = Math.hypot(v.x, v.y, v.z);
-    if (n < 2 || !p.dimension.getBlockFromRay(olhos, v, { maxDistance: n - 0.5, includePassableBlocks: false })) continue;
+    if (n < 2 || !raioBloco(p.dimension, olhos, v, n - 0.5, { includePassableBlocks: false })) continue;
     const { fwd, right } = basisFromYaw(p.getRotation().y);
     const f = v.x * fwd.x + v.z * fwd.z,
       r = v.x * right.x + v.z * right.z;

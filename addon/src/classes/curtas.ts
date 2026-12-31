@@ -19,6 +19,7 @@ import { getData } from "../core/data";
 import { flash } from "../core/light";
 import { RGBA, distXZ, enemiesNear, fx, living, norm, now, sound, sub, up } from "../core/util";
 import { Vfx, vfx } from "../core/vfx";
+import { raioBloco } from "../core/raio";
 
 const ACO: RGBA = [0.85, 0.92, 0.95, 1];
 const TERRA: RGBA = [0.62, 0.48, 0.34, 1];
@@ -58,7 +59,7 @@ const solido = (dim: Dimension, q: Vector3) => {
 /** quanto dá para andar em `dir` até uma parede (um degrau de um bloco não é parede) */
 function livre(dim: Dimension, o: Vector3, dir: Vector3, max: number) {
   try {
-    const hit = dim.getBlockFromRay(up(o, 1.4), dir, { maxDistance: max, includePassableBlocks: false, includeLiquidBlocks: false });
+    const hit = raioBloco(dim, up(o, 1.4), dir, max, { includePassableBlocks: false, includeLiquidBlocks: false });
     if (!hit) return max;
     return Math.max(0, Math.hypot(hit.block.location.x + 0.5 - o.x, hit.block.location.z + 0.5 - o.z) - 1);
   } catch {

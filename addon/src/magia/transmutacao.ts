@@ -12,6 +12,7 @@ import { defineConjuracao } from "./conjuracao";
 import { aura, pulso } from "./formas";
 import { junto } from "./vfx_segue";
 import { acende, apaga } from "../core/camadas";
+import { raioBloco } from "../core/raio";
 
 const def = (a: Ability) => ABILITIES.set(a.id, a);
 const PEDRA: RGBA = [0.56, 0.54, 0.5, 1];
@@ -106,14 +107,14 @@ export function modeloOlhado(p: Player): string | undefined {
     return b && GRUPOS.some((g) => g.includes(b!.typeId)) ? b.typeId : undefined;
   };
   try {
-    const olhos = de(p.getBlockFromViewDirection({ maxDistance: ALCANCE_MODELO, includePassableBlocks: false })?.block);
+    const olhos = de(raioBloco(p.dimension, p.getHeadLocation(), p.getViewDirection(), ALCANCE_MODELO, { includePassableBlocks: false })?.block);
     const tela = TELA[getCameraMode(p)];
     if (olhos || !tela) return olhos;
     // na câmera de 3ª pessoa o centro da tela passa acima e ao lado dos olhos
     const { right } = basisFromYaw(p.getRotation().y);
     const h = p.getHeadLocation();
     const o = { x: h.x + right.x * tela[0], y: h.y + tela[1], z: h.z + right.z * tela[0] };
-    return de(p.dimension.getBlockFromRay(o, p.getViewDirection(), { maxDistance: ALCANCE_MODELO + 4, includePassableBlocks: false })?.block);
+    return de(raioBloco(p.dimension, o, p.getViewDirection(), ALCANCE_MODELO + 4, { includePassableBlocks: false })?.block);
   } catch {
     return undefined;
   }

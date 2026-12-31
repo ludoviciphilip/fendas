@@ -10,6 +10,7 @@ import { defineConjuracao } from "./conjuracao";
 import { alcanca, toca } from "./formas";
 import { viajante } from "./vfx_segue";
 import { larga } from "./favores";
+import { raioBloco } from "../core/raio";
 
 const VERDE: RGBA = [0.45, 1, 0.55, 0.9];
 /** ⚖ */
@@ -58,7 +59,7 @@ function solta(p: Player, k: number, alvo: Entity | undefined, dano: number) {
       if (alvo && alive(alvo)) rumo = norm(add(mul(rumo, 0.72), mul(norm(sub(up(alvo.location, 1), pos)), 0.28 + idade * 0.012)));
       const onda = Math.sin(idade * 0.5 + k * 2) * 0.05;
       const passo = add(mul(rumo, FATUO.vel), { x: 0, y: onda, z: 0 });
-      if (dim.getBlockFromRay(pos, norm(passo), { maxDistance: FATUO.vel + 0.1, includePassableBlocks: false, includeLiquidBlocks: false })) return estoura();
+      if (raioBloco(dim, pos, passo, FATUO.vel + 0.1, { includePassableBlocks: false, includeLiquidBlocks: false })) return estoura();
       pos = add(pos, passo);
       leva(pos);
       if (idade % 3 === 0) {

@@ -1,6 +1,7 @@
 import { sabido } from "../realm/afinidades";
 import { AimAssistCategorySettings, AimAssistPresetSettings, AimAssistTargetMode, Dimension, Entity, MolangVariableMap, Player, Vector3, system, world } from "@minecraft/server";
 import { getData } from "../core/data";
+import { raioBloco } from "../core/raio";
 import { isEnemy, isTarget, morador, living, log, msg } from "../core/util";
 import { podeFerir } from "./pvp";
 import { ALTURA_MOD } from "./alturas";
@@ -51,20 +52,14 @@ function aimPoint(e: Entity): Vector3 {
   }
 }
 
-/**
- * Há bloco entre `de` e `ate`? O maxDistance do jogo conta blocos atravessados, não distância reta: na diagonal ele desiste
- * antes e diz "livre" com pedra na frente (medido no servidor, simsondamira). Por isso o limite é folgado e a distância até
- * a pedra é conferida aqui.
- */
+/** Há bloco entre `de` e `ate`? */
 export function tapado(dim: Dimension, de: Vector3, ate: Vector3): boolean {
   const d = { x: ate.x - de.x, y: ate.y - de.y, z: ate.z - de.z };
   const l = Math.hypot(d.x, d.y, d.z);
   if (l < 0.5) return false;
   try {
-    const h = dim.getBlockFromRay(de, { x: d.x / l, y: d.y / l, z: d.z / l }, { maxDistance: Math.ceil(Math.abs(d.x) + Math.abs(d.y) + Math.abs(d.z)) + 3, includePassableBlocks: false });
-    if (!h) return false;
-    const b = h.block.location, f = h.faceLocation;
-    return Math.hypot(b.x + f.x - de.x, b.y + f.y - de.y, b.z + f.z - de.z) < l;
+    const h = raioBloco(dim, de, d, l, { includePassableBlocks: false });
+    return !!h && h.dist < l;
   } catch {
     return false;
   }

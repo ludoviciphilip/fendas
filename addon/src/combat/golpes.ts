@@ -13,6 +13,7 @@ import { PARADA } from "./blade_paths";
 import { semFoice } from "./foice_base";
 import { ALEM, arrasta } from "./puxao";
 import { cortaOAr, espetaculo } from "./assinatura";
+import { raioBloco } from "../core/raio";
 
 export type Tipo = "correndo" | "esquiva" | "carregado";
 export interface Especial {
@@ -261,7 +262,7 @@ export function naFrente(p: Player, alcance: number, abertura: number, colado = 
       if (d > 0.8 && (dx * m.x + dz * m.z) / (d * l) < min) return false;
       const v = { x: dx, y: e.location.y + 0.9 - o.y, z: dz };
       const n = Math.hypot(v.x, v.y, v.z);
-      return n < 0.8 || !p.dimension.getBlockFromRay(o, v, { maxDistance: n - 0.4, includePassableBlocks: false, includeLiquidBlocks: false });
+      return n < 0.8 || !raioBloco(p.dimension, o, v, n - 0.4, { includePassableBlocks: false, includeLiquidBlocks: false });
     })
     .sort((a, b) => a.d - b.d)
     .map((q) => q.e);

@@ -23,6 +23,7 @@ import { ehForte } from "../realm/faixas";
 import { Fim, encerra, sustenta, sustentaTeste, sustentando } from "./sustenta";
 import { aponta, maoDe, move, solto, tira } from "./efeitos";
 import { sinalDe, soltaSinal } from "./sinais";
+import { raioBloco } from "../core/raio";
 
 const MANA: RGBA = [0.45, 0.85, 1, 1];
 const CLARO: RGBA = [0.85, 0.97, 1, 1];
@@ -701,7 +702,7 @@ function mao(p: Player): boolean {
   const trava = lockTarget(p);
   let e = trava && living(trava) && Math.hypot(trava.location.x - p.location.x, trava.location.y - p.location.y, trava.location.z - p.location.z) <= MAO.alcance ? trava : undefined;
   e ??= naMira(p, MAO.alcance).find((h) => h.entity.id !== p.id && (h.entity.typeId === "minecraft:player" || isEnemy(h.entity) || h.entity.matches({ families: ["mob"] })) && living(h.entity))?.entity;
-  const bloco = e ? undefined : p.getBlockFromViewDirection({ maxDistance: MAO.alcance - 2, includeLiquidBlocks: false, includePassableBlocks: false })?.block;
+  const bloco = e ? undefined : raioBloco(p.dimension, p.getHeadLocation(), p.getViewDirection(), MAO.alcance - 2, { includeLiquidBlocks: false, includePassableBlocks: false })?.block;
   if (!e && !bloco) {
     p.onScreenDisplay.setActionBar("§7Nada ao alcance da mão de mana.");
     return false;

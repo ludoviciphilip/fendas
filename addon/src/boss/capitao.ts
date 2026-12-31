@@ -16,6 +16,7 @@ import { vfx } from "../core/vfx";
 import { spawnMob } from "../realm/mobs";
 import { alvoDaVez, esqueceChefe } from "./coop";
 import { antiaereo, voadores } from "./antiaereo";
+import { raioBloco } from "../core/raio";
 
 const ACO: RGBA = [0.78, 0.8, 0.84, 1];
 const PO: RGBA = [0.62, 0.52, 0.36, 0.85];
@@ -105,7 +106,7 @@ function livre(e: Entity, a: Vector3, b: Vector3): boolean {
     const d = sub(b, a);
     const l = Math.hypot(d.x, d.y, d.z);
     if (l < 0.1) return true;
-    const h = e.dimension.getBlockFromRay(a, norm(d), { maxDistance: l, includePassableBlocks: false, includeLiquidBlocks: false });
+    const h = raioBloco(e.dimension, a, d, l, { includePassableBlocks: false, includeLiquidBlocks: false });
     return !h || vago(h.block);
   } catch {
     return false;
@@ -221,9 +222,9 @@ function voo(L: Luta, fonte: Entity, de: Vector3, dir: Vector3, vel: number, dan
   const id = system.runInterval(() => {
     try {
       const q = add(pos, mul(dir, vel));
-      const parede = dim.getBlockFromRay(pos, dir, { maxDistance: Math.max(1, vel), includePassableBlocks: false, includeLiquidBlocks: false });
+      const parede = raioBloco(dim, pos, dir, Math.max(1, vel), { includePassableBlocks: false, includeLiquidBlocks: false });
       // quem está antes da parede é atingido primeiro: a flecha que chega aos pés já encostaria no chão
-      const ate = parede && !vago(parede.block) ? Math.hypot(parede.faceLocation.x + parede.block.location.x - pos.x, parede.faceLocation.y + parede.block.location.y - pos.y, parede.faceLocation.z + parede.block.location.z - pos.z) / vel : 9;
+      const ate = parede && !vago(parede.block) ? parede.dist / vel : 9;
       for (const f of [0.34, 0.67, 1]) {
         if (f > ate + 0.2) break;
         const m = add(pos, mul(dir, vel * f));

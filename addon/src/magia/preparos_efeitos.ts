@@ -25,6 +25,7 @@ import { atinge, forte } from "./estados";
 import { freios } from "./freios";
 import { miragemDoFiltro, tiraMiragens } from "./ilusao"; // antes dos freios daqui: eles somam aos dela
 import { FORCA_ITEM, PREPAROS } from "./preparos_dados";
+import { raioBloco } from "../core/raio";
 
 export const PREFIXO = new Set(PREPAROS.map((q) => q.id));
 const tipoDe = (id: string) => PREPAROS.find((q) => q.id === id)?.tipo;
@@ -609,7 +610,7 @@ function passoVoo() {
     try {
       const n = { x: q.pos.x + q.vel.x, y: q.pos.y + q.vel.y, z: q.pos.z + q.vel.z };
       const passo = Math.hypot(q.vel.x, q.vel.y, q.vel.z);
-      const hit = passo > 0.01 ? q.dim.getBlockFromRay(q.pos, q.vel, { maxDistance: Math.max(1, passo), includeLiquidBlocks: true, includePassableBlocks: false }) : undefined;
+      const hit = passo > 0.01 ? raioBloco(q.dim, q.pos, q.vel, Math.max(1, passo), { includeLiquidBlocks: true, includePassableBlocks: false }) : undefined;
       if (hit) {
         const l = hit.block.location;
         // só conta o bloco que este passo alcança
@@ -765,7 +766,7 @@ export function enxerga(p: Player): Visto[] {
     const L = Math.hypot(d.x, d.y, d.z);
     if (L < 1.5) return false;
     try {
-      const hit = dim.getBlockFromRay(h, d, { maxDistance: Math.max(1, L - 0.6), includeLiquidBlocks: false, includePassableBlocks: false });
+      const hit = raioBloco(dim, h, d, Math.max(1, L - 0.6), { includeLiquidBlocks: false, includePassableBlocks: false });
       if (!hit) return false;
       const l = hit.block.location;
       return Math.hypot(l.x + 0.5 - h.x, l.y + 0.5 - h.y, l.z + 0.5 - h.z) < L - 0.9;
@@ -813,7 +814,7 @@ function passoCoruja(p: Player, a: Ativo) {
       const L = Math.hypot(d.x, d.y, d.z) || 1;
       let ate = L;
       try {
-        const hit = p.dimension.getBlockFromRay(h, d, { maxDistance: L, includeLiquidBlocks: false, includePassableBlocks: false });
+        const hit = raioBloco(p.dimension, h, d, L, { includeLiquidBlocks: false, includePassableBlocks: false });
         if (hit) {
           const l = hit.block.location;
           ate = Math.max(1.5, Math.hypot(l.x + 0.5 - h.x, l.y + 0.5 - h.y, l.z + 0.5 - h.z) - 0.9);

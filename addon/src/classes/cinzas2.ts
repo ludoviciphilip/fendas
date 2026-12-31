@@ -15,6 +15,7 @@ import { flash } from "../core/light";
 import { RGBA, distXZ, enemiesNear, fx, line, living, msg, norm, now, playersNear, sound, sub, up } from "../core/util";
 import { vfx } from "../core/vfx";
 import { efeitoHostil } from "../combat/pvp";
+import { raioBloco } from "../core/raio";
 
 const ACO: RGBA = [0.85, 0.92, 0.95, 1];
 const SANGUE: RGBA = [1, 0.3, 0.22, 1];
@@ -39,7 +40,7 @@ export function salta(p: Player, dir: Vector3, forca: number, alto: number) {
 /** bloco sólido logo à frente (grama e flores não contam) */
 function parede(p: Player, de: Vector3, dir: Vector3, d: number): boolean {
   try {
-    return !!p.dimension.getBlockFromRay(de, dir, { maxDistance: d, includePassableBlocks: false, includeLiquidBlocks: false });
+    return !!raioBloco(p.dimension, de, dir, d, { includePassableBlocks: false, includeLiquidBlocks: false });
   } catch {
     return true;
   }

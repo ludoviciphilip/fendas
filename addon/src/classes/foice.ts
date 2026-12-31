@@ -16,6 +16,7 @@ import { getRT } from "../combat/state";
 import { flash } from "../core/light";
 import { RGBA, dealDamage, distXZ, enemiesNear, fx, living, log, norm, now, semEmpurrao, sound, up } from "../core/util";
 import { Vfx, apaga, vfx } from "../core/vfx";
+import { raioBloco } from "../core/raio";
 
 export const VOO = {
   preparo: 6,
@@ -98,10 +99,7 @@ function larga(v: Voo): string {
 
 const parede = (p: Player, de: Vector3, dir: Vector3, ate: number) => {
   try {
-    const h = p.dimension.getBlockFromRay(de, dir, { maxDistance: ate, includePassableBlocks: false, includeLiquidBlocks: false });
-    if (!h) return undefined;
-    const q = { x: h.block.location.x + h.faceLocation.x, y: h.block.location.y + h.faceLocation.y, z: h.block.location.z + h.faceLocation.z };
-    return Math.hypot(q.x - de.x, q.y - de.y, q.z - de.z);
+    return raioBloco(p.dimension, de, dir, ate, { includePassableBlocks: false, includeLiquidBlocks: false })?.dist;
   } catch {
     return 0; // pedaço do mundo não carregado: para aqui
   }

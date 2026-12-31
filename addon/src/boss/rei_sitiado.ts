@@ -15,6 +15,7 @@ import { RGBA, add, dealDamage, distXZ, fx, health, line, living, log, mul, norm
 import { defendeu, golpe } from "../combat/guarda_dados";
 import { vfx } from "../core/vfx";
 import { spawnMob } from "../realm/mobs";
+import { raioBloco } from "../core/raio";
 
 const SANGUE: RGBA = [1, 0.28, 0.2, 1];
 const BRASA: RGBA = [1, 0.62, 0.25, 1];
@@ -66,7 +67,7 @@ function frente(e: Entity): Vector3 {
 function cabe(e: Entity, q: Vector3): boolean {
   try {
     const dim = e.dimension;
-    for (const h of [1.2, 2.2]) if (dim.getBlockFromRay(up(e.location, h), norm(sub(q, e.location)), { maxDistance: distXZ(q, e.location) + 0.8, includePassableBlocks: false })) return false;
+    for (const h of [1.2, 2.2]) if (raioBloco(dim, up(e.location, h), sub(q, e.location), distXZ(q, e.location) + 0.8, { includePassableBlocks: false })) return false;
     return !!dim.getBlockFromRay(up(q, 1), { x: 0, y: -1, z: 0 }, { maxDistance: 4, includePassableBlocks: false });
   } catch {
     return false;

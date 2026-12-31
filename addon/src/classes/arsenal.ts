@@ -17,6 +17,7 @@ import { flash } from "../core/light";
 import { RGBA, distXZ, enemiesNear, fx, health, living, mul, norm, now, sound, sub, up } from "../core/util";
 import { vfx } from "../core/vfx";
 import { efeitoHostil } from "../combat/pvp";
+import { raioBloco } from "../core/raio";
 
 const SANGUE: RGBA = [1, 0.26, 0.24, 1];
 const BRASA: RGBA = [1, 0.62, 0.22, 1];
@@ -312,7 +313,7 @@ def("folego_dragao", "Fôlego do Último Dragão", "O crânio se solta da lança
     const voa = (k: number) => {
       let bateu = true;
       try {
-        bateu = !!dim.getBlockFromRay(pos, dir, { maxDistance: 1.6, includePassableBlocks: false, includeLiquidBlocks: false });
+        bateu = !!raioBloco(dim, pos, dir, 1.6, { includePassableBlocks: false, includeLiquidBlocks: false });
       } catch {}
       if (!bateu) pos = em(pos, dir.x * 1.05, 0, dir.z * 1.05);
       leva(v, pos);

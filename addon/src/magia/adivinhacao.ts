@@ -19,6 +19,7 @@ import { defineConjuracao, sustentando } from "./conjuracao";
 import { pulso } from "./formas";
 import { Preparo, ganchos } from "./ganchos_adivinha";
 import { junto, porte, rumoDe, tira } from "./vfx_segue";
+import { raioBloco } from "../core/raio";
 
 const def = (a: Ability) => ABILITIES.set(a.id, a);
 const PRATA: RGBA = [0.78, 0.85, 1, 0.95];
@@ -220,8 +221,8 @@ function pontoDoOlho(p: Player): { em: Vector3; dir: Vector3 } | undefined {
   const v = aimDir(p);
   const dir = norm({ x: v.x, y: Math.max(-0.15, Math.min(0.35, v.y)), z: v.z });
   let dist = OLHO_ALCANCE;
-  const b = p.dimension.getBlockFromRay(de, dir, { maxDistance: OLHO_ALCANCE, includePassableBlocks: false });
-  if (b) dist = Math.hypot(b.block.x + b.faceLocation.x - de.x, b.block.y + b.faceLocation.y - de.y, b.block.z + b.faceLocation.z - de.z) - 1;
+  const b = raioBloco(p.dimension, de, dir, OLHO_ALCANCE, { includePassableBlocks: false });
+  if (b) dist = b.dist - 1;
   if (dist < 4) return undefined;
   const em = add(de, mul(dir, dist));
   // sobe um pouco para ver por cima, enquanto houver ar

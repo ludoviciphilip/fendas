@@ -18,6 +18,7 @@ import { defineConjuracao } from "./conjuracao";
 import { pulso, toca } from "./formas";
 import { nivelDe } from "./maestria";
 import { chaoEm } from "./seguidores";
+import { raioBloco } from "../core/raio";
 
 export const CONSTELACAO_ID = "constelacao";
 const ESTRELA: RGBA = [0.85, 0.9, 1, 1];
@@ -137,7 +138,7 @@ export function pontoMirado(p: Player): Vector3 | undefined {
   const olho = p.getHeadLocation(), dir = p.getViewDirection(), dim = p.dimension;
   let q = add(olho, mul(dir, CONSTELA.alcance));
   try {
-    const b = dim.getBlockFromRay(olho, dir, { maxDistance: CONSTELA.alcance, includePassableBlocks: false, includeLiquidBlocks: false });
+    const b = raioBloco(dim, olho, dir, CONSTELA.alcance, { includePassableBlocks: false, includeLiquidBlocks: false });
     if (b) {
       q = add(b.block.location, b.faceLocation);
       // bateu numa parede: um passo para trás dela
