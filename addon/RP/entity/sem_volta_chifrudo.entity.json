@@ -27,7 +27,8 @@
         "charge_hit": "animation.fendas.sem_volta_chifrudo.charge_hit",
         "swipe_windup": "animation.fendas.sem_volta_chifrudo.swipe_windup",
         "swipe_attack": "animation.fendas.sem_volta_chifrudo.swipe_attack",
-        "acao": "controller.animation.sem_volta_chifrudo.acao"
+        "acao": "controller.animation.sem_volta_chifrudo.acao",
+        "recovery_curta": "animation.fendas.sem_volta_chifrudo.recovery_curta"
       },
       "scripts": {
         "scale": "1.0",
