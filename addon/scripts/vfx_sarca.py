@@ -12,7 +12,7 @@ EFEITOS: dict = {}
 QUADROS = 9
 DURA = 24  # ticks
 # amostras de 16x16 numa textura 64x64
-AMOSTRAS = ["casca", "lenho", "verde", "ponta", "farpa", "terra", "racha", "folha"]
+AMOSTRAS = ["casca", "lenho", "verde", "ponta", "farpa", "terra", "racha", "folha", "bico0", "bico1"]
 
 
 def registra(V):
@@ -35,35 +35,30 @@ def registra(V):
             a[r < .22] = cor(escuro)
             a[r > .84] = cor(claro)
             a[:, 0::5] = a[:, 0::5] * .78          # sulcos da casca
-            brilha = np.zeros((16, 16))
             if veio:
                 for y in range(16):
                     x = 1 + (y // 4) % 2
                     onda = .5 + .5 * math.cos((y + k * 3) / 16 * 2 * math.pi)   # o pulso sobe quadro a quadro
                     g = forca * (.35 + .65 * onda)
                     a[y, x] = a[y, x] * (1 - g * veio) + (ambar_claro if onda > .8 else ambar) * g * veio
-                    brilha[y, x] = g * veio
             alfa = np.full((16, 16), 255) if mascara is None else np.where(mascara, 255, 0)
             im[y0:y0 + 16, x0:x0 + 16, :3] = np.clip(a, 0, 255)
             im[y0:y0 + 16, x0:x0 + 16, 3] = alfa
-            mer[y0:y0 + 16, x0:x0 + 16, 1] = np.clip(brilha * 170, 0, 255)
 
         poe("casca", "2f2a18", "453a20", "1f1a0e", veio=.75)
         poe("lenho", "3b4a20", "52632a", "2a3416", veio=.55)
         poe("verde", "356128", "4a7d34", "24441b", veio=.45)
-        # ponta do ramo: âmbar queimado, o ponto mais aceso
+        # o bico: madeira escura, depois osso, e âmbar fundo só no último degrau (a única luz da sarça)
+        poe("bico0", "57401f", "6b5130", "443019")
+        poe("bico1", "b4a078", "ccba94", "968260")
+        poe("farpa", "856538", "9d7c4a", "6a4e2b")
         i = AMOSTRAS.index("ponta")
         x0, y0 = i % 4 * 16, i // 4 * 16
-        p = ambar * (.55 + .45 * forca)
-        im[y0:y0 + 16, x0:x0 + 16, :3] = np.clip(p, 0, 255)
-        im[y0:y0 + 8, x0:x0 + 16, :3] = np.clip(ambar_claro * (.55 + .45 * forca), 0, 255)
+        sobe = np.linspace(1.0, 0.0, 16)[:, None, None]          # linha 0 = bico
+        grad = cor("6e5a3a") * (1 - sobe) + cor("bd6c1e") * (.74 + .26 * forca) * sobe
+        im[y0:y0 + 16, x0:x0 + 16, :3] = np.clip(grad, 0, 255)
         im[y0:y0 + 16, x0:x0 + 16, 3] = 255
-        mer[y0:y0 + 16, x0:x0 + 16, 1] = int(225 * forca)
-        # farpa: madeira clara, para os espinhos lerem contra a casca escura
-        poe("farpa", "b08a4e", "d4ae6a", "8c6a38")
-        # um fio de luz nas farpas, para lerem de noite
-        i = AMOSTRAS.index("farpa")
-        mer[i // 4 * 16:i // 4 * 16 + 16, i % 4 * 16:i % 4 * 16 + 16, 1] = int(45 * forca)
+        mer[y0:y0 + 16, x0:x0 + 16, 1] = np.clip(sobe[:, :, 0] ** .4 * (170 + 85 * forca), 0, 255)
         poe("terra", "4d3624", "67492f", "35251a")
         yy, xx = np.mgrid[0:16, 0:16] - 7.5
         ang, raio = np.arctan2(yy, xx), np.hypot(xx, yy)
@@ -74,7 +69,7 @@ def registra(V):
             risco |= (d < .75) & (raio < 7.8 - (j % 3))
         poe("racha", "24170e", "38251a", "170e08", mascara=risco | (raio < 2.6))
         folha = (np.abs(xx) / 7.5 + np.abs(yy) / 4.0) < 1.0
-        poe("folha", "3f7029", "5c9238", "2a4c1a", mascara=folha)
+        poe("folha", "677f47", "869e5e", "485a31", mascara=folha)
         return Image.fromarray(im), Image.fromarray(mer)
 
     def cx(mat, x, y, z, w, hh, d, rot=None, piv=None):
@@ -82,6 +77,8 @@ def registra(V):
         u0, v0 = i % 4 * 16, i // 4 * 16
 
         def face(a, b):
+            if mat == "ponta":
+                return {"uv": [u0, v0], "uv_size": [2, 16]}      # o degradê inteiro em cada face
             if mat in ("racha", "folha"):
                 return {"uv": [u0, v0], "uv_size": [16, 16]}
             return {"uv": [u0, v0], "uv_size": [max(1, min(16, round(a * 2))), max(2, min(16, round(b * 2)))]}
@@ -121,16 +118,19 @@ def registra(V):
             nome = f"{pe}s{s}"
             w, hh = round(larg[s], 2), round(alto[s], 2)
             cubos = [cx(mat, x - w / 2, y - .7, z - w / 2, w, round(hh + 1.0, 2), w)]
-            # farpas: duas por gomo, uma de cada lado, apontando para fora e para cima
-            for j, lado in enumerate((-1, 1) if s < 2 else (1 if n % 2 else -1,)):
-                fy = y + hh * (.3 + .38 * j)
-                comp, g = round(2.0 * k + w * .25, 2), round(max(.55, .75 * k), 2)
-                if (s + n) % 2:
-                    px = x + lado * w / 2 * .2
-                    cubos.append(cx("farpa", px if lado > 0 else px - comp, fy, z - g / 2, comp, g, g, (0, 0, lado * 34), (px, fy, z)))
+            # um acúleo por gomo: pé grosso enterrado na casca e bico fino, os dois no mesmo giro, virados para a ponta do ramo
+            lado = 1 if (n + s // 2) % 2 == 0 else -1
+            fy = y + hh * (.55, .45, .4)[s]
+            g1, g2 = round(max(.75, 1.0 * k), 2), round(max(.35, .45 * k), 2)
+            c1, c2 = round(1.2 * k + .45, 2), round(1.25 * k, 2)
+            no_x = (s + n) % 2 == 0
+            borda = (x if no_x else z) + lado * (w / 2 - .25)
+            for mat, ini, comp, gr, alto_ in (("farpa", 0.0, c1, g1, fy), ("bico1", c1 - .1, c2, g2, fy + g1 - g2)):
+                de = borda + ini if lado > 0 else borda - ini - comp
+                if no_x:
+                    cubos.append(cx(mat, de, alto_, z - gr / 2, comp, gr, gr, (0, 0, -lado * 38), (borda, fy, z)))
                 else:
-                    pz = z + lado * w / 2 * .2
-                    cubos.append(cx("farpa", x - g / 2, fy, pz if lado > 0 else pz - comp, g, g, comp, (-lado * 34, 0, 0), (x, fy, pz)))
+                    cubos.append(cx(mat, x - gr / 2, alto_, de, gr, gr, comp, (lado * 38, 0, 0), (x, fy, borda)))
             ossos.append({"name": nome, "parent": pai, "pivot": [x, round(y, 2), z], "cubes": cubos})
             if s:
                 sinal = 1 if (n + s) % 3 else -1
@@ -139,15 +139,20 @@ def registra(V):
                               "position": [0, f"-{sai} * {sai} * {22 * s}", 0]}
             y += hh
             pai = nome
-        g = round(max(.55, .9 * k), 2)
-        ossos.append({"name": pe + "p", "parent": pai, "pivot": [x, round(y, 2), z], "cubes": [
-            cx("farpa", x - g / 2, y - .5, z - g / 2, g, round(1.5 * k + .5, 2), g), cx("ponta", x - g / 4, y + 1.5 * k, z - g / 4, round(g / 2, 2), round(2.0 * k, 2), round(g / 2, 2))]})
-        if n in (0, 1, 2, 3):
-            fy = 4.0 * k + (n % 2) * 2.0
-            lado = 1 if n != 2 else -1
-            px = x + lado * 1.0
+        sinal = 1 if (n + 2) % 3 else -1
+        for j, (mat, gr, comp) in enumerate((("bico0", 1.05, 1.3), ("bico1", .7, 1.15), ("ponta", .4, 1.25))):
+            gr, comp = round(max(.3, gr * k), 2), round(comp * k, 2)
+            nome = f"{pe}p{j}"
+            ossos.append({"name": nome, "parent": pai, "pivot": [x, round(y, 2), z], "rotation": [-7 - 3 * j, 0, sinal * 5], "cubes": [
+                cx(mat, x - gr / 2, y - .3, z - gr / 2, gr, round(comp + .3, 2), gr)]})
+            y += comp
+            pai = nome
+        if n < 3:
+            fy = (4.2, 2.8, 3.6)[n] * k
+            lado = -1 if n == 2 else 1
+            px = x + lado * 1.1 * k
             ossos.append({"name": pe + "f", "parent": pe, "pivot": [px, round(fy, 2), z], "cubes": [
-                cx("folha", px if lado > 0 else px - 4.6, fy, z - 2.3, 4.6, 0, 4.6, (0, 0, lado * 22), (px, fy, z))]})
+                cx("folha", px if lado > 0 else px - 6.6, fy, z - 3.3, 6.6, 0, 6.6, (0, 0, -lado * 16), (px, fy, z))]})
             anim[pe + "f"] = {"scale": f"math.min(1.0, math.max(0.0, {u} - 0.12) * 6.0)"}
 
     # torrões que saltam quando o chão abre
