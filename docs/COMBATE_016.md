@@ -17,8 +17,8 @@ A ordem é proposta; o Luis pode trocar.
 | 0.16.9 | Armas à distância, em estilo steampunk | no servidor de teste desde 30/12, 03:17 |
 | 0.16.10 | Famílias de inimigos | no servidor de teste desde 30/12, 17:20 |
 | 0.16.11 | Consertos do teste de 30/12: coice em 1ª pessoa, projéteis visíveis, arcos que saíam da tela, corda da besta, mira em alvo mais alto, Manto, Besteiro, efeito da porta do Carregador; bênçãos no Grimório | no servidor de teste desde 30/12, 22:33 |
-| 0.16.12 | Chefe novo que muda de rosto a cada fase (o último ator, num teatro em ruínas); ajuste geral dos outros chefes | desenho do chefe escolhido em 30/12 |
-| 0.16.13 | Técnicas próprias dos arcos e armas de fogo | lista aprovada em 30/12 |
+| 0.16.12 | Chefe novo que muda de rosto a cada fase (o último ator, num teatro em ruínas); ajuste geral dos outros chefes | no servidor de teste desde 31/12, 05:06 |
+| 0.16.13 | Técnicas próprias dos arcos e armas de fogo | lista aprovada em 30/12; doze técnicas prontas, em teste |
 | 0.16.14 | Propósito e equilíbrio de todas as origens (depois dos escudos) | |
 
 **Fora da 0.16 (Luis, 29/12):** o portal do Arquipélago e os serviços do Santuário no Overworld vão para a versão do próprio
