@@ -19,7 +19,7 @@ T = 32
 NM, NS = 10, 7
 # tempos (s) do clipe: quando firma, quando a flecha está na corda e quando sai
 CENAS = {
-    "arco_curto": dict(firma=None, haste=[(.14, .35), (.38, .45), (.48, .55)], solta=[.35, .45, .55], aro=4.6, resta=.09),
+    "arco_curto": dict(firma=None, haste=[(.28, .35), (.38, .45), (.48, .55)], solta=[.35, .45, .55], aro=4.6, resta=.09),
     "arco_longo": dict(firma=(.10, 1.0), haste=[(.20, 1.0)], solta=[1.0], aro=8.0, resta=.30),
     "arco_roldanas": dict(firma=(.04, .40), haste=[(.10, .40)], solta=[.40], aro=6.0, resta=.24),
 }
