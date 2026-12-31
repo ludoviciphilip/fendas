@@ -163,7 +163,7 @@ for i in sorted(p_.name.split(".")[0] for p_ in (RP / "animation_controllers").g
     for chs in curta["bones"].values():
         for ch, tr in chs.items():
             if isinstance(tr, dict) and not {"pre", "post"} & set(tr):
-                chs[ch] = {f"{round(float(t) * k, 4):g}": v for t, v in tr.items()}
+                chs[ch] = {str(round(float(t) * k, 4)): v for t, v in tr.items()}
     d["animations"][f"animation.fendas.{i}.recovery_curta"] = curta
     f.write_text(json.dumps(d, indent=1))
     e = load(fe); e["minecraft:client_entity"]["description"]["animations"]["recovery_curta"] = f"animation.fendas.{i}.recovery_curta"
