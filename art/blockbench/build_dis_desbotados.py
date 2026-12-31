@@ -395,6 +395,24 @@ def clip(m, name, length, keys, loop="once", ground=None, lag=None):
     m.clips[name] = (length, loop, tracks)
 
 
+def sobre_parado(m, nomes=("windup", "attack", "recovery", "hit", "death")):
+    """0.16.12: o jogo SOMA o idle (parado) por baixo do clipe de ação, eixo por eixo. Os clipes em `nomes` passam a
+    guardar só a diferença para idle(0); no jogo, idle + clipe = a pose desenhada. Subtrair uma constante não muda as
+    emendas nem a curva; por isso o fix_acoes.py não pode reescrever esses ângulos (ADITIVOS)."""
+    idle = m.clips["idle"][2]
+    for nome in nomes:
+        length, loop, tracks = m.clips[nome]
+        novo = {}
+        for bone in m.bones:
+            for ch in ("r", "p"):
+                base = idle[bone][ch][0][1] if ch in idle.get(bone, {}) else (0, 0, 0)
+                vals = tracks.get(bone, {}).get(ch) or [(0, (0, 0, 0)), (length, (0, 0, 0))]
+                vals = [(t, [round(a - b, 2) for a, b in zip(v, base)]) for t, v in vals]
+                if any(any(v) for _, v in vals):
+                    novo.setdefault(bone, {})[ch] = vals
+        m.clips[nome] = (length, loop, novo)
+
+
 def merge(*specs):
     out = {}
     for s in specs:
@@ -964,6 +982,7 @@ def lanceiro():
 
     legs(m, mott("34313a", seed=31), mott("7c7883", seed=32), mott("79757a", seed=33), 50)
     lanceiro_anims(m)
+    sobre_parado(m)
     write(m, metals=("corrente", "pend", "ponta_lanca", "virola"))
 
 

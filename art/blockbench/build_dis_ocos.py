@@ -1120,6 +1120,7 @@ def rastejante():
                                 K(base, 1.02, "in", fall=1.0, **sag), K(base, 1.2, fall=1.0, **sag)]),
     }
     build_clips(m, fn, clips)
+    d.sobre_parado(m)
     write(m)
     return m
 
