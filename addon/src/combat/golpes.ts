@@ -282,7 +282,8 @@ export function gastoDe(item: ItemStack | undefined): number {
 export function seguraDano(p: Player, alvo: Entity, dano: number): boolean {
   const g = getRT(p).atual;
   if (!g || now() >= g.fim) return false;
-  g.nativo ??= { id: alvo.id, alvo, dano, gasto: gastoDe(mao(p)) };
+  // zero: a janela já somou mais que o ataque inteiro e o valor dele se perdeu; o golpe calcula o próprio dano
+  if (dano > 0) g.nativo ??= { id: alvo.id, alvo, dano, gasto: gastoDe(mao(p)) };
   return true;
 }
 /** o que o ataque do jogo faria além do dano: fogo, repulsão e desgaste da arma */

@@ -21,7 +21,7 @@ import {
   RGBA,
   alive,
   basisFromYaw,
-  abreGolpe, fechaGolpe, danoDoMod, dealDamage,
+  abreGolpe, fechaGolpe, semJanelaAlheia, danoDoMod, dealDamage,
   enemiesNear,
   fx,
   dot,
@@ -364,7 +364,7 @@ function onHurtBefore(ev: EntityHurtBeforeEvent) {
   } finally {
     golpeAgora.em = undefined;
   }
-  if (!ev.cancel) fechaGolpe(ev, g.k);
+  if (!ev.cancel) fechaGolpe(ev, g.k, g.bruto);
 }
 function resolveGolpe(ev: EntityHurtBeforeEvent) {
   // arma especial gasta não fere (e o jogo não tira dela o último ponto)
@@ -465,12 +465,12 @@ function resolveGolpe(ev: EntityHurtBeforeEvent) {
       // de perto, o dano chega antes do evento do clique: sem isto, pesado, sequência e contra-ataque saíam sem bônus
       if (!danoDoMod.agora && t - r.cliqueEm > 1) clique(ap, mainhand, true);
       if (!danoDoMod.agora && t - r.engoliu <= 1) {
-        if (r.fila) r.fila.nativo = { id: target.id, alvo: target, dano: ev.damage, gasto: gastoDe(mainhand) };
+        if (r.fila && ev.damage > 0) r.fila.nativo = { id: target.id, alvo: target, dano: semJanelaAlheia(target, ap, ev.damage), gasto: gastoDe(mainhand) };
         ev.cancel = true;
         return;
       }
       // o golpe de queda da maça precisa do dano na hora, ou o jogador se machuca ao cair
-      if (!danoDoMod.agora && !(!ap.isOnGround && ap.getVelocity().y < -0.4 && mainhand?.typeId === "minecraft:mace") && seguraDano(ap, target, ev.damage)) {
+      if (!danoDoMod.agora && !(!ap.isOnGround && ap.getVelocity().y < -0.4 && mainhand?.typeId === "minecraft:mace") && seguraDano(ap, target, semJanelaAlheia(target, ap, ev.damage))) {
         ev.cancel = true;
         return;
       }

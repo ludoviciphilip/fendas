@@ -77,8 +77,13 @@ async function run() {
       // ---- rastro dos primeiros 40 cliques ----
       const t0 = system.currentTick;
       let cliques = 0, fim = 1e9;
-      const nome = (s: string) => gente.reduce((q, { p }, i) => q.split(p.id).join("ABC"[i]), s).split(e.id).join("alvo");
-      const linha = (s: string) => void (system.currentTick <= fim && log(`[rastro] t${system.currentTick - t0} ${nome(s)}`));
+      const nome = (s: string) => gente.reduce((q, { p }, i) => q.replace(new RegExp(`(de |alvo )${p.id}(?![0-9.])`, "g"), `$1${"ABC"[i]}`), s).replace(new RegExp(`alvo ${e.id}(?![0-9.])`, "g"), "alvo alvo");
+      // o ataque do jogo muda o dano do golpe quando chega: conta-se na medida inteira, para comparar maçã com maçã
+      const nativo = { sim: 0, nao: 0 };
+      const linha = (s: string) => {
+        if (s.startsWith("impacto ")) s.includes("nativo sim") ? nativo.sim++ : nativo.nao++;
+        if (system.currentTick <= fim) log(`[rastro] t${system.currentTick - t0} ${nome(s)}`);
+      };
       rastro.f = linha;
       const antesDe = world.beforeEvents.entityHurt.subscribe((ev) => void (ev.hurtEntity.id === e.id && linha(`beforeEvent ${ev.damageSource.cause} de ${ev.damageSource.damagingEntity?.id} dano ${ev.damage.toFixed(3)} cancelado ${ev.cancel}`)));
       const depoisDe = world.afterEvents.entityHurt.subscribe((ev) => void (ev.hurtEntity.id === e.id && linha(`afterEvent ${ev.damageSource.cause} de ${ev.damageSource.damagingEntity?.id} dano ${ev.damage.toFixed(3)}`)));
@@ -96,6 +101,7 @@ async function run() {
           if (junto ? t % 3 === i : t >= i * 5 && t >= pausa[i]) {
             if (++cliques === 40) fim = system.currentTick + 20;
             linha(`clique de ${p.id} (antes: livre em ${getRT(p).livreEm - system.currentTick}, fila ${!!getRT(p).fila})`);
+            s.lookAtLocation({ ...casa, y: casa.y + 1.2 });
             s.attack();
             if (!junto && sorte() < 0.08) pausa[i] = t + 4 + Math.floor(sorte() * 14);
           }
@@ -117,6 +123,7 @@ async function run() {
       world.afterEvents.entityHurt.unsubscribe(depoisDe);
       if (n === 1) check(`sozinho, nenhum golpe pela porta (${arma} ${junto ? "junto" : "solto"}, porta ${porta.ligada ? "ligada" : "desligada"})`, usos() === u0, `${usos() - u0}`);
       log(`[simtime] MEDIDA porta ${porta.ligada ? "ligada" : "desligada"} ${arma} x${n} ${junto ? "junto" : "solto"}: vida tirada ${n2(total)}`);
+      log(`[simtime] NATIVO porta ${porta.ligada ? "ligada" : "desligada"} ${arma} x${n} ${junto ? "junto" : "solto"}: ${nativo.sim} impactos com o ataque do jogo, ${nativo.nao} sem`);
       await wait(20);
       return total;
     };
@@ -274,6 +281,177 @@ async function run() {
       }
       world.beforeEvents.entityHurt.unsubscribe(f);
     }
+    // ---- o que o jogo compara: bruto e final em direções opostas (o final é forçado; o bruto visto sai no log) ----
+    {
+      let forca: number | undefined, visto = 0;
+      const f = world.beforeEvents.entityHurt.subscribe((ev) => {
+        visto = (U as { golpeAgora?: { bruto: number } }).golpeAgora?.bruto ?? 0;
+        if (forca !== undefined) ev.damage = forca;
+      });
+      const golpe = (e: Entity, causa: string, bruto: number, final: number, quem: Entity = B) => {
+        forca = final;
+        visto = 0;
+        danoDoMod.agora = true;
+        try {
+          e.applyDamage(bruto, { cause: causa as EntityDamageCause, damagingEntity: quem });
+        } finally {
+          danoDoMod.agora = false;
+          forca = undefined;
+        }
+      };
+      const N = "entityAttack", O = "override", S = "selfDestruct";
+      // [bruto, final] do primeiro (sempre override, sem armadura) e do segundo
+      const casos: [string, [number, number], [number, number]][] = [
+        ["bruto maior, final menor", [5, 2], [8, 1]],
+        ["bruto igual, final maior", [5, 2], [5, 4]],
+        ["bruto menor, final maior", [5, 2], [4, 4]],
+        ["bruto entre o final e o bruto, final maior", [8, 2], [3, 4]],
+        ["final de antes acima do bruto: bruto maior, final menor", [5, 8], [6, 1]],
+        ["final de antes acima do bruto: bruto menor, final maior", [5, 8], [4, 9]],
+        ["bruto maior, final maior", [5, 2], [8, 4]],
+      ];
+      for (const primeira of [O, N])
+        for (const segunda of [N, O])
+          for (const [nome, um, dois] of casos) {
+            const e = await novo(tipos[0]);
+            await cheio(e);
+            const h = health(e)!;
+            const v0 = h.currentValue;
+            golpe(e, primeira, um[0], um[1]);
+            const b0 = visto;
+            await wait(2);
+            const v1 = h.currentValue;
+            golpe(e, segunda, dois[0], dois[1]);
+            log(`[simtime] REGRA BRUTO ${nome}: ${primeira} ${um[0]}/${um[1]} (visto ${n2(b0)}, tirou ${n2(v0 - v1)}), ${segunda} ${dois[0]}/${dois[1]} (visto ${n2(visto)}, tirou ${n2(v1 - h.currentValue)})`);
+          }
+      // ---- a SOMA da janela: três override crescentes; o terceiro só supera o segundo, ou a soma dos dois? ----
+      for (const [nome, seq, extra] of [
+        ["1, 1.5, 2 (2 não passa da soma)", [1, 1.5, 2], ""],
+        ["1, 1.5, 2.6 (2.6 passa da soma)", [1, 1.5, 2.6], ""],
+        ["vida cheia no meio apaga a soma?", [1, 1.5, 2], "cura"],
+        ["selfDestruct soma?", [2, 1, 2.5], "self"],
+      ] as [string, number[], string][]) {
+        const e = await novo(tipos[0]);
+        await cheio(e);
+        const h = health(e)!, tirou: string[] = [];
+        for (const [i, dano] of seq.entries()) {
+          if (extra === "cura") h.resetToMaxValue();
+          const v = h.currentValue;
+          golpe(e, extra === "self" && i === 1 ? S : O, dano, dano);
+          tirou.push(`${dano} -> ${n2(v - h.currentValue)}`);
+          await wait(2);
+        }
+        visto = 0;
+        golpe(e, N, 20, 1);
+        log(`[simtime] REGRA soma ${nome}: ${tirou.join(" | ")}; um golpe comum de 20 em seguida chega como ${n2(visto)} (20 - ${n2(20 - visto)})`);
+      }
+      // ---- selfDestruct: só medição ----
+      for (const [nome, seq] of [
+        ["3 depois de 5", [[N, 5], [S, 3]]],
+        ["5 depois de 5", [[N, 5], [S, 5]]],
+        ["dois seguidos", [[S, 5], [S, 5]]],
+        ["dois seguidos, o segundo menor", [[S, 5], [S, 3]]],
+        ["reabre a janela", [[N, 3], [S, 2], [N, 4]]],
+      ] as [string, [string, number][]][]) {
+        const e = await novo(tipos[0]);
+        await cheio(e);
+        const h = health(e)!, tirou: string[] = [];
+        const autores: string[] = [];
+        const h1 = world.afterEvents.entityHurt.subscribe((ev) => void (ev.hurtEntity.id === e.id && autores.push(ev.damageSource.damagingEntity?.id === B.id ? "B" : String(ev.damageSource.damagingEntity?.id))));
+        for (const [i, [causa, dano]] of seq.entries()) {
+          if (i) await wait(nome === "reabre a janela" && i === 1 ? 7 : 5);
+          const v = h.currentValue;
+          golpe(e, causa, dano, dano);
+          tirou.push(`${causa} ${dano} -> ${n2(v - h.currentValue)}`);
+        }
+        await wait(2);
+        world.afterEvents.entityHurt.unsubscribe(h1);
+        log(`[simtime] REGRA selfDestruct ${nome}: ${tirou.join(" | ")}; autor nos eventos ${autores}`);
+      }
+      {
+        const e = await novo(tipos[0]);
+        await cheio(e);
+        let autor = "sem evento de morte";
+        const id = e.id;
+        const h1 = world.afterEvents.entityDie.subscribe((ev) => void (ev.deadEntity.id === id && (autor = ev.damageSource.damagingEntity?.id === B.id ? "B" : String(ev.damageSource.damagingEntity?.id))));
+        health(e)!.setCurrentValue(1);
+        golpe(e, S, 5, 5);
+        await wait(5);
+        world.afterEvents.entityDie.unsubscribe(h1);
+        log(`[simtime] REGRA selfDestruct na morte: autor ${autor}`);
+      }
+      world.beforeEvents.entityHurt.unsubscribe(f);
+    }
+
+    // ---- muitos golpes seguidos: a janela nunca fecha, o bruto sobe um fio por vez ----
+    {
+      const donos: Entity[] = [];
+      for (const margem of [true, false])
+        for (const n of [3, 5]) {
+          (porta as { margem?: boolean }).margem = margem;
+          const e = await novo(tipos[1]);
+          await cheio(e);
+          const quem: Entity[] = gente.map((g) => g.p);
+          // o quarto e o quinto: criaturas com dono (contam como o dono)
+          while (quem.length < n) {
+            const d = T.dim.spawnEntity("minecraft:armor_stand", T.em(8, quem.length));
+            d.addTag("fendas_teste");
+            d.setDynamicProperty("fendas:dono", `dono${quem.length}`);
+            donos.push(d);
+            quem.push(d);
+          }
+          await cheio(e);
+          const h = health(e)!;
+          const unidade = await bate(e, quem[0], 4, "magic", 3);
+          let maior = 0, errados = 0;
+          const primeiro: string[] = [];
+          const olho = world.beforeEvents.entityHurt.subscribe((ev) => void (ev.hurtEntity.id === e.id && (maior = Math.max(maior, (U as { golpeAgora?: { bruto: number } }).golpeAgora?.bruto ?? 0))));
+          const GOLPES = 200;
+          for (let i = 0; i < GOLPES; i++) {
+            h.resetToMaxValue();
+            const v = h.currentValue;
+            dealDamage(e, 4, quem[(i + 1) % n], "magic");
+            await wait(n === 3 ? 4 : 3); // cada dono volta depois da própria janela (12 e 15 ticks)
+            const tirou = v - h.currentValue;
+            if (!perto(tirou, unidade)) {
+              errados++;
+              if (primeiro.length < 5) primeiro.push(`golpe ${i}: ${n2(tirou)}`);
+            }
+          }
+          const bruto = maior;
+          await wait(14);
+          maior = 0;
+          h.resetToMaxValue();
+          const u0 = usos();
+          const depois = await bate(e, A, 4, "magic", 3);
+          world.beforeEvents.entityHurt.unsubscribe(olho);
+          const nome = `${n} atacantes, ${GOLPES} golpes, margem ${margem ? "ligada" : "desligada"}`;
+          const cru = `unidade ${n2(unidade)}, errados ${errados} ${primeiro}, maior bruto ${maior ? n2(bruto) : n2(bruto)}, depois de fechar ${n2(depois)} com bruto ${n2(maior)}`;
+          log(`[simtime] SEGUIDOS ${nome}: ${cru}; direto na vida ${(porta as { diretos?: number }).diretos} até aqui`);
+          if (margem) {
+            check(`todos entram: ${nome}`, unidade > 0 && errados === 0, cru);
+            check(`fechada a janela o bruto volta ao normal: ${nome}`, perto(depois, unidade) && maior <= 4.001 && usos() === u0, cru);
+          }
+        }
+      // sem a margem do final (só o bruto um fio acima): medição, decide se a devolução pode sair
+      (porta as { margem?: boolean }).margem = false;
+      for (const [primeiro, segundo] of [[8, 8], [8, 3]]) {
+        const e = await novo(tipos[1]);
+        await cheio(e);
+        const fora = await bate(e, B, segundo);
+        await cheio(e);
+        await bate(e, A, primeiro);
+        log(`[simtime] SEM MARGEM ${segundo} depois de ${primeiro}: fora ${n2(fora)} porta ${n2(await bate(e, B, segundo))}`);
+      }
+      {
+        const tres: number[] = [];
+        for (const n of [1, 2, 3]) tres.push(await mede(n, "minecraft:iron_sword", true));
+        log(`[simtime] SEM MARGEM espada junto: 1: ${n2(tres[0])}, 2: ${n2(tres[1] / tres[0])}x, 3: ${n2(tres[2] / tres[0])}x`);
+        for (const { p } of gente) p.getComponent("minecraft:equippable")!.setEquipment(EquipmentSlot.Mainhand, undefined);
+      }
+      (porta as { margem?: boolean }).margem = true;
+      for (const d of donos) if (d.isValid) d.remove();
+    }
     // o que a causa override faz SOZINHA (sem a compensação), contra a causa comum
     for (const t of tipos.filter((q) => q.hpmul === 1 && !q.chefe)) {
       const cru = async (causa: string) => {
@@ -375,7 +553,8 @@ async function run() {
       await wait(3);
       check("cancelado pela porta não deixa causa para trás", doB(depois, e)[0]?.causa === "override", diz());
 
-      // o golpe engolido do próprio dono não reabre a janela dele
+      // o golpe engolido do próprio dono não reabre a janela dele (alvo comum: nele o repetido fica abaixo do já tirado)
+      e = await novo(tipos[0]);
       await cheio(e);
       await bate(e, A, 4, "entityAttack", 4);
       await bate(e, A, 4, "entityAttack", 8);
@@ -384,6 +563,7 @@ async function run() {
       check("golpe engolido não abre janela", crus[0]?.causa === "entityAttack", diz());
 
       // dano dentro de um gancho, em outro alvo e no mesmo: cada um com a sua causa
+      e = await novo(tipos[1]);
       await cheio(e);
       const outro = T.dim.spawnEntity("minecraft:husk", T.em(0, 5));
       outro.addTag("fendas_teste");
@@ -444,8 +624,8 @@ async function run() {
       hb.resetToMaxValue();
 
       // ================= contra os próprios golpes =================
-      const seq = async (deB: boolean, segundo: number) => {
-        e = await novo(tipos[0]);
+      const seq = async (tipo: Tipo, deB: boolean, segundo: number) => {
+        e = await novo(tipo);
         await cheio(e);
         const um = await bate(e, A, 3);
         if (deB) await bate(e, B, 1.5);
@@ -453,16 +633,12 @@ async function run() {
         const dois = await bate(e, A, segundo);
         return { um, dois };
       };
-      for (const segundo of [3, 1.5, 6]) {
-        const so = await seq(false, segundo), junto = await seq(true, segundo);
-        check(`meu ${segundo} depois do meu 3: igual sozinho e em grupo`, perto(junto.dois, so.dois), `sozinho ${n2(so.um)}+${n2(so.dois)} grupo ${n2(junto.um)}+${n2(junto.dois)}`);
-      }
-      // a regra do jogo que o mod imita: o maior cobra só a diferença do que já saiu
-      e = await novo(tipos[0]);
-      await cheio(e);
-      const seis = await bate(e, A, 6);
-      const s = await seq(false, 6);
-      check("regra do jogo: 3 e depois 6 somam o mesmo que 6", perto(s.um + s.dois, seis), `3 = ${n2(s.um)}, +6 = ${n2(s.dois)}, 6 sozinho = ${n2(seis)}`);
+      for (const tipo of [tipos[0], tipos[1]])
+        for (const segundo of [3, 1.5, 6, 20]) {
+          const so = await seq(tipo, false, segundo), junto = await seq(tipo, true, segundo);
+          check(`meu ${segundo} depois do meu 3: igual sozinho e em grupo (${tipo.nome})`, perto(junto.dois, so.dois), `sozinho ${n2(so.um)}+${n2(so.dois)} grupo ${n2(junto.um)}+${n2(junto.dois)}`);
+          log(`[simtime] REGRA DO JOGO sozinho (${tipo.nome}): meu 3 tira ${n2(so.um)}, meu ${segundo} em seguida tira ${n2(so.dois)}`);
+        }
       // override renova a janela do jogo? só registro
       e = await novo(tipos[0]);
       await cheio(e);

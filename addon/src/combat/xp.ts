@@ -6,7 +6,7 @@
  */
 import { BlockVolume, Entity, EntityInitializationCause, Player, Vector3, world } from "@minecraft/server";
 import { getData } from "../core/data";
-import { donoDoGolpe, distXZ, log, msg, now } from "../core/util";
+import { aoDireto, donoDoGolpe, distXZ, log, msg, now } from "../core/util";
 import { aoSoltar } from "../magia/ajustes";
 import { DISSIDENTES } from "../world/dissidentes_dados";
 import { addXp } from "./state";
@@ -211,6 +211,7 @@ export function marcaGerador(e: Entity, causa: string) {
 
 export function startXp() {
   world.afterEvents.entityHurt.subscribe((ev) => feriu(ev.hurtEntity, ev.damageSource.damagingEntity, ev.damage));
+  aoDireto.push((alvo, fonte, _causa, dano) => feriu(alvo, fonte, dano));
   aoSoltar.push(apoiou);
   world.afterEvents.entitySpawn.subscribe((ev) => marcaGerador(ev.entity, ev.cause));
   world.afterEvents.playerLeave.subscribe((ev) => esquece(ev.playerId));
