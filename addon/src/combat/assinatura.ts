@@ -8,6 +8,7 @@ import { RGBA, basisFromYaw, fx, log, norm, sound } from "../core/util";
 import { Vfx, vfx } from "../core/vfx";
 import { BLADE } from "./blade_paths";
 import { LANCA_PONTA } from "./lanca_ponta";
+import { PUNHO } from "./punho";
 import { corteDe } from "./encantos";
 import { faixaDoGolpe } from "./rastro_largo";
 import type { Draw } from "./weaponfx";
@@ -42,14 +43,16 @@ const VIOLETA: RGBA = [0.65, 0.35, 1, 1];
 const em = (o: Vector3, x: number, y: number, z: number): Vector3 => ({ x: o.x + x, y: o.y + y, z: o.z + z });
 
 const frente = (p: Player) => basisFromYaw(p.getRotation().y).fwd;
-/** a ponta da Espinha do Dragão no golpe `act` (lanca_ponta.ts): é dali que os jatos dela saem */
-export function pontaDaLanca(p: Player, act: string): Vector3 | undefined {
-  const t = LANCA_PONTA[act];
-  if (!t) return undefined;
+/** (direita, cima, frente) a partir dos pés, no corpo de `p` */
+export function noCorpoDe(p: Player, t: readonly number[]): Vector3 {
   const { fwd, right } = basisFromYaw(p.getRotation().y);
   const l = p.location;
   return { x: l.x + right.x * t[0] + fwd.x * t[2], y: l.y + t[1] - (p.isSneaking ? 0.28 : 0), z: l.z + right.z * t[0] + fwd.z * t[2] };
 }
+/** a ponta da Espinha do Dragão no golpe `act` (lanca_ponta.ts): é dali que os jatos dela saem */
+export const pontaDaLanca = (p: Player, act: string): Vector3 | undefined => (LANCA_PONTA[act] ? noCorpoDe(p, LANCA_PONTA[act]) : undefined);
+/** o punho que bate no golpe de luva `act` (punho.ts): o vapor da Luva de Pistão sai dali */
+export const punhoDaLuva = (p: Player, act: string): Vector3 | undefined => (PUNHO[act] ? noCorpoDe(p, PUNHO[act]) : undefined);
 export const ASSINATURA: Record<string, Assinatura> = {
   "fendas:celeste_sword": {
     fio: "fio_ceu",
@@ -260,10 +263,11 @@ export const ASSINATURA: Record<string, Assinatura> = {
       const d = p.dimension, f = frente(p);
       const forte = act.endsWith("_charged");
       // um jato curto de vapor sai do punho
-      vfx(d, "luv_jato_vapor", em(p.location, f.x * 1.1, 1.2, f.z * 1.1), f, { tam: forte ? 0.5 : 0.3 });
-      vfx(d, "luv_vapor", em(chao, 0, 1.1, 0), f, { tam: forte ? 1 : 0.65 });
-      if (forte) vfx(d, "luv_argola_vapor", em(chao, 0, 1.1, 0), f, { tam: 1 });
-      fx(d, "fendas:smoke", em(chao, 0, 1.1, 0), { color: [0.94, 0.97, 0.98, 0.5], count: 5, radius: 0.6, size: 0.4, speed: 1 });
+      const punho = punhoDaLuva(p, act) ?? em(p.location, f.x * 1.1, 1.2, f.z * 1.1);
+      vfx(d, "luv_jato_vapor", punho, f, { tam: forte ? 0.5 : 0.3 });
+      vfx(d, "luv_vapor", punho, f, { tam: forte ? 1 : 0.65 });
+      if (forte) vfx(d, "luv_argola_vapor", punho, f, { tam: 1 });
+      fx(d, "fendas:smoke", punho, { color: [0.94, 0.97, 0.98, 0.5], count: 5, radius: 0.6, size: 0.4, speed: 1 });
       sound(d, "random.fizz", chao, 0.7, 1.2);
     },
   },
@@ -341,7 +345,10 @@ export function cortaOAr(p: Player, act: string, item: string | undefined, impac
     // soco: sempre para a frente do punho, nunca um corte
     const f = frente(p), d = enc ? 0.6 : 0.95;
     const qual = a ? (a.estocada ?? "broca_aco") : enc ? enc.estocada : grande ? "broca_aco" : "luv_impacto";
-    vfx(p.dimension, qual, em(p.location, f.x * d, 1.2, f.z * d), f, { tam: enc ? enc.tam(grande) * 1.8 : grande ? 0.62 : 0.42 });
+    const sai = (onde: Vector3) => vfx(p.dimension, qual, onde, f, { tam: enc ? enc.tam(grande) * 1.8 : grande ? 0.62 : 0.42 });
+    // na Luva de Pistão o efeito nasce no punho, então espera o braço chegar (o golpe é pedido 3 ticks antes do impacto)
+    if (item === "fendas:luvas_pistao" && PUNHO[act]) system.runTimeout(() => p.isValid && void sai(punhoDaLuva(p, act)!), Math.min(3, Math.max(0, impacto)));
+    else sai(em(p.location, f.x * d, 1.2, f.z * d));
     return;
   }
   if (act.startsWith("f_") || (!a && !grande && !enc)) return;
