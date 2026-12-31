@@ -16,7 +16,7 @@ import { Elemento, LABORATORIO, Marco } from "../world/laboratorio_dados";
 import { COR, Corpo, EL, EST, GOLPES, MAX_EFEITOS, NOME_EL, REPERTORIO, Tom, anota, clareia, desenho, em, impacto, limpaAvisos, mostra, passaRastros, semRastros, solo, toca, tomDe, vira } from "./experimento_golpes";
 import { Desenhos } from "./chefe_vfx";
 import { poe, rumo } from "./irmas_golpes";
-import { Porta, abreNevoa, registraForma, vigiaArena } from "./nevoa";
+import { FOLGA_LUTA, Porta, abreNevoa, registraForma, vigiaArena } from "./nevoa";
 import { voando } from "./antiaereo";
 
 export const TAG = "fendas_experimento";
@@ -165,8 +165,8 @@ export function caixaDe(s: Sitio) {
   return { x0: s.center.x + l.x0, x1: s.center.x + l.x1, z0: s.center.z + l.z0, z1: s.center.z + l.z1 };
 }
 const naArena = (s: Sitio, p: Vector3) => {
-  const c = caixaDe(s);
-  return p.x >= c.x0 && p.x <= c.x1 && p.z >= c.z0 && p.z <= c.z1 && p.y > s.center.y - 4 && p.y < s.center.y + LABORATORIO.altura + 4;
+  const c = caixaDe(s), f = FOLGA_LUTA;
+  return p.x >= c.x0 - f && p.x <= c.x1 + f && p.z >= c.z0 - f && p.z <= c.z1 + f && p.y > s.center.y - 4 && p.y < s.center.y + LABORATORIO.altura + 4;
 };
 /** dentro do quadrado livre, onde ele anda */
 const noPiso = (s: Sitio, p: Vector3, folga = 0) => Math.abs(p.x - s.center.x) <= LABORATORIO.meio + folga && Math.abs(p.z - s.center.z) <= LABORATORIO.meio + folga;

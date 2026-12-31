@@ -69,6 +69,15 @@ async function run() {
       const perguntas = registro.filter((x) => x[0].startsWith("pergunta:"));
       check(`fase ${fase}: pergunta de vez em quando, nunca junto de outra coisa`, perguntas.length >= 1 && perguntas.every((x, i) => !i || x[1] - perguntas[i - 1][1] > 100) && !juntas, `${perguntas.length} perguntas, ${juntas} juntas`);
     }
+    // ---- encostado em cada parede (a borda fica a 0,3 do bloco): continua na luta e o chefe o vê ----
+    reitorTeste.pausa = true;
+    for (const [lado, x, z] of [["norte", 0, -13.7], ["sul", 0, 13.7], ["leste", 12.7, 0], ["oeste", -12.7, 0]] as [string, number, number][]) {
+      p.teleport({ x: c.x + x, y: c.y, z: c.z + z });
+      await wait(6);
+      const q = p.location;
+      check(`encostado na parede ${lado}: segue na luta`, L.gente.some((g) => g.id === p.id) && L.vazioDesde === undefined, `em ${(q.x - c.x).toFixed(2)},${(q.z - c.z).toFixed(2)}`);
+    }
+    reitorTeste.pausa = false;
     // ---- quem só anda em círculo a 10 blocos dele ----
     for (const fase of [1, 2, 3]) {
       reitorTeste.muda(L, fase);
