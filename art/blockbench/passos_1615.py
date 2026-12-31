@@ -16,7 +16,7 @@ AMPLIA = {"desbotado_lamina": (4.15, 1.47), "desbotado_lanceiro": (2.92, 1.10), 
           "quebra_jura_trapaceiro": (4.70, 1.37), "sem_volta_chifrudo": (2.92, 0.76), "sem_volta_espreitador": (4.99, 1.23),
           "sem_volta_fera": (4.99, 0.91)}
 # (stem, meio passo em px do modelo, altura do pé no ar em px)
-NOVAS = {"atirador_quartzo": (5.0, 1.4), "escavador_automato": (3.4, 1.6), "guardia_favo": (4.0, 1.2), "sentinela_marmore": (3.0, 1.8)}
+NOVAS = {"atirador_quartzo": (5.0, 1.4), "escavador_automato": (3.4, 1.6), "guardia_favo": (4.0, 1.2), "sentinela_marmore": (3.0, 1.8), "matriarca_ninho": (5.0, 1.8)}
 ANGULO_MAX = 45.0
 
 

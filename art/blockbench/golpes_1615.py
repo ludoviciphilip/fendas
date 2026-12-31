@@ -16,10 +16,10 @@ def pes(rz=0, ry=0, lz=0, ly=0):
 _esc_alto = {"root": V(p=(0, -.5, 2)), "body": V((-12, 20, 0)), "head": V((8, -14, 0)), "rightArm": V((-165, 0, 12)), "rightFore": V((-38, 0, 0)),
              "weapon": V((-10, 0, 0)), "leftArm": V((-52, 0, -16)), "leftFore": V((-22, 0, 0)), "piston-1": V((14, 0, 0)), "piston1": V((14, 0, 0)),
              "pipe": V((-8, 0, 0)), **pes(rz=4, lz=-4)}
-_esc_bate = {"root": V(p=(0, -1, -11)), "body": V((26, -16, 0)), "head": V((-18, 10, 0)), "rightArm": V((-62, 0, 4)), "rightFore": V((-10, 0, 0)),
+_esc_bate = {"root": V(p=(0, -1, -11)), "body": V((26, -16, 0)), "head": V((-18, 10, 0)), "rightArm": V((-70, 0, 4)), "rightFore": V((-10, 0, 0)),
              "weapon": V((6, 0, 0)), "leftArm": V((38, 0, -20)), "leftFore": V((-10, 0, 0)), "piston-1": V((-18, 0, 0)), "piston1": V((-18, 0, 0)),
              "pipe": V((14, 0, 0)), **pes(rz=-2, lz=-15)}
-_esc_passa = dict(_esc_bate, root=V(p=(0, -1.5, -12)), body=V((32, -22, 0)), rightArm=V((-38, 0, 4)), weapon=V((14, 0, 0)))
+_esc_passa = dict(_esc_bate, root=V(p=(0, -1.5, -12)), body=V((32, -22, 0)), rightArm=V((-52, 0, 4)), weapon=V((14, 0, 0)))
 _esc_arma = {"root": V(p=(0, -1.5, 5)), "body": V((14, 42, 0)), "head": V((-10, -34, 0)), "rightArm": V((58, 0, 22)), "rightFore": V((-100, 0, 0)),
              "weapon": V((-42, 0, 0)), "leftArm": V((-86, 0, -6)), "leftFore": V((-10, 0, 0)), "piston-1": V((22, 0, 0)), "piston1": V((22, 0, 0)),
              "pipe": V((-10, 0, 0)), **pes(rz=8, lz=-5)}
@@ -60,7 +60,7 @@ CLIPES["guardia_favo"] = {
 # ---------------- sentinela de mármore: estátua pesada. Levanta a lança a prumo e crava no chão ----------------
 _s_alto = {"root": V(p=(0, 3, 1)), "body": V((-10, 14, 0)), "rightArm": V((-148, 0, 8)), "spear": V((-24, 0, 4)), "leftArm": V((-70, 26, -6)),
            "shield": V((0, -12, 0)), **pes(rz=2, ry=1, lz=-2, ly=1)}
-_s_crava = {"root": V(p=(0, -3, -7)), "body": V((24, -12, 0)), "rightArm": V((-52, 0, 2)), "spear": V((34, 0, 0)), "leftArm": V((34, 0, -20)),
+_s_crava = {"root": V(p=(0, -3, -7)), "body": V((24, -12, 0)), "rightArm": V((-52, 0, 2)), "spear": V((-36, 0, 0)), "leftArm": V((34, 0, -20)),
             "shield": V((0, 18, 0)), **pes(rz=1, lz=-10)}
 CLIPES["sentinela_marmore"] = {
     "windup": clip(18, (0, {}), (5, {"root": V(p=(0, -1.5, 0)), "body": V((8, -8, 0)), "rightArm": V((16, 0, 0))}), (14, _s_alto), (18, _s_alto)),
@@ -93,7 +93,7 @@ CLIPES["harpia_penhasco"] = {
 # ---------------- atiradora de quartzo: arqueira de cristal. De lado, arco à frente, puxa e o núcleo incha ----------------
 _a_puxa = {"root": V(p=(0, -1, 1)), "body": V((-8, 38, 0)), "head": V((4, -32, 0)), "rightArm": V((-6, 0, 4), (-1, 2, -5)), "leftArm": V((34, 0, 26)),
            "leftHand": V((-30, 0, 0)), "core": V(s=(1.9, 1.9, 1.9)), "quiver": V((-10, 0, 0)), **pes(rz=-4, lz=5)}
-_a_solta = {"root": V(p=(0, -.5, 4)), "body": V((-18, 22, 0)), "head": V((12, -18, 0)), "rightArm": V((-14, 0, 4), (-1, 3, -7)), "leftArm": V((62, 0, 44)),
+_a_solta = {"root": V(p=(0, -.5, 4)), "body": V((-18, 22, 0)), "head": V((12, -18, 0)), "rightArm": V((-10, 0, 4), (-1, 2, -5)), "leftArm": V((62, 0, 44)),
             "leftHand": V((-10, 0, 0)), "core": V(s=(.7, .7, .7)), "quiver": V((14, 0, 0)), **pes(rz=-4, lz=7)}
 CLIPES["atirador_quartzo"] = {
     "windup_charge": clip(16, (0, {}),
@@ -135,7 +135,7 @@ CLIPES["rainha_mel_cristal"] = {
     "attack_honey": clip(20, (0, _r_incha), (2, _r_cospe, "in"), (5, dict(_r_cospe, head=V((10, 10, 0)))), (8, dict(_r_cospe, head=V((10, -10, 0)))),
                          (11, _r_cospe), (20, {})),
     "windup_summon": clip(24, (0, {}), (7, {"body": V((10, 0, 0)), "head": V((14, 0, 0)), "wingRight": V((0, 0, 8)), "wingLeft": V((0, 0, -8))}), (20, _r_coroa), (24, _r_coroa)),
-    "cast_summon": clip(20, (0, _r_coroa), (2, {"body": V((6, 0, 0), (0, -1, 0)), "head": V((8, 0, 0)), "crown": V((0, 24, 0), (0, 4, 0), (1.3, 1.3, 1.3)), "wingRight": V((0, 16, 16)), "wingLeft": V((0, -16, -16)), "stinger": V((-28, 0, 0))}, "in"),
+    "cast_summon": clip(20, (0, _r_coroa), (2, {"body": V((6, 0, 0), (0, -1, 0)), "head": V((8, 0, 0)), "crown": V((0, 24, 0), (0, 1.5, 0), (1.3, 1.3, 1.3)), "wingRight": V((0, 16, 16)), "wingLeft": V((0, -16, -16)), "stinger": V((-28, 0, 0))}, "in"),
                         (9, {"crown": V((0, 8, 0), (0, 1, 0)), "wingRight": V((0, 0, -14)), "wingLeft": V((0, 0, 14))}), (20, {})),
     "windup_bite": clip(12, (0, {}), (9, _r_recua), (12, _r_recua)),
     "attack_bite": clip(28, (0, _r_recua), (3, _r_morde, "in"), (9, _r_morde),

@@ -125,7 +125,7 @@ PASSO = {
     "fanatico_adaga": 1.98, "oco_colosso": 1.01, "carcereiro_corrente": 2.07, "carcereiro_diretor": 1.89, "carcereiro_escudo": 1.55,
     "desbotado_lamina": 2.6, "desbotado_lanceiro": 1.93, "oco_sentinela": 1.37, "quebra_jura_trapaceiro": 3.06,
     "sem_volta_chifrudo": 1.39, "sem_volta_espreitador": 2.65, "sem_volta_fera": 2.02,
-    "atirador_quartzo": 1.36, "escavador_automato": 1.26, "guardia_favo": 0.77, "sentinela_marmore": 1.08,
+    "atirador_quartzo": 1.36, "escavador_automato": 1.26, "guardia_favo": 0.77, "sentinela_marmore": 1.08, "matriarca_ninho": 1.54,
 }
 PASSO_MAX = 2.2  # vezes o passo desenhado: acima disso a perna gira depressa demais (o pé desliza um pouco)
 for i, natural in PASSO.items():
