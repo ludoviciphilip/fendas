@@ -5,7 +5,7 @@
  * A entrega põe na mochila e só depois tira da fila, na mesma volta do servidor: se ele morrer exatamente no meio,
  * o pior que acontece é o prêmio chegar duas vezes, nunca sumir.
  */
-import { ItemStack, Player } from "@minecraft/server";
+import { ItemStack, Player, Vector3, system } from "@minecraft/server";
 import { getData, saveData } from "./data";
 import { msg } from "./util";
 
@@ -84,13 +84,38 @@ export const fichadores: ((it: ItemStack) => string | undefined)[] = [];
 export function daOuGuarda(p: Player, it: ItemStack): void {
   const box = p.getComponent("minecraft:inventory")?.container;
   const sobra = box ? box.addItem(it) : it;
-  if (!sobra) return;
+  // item com texto próprio que ninguém sabe refazer: melhor aos pés do que perdido
+  if (sobra && !guarda(p, sobra)) insiste(p, sobra, 60);
+}
+
+function guarda(p: Player, sobra: ItemStack): boolean {
   let ficha: string | undefined;
   for (const f of fichadores) ficha ??= f(sobra);
   if (!ficha && !sobra.nameTag && !sobra.getLore().length) ficha = `item:${sobra.typeId}*${sobra.amount}`;
-  // item com texto próprio que ninguém sabe refazer: melhor aos pés do que perdido
-  if (!ficha) return void p.dimension.spawnItem(sobra, p.location);
+  if (!ficha) return false;
   (getData(p).entregas ??= []).push(ficha);
   saveData(p);
   msg(p, CHEIA);
+  return true;
+}
+
+/** larga aos pés; se o lugar ainda não carregou, tenta de novo a cada segundo */
+function insiste(p: Player, it: ItemStack, vezes: number): void {
+  try {
+    p.dimension.spawnItem(it, p.location);
+  } catch {
+    if (vezes > 0 && p.isValid) system.runTimeout(() => insiste(p, it, vezes - 1), 20);
+  }
+}
+
+/**
+ * Sobra de prêmio comum: cai aos pés. Se o lugar não está carregado (quem acabou de ser levado para longe),
+ * espera na fila em vez de dar erro, porque o erro interrompia também o prêmio dos companheiros.
+ */
+export function noChaoOuGuarda(p: Player, sobra: ItemStack, onde: Vector3 = p.location): void {
+  try {
+    p.dimension.spawnItem(sobra, onde);
+  } catch {
+    if (!guarda(p, sobra)) insiste(p, sobra, 60);
+  }
 }

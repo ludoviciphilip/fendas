@@ -10,7 +10,7 @@ import { efeitosDoAtaque } from "../combat/golpes";
 import { getRT } from "../combat/state";
 import { KEY_QUEBRADO, aceitaRecomeco, estaQuebrado, flushDirty, forget, getData, markDirty, mundoIlegivel, saveData, worldGet, worldSet } from "../core/data";
 import { estaGasta } from "../core/desgaste";
-import { daOuGuarda } from "../core/entregas";
+import { daOuGuarda, noChaoOuGuarda } from "../core/entregas";
 import { dealDamage, health, log, semHabilidade } from "../core/util";
 import { ARTEFATOS, premioDoLugar } from "../magia/artefatos_dados";
 import { saiEmPergaminho } from "../magia/onde_aprende";
@@ -95,6 +95,20 @@ async function run() {
     inv(p).setItem(1, undefined);
     entregaPendentes(p);
     check("saque: chega o que faltava, uma vez", conta(p, "minecraft:diamond") === 67 && !getData(p).entregas, `${conta(p, "minecraft:diamond")} ${JSON.stringify(getData(p).entregas)}`);
+
+    // ---- sobra de prêmio comum num lugar que não está carregado: nem erro, nem perda ----
+    inv(p).clearAll();
+    enche(p);
+    let erro = "";
+    try {
+      noChaoOuGuarda(p, new ItemStack("minecraft:diamond", 3), { x: p.location.x + 9000, y: 100, z: p.location.z + 9000 });
+    } catch (e) {
+      erro = String(e);
+    }
+    check("sobra: lugar não carregado vai para a fila, sem erro", !erro && getData(p).entregas?.join() === "item:minecraft:diamond*3", `${erro} ${JSON.stringify(getData(p).entregas)}`);
+    inv(p).clearAll();
+    entregaPendentes(p);
+    check("sobra: chega inteira quando abre vaga", conta(p, "minecraft:diamond") === 3 && !getData(p).entregas, `${conta(p, "minecraft:diamond")} ${JSON.stringify(getData(p).entregas)}`);
 
     // ---- registro ilegível ----
     const TORTO = "{quebrado";

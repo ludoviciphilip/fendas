@@ -1,5 +1,6 @@
 import { Dimension, Entity, ItemStack, Player, Vector3, system, world } from "@minecraft/server";
 import { getData, worldGet, worldSet } from "../core/data";
+import { noChaoOuGuarda } from "../core/entregas";
 import { COL, alive, broadcast, fx, dealDamage, distXZ, log, msg, now, particle, playersNear, rand, sound } from "../core/util";
 import { chanceRara } from "../combat/pressagio";
 import { xpDaMorte } from "../combat/xp";
@@ -444,7 +445,7 @@ export function rewardItems(p: Player, items: ItemStack[]) {
   const inv = p.getComponent("minecraft:inventory")?.container;
   for (const it of items) {
     const left = inv?.addItem(it);
-    if (left) p.dimension.spawnItem(left, p.location);
+    if (left) noChaoOuGuarda(p, left);
   }
 }
 
