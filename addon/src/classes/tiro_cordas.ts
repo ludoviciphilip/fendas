@@ -9,7 +9,7 @@ import { add, dealDamage, living, log, mul, norm, now, semEmpurrao, sound, sub }
 import { Vfx, apaga, vfx } from "../core/vfx";
 import { freios } from "../magia/freios";
 import { faixaDe } from "../realm/faixas";
-import { Uso, arrastavel, chao, chefe, comeca, empurra, enemiesAlong, ferir, forte, inimigos, mira, registra, semQueda } from "./tiro_util";
+import { arrastavel, chao, chefe, comeca, empurra, enemiesAlong, ferir, forte, inimigos, mira, registra, semQueda } from "./tiro_util";
 
 // ------------------------------------------------------------------ comum
 const plano = (d: Vector3) => norm({ x: d.x, y: 0, z: d.z });
@@ -48,24 +48,9 @@ const inclina = (d: Vector3) => (-Math.atan2(d.y, Math.hypot(d.x, d.z)) * 180) /
 /** ponta do arco como se vê: à direita e um pouco abaixo da mira, nas duas câmeras */
 export function pontaArco(p: Player, dir: Vector3 = mira(p, 24).dir): Vector3 {
   const d = direita(dir);
-  return add(p.getHeadLocation(), add(mul(dir, 1.15), { x: d.x * 0.3, y: -0.22, z: d.z * 0.3 }));
+  return add(p.getHeadLocation(), add(mul(dir, 1), { x: d.x * 0.3, y: -0.22, z: d.z * 0.3 }));
 }
 const fx = (dim: Dimension, qual: string, onde: Vector3, dir: Vector3, tam = 1) => vfx(dim, qual as Vfx, onde, dir, { tam });
-/** efeito que acompanha a ponta da arma por `ticks` */
-function naPonta(u: Uso, qual: string, ticks: number, tam = 1) {
-  const p = u.p;
-  const dir = mira(p, 24).dir;
-  const e = u.efeito(fx(p.dimension, qual, pontaArco(p, dir), dir, tam));
-  if (!e) return;
-  const fim = u.k + ticks;
-  u.sempre((k) => {
-    if (k > fim || !e.isValid) return;
-    const d = mira(p, 24).dir;
-    // um passo à frente: o cliente desenha o teleporte com atraso
-    e.teleport(add(pontaArco(p, d), p.getVelocity()), { rotation: { x: 0, y: guinada(d) } });
-  });
-  flash(p.dimension, pontaArco(p, dir), 10, 3);
-}
 /** desenho que voa ou se estica de `de` até `ate`; `porTick` em blocos. Devolve a entidade e em quantos ticks chega */
 function voo(dim: Dimension, qual: string, de: Vector3, ate: Vector3, porTick: number): [Entity | undefined, number] {
   const d = sub(ate, de);
@@ -191,7 +176,7 @@ function revoo(p: Player) {
       }
       const [flecha, chega] = voo(p.dimension, "tc_flecha", pontaArco(p, dir), ate, 2.6);
       u.efeito(flecha);
-      naPonta(u, "tc_solta", 3, 0.6);
+      if (!i) flash(p.dimension, pontaArco(p, dir), 10, 3);
       sound(p.dimension, "random.bow", o, 0.8, 1.5 + i * 0.12);
       ultimo = Math.max(ultimo, u.k + chega);
       u.passo(u.k + chega, () => {
@@ -278,7 +263,10 @@ function pregaEm(p: Player, e: Entity, ponto: Vector3, dir: Vector3) {
   soltaPrego(e.id);
   const ticks = forte(e) || faixaDe(e) === "perigoso" ? PREGO.perigoso : PREGO.preso;
   const alto = Math.max(0.5, meio(e).y - e.location.y);
-  const atras = add(ponto, { x: dir.x * 0.45, y: alto, z: dir.z * 0.45 });
+  // a arruela fica na face da parede (nunca dentro dela) e a haste atravessa o peito
+  const peito = add(ponto, { x: 0, y: alto, z: 0 });
+  const ate = (parede(e.dimension, peito, dir, 2)?.dist ?? 0.45) - 0.06;
+  const atras = add(peito, { x: dir.x * ate, y: 0, z: dir.z * ate });
   const x: Pregado = { e, dono: p, dim: e.dimension.id, ponto, ate: now() + ticks, fx: [fx(e.dimension, "tc_cravado", atras, dir), fx(e.dimension, "tc_preso", add(ponto, { x: 0, y: 0.06, z: 0 }), dir)] };
   pregados.set(e.id, x);
   segura(x);
@@ -294,7 +282,6 @@ function prego(p: Player) {
   u.aoFim((m) => {
     if (m !== "fim" && p.isValid && u.k < PREGO.mira) p.removeEffect("slowness");
   });
-  naPonta(u, "tc_mira", PREGO.mira - 1, 0.8);
   sound(p.dimension, "crossbow.loading.start", p.location, 0.9, 0.6);
   u.passo(9, () => sound(p.dimension, "crossbow.loading.middle", p.location, 0.9, 0.7));
   u.passo(PREGO.mira - 3, () => sound(p.dimension, "crossbow.loading.end", p.location, 1, 0.7));
@@ -302,7 +289,7 @@ function prego(p: Player) {
     const { dir, ate, e } = naLinha(p, 28);
     const [flecha, chega] = voo(p.dimension, "tc_prego", pontaArco(p, dir), ate, 3);
     u.efeito(flecha);
-    naPonta(u, "tc_solta", 4, 1);
+    flash(p.dimension, pontaArco(p, dir), 11, 3);
     sound(p.dimension, "crossbow.shoot", p.location, 1, 0.55);
     sound(p.dimension, "item.trident.throw", p.location, 0.8, 0.7);
     u.passo(u.k + chega, () => {
@@ -346,12 +333,11 @@ function voltas(p: Player) {
   if (!u) return false;
   u.gesto();
   sound(p.dimension, "crossbow.loading.start", p.location, 0.8, 1.1);
-  naPonta(u, "tc_mira", 7, 0.55);
   u.passo(8, () => {
     const primeiro = naLinha(p, 28);
     const dim = p.dimension;
     const feitos = new Set<string>();
-    naPonta(u, "tc_solta", 4, 0.75);
+    flash(p.dimension, pontaArco(p, primeiro.dir), 10, 3);
     sound(dim, "random.bow", p.location, 1, 0.9);
     sound(dim, "crossbow.shoot", p.location, 0.6, 1.3);
     const salta = (de: Vector3, ate: Vector3, e: Entity | undefined, i: number) => {
@@ -383,7 +369,7 @@ function voltas(p: Player) {
 }
 
 // ------------------------------------------------------------------ Vigia de Corda
-export const VIGIA = { dura: 122, primeiro: 8, cada: 14, tiros: 8, alcance: 12, altura: 1.0, bico: 0.7 };
+export const VIGIA = { dura: 122, primeiro: 8, cada: 14, tiros: 8, alcance: 12, altura: 1.2, bico: 0.66 };
 interface Vigia {
   dono: Player;
   e: Entity;
@@ -433,7 +419,6 @@ function passoVigia(v: Vigia) {
   const [flecha, chega] = voo(v.dim, "tc_flecha", bico, meio(alvo), 2.6);
   v.e.setProperty("fendas:rola", 30);
   v.coice = 3;
-  fx(v.dim, "tc_solta", bico, dir, 0.5);
   flash(v.dim, bico, 9, 2);
   sound(v.dim, "crossbow.shoot", bico, 0.7, 1.4);
   sound(v.dim, "random.click", v.pos, 0.4, 0.8);
@@ -465,7 +450,8 @@ function passoVigias() {
 function lugarDaVigia(p: Player, frente: Vector3): Vector3 {
   const d = direita(frente);
   const olhos = p.getHeadLocation();
-  for (const [f, l] of [[1.6, 0.7], [1.6, -0.7], [1.2, 0], [0.4, 1.2], [0.4, -1.2], [-1.1, 0]]) {
+  // à esquerda primeiro: à direita a arma na mão tapa a cópia em 1ª pessoa
+  for (const [f, l] of [[2, -1.1], [2, 1.2], [1.2, 0], [0.4, -1.2], [0.4, 1.2], [-1.1, 0]]) {
     const q = chao(p.dimension, add(p.location, { x: frente.x * f + d.x * l, y: 0, z: frente.z * f + d.z * l }), 2);
     if (Math.abs(q.y - p.location.y) > 1.6) continue;
     if (corpoEm(p.dimension, q, 0.4, 1.3) === "livre" && chaoSeguro(p.dimension, q, 0) && visivel(p.dimension, olhos, add(q, { x: 0, y: 1, z: 0 }))) return q;

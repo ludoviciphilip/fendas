@@ -4,6 +4,8 @@ O corpo fica parado em 1ª pessoa: quem faz o gesto é o arco (ou a besta) na te
 (x direita, y cima, z frente, em px do modelo) e a corda dos arcos é puxada pelos mesmos ossos da puxada normal."""
 import math
 
+from tiro_fp_cordas_fx import com_camada
+
 
 def curva(t, pontos):
     """molang: liga os pontos (segundos, valor) por retas; fora deles vale a ponta"""
@@ -58,25 +60,25 @@ def besta(G, t):
 
 GESTOS = {
     # recua puxando, o arco sobe e tomba para o meio; três trancos secos, um por flecha (0,35 / 0,45 / 0,55 s)
-    "arco_curto": arco("arco_curto",
+    "arco_curto": com_camada("arco_curto", arco("arco_curto",
         mao=[(0, 0, 0, 0), (.14, .8, -1.4, -2.0), (.28, -2.8, 2.0, -.4), (.35, -2.4, 2.6, 1.8), (.42, -2.9, 2.0, -.2), (.45, -2.5, 2.6, 1.8),
              (.52, -2.9, 2.0, -.2), (.55, -2.4, 2.7, 2.0), (.70, -1.0, .2, -.6), (.9, 0, 0, 0)],
         rola=[(0, 0), (.14, 8), (.28, -24), (.55, -28), (.70, -6), (.9, 0)],
         inclina=[(0, 0), (.14, 10), (.28, -2), (.35, -11), (.42, 0), (.45, -11), (.52, 0), (.55, -14), (.70, 6), (.9, 0)],
-        puxa=[(0, 0), (.14, .3), (.30, 1), (.35, .1), (.41, .9), (.45, .1), (.51, .9), (.55, 0), (.9, 0)]),
+        puxa=[(0, 0), (.14, .3), (.30, 1), (.35, .1), (.41, .9), (.45, .1), (.51, .9), (.55, 0), (.9, 0)])),
     # sobe e se aproxima devagar, treme cheio, dá o coice pesado em 1,0 s e volta
-    "arco_longo": arco("arco_longo",
+    "arco_longo": com_camada("arco_longo", arco("arco_longo",
         mao=[(0, 0, 0, 0), (.22, .4, 2.6, -.8), (.50, -2.2, 1.6, -1.4), (.80, -3.2, 2.0, -2.2), (1.0, -3.4, 2.1, -2.5), (1.06, -2.0, 3.4, 3.2),
              (1.20, -1.8, 2.2, 2.4), (1.45, -.8, -.8, .6), (1.8, 0, 0, 0)],
         rola=[(0, 0), (.22, 6), (.50, -10), (1.0, -14), (1.06, -4), (1.45, 8), (1.8, 0)],
         inclina=[(0, 0), (.22, -14), (.50, 0), (1.0, 0), (1.06, -22), (1.20, -10), (1.45, 12), (1.8, 0)],
-        puxa=[(0, 0), (.22, .1), (.50, .6), (.80, .95), (1.0, 1), (1.03, 0), (1.8, 0)], treme=(.6, 1.0)),
+        puxa=[(0, 0), (.22, .1), (.50, .6), (.80, .95), (1.0, 1), (1.03, 0), (1.8, 0)], treme=(.6, 1.0))),
     # puxa firme, solta em 0,4 s e dá um floreio girando o arco enquanto a flecha salta
-    "arco_roldanas": arco("arco_roldanas",
+    "arco_roldanas": com_camada("arco_roldanas", arco("arco_roldanas",
         mao=[(0, 0, 0, 0), (.14, .6, -1.0, -1.0), (.34, -2.6, 1.8, -1.8), (.40, -2.0, 2.6, 2.4), (.55, -3.4, 2.4, .8), (.75, -2.0, 3.0, .4),
              (1.0, -.6, 1.6, 0), (1.3, .4, -.4, 0), (1.6, 0, 0, 0)],
         rola=[(0, 0), (.34, -12), (.40, -6), (.55, -40), (.75, -26), (1.0, 14), (1.3, 4), (1.6, 0)],
         inclina=[(0, 0), (.14, 8), (.34, 0), (.40, -16), (.55, -6), (.75, -10), (1.0, 6), (1.6, 0)],
-        puxa=[(0, 0), (.14, .2), (.34, 1), (.40, 1), (.43, 0), (1.6, 0)]),
+        puxa=[(0, 0), (.14, .2), (.34, 1), (.40, 1), (.43, 0), (1.6, 0)])),
     "besta_manivela": besta,
 }

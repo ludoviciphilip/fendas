@@ -62,14 +62,14 @@ def registra(V):
             m, lat, cou, amb = q.tela(TEIXO), q.tela(LATAO), q.tela(COURO), q.tela(AMBAR)
             if pesada:
                 ferro = q.tela(FERRO)
-                ferro.poli([(cx, 1), (cx + 7, 17), (cx + 3, 16), (cx + 3, 24), (cx - 3, 24), (cx - 3, 16), (cx - 7, 17)], T2)
+                ferro.poli([(cx, 1), (cx + 8, 20), (cx + 2, 17), (cx + 2, 24), (cx - 2, 24), (cx - 2, 17), (cx - 8, 20)], T2)
                 ferro.linha([(cx, 3), (cx, 22)], T1)
                 m.poli([(cx - 2, 24), (cx + 2, 24), (cx + 2, H - 30), (cx - 2, H - 30)], T2)
                 for y in (25, 30, H - 46):
                     lat.poli([(cx - 4, y), (cx + 4, y), (cx + 4, y + 3), (cx - 4, y + 3)], T2)
-                for i in range(5):   # couro enrolado em espiral, girando quadro a quadro
-                    y = 36 + i * 7 + (k * 2) % 7
-                    cou.linha([(cx - 4, y + 3), (cx + 4, y - 2)], T2, 2)
+                for i in range(3):   # couro enrolado em espiral, girando quadro a quadro
+                    y = 38 + i * 9 + (k * 3) % 9
+                    cou.linha([(cx - 3, y + 2), (cx + 3, y - 1)], T2, 2)
                 for s in (-1, 1):
                     cou.poli([(cx + s * 2, H - 46), (cx + s * 9, H - 34), (cx + s * 9, H - 26), (cx + s * 2, H - 32)], T3 if s < 0 else T2)
                 ini, rabo = H - 30, 29
@@ -99,12 +99,12 @@ def registra(V):
         anda = f"query.life_time * {bs * 16}"
         EFEITOS[nome] = dict(quadros=quadros, laco=18, tam=(W, H), dura=int(30 / bs * 20) + 5, longo=True, bones=[
             V.RAIZ, {"name": "deita", "parent": "raiz", "pivot": [0, 0, 0], "rotation": [90, 0, 0]}, {"name": "voa", "parent": "deita", "pivot": [0, 0, 0]}]
-            + [V.pe(f"p{i}", larg, comp, W, H, i * 60, (0, -comp * .55, 0), pai="voa") for i in range(3)],
+            + [V.pe(f"p{i}", larg, comp, W, H, i * 60, (0, -comp * .12, 0), pai="voa") for i in range(3)],
             anim={"deita": {"rotation": ["query.property('fendas:inclina')", 0, 0]},
                   "voa": {"position": [0, anda, 0], "scale": f"{anda} < query.property('fendas:longe') * 16.0 ? 1.0 : 0.0"}})
 
     voadora("tc_flecha", flecha(6, 24, 64, False, 11), 24, 64, 8, 22, 50)
-    voadora("tc_prego", flecha(8, 32, 96, True, 12), 32, 96, 13, 40, 60)
+    voadora("tc_prego", flecha(8, 32, 96, True, 12), 32, 96, 9, 38, 60)
 
     # ---------------------------------------------------------------- a linha de latão entre um salto e outro
     def fio():
@@ -166,77 +166,6 @@ def registra(V):
     EFEITOS["tc_estalo"] = dict(quadros=estalo(), tam=(48, 48), dura=8, bones=[V.RAIZ, V.pe("a", 17, 17, 48, 48, 0, (0, -8.5, 0)), V.pe("b", 14, 14, 48, 48, 90, (0, -7, 0))],
                                 anim={"raiz": {"scale": 1.0}})
 
-    # ---------------------------------------------------------------- soltura na ponta da arma: aro de engrenagem aberto e riscos para a frente
-    def solta():
-        quadros, risco = [], []
-        for k in range(7):
-            t = k / 6
-            q = Q(48, 48)
-            lat, amb = q.tela(LATAO), q.tela(AMBAR)
-            anel(lat, 24, 24, 8 + 12 * t ** .7, T2 if t < .4 else T3 if t < .7 else T4, n=10, giro=.5 * t, dente=3 - 2 * t, g=2 if k < 2 else 1, vao=.6 - .3 * t)
-            for i in range(6):
-                a = i * math.pi / 3 + .4
-                faisca(amb, 24 + math.cos(a) * (9 + 11 * t), 24 + math.sin(a) * (9 + 11 * t), a, 7 * (1 - t), T2 if t < .5 else T4)
-            quadros.append(q.pinta())
-            r = Q(48, 48)
-            a2, l2 = r.tela(AMBAR), r.tela(LATAO)
-            for y, l, d in ((24, 30, 0), (18, 18, 6), (30, 20, 3), (14, 9, 12), (34, 10, 10)):
-                x0 = 44 - d - 26 * t ** .8
-                x1 = 46 - d - 14 * t
-                if x1 > x0 + 1:
-                    (a2 if y != 24 else l2).linha([(x0, y + (y - 24) * t * .5), (x1, y + (y - 24) * t * .5)], T2 if t < .45 else T4, 2 if (y == 24 and k < 3) else 1)
-                    a2.disco(x1, y + (y - 24) * t * .5, 1.6 * (1 - t), T1)
-            risco.append(r.pinta())
-        return fecha(quadros), fecha(risco)
-
-    aro_q, risco_q = solta()
-    # duas folhas por quadro lado a lado na textura: o aro de frente e os riscos de lado e deitados
-    juntos = []
-    for a, b in zip(aro_q, risco_q):
-        im = Image.new("RGBA", (96, 48))
-        im.paste(a, (0, 0))
-        im.paste(b, (48, 0))
-        juntos.append(im)
-    frente = {"name": "a", "parent": "raiz", "pivot": [0, 0, 0], "cubes": [{"origin": [-5, -5, 0], "size": [10, 10, 0], "uv": {"north": {"uv": [0, 0], "uv_size": [48, 48]}}}]}
-    lado = {"name": "l", "parent": "raiz", "pivot": [0, 0, 0], "cubes": [{"origin": [0, -4, -12], "size": [0, 8, 14], "uv": {"east": {"uv": [48, 0], "uv_size": [48, 48]}}}]}
-    cima = {"name": "c", "parent": "raiz", "pivot": [0, 0, 0], "cubes": [{"origin": [-4, 0, -12], "size": [8, 0, 14], "uv": {"up": {"uv": [96, 48], "uv_size": [-48, -48]}}}]}
-    EFEITOS["tc_solta"] = dict(quadros=juntos, tam=(96, 48), dura=7, bones=[V.RAIZ, frente, lado, cima], anim={"raiz": {"scale": 1.0}})
-
-    # ---------------------------------------------------------------- mira: a flecha encaixada acende e o aro fecha em volta
-    def mira():
-        quadros = []
-        for k in range(10):
-            t = k / 9
-            q = Q(96, 48)
-            lat, amb = q.tela(LATAO), q.tela(AMBAR)
-            r = 20 - 11 * t ** 1.3
-            anel(lat, 24, 24, r, T3 if t < .5 else T2, n=12, giro=2.6 * t, dente=2.5, vao=.3 + .35 * t)
-            for i in range(5):
-                a = i * 2 * math.pi / 5 - 3.5 * t
-                u = (t * 2 + i / 5) % 1
-                rr = 23 - 17 * u
-                faisca(amb, 24 + math.cos(a) * rr, 24 + math.sin(a) * rr, a, 5 * (1 - u) + 1, T2)
-            if k >= 8:
-                for a in range(4):
-                    faisca(amb, 24 + math.cos(a * math.pi / 2) * r, 24 + math.sin(a * math.pi / 2) * r, a * math.pi / 2, 7, T1)
-            # à direita, a flecha de lado (ponta para a direita), acendendo da pena à ponta
-            m, f2, c2 = q.tela(TEIXO), q.tela(FERRO), q.tela(COURO)
-            m.linha([(52, 24), (84, 24)], T2, 3)
-            f2.poli([(95, 24), (83, 18), (85, 24), (83, 30)], T2)
-            for s in (-1, 1):
-                c2.poli([(50, 24 + s), (56, 24 + s * 8), (64, 24 + s * 8), (60, 24 + s)], T2)
-            x = 52 + 42 * t
-            amb.estrela(x, 24, 4 + 3 * t, T2)
-            for i in range(int(2 + 5 * t)):
-                amb.disco(52 + (i * 9 + k * 4) % 34, 24 + (-1) ** i * 4, 1, T3)
-            quadros.append(q.pinta())
-        return fecha(quadros)
-
-    anelz = {"name": "a", "parent": "raiz", "pivot": [0, 0, 0], "cubes": [{"origin": [-4.5, -4.5, -6], "size": [9, 9, 0], "uv": {"north": {"uv": [0, 0], "uv_size": [48, 48]}}}]}
-    haste = {"name": "h", "parent": "raiz", "pivot": [0, 0, 0], "cubes": [{"origin": [0, -3, -10], "size": [0, 6, 18], "uv": {"east": {"uv": [48, 0], "uv_size": [48, 48]}}}]}
-    hastec = {"name": "c", "parent": "raiz", "pivot": [0, 0, 0], "rotation": [0, 0, 90], "cubes": haste["cubes"]}
-    EFEITOS["tc_mira"] = dict(quadros=mira(), tam=(96, 48), dura=20, bones=[V.RAIZ, anelz, haste, hastec], anim={"raiz": {"scale": 1.0}})
-
     # ---------------------------------------------------------------- prego cravado: haste de ferro e arruela de latão com o chão do couro rachado
     def cravado():
         rng = np.random.default_rng(41)
@@ -257,8 +186,8 @@ def registra(V):
             lat.disco(24, 24, 4, T3)
             amb.disco(24, 24, 1.6 + pulso, T1)
             # à direita: a haste de lado, da pena (esquerda) à arruela (direita)
-            fe.linha([(50, 24), (92, 24)], T2, 4)
-            fe.linha([(52, 23), (90, 23)], T1)
+            fe.linha([(50, 24), (94, 24)], T2, 7)
+            fe.linha([(52, 22), (90, 22)], T1, 2)
             lat.poli([(86, 17), (91, 17), (91, 31), (86, 31)], T2)
             for s in (-1, 1):
                 cou.poli([(49, 24 + s * 2), (54, 24 + s * 10), (64, 24 + s * 10), (60, 24 + s * 2)], T2)
@@ -266,8 +195,8 @@ def registra(V):
             quadros.append(q.pinta())
         return quadros
 
-    placa = {"name": "p", "parent": "raiz", "pivot": [0, 0, 0], "cubes": [{"origin": [-8, -8, -7], "size": [16, 16, 0], "uv": {"north": {"uv": [0, 0], "uv_size": [48, 48]}}}]}
-    eixo = [{"origin": [0, -3.5, -7], "size": [0, 7, 17], "uv": {"east": {"uv": [96, 0], "uv_size": [-48, 48]}}}]
+    placa = {"name": "p", "parent": "raiz", "pivot": [0, 0, 0], "cubes": [{"origin": [-10, -10, 0], "size": [20, 20, 0], "uv": {"north": {"uv": [0, 0], "uv_size": [48, 48]}}}]}
+    eixo = [{"origin": [0, -8, -1], "size": [0, 16, 24], "uv": {"east": {"uv": [96, 0], "uv_size": [-48, 48]}}}]
     EFEITOS["tc_cravado"] = dict(quadros=cravado(), laco=10, tam=(96, 48), dura=60, bones=[
         V.RAIZ, placa, {"name": "e", "parent": "raiz", "pivot": [0, 0, 0], "cubes": eixo}, {"name": "f", "parent": "raiz", "pivot": [0, 0, 0], "rotation": [0, 0, 90], "cubes": eixo}],
         anim={"raiz": {"scale": "math.min(1.0, 0.6 + query.life_time * 4.0)"}})
@@ -292,27 +221,29 @@ def registra(V):
 
     # ---------------------------------------------------------------- salto da andorinha: duas asas de latão no chão e riscos de couro
     def pulo():
+        """a marca do salto: duas asas de andorinha em latão, cheias, que abrem para trás, e o rabo forcado de couro"""
         quadros = []
         for k in range(8):
             t = k / 7
             q = Q(64, 64)
             cou, lat, amb = q.tela(COURO), q.tela(LATAO), q.tela(AMBAR)
-            abre = min(1, t * 2.4)
+            abre = min(1, .35 + t * 2.0)
+            ini = max(0, (t - .45) * 1.8)          # a asa se desfaz do meio para a ponta
             for s in (-1, 1):
-                # a asa: do meio para fora e para trás (o alto da textura é a frente)
-                pts = [(32 + s * (3 + 27 * abre * u), 26 + 20 * u ** 2 * abre - 6 * math.sin(u * math.pi)) for u in np.linspace(0, 1, 9)]
-                lat.linha(pts[int(t * 6):] if t > .4 else pts, T2 if t < .5 else T4, 3 if k < 3 else 1)
-                for j in (3, 5, 7):
-                    x, y = pts[j]
-                    if t < .8:
-                        faisca(amb, x, y, math.pi / 2 - s * .5, (5 + j) * (1 - t), T2)
-                # rabo forcado da andorinha
-                cou.linha([(32 + s * 2, 30 + 8 * t), (32 + s * (6 + 8 * abre), 46 + 16 * abre)], T2 if t < .5 else T4, 3 if k < 3 else 1)
-            for i in range(10):
-                x = 8 + (i * 17) % 48
-                y = 34 + (i * 7) % 16 + 14 * t
-                if i / 10 > t - .1:
-                    cou.disco(x, y, 1.6 * (1 - t), T3)
+                def ponto(u, dentro):
+                    x = 32 + s * (2 + 29 * abre * u)
+                    y = 18 + 30 * u ** 1.7 * abre - 10 * math.sin(u * math.pi) * abre
+                    return (x, y + dentro * 11 * (1 - u) ** .7 * (1 - .6 * t))
+                us = np.linspace(ini, 1, 12)
+                lat.poli([ponto(u, 0) for u in us] + [ponto(u, 1) for u in us[::-1]], T3 if t > .55 else T2)
+                lat.linha([ponto(u, 0) for u in us], T1 if t < .4 else T2, 2)
+                if t < .7:
+                    for u in (.45, .65, .85):       # as penas: riscos que saem da borda de trás
+                        x, y = ponto(u, 1)
+                        amb.linha([(x, y), (x + s * 3, y + 10 * (1 - t))], T2, 2)
+                cou.poli([(32 + s * 1, 30), (32 + s * (5 + 9 * abre), 52 + 10 * abre), (32 + s * 3, 42 + 4 * abre)], T3 if t > .6 else T2)
+            if t < .45:
+                amb.estrela(32, 24, 12 * (1 - t * 2), T2)
             quadros.append(q.pinta())
         return fecha(quadros)
 
@@ -402,6 +333,10 @@ def registra(V):
     ossos.append(osso("virote", "mira", (0, Y, 0), [cx("teixo", -.4, Y + 1.6, -8, .8, .8, 8), cx("latao_c", -.7, Y + 1.4, -10.4, 1.4, 1.2, 2.4), cx("couro", -1.2, Y + 1.8, -1.6, 2.4, .3, 1.8)]))
     ossos.append(osso("manivela", "mira", (2.0, Y, 1.0), [cx("latao", 1.5, Y - .5, .5, 1.6, 1, 1), cx("ferro", 3.0, Y - .45, .55, .9, 4.6, .9), cx("latao_c", 3.0, Y + 3.6, .2, 2.4, 1.4, 1.4),
                                                           cx("ferro", 3.0, Y - 3.0, .55, .9, 2.6, .9), cx("latao", 2.9, Y - 3.4, .35, 1.2, 1.2, 1.2)]))
+    # a faísca do disparo é osso da própria besta, na ponta do virote: não tem como descolar dela
+    BICO = (0, Y + 2.0, -10.4)
+    ossos.append(osso("faisca", "mira", BICO, [cx("ambar", -.45, Y + 1.55, -13.4, .9, .9, 3.0), cx("latao_c", -2.2, Y + 1.8, -10.9, 4.4, .4, .5),
+                                               cx("latao_c", -.2, Y - .2, -10.9, .4, 4.4, .5), cx("ambar", -1.1, Y + .9, -10.7, 2.2, 2.2, .3)]))
     peles = [pele(k) for k in range(4)]
     coice = "query.property('fendas:rola') / 30.0"
     EFEITOS["tc_vigia"] = dict(quadros=[p[0] for p in peles], mers=[p[1] for p in peles], laco=6, tam=(32, 32), dura=140, longo=True, material="entity_alphatest", bones=ossos, anim={
@@ -410,4 +345,5 @@ def registra(V):
         "mira": {"rotation": ["query.property('fendas:inclina')", 0, 0], "position": [0, 0, f"{coice} * 1.6"]},
         "corda": {"position": [0, 0, f"({coice}) > 0.5 ? -1.8 : 1.4"]},
         "virote": {"scale": f"({coice}) > 0.5 ? 0.0 : 1.0"},
-        "manivela": {"rotation": ["query.life_time * 430.0", 0, 0]}})
+        "manivela": {"rotation": ["query.life_time * 430.0", 0, 0]},
+        "faisca": {"scale": f"({coice}) > 0.5 ? 1.0 : 0.0", "rotation": [0, 0, "query.life_time * 900.0"]}})
