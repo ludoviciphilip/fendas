@@ -40,6 +40,8 @@ export interface RT {
   // ---- v0.4: esquiva responsiva ----
   dodgeStartTick: number;
   perfectBonusUntil: number;
+  /** até quando o golpe pesado que chega é o que veio depois de defender (combat/origens.ts) */
+  revideAte?: number;
   // ---- v0.4: movimentação ----
   airDashUsed: boolean;
   lastJumpTapTick: number;

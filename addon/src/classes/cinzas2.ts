@@ -2,6 +2,7 @@
  * Cinzas de Guerra novas da 0.13.29 (lista aprovada pelo Luis em 23/12). Clipes em art/blockbench/build_player_cinzas2.py.
  * Três servem em qualquer arma; as outras são de um tipo só. Uma Cinza gravada por arma.
  */
+import { aoDefender } from "../combat/origens";
 import { Entity, EntityDamageCause, Player, Vector3, system, world } from "@minecraft/server";
 import { ABILITIES, Ability, eyeRay, potencia } from "./abilities";
 import { TAU, chao, depois, em, empurra, fere, ocupa, roda, rumo } from "./golpe_util";
@@ -88,6 +89,7 @@ hurtHooks.push((ev) => {
     if (c && t < c.ate && quem && quem.id !== alvo.id) {
       ev.cancel = true;
       espera.delete(alvo.id);
+      aoDefender(alvo as Player, false);
       system.run(() => revida(alvo as Player, quem, c.dano));
     }
     return;

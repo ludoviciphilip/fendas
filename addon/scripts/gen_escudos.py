@@ -1,5 +1,5 @@
 #!/usr/bin/python3
-"""0.16.7: os cinco escudos na mão -> geometria, atlas, brilho (MER), attachables, animações e ícones.
+"""0.16.7: os escudos (cinco, e três simples na 0.16.14) na mão -> geometria, atlas, brilho (MER), attachables, animações e ícones.
 O desenho está em art/armas/escudos.py. Cada escudo entra nas duas mãos: a cadeia leftArm/leftItem é a de uso, a rightArm/rightItem
 só mostra o escudo quando ele está na mão principal (quem decide é a escala de esc_mao por context.item_slot).
 
@@ -42,6 +42,10 @@ CFG = {
     "torre":     {"repouso": -.5,  "saia": 0.0, "erguido": (-2, -.5, -.6),  "agacha": 0.25, "sobe": 0.35, "alt": (1.32, 1.89), "y": (-.70, -.34)},
     "portao":    {"repouso": -1.3, "saia": 0.0, "erguido": (-2, 0, -.6),   "agacha": 0.5, "sobe": 0.5, "alt": (1.28, 1.77), "y": (-.70, -.38)},
     "lua":       {"repouso": 2.5,  "saia": 0.0, "erguido": (-1.5, 1.0, 0),   "agacha": 0, "sobe": 0, "alt": (0.89, 1.28), "y": (-.70, -.50)},
+    # 0.16.14: o encaixe dos comuns (Broquel no disco, Cavaleiro nos compridos), só ajustado à altura de cada um
+    "madeira":   {"repouso": 3.3,  "saia": 0.0, "erguido": (-1.5, .5, 0),    "agacha": 0, "sobe": 0, "alt": (0.99, 1.23), "y": (-.68, -.52)},
+    "ferrado":   {"repouso": 2.2,  "saia": 0.0, "erguido": (-.9, 1.1, 0),    "agacha": 0, "sobe": 0, "alt": (0.92, 1.20), "y": (-.70, -.50)},
+    "ferro":     {"repouso": 3.4,  "saia": 0.0, "erguido": (-1.5, .5, 0),    "agacha": 0, "sobe": 0, "alt": (1.02, 1.27), "y": (-.68, -.52)},
 }
 RENTE = 2.4      # do meio do braço (2 px até a pele) às costas da placa: a alça fica em volta do antebraço, sem vão
 DIR_1P = 13.0, 12.0   # distância do centro à câmera: repouso, erguido

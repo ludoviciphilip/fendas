@@ -995,7 +995,7 @@ A passiva dá afinidade, não exclusividade: qualquer um aprende qualquer magia.
 | Mago | Orbe e Explosão Arcana ecoam num anel maior; 2+ alvos devolvem mana | até metade do custo | Orbe |
 | Bruxo | maldições duram 40% mais e pulam quando o alvo morre | 2 pulos, só o tempo que faltava; 10 de mana por maldição | Definhante (agora com lentidão), Fogos-Fátuos |
 | Feiticeiro | trocar de elemento ou esperar 8 s carrega x1,6 num alvo | um alvo por carga | Lança de Raios e **Brasa** (nova; salvos recebem) |
-| Druida | cura e bênção sobram 8% + regeneração para o mais ferido | 1 vez por pessoa a cada 10 s | Bosque |
+| Druida | cura e bênção sobram 8% + regeneração para o mais ferido | 1 vez por pessoa a cada 10 s | Bosque e **Sarça** (0.16.14: ataque fraco em linha curta; 70% da Lança de Raios por uso, 14 de mana, recarga de 5 s no nível 1) |
 | Bardo | canções desafinam (inimigo fere 15% menos); com amigos, controle maior e menos mana | não soma; até 3 amigos | Marcha, Estrondo |
 
 A Sobrecarga (Feiticeiro) e a Raízes (Druida) saíram.

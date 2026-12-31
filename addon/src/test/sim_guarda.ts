@@ -138,6 +138,52 @@ async function run() {
       mao("minecraft:iron_sword");
     }
 
+    // ================= 0.16.14: os três simples gastam, quebram e têm receita =================
+    {
+      const cav = ESCUDOS["fendas:escudo_cavaleiro"];
+      /** `give` volta 0 numa receita já conhecida: tira e dá, e basta um dos dois */
+      const sabe = (id: string) =>
+        ["take", "give"].filter((v) => {
+          try {
+            return p.runCommand(`recipe ${v} @s ${id}`).successCount > 0;
+          } catch {
+            return false;
+          }
+        }).length > 0;
+      check("receita inventada não passa na conferência", !sabe("fendas:escudo_que_nao_existe"));
+      for (const [id, durab] of [["fendas:escudo_madeira", 125], ["fendas:escudo_ferrado", 250], ["fendas:escudo_ferro", 330]] as const) {
+        const E = ESCUDOS[id];
+        check(`${E.nome}: abaixo do de Cavaleiro`, E.fis < cav.fis && E.mag < cav.mag && E.custo > cav.custo && !E.especial);
+        check(`${E.nome}: receita registrada`, sabe(id));
+        const it = new ItemStack(id, 1);
+        const d = it.getComponent("minecraft:durability")!;
+        check(`${E.nome}: durabilidade ${durab}`, d.maxDurability === durab, String(d.maxDurability));
+        d.damage = d.maxDurability - 2;
+        eq.setEquipment(EquipmentSlot.Offhand, it);
+        await wait(2);
+        const e = await boneco(2);
+        await ergue();
+        await leva(e);
+        await wait(3);
+        // o item fica guardado: lido direto de um item temporário, o servidor às vezes recusa ("Failed to get property 'damage'")
+        const naMao = eq.getEquipment(EquipmentSlot.Offhand);
+        const durNaMao = naMao?.getComponent("minecraft:durability");
+        let gasto: number | string = `sem leitura (${naMao?.typeId ?? "mão vazia"})`;
+        try {
+          if (durNaMao) gasto = durNaMao.damage;
+        } catch (x) {
+          gasto = `${naMao?.typeId}: ${String(x)}`;
+        }
+        check(`${E.nome}: gasta um ponto por golpe defendido`, gasto === durab - 1, String(gasto));
+        await ergue();
+        await leva(e);
+        await wait(3);
+        check(`${E.nome}: no último ponto quebra`, !eq.getEquipment(EquipmentSlot.Offhand), String(eq.getEquipment(EquipmentSlot.Offhand)?.typeId));
+      }
+      await solta();
+      limpa();
+    }
+
     // ================= cada escudo: frente, costas, magia =================
     const pele = async () => {
       await solta();
@@ -398,7 +444,7 @@ async function run() {
 
     // ================= duas mãos =================
     await solta();
-    const esquerdas = ["fendas:escudo_broquel", "fendas:escudo_cavaleiro", "fendas:escudo_torre", "fendas:escudo_portao", "fendas:escudo_lua", "fendas:cajado_aprendiz", "fendas:selo_sagrado", "fendas:varinha_aprendiz", "fendas:artefato_fogo", "fendas:artefato_arcano"];
+    const esquerdas = ["fendas:escudo_madeira", "fendas:escudo_ferrado", "fendas:escudo_ferro", "fendas:escudo_broquel", "fendas:escudo_cavaleiro", "fendas:escudo_torre", "fendas:escudo_portao", "fendas:escudo_lua", "fendas:cajado_aprendiz", "fendas:selo_sagrado", "fendas:varinha_aprendiz", "fendas:artefato_fogo", "fendas:artefato_arcano"];
     const pesadas = ["fendas:espadona_ferro", "fendas:foice_ferro", "fendas:alabarda_ferro", "minecraft:bow"];
     const artefato = () => Number(p.getProperty("fendas:artefato") ?? 0);
     for (const id of esquerdas) {

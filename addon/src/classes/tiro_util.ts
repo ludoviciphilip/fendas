@@ -3,6 +3,7 @@
  * e um fim único, por qualquer caminho (fim, morte, saída, outra arma, guarda quebrada, forma, vassoura, esquiva, erro).
  * Nada aqui gasta munição nem mexe na carga da arma.
  */
+import { comoTiro } from "../combat/origens";
 import { Dimension, Entity, EquipmentSlot, Player, Vector3, system, world } from "@minecraft/server";
 import { ABILITIES, potencia, rayReach } from "./abilities";
 import { fere, ocupa } from "./golpe_util";
@@ -227,7 +228,7 @@ export const chefe = (e: Entity) => leveza(e) < 1 || ehChefePostura(e);
 export const arrastavel = (e: Entity) => !chefe(e) && podeMover(e);
 export const posturaTiro = (e: Entity, q: number) => q * (chefe(e) ? POSTURA_TIRO_CHEFE : 1);
 /** dano e postura (metade em chefe); vários acertos no mesmo alvo vão por sequencia() */
-export const ferir = (p: Player, e: Entity, dano: number, postura: number) => living(e) && !morador(e) && fere(p, e, dano, posturaTiro(e, postura));
+export const ferir = (p: Player, e: Entity, dano: number, postura: number) => living(e) && !morador(e) && comoTiro(1, () => fere(p, e, dano, posturaTiro(e, postura)));
 
 // ------------------------------------------------------------------ queda
 const semDano = somemJunto(new Map<string, number>());

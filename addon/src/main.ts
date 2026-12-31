@@ -65,6 +65,7 @@ import "./magia/constelacao";
 import "./magia/livro";
 import "./magia/sombra";
 import "./magia/sementes";
+import "./magia/sarca";
 import "./magia/elementos"; // antes de ui/menu: a loja lê os nomes ao carregar
 import "./magia/bardo_cancoes";
 import "./magia/luz_sombra";

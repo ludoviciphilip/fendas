@@ -538,7 +538,7 @@ const KIT_ICONE: Record<string, string> = {
   "minecraft:shield": "textures/ui/fendas/kit_escudo",
   "minecraft:bow": "textures/items/bow_standby",
   "minecraft:arrow": "textures/items/arrow",
-  "minecraft:leather_chestplate": "textures/items/leather_chestplate",
+  "minecraft:bread": "textures/items/bread",
 };
 export async function classMenu(p: Player, free = false): Promise<void> {
   const d = getData(p);
@@ -614,8 +614,8 @@ async function confirmaOrigem(p: Player, c: (typeof CLASSES)[number], changing: 
     markDirty(p);
     const eq = p.getComponent("minecraft:equippable");
     for (const it of originKit(c.id)) {
-      // o artefato já vai para a mão certa: na mochila ele não faz nada
-      if (it.typeId === CENTELHA && eq && !eq.getEquipment(EquipmentSlot.Offhand)) eq.setEquipment(EquipmentSlot.Offhand, it);
+      // artefato e escudo já vão para a mão certa: na mochila não fazem nada
+      if ((it.typeId === CENTELHA || it.typeId.startsWith("fendas:escudo_")) && eq && !eq.getEquipment(EquipmentSlot.Offhand)) eq.setEquipment(EquipmentSlot.Offhand, it);
       else give(p, it);
     }
   }

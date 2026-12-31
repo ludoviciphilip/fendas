@@ -1,0 +1,7 @@
+{
+ "format_version": "1.16.100",
+ "minecraft:texture_set": {
+  "color": "ferrado",
+  "metalness_emissive_roughness": "ferrado_mer"
+ }
+}

@@ -62,6 +62,7 @@ import { predatorMult } from "../oficios/oficios";
 import { formaDe, golpeDeForma } from "../races/formas";
 import { hud } from "../ui/hud";
 import { fatorRegen } from "../magia/ajustes";
+import { ORIGENS, armaSombra, auraDe, comTeto, fatorDistancia, gastaRevide, gastaSombra, golpeDeTecnica, revidePronto, sombraPronta, tiroEmCurso } from "./origens";
 
 
 // ---------------- configuração ⚖ ----------------
@@ -331,12 +332,22 @@ export function isBehind(attacker: Entity, target: Entity) {
   }
 }
 
-function paladinNear(p: Player) {
+/** a melhor Aura Sagrada ao alcance (dois paladinos não somam) */
+function auraSagrada(p: Player) {
+  let a = 0;
   try {
-    for (const o of p.dimension.getPlayers({ location: p.location, maxDistance: 6 }))
-      if (getData(o).cls === "paladino") return true;
+    for (const o of p.dimension.getPlayers({ location: p.location, maxDistance: ORIGENS.paladino.raio }))
+      if (getData(o).cls === "paladino") a = Math.max(a, auraDe(o, p));
   } catch {}
-  return false;
+  return a;
+}
+/** golpe de perto: o clique, ou técnica com arma de corpo a corpo na mão (nunca tiro, pulso ou magia com elemento) */
+function deCorpo(p: Player, alvo: Entity, causa: EntityDamageCause, tiro: boolean): boolean {
+  if (tiro || danoDoMod.miudo) return false;
+  if (causa === EntityDamageCause.entityAttack) return true;
+  if (!danoDoMod.agora || (!golpeDeTecnica.n && danoDoMod.tipo && danoDoMod.tipo !== "fisico")) return false;
+  const k = weaponKind(maoDe(p));
+  return !!FAM[k] && k !== "fists" && Math.hypot(alvo.location.x - p.location.x, alvo.location.z - p.location.z) <= ORIGENS.assassino.alcanceTecnica;
 }
 
 const lore = (item: ItemStack | undefined): string => marcasDe(item);
@@ -345,6 +356,7 @@ const lore = (item: ItemStack | undefined): string => marcasDe(item);
 function onHurtBefore(ev: EntityHurtBeforeEvent) {
   golpeAgora.em = ev.hurtEntity.id;
   golpeAgora.bruto = ev.damage;
+  tiroEmCurso.aplicado = 1;
   try {
     resolveGolpe(ev);
   } finally {
@@ -399,6 +411,7 @@ function resolveGolpe(ev: EntityHurtBeforeEvent) {
         const dmax = maxSt(getData(p));
         r.st = Math.min(dmax, r.st + PERFECT_REFUND);
         r.perfectBonusUntil = t + 60;
+        armaSombra(p);
         for (const f of aoEsquivarBem) f(p);
       }
       system.run(() => {
@@ -412,8 +425,8 @@ function resolveGolpe(ev: EntityHurtBeforeEvent) {
     }
     const d = getData(p);
     let red = Math.min(0.25, 0.01 * (total(d, "vig") - 1));
-    if (d.cls === "guerreiro") red += 0.1;
-    if (paladinNear(p)) red += 0.08;
+    if (d.cls === "guerreiro") red += ORIGENS.guerreiro.reducao;
+    red += auraSagrada(p);
     let dmg = ev.damage * (1 - Math.min(0.5, red));
     if (semFolego(p)) dmg *= FOLEGO_DANO;
     const src = ev.damageSource.damagingEntity;
@@ -433,6 +446,9 @@ function resolveGolpe(ev: EntityHurtBeforeEvent) {
     const r = getRT(ap);
     r.lastCombat = t;
     let mult = 1;
+    // bala, virote, flecha ou técnica de tiro; e golpe de perto (a sombra do Assassino vale um só)
+    const tiro = cause === EntityDamageCause.projectile || (danoDoMod.agora && (!!danoDoMod.tiro || danoDoMod.tipo === "distancia" || tiroEmCurso.n > 0));
+    let sombra = r.varredura === undefined && sombraPronta(ap) && deCorpo(ap, target, cause, tiro);
     if (cause === EntityDamageCause.entityAttack && danoDoMod.agora && r.varredura !== undefined) {
       ev.damage = r.varredura;
       addPosture(target, 8 * multDaArma(weaponKind(ap.getComponent("minecraft:equippable")?.getEquipment(EquipmentSlot.Mainhand))));
@@ -441,7 +457,7 @@ function resolveGolpe(ev: EntityHurtBeforeEvent) {
       if (danoDoMod.agora && r.jaCalculado !== undefined) ev.damage = r.jaCalculado; // senão a armadura descontaria duas vezes
       let base = ev.damage;
       // acima de 40 cresce um quarto: multiplica o bônus de arma, que também cresce
-      if (d.cls === "monge" && !mainhand) base = Math.max(base, 6) * (1 + 0.02 * Math.min(total(d, "des") - 1, 39) + 0.005 * Math.max(0, total(d, "des") - 40));
+      if (d.cls === "monge" && !mainhand) base = Math.max(base, ORIGENS.monge.socoBase) * (1 + 0.02 * Math.min(total(d, "des") - 1, 39) + 0.005 * Math.max(0, total(d, "des") - 40));
       ev.damage = base;
       // de perto, o dano chega antes do evento do clique: sem isto, pesado, sequência e contra-ataque saíam sem bônus
       if (!danoDoMod.agora && t - r.cliqueEm > 1) clique(ap, mainhand, true);
@@ -457,6 +473,8 @@ function resolveGolpe(ev: EntityHurtBeforeEvent) {
       }
       mult *= weaponFamily(mainhand).forca ?? 1;
       mult *= weaponMult(ap, mainhand); // v0.8: escalonamento da arma (letras E..S)
+      // a luva já tem dano e escala próprios: a passiva do Monge soma só isto
+      if (d.cls === "monge" && weaponKind(mainhand) === "gauntlet") mult *= ORIGENS.monge.luvas;
       if (!r.doMod) {
         r.acertouEm = t; // vale mesmo se o dano chegar um instante antes do evento do clique
         r.acertouQuem = target.id;
@@ -471,8 +489,10 @@ function resolveGolpe(ev: EntityHurtBeforeEvent) {
       }
       const heavy = !esp && t < r.heavyUntil;
       if (t < r.weakUntil) mult *= WEAK_MULT;
-      const atras = isBehind(ap, target);
-      const costas = atras ? (d.cls === "assassino" ? 2.2 : 1.5) : 1;
+      const atras = isBehind(ap, target) || sombra;
+      const costas = atras ? (d.cls === "assassino" ? ORIGENS.assassino.costas : 1.5) : 1;
+      if (sombra) gastaSombra(ap, target);
+      sombra = false;
       const acao = esp ? esp.mult : heavy ? HEAVY_MULT : 1;
       // o contra-ataque não soma com o pesado, e com as costas vai só até o teto
       mult *= contra ? Math.max(acao, Math.min(CONTRA.teto, Math.max(acao, CONTRA.mult) * costas)) : acao * costas;
@@ -488,7 +508,7 @@ function resolveGolpe(ev: EntityHurtBeforeEvent) {
       }
       if (d.cls === "paladino") {
         try {
-          if (target.matches({ families: ["undead"] })) mult *= 1.5;
+          if (target.matches({ families: ["undead"] })) mult *= ORIGENS.paladino.mortosVivos;
         } catch {}
       }
       mult *= predatorMult(ap, target);
@@ -507,7 +527,7 @@ function resolveGolpe(ev: EntityHurtBeforeEvent) {
       } else if (!heavy && !esp) {
         addPosture(target, 8 * duas);
       }
-      if (heavy) addPosture(target, pesado(total(d, "for")) * duas);
+      if (heavy) addPosture(target, pesado(total(d, "for")) * duas * (t < (r.revideAte ?? 0) ? ORIGENS.guerreiro.revide.postura : 1));
       // bônus de esquiva perfeita: o golpe seguinte sai mais forte
       if (t < r.perfectBonusUntil) {
         mult *= PERFECT_DMG_MULT;
@@ -579,13 +599,19 @@ function resolveGolpe(ev: EntityHurtBeforeEvent) {
       }
       const ws = weaponKind(mh) === "bow" ? weaponScaling(mh) : WEAPON_SCALING.bow;
       mult *= 1 + bonusArma(ap, ws?.sc ?? {}); // v0.8: escalonamento do arco
-      if (d.cls === "arqueiro") {
-        try {
-          const dx = ap.location.x - target.location.x;
-          const dz = ap.location.z - target.location.z;
-          if (Math.hypot(dx, dz) >= 20) mult *= 1.25;
-        } catch {}
-      }
+    }
+    // Olho de Falcão: um lugar só para todo tiro, dentro do teto dos bônus
+    if (tiro && d.cls === "arqueiro") {
+      try {
+        const f = comTeto(fatorDistancia(Math.hypot(ap.location.x - target.location.x, ap.location.z - target.location.z)), tiroEmCurso.bonus);
+        mult *= f;
+        tiroEmCurso.aplicado = f;
+      } catch {}
+    }
+    // técnica de perto depois do Passo Sombrio (o clique já gastou ali em cima)
+    if (sombra) {
+      mult *= ORIGENS.assassino.costas;
+      gastaSombra(ap, target);
     }
     const m = getMarks(target);
     if (t < m.cursedUntil) mult *= 1.15;
@@ -684,12 +710,12 @@ export function tryDodge(p: Player) {
     return;
   }
   let cost = Math.max(15, COST.dodge * (1 - 0.02 * (total(d, "des") - 1)));
-  if (d.cls === "arqueiro") cost *= 0.8;
+  if (d.cls === "arqueiro") cost *= ORIGENS.arqueiro.esquiva;
   for (const f of custoDaEsquiva) cost *= f(p);
   r.livreEm = 0; // esquivar solta a arma
   r.fila = undefined;
   const free = d.cls === "monge" && t >= r.freeDodgeAt;
-  if (free) r.freeDodgeAt = t + 80;
+  if (free) r.freeDodgeAt = t + ORIGENS.monge.esquivaCada;
   else if (!spendSt(p, cost)) return;
 
   const mv = p.inputInfo.getMovementVector();
@@ -710,7 +736,7 @@ export function tryDodge(p: Player) {
     p.applyKnockback({ x: dx * 1.4, z: dz * 1.4 }, 0.2);
   } catch {}
   r.dodgeStartTick = t;
-  r.dodgeUntil = t + (d.cls === "assassino" ? Math.round(IFRAMES * 1.5) : IFRAMES);
+  r.dodgeUntil = t + (d.cls === "assassino" ? Math.round(IFRAMES * ORIGENS.assassino.esquiva) : IFRAMES);
   playAct(p, "dodge");
   visualEsquiva.vulto = false;
   for (const f of aoEsquivar) f(p);
@@ -875,33 +901,41 @@ function clique(p: Player, item: ItemStack | undefined, peloDano: boolean) {
   });
   const tipo = weaponFamily(item);
   // agachado logo depois de defender: a resposta vem no lugar do pesado
-  const esp = (heavy ? guardaGancho.resposta?.(p, tipo.id, Math.round(COST.heavy * (tipo.folego ?? 1) * (d.cls === "guerreiro" ? 0.8 : 1)), HEAVY_MULT) : undefined) ?? qualEspecial(r, tipo.id, heavy, t);
+  let esp = (heavy ? guardaGancho.resposta?.(p, tipo.id, Math.round(COST.heavy * (tipo.folego ?? 1) * (d.cls === "guerreiro" ? ORIGENS.guerreiro.pesado : 1)), HEAVY_MULT) : undefined) ?? qualEspecial(r, tipo.id, heavy, t);
+  // Guerreiro que acabou de defender: este pesado (resposta, carregado ou simples) cansa menos e abala mais
+  const revide = heavy && (!esp || !!esp.resposta || esp === TIPOS[tipo.id]?.especiais.carregado) && revidePronto(p);
+  if (revide) gastaRevide(p);
+  r.revideAte = 0;
   if (esp) {
-    const fraco = exhausted(p) || !spendSt(p, esp.custo);
+    if (revide) esp = { ...esp, custo: esp.custo * ORIGENS.guerreiro.revide.custo, postura: esp.postura * ORIGENS.guerreiro.revide.postura };
+    const e_ = esp;
+    const fraco = exhausted(p) || !spendSt(p, e_.custo);
     Object.assign(r, { heavyUntil: 0, comboStep: 0, pendingExpiry: 0, lastSwingTick: t, carga: 0 });
-    agendaImpacto(p, tipo.id, esp.act, esp, (q) => {
-      q.especial = { mult: esp.mult, postura: esp.postura, ate: now() + 1, resposta: esp.resposta };
+    agendaImpacto(p, tipo.id, e_.act, e_, (q) => {
+      q.especial = { mult: e_.mult, postura: e_.postura, ate: now() + 1, resposta: e_.resposta };
       q.weakUntil = fraco ? now() + 1 : 0;
     });
     system.run(() => {
-      playAct(p, esp.act);
-      swingTrail(p, esp.act as never, tipo.color, esp.mult > 2);
+      playAct(p, e_.act);
+      swingTrail(p, e_.act as never, tipo.color, e_.mult > 2);
     });
-    noImpacto(p, esp.act);
+    noImpacto(p, e_.act);
     return;
   }
   r.especial = undefined;
   let cost = Math.round((heavy ? COST.heavy : COST.light) * (tipo.folego ?? 1));
-  if (heavy && d.cls === "guerreiro") cost *= 0.8;
+  if (heavy && d.cls === "guerreiro") cost *= ORIGENS.guerreiro.pesado;
+  if (revide) cost *= ORIGENS.guerreiro.revide.custo;
   if (heavy) {
     const fraco = exhausted(p) || !spendSt(p, cost);
     if (fraco) r.weakUntil = now() + 8;
     r.heavyUntil = t + 8;
+    if (revide) r.revideAte = t + 8;
     r.comboStep = 0; // golpe pesado quebra a sequência de golpes leves
     r.lastSwingTick = t;
     r.carga = 0;
     agendaImpacto(p, tipo.id, heavyActId(tipo.id), undefined, (q) => {
-      Object.assign(q, { especial: undefined, pendingExpiry: 0, heavyUntil: now() + 1, weakUntil: fraco ? now() + 1 : 0 });
+      Object.assign(q, { especial: undefined, pendingExpiry: 0, heavyUntil: now() + 1, weakUntil: fraco ? now() + 1 : 0, revideAte: revide ? now() + 1 : 0 });
     });
     const mainhandHeavy = p.getComponent("minecraft:equippable")?.getEquipment(EquipmentSlot.Mainhand);
     const heavyFam = weaponFamily(mainhandHeavy);

@@ -5394,12 +5394,12 @@ EFEITOS["vm_estouro"] = _fm_3d(_fm_estouro([(9, 15, 10, 3.4, VM_AREIA), (12, 20,
 import types as _types
 sys_tiro = __import__("sys")
 sys_tiro.path.insert(0, str(Path(__file__).resolve().parent))
-for _equipe in ("cordas", "polvora", "vapor"):
-    _m = __import__(f"vfx_tiro_{_equipe}")
+for _arq in ("vfx_tiro_cordas", "vfx_tiro_polvora", "vfx_tiro_vapor", "vfx_sarca"):
+    _m = __import__(_arq)
     _m.EFEITOS.clear()
     _m.registra(_types.SimpleNamespace(**globals()))
     _ruins = [n for n in _m.EFEITOS if not n.startswith(_m.PREFIXO) or n in EFEITOS]
-    assert not _ruins, f"vfx_tiro_{_equipe}: nomes sem o prefixo {_m.PREFIXO} ou repetidos: {_ruins}"
+    assert not _ruins, f"{_arq}: nomes sem o prefixo {_m.PREFIXO} ou repetidos: {_ruins}"
     EFEITOS.update(_m.EFEITOS)
 
 

@@ -4,6 +4,7 @@
  * Clipes: art/blockbench/build_player_foice_lendarias.py. Efeitos: art/vfx/magia_foice_lendarias.py.
  * Sim: scriptevent fendas:simlendarias.
  */
+import { comoGolpe } from "../combat/origens";
 import { Entity, EquipmentSlot, InputPermissionCategory, Player, Vector3, system, world } from "@minecraft/server";
 import { ABILITIES, potencia } from "./abilities";
 import { chao, em, ocupa, rumo } from "./golpe_util";
@@ -148,7 +149,7 @@ function larga(u: Uso): string {
 }
 
 function fere(u: Uso, e: Entity, dano: number, postura: number, tipo: Batida["tipo"], n = 0) {
-  if (!living(e) || !dealDamage(e, dano, u.p, "magic", u.tec === "ultima_colheita" ? "arcano" : "sagrado")) return false;
+  if (!living(e) || !comoGolpe(() => dealDamage(e, dano, u.p, "magic", u.tec === "ultima_colheita" ? "arcano" : "sagrado"))) return false;
   lendariaTeste.batidas.push({ t: now(), quem: u.p.id, alvo: e.id, tipo, n, dano });
   if (lendariaTeste.batidas.length > 200) lendariaTeste.batidas.shift();
   if (living(e)) {

@@ -401,6 +401,15 @@ export function semEmpurrao(e: Entity) {
   para(); // no próprio tick: esperando só o seguinte, ainda andava 0,4 bloco por pulso
   system.run(para);
 }
+/** o jogo guarda meio segundo de cada golpe (dano igual ou menor se perde, o maior só cobra a diferença) */
+export const JANELA_GOLPE = 11;
+/** tick do último golpe em cada alvo, e até quando um golpe que não pode engolir o próximo o está guardando */
+export const golpeEm = new Map<string, number>();
+export const janelaGuardada = new Map<string, number>();
+export function marcaGolpe(e: Entity) {
+  if (golpeEm.size > 300) golpeEm.clear();
+  golpeEm.set(e.id, system.currentTick);
+}
 export function dealDamage(target: Entity, amount: number, source?: Entity, cause: string = "magic", tipo?: string, miudo = false) {
   if (!alive(target)) return false;
   // "projectile" exige uma entidade-projétil; os nossos são só partículas e o motor recusava o dano
@@ -413,7 +422,9 @@ export function dealDamage(target: Entity, amount: number, source?: Entity, caus
   danoDoMod.miudo = miudo;
   danoDoMod.tipo = tipo; // tipo de dano (realm/afinidades.ts); vazio = o da arma na mão
   try {
-    return target.applyDamage(amount, { cause: cause as any, damagingEntity: source });
+    const feriu = target.applyDamage(amount, { cause: cause as any, damagingEntity: source });
+    if (feriu) marcaGolpe(target);
+    return feriu;
   } catch (e) {
     log("dealDamage falhou", cause, String(e));
     return false;

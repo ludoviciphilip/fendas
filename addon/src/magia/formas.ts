@@ -9,7 +9,7 @@ import { addPostureExt } from "../combat/combat";
 import { launch } from "../combat/projectiles";
 import { escalaArea } from "./ajustes";
 import { focoNoAlvo } from "./passivas";
-import { COL, RGBA, add, alive, dealDamage, enemiesNear, fx, living, log, mul, norm, now, sub, up } from "../core/util";
+import { COL, RGBA, add, alive, dealDamage, enemiesNear, fx, janelaGuardada, living, log, mul, norm, now, sub, up } from "../core/util";
 import type { Tipo } from "../realm/afinidades";
 import { Elemento, atinge } from "./estados";
 import { raioBloco } from "../core/raio";
@@ -47,6 +47,9 @@ export interface Golpe {
 /** o efeito encostou: dano com o tipo certo, depois estado e reação */
 export function toca(p: Player, alvo: Entity, g: Golpe, de: Vector3 = p.location) {
   if (!alive(alvo) || !living(alvo)) return;
+  // um golpe da Sarça acabou de entrar neste alvo: este espera a vez, ou o jogo o engole (o tiro da Centelha)
+  const guardado = g.dano > 0 ? (janelaGuardada.get(alvo.id) ?? 0) - now() : 0;
+  if (guardado > 0) return void system.runTimeout(() => toca(p, alvo, g, de), guardado);
   const d = DOMINIOS[g.dominio];
   const dano = g.dano * (g.mult?.(alvo) ?? 1) * (g.dano > 0 && !g.semFoco ? focoNoAlvo(p, alvo, g.dominio) : 1);
   if (dano > 0 && dealDamage(alvo, dano, p, "magic", d.tipo, g.miudo) && g.postura) addPostureExt(alvo, g.postura);
