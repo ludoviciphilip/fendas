@@ -18,7 +18,8 @@ A ordem é proposta; o Luis pode trocar.
 | 0.16.10 | Famílias de inimigos | no servidor de teste desde 30/12, 17:20 |
 | 0.16.11 | Consertos do teste de 30/12: coice em 1ª pessoa, projéteis visíveis, arcos que saíam da tela, corda da besta, mira em alvo mais alto, Manto, Besteiro, efeito da porta do Carregador; bênçãos no Grimório | no servidor de teste desde 30/12, 22:33 |
 | 0.16.12 | Chefe novo que muda de rosto a cada fase (o último ator, num teatro em ruínas); ajuste geral dos outros chefes | desenho do chefe escolhido em 30/12 |
-| 0.16.13 | Propósito e equilíbrio de todas as origens (depois dos escudos) | |
+| 0.16.13 | Técnicas próprias dos arcos e armas de fogo | lista aprovada em 30/12 |
+| 0.16.14 | Propósito e equilíbrio de todas as origens (depois dos escudos) | |
 
 **Fora da 0.16 (Luis, 29/12):** o portal do Arquipélago e os serviços do Santuário no Overworld vão para a versão do próprio
 Arquipélago. "nem faz sentido mexermos no arquipélago agora, já que ele vai ganhar um update próprio".
@@ -197,9 +198,27 @@ As mais simples têm receita; as melhores vêm de exploração e chefes.
 
 **Revólver:** agachado + atacar descarrega o tambor; agachado + usar segue sendo a Cinza, e o escudo continua erguendo.
 
-**Técnicas das armas à distância (pedido do Luis, 30/12), versão a confirmar.** "As armas estão aprovadas, ficaram bem legais!! A única coisa que acho que tá
-faltando são técnicas especiais para os arcos e armas". Hoje só Asa e Osso e Órgão da Catedral têm técnica própria; Cinzas: oito de arco, cinco de arma de
-fogo. Proposta enviada: técnica própria para as outras doze armas, sem tirar a vaga da Cinza. Aguarda a escolha dele.
+## 0.16.13: técnicas das armas à distância (aprovado pelo Luis em 30/12)
+"As armas estão aprovadas, ficaram bem legais!! A única coisa que acho que tá faltando são técnicas especiais para os arcos e armas". Lista aprovada: "Gostei
+da lista! Pode seguir com a sua sugestão". Uma técnica própria por arma, agachar + usar, sem tirar a vaga da Cinza.
+
+| Arma | Técnica |
+|---|---|
+| Arco Curto | salto para trás soltando três flechas no ar |
+| Arco Longo | flecha muito carregada que prega o inimigo na parede atrás dele |
+| Arco de Roldanas | a flecha ricocheteia entre até quatro inimigos |
+| Besta de Manivela | crava a besta no chão, e ela atira sozinha por alguns segundos |
+| Mosquete | baioneta: investida que termina com um tiro à queima-roupa |
+| Bacamarte | tiro no chão que lança você para o alto e derruba quem está em volta |
+| Pistola | tiro rápido que interrompe o golpe; em chefe, só tira postura |
+| Revólver | marca até seis alvos e acerta todos em sequência |
+| Rifle de Bobina | prende uma bobina no alvo; os próximos tiros soltam raios em volta |
+| Repetidor a Vapor | superaquece: atira cada vez mais rápido e termina num jato de vapor |
+| Arpão a Vapor | gira o cabo e arrasta vários inimigos; não arrasta chefe |
+| Morteiro de Mão | três granadas em sequência, cada uma mais longe |
+
+**Como se ganha:** nas armas de chefe e exploração, já vem pronta. Nas simples, de receita, a técnica se aprende no mundo, nunca comprada.
+Primeira pessoa primeiro; efeito preso à arma (ver a Goela, 0.16.12); chefe não é arrastado, pregado nem interrompido.
 
 ## 0.16.10: famílias de inimigos (escolhas do Luis em 30/12)
 Desenhos em `docs/concept/familias/escolhido_*.png`. Primeiro os cinco que completam os bandos, depois a neve, por fim a costa.
