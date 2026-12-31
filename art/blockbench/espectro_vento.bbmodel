@@ -6556,56 +6556,56 @@
           "type": "bone",
           "keyframes": [
             {
-              "uuid": "b79966f9-d528-57bc-b511-09c65119074a",
+              "uuid": "e34dbb24-176b-5d53-aec8-5a3ad8773bb6",
               "channel": "position",
               "time": 0.0,
               "data_points": [
                 {
-                  "x": "0",
-                  "y": "0",
-                  "z": "0"
+                  "x": "0.0",
+                  "y": "0.0",
+                  "z": "0.0"
                 }
               ],
               "interpolation": "linear",
               "color": -1
             },
             {
-              "uuid": "e73e6777-9c16-50cf-a5ab-ebac24eefcb9",
+              "uuid": "07e8a271-7059-5499-b937-7dd65c9606c0",
               "channel": "position",
               "time": 0.1,
               "data_points": [
                 {
-                  "x": "0",
-                  "y": "0",
-                  "z": "-9"
+                  "x": "0.0",
+                  "y": "0.0",
+                  "z": "-9.0"
                 }
               ],
               "interpolation": "linear",
               "color": -1
             },
             {
-              "uuid": "d5ddd88a-dac1-54d6-b4a8-8ca0b15134c5",
+              "uuid": "e659c20a-35af-5b69-adc7-0eda96ccc938",
               "channel": "position",
               "time": 0.7,
               "data_points": [
                 {
-                  "x": "0",
-                  "y": "0",
-                  "z": "-9"
+                  "x": "0.0",
+                  "y": "0.0",
+                  "z": "-9.0"
                 }
               ],
               "interpolation": "linear",
               "color": -1
             },
             {
-              "uuid": "a9b527c2-009b-557a-a8ad-d9592d830f1c",
+              "uuid": "b12663a7-3a4e-5433-a85d-c155bdc439f0",
               "channel": "position",
               "time": 1.2,
               "data_points": [
                 {
-                  "x": "0",
-                  "y": "0",
-                  "z": "0"
+                  "x": "0.0",
+                  "y": "0.0",
+                  "z": "0.0"
                 }
               ],
               "interpolation": "linear",

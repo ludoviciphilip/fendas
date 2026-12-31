@@ -180,14 +180,32 @@ def poe_clipe(doc, stem, nome, c):
 
 
 def poe_raiz(doc, stem, nome, total, chaves):
-    """troca SÓ a posição da raiz de um clipe já desenhado (um passo à frente); o resto fica como estava."""
+    """um passo à frente num clipe já desenhado: só o z da raiz muda (chaves: tick, (_, _, z)); x, y e o resto ficam."""
     g = grupos(doc)
     a = next(x for x in doc["animations"] if x["name"] == nome)
     if total:
         a.update(length=round(total*.05, 3))
     an = a["animators"].setdefault(g["root"], {"name": "root", "type": "bone", "keyframes": []})
-    an["keyframes"] = [k for k in an["keyframes"] if k["channel"] != "position"] + [
-        _chave("position", round(t*.05, 4), list(v), f"{stem}/{nome}/root/position/{t}") for t, v in chaves]
+    velhas = sorted((k for k in an["keyframes"] if k["channel"] == "position"), key=lambda k: k["time"])
+
+    def linha(pts, t):
+        if not pts or t <= pts[0][0]:
+            return pts[0][1] if pts else 0.0
+        for (t0, v0), (t1, v1) in zip(pts, pts[1:]):
+            if t <= t1:
+                return v0 + (v1 - v0)*(t - t0)/(t1 - t0)
+        return pts[-1][1]
+
+    z = [(round(t*.05, 4), float(v[2])) for t, v in chaves]
+    for eixo_t, _ in z:
+        if not any(abs(k["time"] - eixo_t) < .006 for k in velhas):
+            dp = {e: str(round(linha([(k["time"], float(k["data_points"][0][e])) for k in velhas], eixo_t), 3)) for e in "xyz"}
+            nova = _chave("position", eixo_t, [0, 0, 0], f"{stem}/{nome}/root/position/{eixo_t}")
+            nova["data_points"] = [dp]
+            an["keyframes"].append(nova)
+    for k in an["keyframes"]:
+        if k["channel"] == "position":
+            k["data_points"][0]["z"] = str(round(linha(z, k["time"]), 3))
 
 
 def poe_pernas(doc, stem, a, meio, sobe):
