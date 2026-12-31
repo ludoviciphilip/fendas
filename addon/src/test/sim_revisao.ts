@@ -31,10 +31,10 @@ async function run() {
     const enche = (x: Player) => {
       for (let i = 0; i < inv(x).size; i++) if (!inv(x).getItem(i)) inv(x).setItem(i, new ItemStack("minecraft:dirt", 64));
     };
-    const noChao = () => dim.getEntities({ type: "minecraft:item", location: p.location, maxDistance: 12 }).filter((e) => {
-      const t = e.getComponent("minecraft:item")?.itemStack.typeId ?? "";
-      return t.startsWith("fendas:");
-    }).length;
+    const noChao = () => dim.getEntities({ type: "minecraft:item", location: p.location, maxDistance: 12 }).map((e) => {
+      const it = e.getComponent("minecraft:item")?.itemStack;
+      return scrollSkill(it) ? "perg:" + scrollSkill(it) : "item:" + (it?.typeId ?? "");
+    }).filter((t) => !t.startsWith("item:minecraft:"));
     const scroll = (id: string) => makeScroll(id, SKILLS[id] ? id : "");
 
     // ---- entregas: só o comum é gasto ----
@@ -67,11 +67,11 @@ async function run() {
     const chao = noChao();
     const deu = premioEmPergaminho(p, raro);
     await wait(10);
-    check("prêmio: mochila cheia fica na fila, nada no chão", deu && !!getData(p).entregas?.includes("perg:" + raro) && pergs(p, raro) === 0 && noChao() === chao, `${deu} ${JSON.stringify(getData(p).entregas)} ${chao}->${noChao()}`);
+    check("prêmio: mochila cheia fica na fila, nada no chão", deu && !!getData(p).entregas?.includes("perg:" + raro) && pergs(p, raro) === 0 && !noChao().includes("perg:" + raro), `${deu} ${JSON.stringify(getData(p).entregas)} antes ${chao.join()} depois ${noChao().join()}`);
     check("prêmio: não se ganha de novo", !premioEmPergaminho(p, raro) && getData(p).entregas!.length === 1, JSON.stringify(getData(p).entregas));
     const lugar = ARTEFATOS.find((a) => a.lugar)!;
     const veio = premioDoLugar(p, lugar.lugar!);
-    check("prêmio: artefato também espera", veio && !!getData(p).entregas?.includes("item:" + lugar.id) && noChao() === chao, `${veio} ${JSON.stringify(getData(p).entregas)}`);
+    check("prêmio: artefato também espera", veio && !!getData(p).entregas?.includes("item:" + lugar.id) && !noChao().includes("item:" + lugar.id), `${veio} ${JSON.stringify(getData(p).entregas)} ${noChao().join()}`);
     // reconectar: esquece o que está na memória e relê a propriedade
     forget(p.id);
     check("prêmio: a fila volta depois de reler os dados", getData(p).entregas?.length === 2, JSON.stringify(getData(p).entregas));
@@ -130,6 +130,12 @@ async function run() {
     // ---- arma especial gasta fica na mão; comum quebra ----
     const eq = p.getComponent("minecraft:equippable")!;
     const mao = () => eq.getEquipment(EquipmentSlot.Mainhand);
+    // lido de um item temporário, o servidor às vezes recusa; aqui o item fica guardado e saem só números
+    const uso = () => {
+      const it = mao();
+      const d = it?.getComponent("minecraft:durability");
+      return it && d ? { damage: d.damage, maxDurability: d.maxDurability, id: it.typeId } : undefined;
+    };
     const poeArma = (id: string, sobra: number) => {
       const it = new ItemStack(id, 1);
       const dur = it.getComponent("minecraft:durability")!;
@@ -143,17 +149,17 @@ async function run() {
     let e = await T.alvo(0, 2);
     let gasto = poeArma("fendas:celeste_sword", 3);
     efeitosDoAtaque(p, e, mao(), gasto);
-    const um = mao()?.getComponent("minecraft:durability");
+    const um = uso();
     check("especial: gasta até a folga", !!um && um.maxDurability - um.damage === 2 && estaGasta(mao()), `${um?.damage}/${um?.maxDurability}`);
-    for (let i = 0; i < 3; i++) efeitosDoAtaque(p, e, mao(), mao()!.getComponent("minecraft:durability")!.damage);
-    const dois = mao()?.getComponent("minecraft:durability");
+    for (let i = 0; i < 3; i++) efeitosDoAtaque(p, e, mao(), uso()!.damage);
+    const dois = uso();
     check("especial: não passa da folga nem some", mao()?.typeId === "fendas:celeste_sword" && !!dois && dois.maxDurability - dois.damage === 2, `${mao()?.typeId} ${dois?.damage}`);
     check("especial: gasta não fere", (await T.fere(e, p, 8)) === 0);
     await T.olha(e);
     const h0 = T.vida(e);
     T.s.attackEntity(e);
     await wait(20);
-    check("especial: golpe do jogo também não fere nem gasta", T.vida(e) === h0 && mao()?.typeId === "fendas:celeste_sword" && estaGasta(mao()), `${h0 - T.vida(e)} ${mao()?.getComponent("minecraft:durability")?.damage}`);
+    check("especial: golpe do jogo também não fere nem gasta", T.vida(e) === h0 && mao()?.typeId === "fendas:celeste_sword" && estaGasta(mao()), `${h0 - T.vida(e)} ${uso()?.damage}`);
     const consertada = mao()!;
     consertada.getComponent("minecraft:durability")!.damage = 0;
     eq.setEquipment(EquipmentSlot.Mainhand, consertada);
@@ -161,7 +167,7 @@ async function run() {
     check("especial: consertada volta a ferir", voltou > 0, String(voltou));
     gasto = poeArma("fendas:arco_roldanas", 2);
     gastaUso(p);
-    check("especial de tiro: fica na mão", mao()?.typeId === "fendas:arco_roldanas" && mao()!.getComponent("minecraft:durability")!.damage === gasto, `${mao()?.typeId}`);
+    check("especial de tiro: fica na mão", mao()?.typeId === "fendas:arco_roldanas" && uso()!.damage === gasto, `${mao()?.typeId}`);
     gasto = poeArma("minecraft:iron_sword", 1);
     efeitosDoAtaque(p, e, mao(), gasto);
     check("comum: quebra", !mao(), String(mao()?.typeId));

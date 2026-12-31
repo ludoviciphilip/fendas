@@ -97,7 +97,9 @@ async function run(): Promise<void> {
     const pendentes = [...(getData(B).entregas ?? [])];
     inv(B).clearAll();
     entregaPendentes(B);
-    check("mochila cheia: nada se perde", pendentes.every((id) => cinzas(B).includes(id)) && !getData(B).entregas?.length, `${pendentes.length} pendente(s)`);
+    // a fila guarda Cinzas e, desde a 0.16.15, também a arma especial do chefe
+    const chegou = (f: string) => (f.startsWith("item:") ? itens(B).some((it) => it?.typeId === f.slice(5).split("*")[0]) : cinzas(B).includes(f));
+    check("mochila cheia: nada se perde", pendentes.length > 0 && pendentes.every(chegou) && !getData(B).entregas?.length, `pendentes ${pendentes.join()}; faltou ${pendentes.filter((f) => !chegou(f)).join() || "nada"}; na fila ${getData(B).entregas?.join() ?? "nada"}`);
     check("terceira vitória: nada repete", premioDoChefe(A, "guardiao_gelo") === undefined);
 
     // ---- 1º baú de estrutura ----
