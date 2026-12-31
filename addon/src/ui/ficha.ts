@@ -44,6 +44,7 @@ const LORE_SKILL: Record<string, string> = {
   bosque: "A floresta não toma partido. Mas, se pedirem com educação, ela se inclina.",
   palma: "Os monges treinam batendo em sinos. O sino não quebra. O silêncio, sim.",
   fogo_fatuo: "Não siga as luzes do brejo. Mande-as.",
+  sarca: "Cresce onde ninguém plantou, e não deixa passar quem vem com pressa.",
   sapo_brejo: "Ele jura que foi sem querer. Todas as vezes.",
   nuvem_estimacao: "Não obedece. Só concorda, depois de um tempo.",
   constelacao: "Quem desenha no céu devagar costuma ser lido por ele.",

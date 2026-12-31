@@ -79,6 +79,7 @@ export const FONTE: Record<string, Fonte> = {
   palma: { destino: "mercador", molde: "nenhum", tarefa: "Comprar do Mercador da Fenda, no Santuário.", pista: "", sorteio: true, preco: 15 },
   maldicao: { destino: "mercador", molde: "nenhum", tarefa: "Comprar do Mercador da Fenda, no Santuário.", pista: "", sorteio: true, preco: 15 },
   fogo_fatuo: { destino: "mercador", molde: "nenhum", tarefa: "Comprar do Mercador da Fenda, no Santuário.", pista: "", sorteio: true, preco: 15 },
+  sarca: { destino: "mercador", molde: "nenhum", tarefa: "Comprar do Mercador da Fenda, no Santuário.", pista: "", sorteio: true, preco: 15 },
   lanca_raios: { destino: "mercador", molde: "nenhum", tarefa: "Comprar do Mercador da Fenda, no Santuário.", pista: "", sorteio: true, preco: 17 },
   sapo_brejo: { destino: "palafita", molde: "guardar", tarefa: "Vigiar a cozinha da Taboa enquanto o sapo dela tenta engolir tudo, a começar pela colher.", pista: "A colher grande da Taboa sumiu, e o brejo arrotou.", sorteio: true },
   nuvem_estimacao: { destino: "academia", molde: "seguir", tarefa: "Seguir uma nuvem fujona pelos corredores até ela aceitar companhia.", pista: "Choveu dentro da biblioteca, e só em cima de um aluno.", sorteio: true },

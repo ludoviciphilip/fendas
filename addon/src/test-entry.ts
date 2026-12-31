@@ -166,6 +166,7 @@ import "./test/sim_bioma";
 import "./test/sim_elementais";
 import "./test/sim_papeis";
 import "./test/sim_origens"; // 0.16.14: origens físicas e a tabela das dez
+import "./test/sim_espinhos";
 import "./test/sim_alquimia";
 import "./test/sim_preparos";
 // modo cinema do trailer (scriptevent fendas:cinema) e o teste dele (fendas:simcinema)
