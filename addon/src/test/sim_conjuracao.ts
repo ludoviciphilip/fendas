@@ -1,4 +1,5 @@
 /** Conjuração com peso: tempos, golpe que desfaz, o que não desfaz, mana e contínuas. scriptevent fendas:simconjuracao (SÓ no mundo de teste) */
+import { pontaDoJorro } from "../magia/continuas";
 import { CAJADO } from "../magia/varinhas_dados";
 import { Entity, EquipmentSlot, ItemStack, system } from "@minecraft/server";
 import { semRequisito } from "../build/memory";
@@ -187,7 +188,14 @@ async function run() {
       await limpa();
       comeca("jato_glacial");
       await wait(noRitmo(conjuracaoDe("jato_glacial").tempo, CAJADO.tempo) + 6);
-      check("câmera padrão: continua em entidade", jorro() === 0 && soltos() === 1, `jorro ${jorro()} soltos ${soltos()}`);
+      check("câmera padrão: também no corpo, sem efeito solto", jorro() === 2 && soltos() === 0, `jorro ${jorro()} soltos ${soltos()}`);
+      // o desenho nasce na ponta do cajado na mão, não no meio da tela
+      const ponta = pontaDoJorro(p, "mg_jato_gelo", p.getViewDirection());
+      const rel = { x: ponta.x - p.location.x, y: ponta.y - p.location.y, z: ponta.z - p.location.z };
+      const dir = p.getViewDirection();
+      const boca = { x: p.getHeadLocation().x + dir.x * 0.9, y: p.getHeadLocation().y + dir.y * 0.9 - 0.55, z: p.getHeadLocation().z + dir.z * 0.9 };
+      const fora = Math.hypot(ponta.x - boca.x, ponta.y - boca.y, ponta.z - boca.z);
+      check("contínua: a ponta vem da tabela do cajado", Math.hypot(rel.x, rel.z) < 2.5 && rel.y > 0.3 && rel.y < 3 && fora > 0.2, `rel ${rel.x.toFixed(2)} ${rel.y.toFixed(2)} ${rel.z.toFixed(2)} fora ${fora.toFixed(2)}`);
       await limpa();
 
       // ---- avisos na tela ----
