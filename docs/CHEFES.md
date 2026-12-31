@@ -142,7 +142,7 @@ medida. Nada disso foi medido nesta luta.
 | 12 (golpe torto, patada, mergulho, fogo) | 15,5 | 2 / 2 / 3 | 8,1 | 2 / 4 / 6 |
 | 14 (pancada, julgamento, onda do ritual) | 19,5 | 1 / 2 / 3 | 10,3 | 2 / 3 / 5 |
 
-**Tempo de luta:** 330 de vida somada (a última entra com no máximo 60%), couraça 4, quem observa sofre 40%. Estimativa,
+**Tempo de luta:** 460 de vida somada desde a 0.16.12 (a estimativa abaixo é de quando eram 330) (a última entra com no máximo 60%), couraça 4, quem observa sofre 40%. Estimativa,
 não medida: 2 a 4 minutos sozinho no nível recomendado.
 
 **Prêmio, por pessoa e por vitória:** uma Brasa das Três, Penas, diamantes, esmeraldas, experiência e, na primeira vez, o que o

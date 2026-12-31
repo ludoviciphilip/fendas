@@ -63,7 +63,7 @@ async function run() {
         ["bandido_raso", [2, 4], [0.5, 2]],
         ["urso_musgo", [9, 24], [3, 8]],
         ["oco_colosso", [35, 110], [10, 26]],
-        ["rei_sitiado", [90, 400], [22, 65]],
+        ["rei_sitiado", [147, 652], [36, 106]], // vida 460 -> 750 na 0.16.12 (Luis): os limites sobem na mesma proporção
       ];
       for (const [k, novo, forte] of metas) {
         const a = await luta(k, "minecraft:iron_sword", 3);
