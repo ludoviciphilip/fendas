@@ -187,7 +187,7 @@
           "type": "int",
           "range": [
             0,
-            8
+            10
           ],
           "default": 0,
           "client_sync": true

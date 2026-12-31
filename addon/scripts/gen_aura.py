@@ -615,7 +615,7 @@ def main():
         q = len(V.EFEITOS[n]["quadros"]); assert q == 8, (n, q)
         for k in range(q): D["textures"][f"fendas_luz_{n}_{k}"] = f"textures/entity/vfx/{n}_{k}"
     jr = f"math.mod(math.max(0, {P('jorro')} - 1), 4)"
-    desenha("jorro", f"Array.g[{jr}]", f"Array.t[{jr} * 8 + math.mod(math.floor(query.life_time * 16), 8)]", f"{P('jorro')} > 0",
+    desenha("jorro", f"Array.g[{jr}]", f"Array.t[{jr} * 8 + math.mod(math.floor(query.life_time * 16), 8)]", f"{P('jorro')} > 0 && {P('jorro')} <= 8",
             {"geometries": {"Array.g": [geo(f"jorro_{n}", jorro_geo(n)) for n in JORROS]},
              "textures": {"Array.t": [f"Texture.fendas_luz_{n}_{k}" for n in JORROS for k in range(8)]}})
     D["scripts"].setdefault("pre_animation", [])
@@ -635,7 +635,7 @@ def main():
     D["scripts"]["pre_animation"] = [x for x in D["scripts"]["pre_animation"] if "variable.fendas_cj_" not in x and "variable.fendas_jr" not in x]
     D["scripts"]["pre_animation"] += CJ.relogio()
     # há quanto tempo o jorro está aberto: ele cresce ao nascer
-    D["scripts"]["pre_animation"].append(f"variable.fendas_jr = {P('jorro')} > 0 ? (variable.fendas_jr ?? 0.0) + query.delta_time : 0.0;")
+    D["scripts"]["pre_animation"].append(f"variable.fendas_jr = {P('jorro')} > 0 && {P('jorro')} <= 8 ? (variable.fendas_jr ?? 0.0) + query.delta_time : 0.0;")
     canim = {"animation.fendas.camada_jorro": jorro_anim(P),
              "animation.fendas.camada_conj": {"loop": True, "bones": A3},
              "animation.fendas.camada_conj_quadros": {"loop": True, "animation_length": CICLO, "bones": M3.quadros}}
@@ -654,7 +654,7 @@ def main():
         D["animations"][f"fendas_luz_{nome}"] = anim
         D["scripts"]["animate"].append({f"fendas_luz_{nome}": cond})
     D["animations"]["fendas_luz_jorro"] = "animation.fendas.camada_jorro"
-    D["scripts"]["animate"].append({"fendas_luz_jorro": f"!variable.is_first_person && {P('jorro')} > 0"})
+    D["scripts"]["animate"].append({"fendas_luz_jorro": f"!variable.is_first_person && {P('jorro')} > 0 && {P('jorro')} <= 8"})
     for nome in ("conj", "conj_quadros"):
         D["animations"][f"fendas_luz_{nome}"] = f"animation.fendas.camada_{nome}"
         D["scripts"]["animate"].append({f"fendas_luz_{nome}": f"!variable.is_first_person && {CONJ_ON}"})

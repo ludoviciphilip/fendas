@@ -13,7 +13,8 @@ export const VOO = "fendas:voo";
 export const CONJ = "fendas:conj";
 /** ticks da conjuração em curso (o cliente mede o avanço); 201 + domínio * 5 + força = acabou de soltar */
 export const CONJ_T = "fendas:conj_t";
-/** magia contínua presa ao corpo: 0 = nada, 1 a 4 = tipo seguindo o olhar, 5 a 8 = o mesmo tipo na direção de `jorro_x/y` */
+/** magia contínua presa ao corpo: 0 = nada, 1 a 4 = tipo seguindo o olhar, 5 a 8 = o mesmo tipo na direção de `jorro_x/y`;
+ * 9 e 10 = o sopro da Goela (scripts/gen_goela.py), seguindo o olhar ou na direção de `jorro_y` */
 export const JORRO = "fendas:jorro";
 
 /** barreira desenhada no corpo (não se somam): 0 = nada, 1 a 3 = fitas do Véu, 4 = bolha, 5 a 7 = Barreira Arcana, 8 a 10 = Juramento */
@@ -123,6 +124,7 @@ world.afterEvents.worldLoad.subscribe(() =>
   system.run(() => {
     for (const p of world.getAllPlayers()) {
       limpaCorpo(p);
+      camada(p, JORRO, 0);
       barreira(p, donos.get(p.id) ?? "veu", 0);
     }
   }),
