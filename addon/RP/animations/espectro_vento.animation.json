@@ -247,7 +247,7 @@
   },
   "animation.fendas.espectro_vento.attack_reach": {
    "loop": "hold_on_last_frame",
-   "animation_length": 0.3,
+   "animation_length": 1.2,
    "bones": {
     "rightArm": {
      "rotation": {
@@ -482,6 +482,30 @@
       ],
       "0.2917": [
        "28",
+       "0",
+       "0"
+      ]
+     }
+    },
+    "root": {
+     "position": {
+      "0.0": [
+       "0",
+       "0",
+       "0"
+      ],
+      "0.0833": [
+       "0",
+       "0",
+       "-9"
+      ],
+      "0.7083": [
+       "0",
+       "0",
+       "-9"
+      ],
+      "1.2083": [
+       "0",
        "0",
        "0"
       ]

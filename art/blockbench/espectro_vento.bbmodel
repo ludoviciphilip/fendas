@@ -5928,7 +5928,7 @@
       "uuid": "6c80230e-71d0-4699-8c3c-613729d450c9",
       "name": "attack_reach",
       "loop": "hold",
-      "length": 0.3,
+      "length": 1.2,
       "snapping": 24,
       "override": false,
       "selected": false,
@@ -6542,6 +6542,68 @@
               "data_points": [
                 {
                   "x": "-28",
+                  "y": "0",
+                  "z": "0"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            }
+          ]
+        },
+        "cd3e2043-7afa-4a79-8bbb-e189e608f0da": {
+          "name": "root",
+          "type": "bone",
+          "keyframes": [
+            {
+              "uuid": "b79966f9-d528-57bc-b511-09c65119074a",
+              "channel": "position",
+              "time": 0.0,
+              "data_points": [
+                {
+                  "x": "0",
+                  "y": "0",
+                  "z": "0"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            },
+            {
+              "uuid": "e73e6777-9c16-50cf-a5ab-ebac24eefcb9",
+              "channel": "position",
+              "time": 0.1,
+              "data_points": [
+                {
+                  "x": "0",
+                  "y": "0",
+                  "z": "-9"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            },
+            {
+              "uuid": "d5ddd88a-dac1-54d6-b4a8-8ca0b15134c5",
+              "channel": "position",
+              "time": 0.7,
+              "data_points": [
+                {
+                  "x": "0",
+                  "y": "0",
+                  "z": "-9"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            },
+            {
+              "uuid": "a9b527c2-009b-557a-a8ad-d9592d830f1c",
+              "channel": "position",
+              "time": 1.2,
+              "data_points": [
+                {
+                  "x": "0",
                   "y": "0",
                   "z": "0"
                 }
