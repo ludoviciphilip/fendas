@@ -21,7 +21,7 @@ const DO_JOGO = new Set(
 );
 /** golpe final, pesado, carregado e técnicas */
 const GOLPE_CHEIO = /_(fin|heavy|charged)$/;
-const TECNICA = /^arte_|_arte\d?$|^(gs_eclipse|gs_tumulo|gl_pistao|h_nevasca|hx_revoada|sp_dragao|s_rosa|ss_partido|g_tocata|t_abismo|couraca_investida|canhao_disparo)$/;
+const TECNICA = /^arte_|^tt_|_arte\d?$|^(gs_eclipse|gs_tumulo|gl_pistao|h_nevasca|hx_revoada|sp_dragao|s_rosa|ss_partido|g_tocata|t_abismo|couraca_investida|canhao_disparo)$/;
 const DURA_TECNICA = 60;
 /** quanto tempo depois do gesto a lâmina ainda diz de onde veio o golpe */
 const DURA_GOLPE = 30;

@@ -141,7 +141,7 @@ def _calm_track(tr, k):
 def _calm_clip(bones, short):
     # s_run/s_dodge/s_charge/s_charged começam fora da guarda e terminam nela: escalar em torno da 1ª pose
     # estragaria o fim; a amplitude deles já foi autorada calma.
-    if short.startswith("hold_") or short in NO_CALM:
+    if short.startswith(("hold_", "tt_")) or short in NO_CALM:
         return bones
     for b, ch in bones.items():
         k = CALM.get(b, CALM_DEFAULT)
@@ -208,4 +208,6 @@ if __name__ == "__main__":
     build_player_vapor.primeira_pessoa(doc["animations"])
     import build_player_distancia  # 0.16.11: idem para os arcos (o arco fica firme; puxa e solta pelo attachable)
     build_player_distancia.primeira_pessoa(doc["animations"])
+    for equipe in ("cordas", "polvora", "vapor"):  # 0.16.13: técnicas de tiro, corpo parado em 1ª (gesto no attachable)
+        __import__(f"build_player_tiro_{equipe}").primeira_pessoa(doc["animations"])
     ACTS.write_text(json.dumps(doc, indent=1))

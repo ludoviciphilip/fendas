@@ -717,6 +717,8 @@ import frascos; frascos.liga(globals())
 import foices; foices.liga(globals())
 # 0.16.9: as cinco armas a vapor (art/armas/vapor.py): partes em ossos próprios e gestos lidos do dono
 import vapor_jogo; vapor_jogo.liga(globals())
+# 0.16.13: gesto em 1ª pessoa das técnicas de tiro (art/armas/tiro_fp.py; um arquivo por equipe)
+import tiro_fp; tiro_fp.liga(globals())
 
 
 if __name__ == "__main__":
