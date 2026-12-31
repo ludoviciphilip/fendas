@@ -12,7 +12,7 @@ import {
 import { TEST_ZONE_X, TEST_ZONE_Z } from "./testzone";
 
 const wait = (t: number) => new Promise<void>((r) => system.runTimeout(() => r(), t));
-const PASSA = /:air$|candle|^minecraft:vine$|carpet|hanging_roots|pressure_plate|:web$/;
+const PASSA = /:air$|candle|^minecraft:vine$|carpet|hanging_roots|pressure_plate|snow_layer|:web$/;
 const LUZ: Record<string, number> = { "minecraft:sea_lantern": 15, "minecraft:shroomlight": 15, "minecraft:ochre_froglight": 15, "minecraft:verdant_froglight": 15 };
 const VIZ = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]];
 const igual = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
@@ -76,6 +76,17 @@ function checaSalao(d: Dimension, nome: string, siteId: string, S: Salao, altura
   check(`${nome}: chão contínuo`, buraco === 0, String(buraco));
   const alto = maisAlto(d, S, altura);
   check(`${nome}: pulando não se passa de 2 blocos do chão`, alto.h <= 2, `${alto.h} em ${alto.onde}`);
+  let lado = 0;
+  const q = new Map<string, number>();
+  for (let u = -MEIO; u <= MEIO; u++)
+    for (let v = -MEIO; v <= MEIO; v++) {
+      const x = S.cx + u, z = S.cz + v;
+      if (!passa(d, x, S.y + 1, z) && !id(d, x, S.y + 1, z).endsWith("_slab")) continue;
+      const n = 1 + Math.min(q.get(`${u - 1},${v}`) ?? 0, q.get(`${u},${v - 1}`) ?? 0, q.get(`${u - 1},${v - 1}`) ?? 0);
+      q.set(`${u},${v}`, n);
+      lado = Math.max(lado, n);
+    }
+  check(`${nome}: quadrado de 21 ou mais sem nada acima de meia laje`, lado >= 21, `${lado}`);
 
   const porta = portaDaArena(siteId), abertas = entradas(d, S, altura);
   const bate = !!porta && abertas.length === 12 && abertas.every((p) =>
@@ -115,7 +126,7 @@ function checaSalao(d: Dimension, nome: string, siteId: string, S: Salao, altura
 function maisAlto(d: Dimension, S: Salao, altura: number): { h: number; onde: string } {
   const topo = (x: number, y: number, z: number) => {
     const t = id(d, x, y, z);
-    return PASSA.test(t) || t.endsWith("snow_layer") ? 0 : t.endsWith("_slab") ? 0.5 : 1;
+    return PASSA.test(t) ? 0 : t.endsWith("_slab") ? 0.5 : 1;
   };
   const apoios = new Map<string, number[]>();
   for (let u = -MEIO; u <= MEIO; u++)

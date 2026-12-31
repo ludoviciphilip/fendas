@@ -200,31 +200,32 @@ function coluna(o: Obra, u: number, v: number, alto: number, id: string, faixa?:
 }
 
 const CANTOS: [number, number][] = [[-1, -1], [1, -1], [-1, 1], [1, 1]];
+// Dentro da área de luta nada passa de meia laje; só as colunas, e elas ficam nos cantos, encostadas na parede.
 
 /** Cripta Afundada: capela alagada que secou. Altar baixo no fundo, bancos partidos, velas, teto alto. */
 function capela(o: Obra) {
   const lama = "minecraft:mud_bricks", ardosia = "minecraft:deepslate_bricks";
   nichos(o, undefined, ardosia, true);
   for (const [su, sv] of CANTOS) {
-    coluna(o, su * 9, sv * 9, o.altura, ardosia, "minecraft:verdant_froglight");
-    for (const [du, dv] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) o.poe(su * 9 + du, sv * 9 + dv, o.altura, lama);
+    coluna(o, su * MEIO, sv * MEIO, o.altura, ardosia, "minecraft:verdant_froglight");
+    for (const [du, dv] of [[-su, 0], [0, -sv]]) o.poe(su * MEIO + du, sv * MEIO + dv, o.altura, lama);
   }
   for (const [su, sv] of CANTOS) o.poe(su * PAREDE, sv * 10, 2, "minecraft:verdant_froglight"); // os cantos ficavam no escuro
-  // altar: um degrau encostado no fundo, mesa ao centro, velas
-  for (let u = -3; u <= 3; u++) o.poe(u, MEIO, 1, Math.abs(u) <= 1 ? ardosia : "minecraft:deepslate_brick_slab");
-  for (const u of [-3, -2, 2, 3]) o.poe(u, MEIO, 1, ardosia);
-  for (const [u, n] of [[-3, 1], [-2, 3], [2, 2], [3, 0]]) o.poe(u, MEIO, 2, "minecraft:candle", { candles: n, lit: true });
-  o.poe(-1, MEIO, 2, "minecraft:candle", { candles: 1, lit: true });
-  o.poe(1, MEIO, 2, "minecraft:candle", { candles: 1, lit: true });
+  // altar: um degrau baixo no fundo e as velas num vão da parede
+  for (let u = -3; u <= 3; u++) o.poe(u, MEIO, 1, "minecraft:deepslate_brick_slab");
+  for (const [u, n] of [[-3, 1], [-2, 3], [-1, 1], [1, 1], [2, 2], [3, 0]]) {
+    o.poe(u, PAREDE, 1, ardosia);
+    o.poe(u, PAREDE, 2, "minecraft:candle", { candles: n, lit: true });
+  }
   for (let h = 3; h <= 7; h++) o.poe(0, PAREDE, h, "minecraft:verdant_froglight"); // cruz de luz atrás do altar
   for (const u of [-1, 1]) o.poe(u, PAREDE, 5, "minecraft:verdant_froglight");
   // bancos partidos junto às paredes, com os vãos de onde a água os arrancou
   for (const su of [-1, 1]) {
     for (const v of [-6, -5, -2, 0, 1, 4, 5, 6]) o.poe(su * MEIO, v, 1, "minecraft:mud_brick_slab");
     for (const v of [-6, 5]) o.poe(su * (MEIO - 1), v, 1, "minecraft:mud_brick_slab");
-    o.poe(su * MEIO, -3, 1, lama);
-    o.poe(su * MEIO, 2, 1, "minecraft:packed_mud");
-    o.poe(su * MEIO, 2, 2, "minecraft:candle", { candles: 1, lit: true });
+    o.poe(su * MEIO, -3, 1, "minecraft:mud_brick_slab");
+    o.poe(su * MEIO, 2, 0, "minecraft:packed_mud");
+    o.poe(su * MEIO, 2, 1, "minecraft:candle", { candles: 1, lit: true });
   }
 }
 
@@ -232,22 +233,22 @@ function capela(o: Obra) {
 function geleira(o: Obra) {
   const gelo = "minecraft:packed_ice", neve = "minecraft:snow", pedra = "minecraft:deepslate_bricks";
   nichos(o, "minecraft:sea_lantern", pedra);
+  const monte = (u: number, v: number) => o.poe(u, v, 1, "minecraft:snow_layer", { height: 3 });
   const altos = [o.altura, 6, 3, o.altura];
   CANTOS.forEach(([su, sv], k) => {
-    coluna(o, su * 9, sv * 9, altos[k], gelo, pedra);
+    coluna(o, su * MEIO, sv * MEIO, altos[k], gelo, pedra);
     if (altos[k] < o.altura) {
-      o.poe(su * 9, sv * (MEIO - 1), 1, gelo); // o pedaço que caiu
-      o.poe(su * 7, sv * MEIO, 1, gelo);
-      o.poe(su * 9, sv * 9, altos[k] + 1, neve);
+      monte(su * 9, sv * (MEIO - 1)); // onde o pedaço caiu
+      monte(su * 7, sv * MEIO);
+      o.poe(su * MEIO, sv * MEIO, altos[k] + 1, neve);
     }
-    for (const [du, dv] of [[0, 0], [-1, 0], [-2, 0], [0, -1], [0, -2], [-1, -1]]) o.poe(su * (MEIO + du), sv * (MEIO + dv), 1, neve);
-    o.poe(su * MEIO, sv * MEIO, 2, neve);
-    o.poe(su * (MEIO - 1), sv * MEIO, 2, neve);
+    for (const [du, dv] of [[-1, 0], [-2, 0], [0, -1], [0, -2], [-1, -1]]) monte(su * (MEIO + du), sv * (MEIO + dv));
   });
   for (const su of [-1, 1]) {
-    coluna(o, su * MEIO, 2, 2, gelo);
-    o.poe(su * MEIO, 3, 1, neve);
-    o.poe(su * MEIO, 1, 1, pedra);
+    for (let h = 1; h <= 2; h++) o.poe(su * PAREDE, 2, h, gelo); // o toco fica na parede
+    monte(su * MEIO, 2);
+    monte(su * MEIO, 3);
+    o.poe(su * PAREDE, 1, 1, pedra);
   }
   for (let k = -MEIO; k <= MEIO; k += 2) {
     const n = 1 + (Math.abs(k * 7) % 3);
@@ -260,13 +261,13 @@ function raizes(o: Obra) {
   const raiz = "minecraft:mangrove_roots", lamaRaiz = "minecraft:muddy_mangrove_roots", musgo = "minecraft:moss_block";
   nichos(o, "minecraft:shroomlight", "minecraft:chiseled_stone_bricks");
   for (const [su, sv] of CANTOS) {
-    coluna(o, su * 9, sv * 9, o.altura, raiz, "minecraft:shroomlight");
+    coluna(o, su * MEIO, sv * MEIO, o.altura, raiz, "minecraft:shroomlight");
     // as raízes correm rente ao chão: em degraus, viravam escada até um lugar que golpe nenhum alcança
-    for (const [du, dv] of [[1, 0], [0, 1], [-1, 0], [0, -1]]) o.poe(su * 9 + du, sv * 9 + dv, 0, lamaRaiz);
-    for (const [u, v] of [[MEIO, MEIO], [11, MEIO], [MEIO, 11], [9, MEIO], [MEIO, 9]]) o.poe(su * u, sv * v, 1, musgo);
-    o.poe(su * MEIO, sv * MEIO, 2, "minecraft:moss_carpet");
+    for (const [u, v] of [[11, MEIO], [MEIO, 11], [11, 11], [10, MEIO], [MEIO, 10]]) o.poe(su * u, sv * v, 0, lamaRaiz);
+    for (const [u, v] of [[9, MEIO], [MEIO, 9], [9, 11], [11, 9]]) o.poe(su * u, sv * v, 0, musgo);
+    for (const [u, v] of [[11, MEIO], [MEIO, 11], [9, MEIO], [MEIO, 9]]) o.poe(su * u, sv * v, 1, "minecraft:moss_carpet");
     for (const [u, v] of [[8, MEIO], [MEIO, 8], [11, 11]]) o.poe(su * u, sv * v, 1, "minecraft:moss_carpet");
-    for (let k = 8; k <= MEIO; k++) o.poe(su * k, sv * 10, o.altura, raiz); // galhos no alto
+    for (let k = 8; k < MEIO; k++) o.poe(su * k, sv * MEIO, o.altura, raiz); // galhos no alto
   }
   // cipós: presos à parede (um bit por lado), com comprimentos diferentes
   const BITS: Record<string, number> = { "0,1": 1, "-1,0": 2, "0,-1": 4, "1,0": 8 };
@@ -287,12 +288,10 @@ function galeria(o: Obra) {
   nichos(o, "minecraft:ochre_froglight", talhado);
   const altos = [o.altura, o.altura, 5, 3];
   CANTOS.forEach(([su, sv], k) => {
-    coluna(o, su * 9, sv * 9, altos[k], arenito, "minecraft:ochre_froglight");
-    o.poe(su * 9, sv * 9, 1, talhado);
-    o.poe(su * 9, sv * 9, altos[k], talhado);
-    for (const [u, v] of [[MEIO, MEIO], [11, MEIO], [MEIO, 11], [MEIO, 10], [9, MEIO]]) o.poe(su * u, sv * v, 1, liso);
-    o.poe(su * MEIO, sv * MEIO, 2, arenito);
-    o.poe(su * (MEIO - 1), sv * MEIO, 2, "minecraft:sandstone_slab");
+    coluna(o, su * MEIO, sv * MEIO, altos[k], arenito, "minecraft:ochre_froglight");
+    o.poe(su * MEIO, sv * MEIO, 1, talhado);
+    o.poe(su * MEIO, sv * MEIO, altos[k], talhado);
+    for (const [u, v] of [[11, MEIO], [MEIO, 11], [MEIO, 10], [9, MEIO]]) o.poe(su * u, sv * v, 1, "minecraft:smooth_sandstone_slab");
     o.poe(su * 9, sv * (MEIO - 1), 1, "minecraft:sandstone_slab");
   });
   // vigas da mina encostadas nas paredes
