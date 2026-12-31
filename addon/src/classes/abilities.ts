@@ -58,6 +58,7 @@ import { efeitoHostil } from "../combat/pvp";
 import { dura, larga, nomeDaMagia } from "../magia/favores";
 import { acende } from "../core/camadas";
 import { VFX_DURA } from "../core/vfx_dados";
+import { raioBloco } from "../core/raio";
 
 export interface Ability {
   id: string;
@@ -103,7 +104,7 @@ export function eyeRay(p: Player, maxDistance: number): Entity | undefined {
 /** distância livre de blocos sólidos ao longo de dir */
 export function rayReach(p: Player, from: Vector3, dir: Vector3, max: number) {
   try {
-    const b = p.dimension.getBlockFromRay(from, dir, { maxDistance: max, includePassableBlocks: false });
+    const b = raioBloco(p.dimension, from, dir, max, { includePassableBlocks: false });
     if (b) return Math.min(max, Math.hypot(b.block.x + 0.5 - from.x, b.block.y + 0.5 - from.y, b.block.z + 0.5 - from.z));
   } catch {}
   return max;
@@ -537,7 +538,7 @@ def({
     const flat = norm({ x: dir.x, y: 0, z: dir.z });
     let dist = 8;
     try {
-      const b = dim.getBlockFromRay(head, flat, { maxDistance: 8, includePassableBlocks: false });
+      const b = raioBloco(dim, head, flat, 8, { includePassableBlocks: false });
       if (b) dist = Math.max(0, Math.hypot(b.block.x + 0.5 - head.x, b.block.z + 0.5 - head.z) - 1.2);
     } catch {}
     const from = { ...p.location };
@@ -654,7 +655,7 @@ export function targetPoint(p: Player, max: number): Vector3 {
   const head = p.getHeadLocation();
   const dir = aimDir(p);
   try {
-    const b = p.dimension.getBlockFromRay(head, dir, { maxDistance: max, includePassableBlocks: false });
+    const b = raioBloco(p.dimension, head, dir, max, { includePassableBlocks: false });
     if (b) return { x: b.block.x + 0.5, y: b.block.y + 1, z: b.block.z + 0.5 };
   } catch {}
   return add(head, mul(dir, max));

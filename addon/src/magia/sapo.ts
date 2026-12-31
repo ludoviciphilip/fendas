@@ -20,6 +20,7 @@ import { freios } from "./freios";
 import "./ilusao"; // ele escreve freios.distraido por cima; o daqui soma ao dele
 import { MARCA, chaoEm, nasce, some, vazio } from "./seguidores";
 import { nivelDe } from "./maestria";
+import { raioBloco } from "../core/raio";
 
 export const SAPO_ID = "sapo_brejo";
 export const TIPO_SAPO = "fendas:sapo_brejo";
@@ -113,7 +114,7 @@ function livre(dim: Dimension, de: Vector3, ate: Vector3): boolean {
   const l = Math.hypot(d.x, d.y, d.z);
   if (l < 0.3) return true;
   try {
-    return !dim.getBlockFromRay(de, norm(d), { maxDistance: l, includePassableBlocks: false, includeLiquidBlocks: false });
+    return !raioBloco(dim, de, d, l, { includePassableBlocks: false, includeLiquidBlocks: false });
   } catch {
     return false;
   }

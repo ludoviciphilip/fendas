@@ -14,6 +14,7 @@ import { flash } from "../core/light";
 import { RGBA, dealDamage, distXZ, enemiesNear, fx, isEnemy, living, log, norm, now, playersNear, semEmpurrao, sound, sub, up, vidaExtra } from "../core/util";
 import { apaga, vfx } from "../core/vfx";
 import { MARCA, chamarizes, chaoEm, ganchosInimigo, iscas } from "../magia/seguidores";
+import { raioBloco } from "../core/raio";
 
 const LUAR: RGBA = [0.8, 0.88, 1, 1];
 const AMBAR: RGBA = [1, 0.76, 0.35, 1];
@@ -446,7 +447,7 @@ function acaba(p: Player, dir: Vector3, olha: number): boolean {
   const dim = p.dimension;
   const l = p.location;
   try {
-    const bate = (alto: number) => !!dim.getBlockFromRay(up(l, alto), dir, { maxDistance: olha, includePassableBlocks: false, includeLiquidBlocks: false });
+    const bate = (alto: number) => !!raioBloco(dim, up(l, alto), dir, olha, { includePassableBlocks: false, includeLiquidBlocks: false });
     if (bate(1.45)) return true;
     for (const k of [olha * 0.55, olha]) {
       const y = chaoEm(dim, l.x + dir.x * k, l.y, l.z + dir.z * k);
@@ -489,7 +490,7 @@ function passoDoSulco(id: string) {
         sound(p.dimension, "item.trident.throw", p.location, 0.8, 0.8);
       } else {
         const frente = em(p.location, s.dir.x * 0.8, 0.2, s.dir.z * 0.8);
-        const degrau = !!p.dimension.getBlockFromRay(up(p.location, 0.4), s.dir, { maxDistance: 1, includePassableBlocks: false, includeLiquidBlocks: false });
+        const degrau = !!raioBloco(p.dimension, up(p.location, 0.4), s.dir, 1, { includePassableBlocks: false, includeLiquidBlocks: false });
         p.clearVelocity();
         p.applyImpulse({ x: s.dir.x * passo, y: degrau ? 0.42 : 0.02, z: s.dir.z * passo });
         if (s.idade % 2 === 0) sound(p.dimension, "dig.stone", frente, 0.6, 0.6);

@@ -8,6 +8,7 @@ import { isOverworld, log, msg, showTitle, sound } from "../core/util";
 import { structureSites } from "../world/placement";
 import { aoCombinar } from "./combinadas";
 import { PAGINA, PAGINAS, Pagina } from "./grimorio_paginas";
+import { raioBloco } from "../core/raio";
 
 export const GRIMORIO = "fendas:grimorio";
 export const PAGINA_ITEM = "fendas:pagina_perdida";
@@ -173,11 +174,8 @@ export function lugarDoLivro(p: Player): { pos: Vector3; yaw: number; inclina: n
   const cima = { x: -v.y * fx, y: L, z: -v.y * fz };
   let k = 1;
   try {
-    const bate = p.dimension.getBlockFromRay(o, v, { maxDistance: ONDE.frente + 0.5, includePassableBlocks: false, includeLiquidBlocks: false });
-    if (bate) {
-      const q = { x: bate.block.location.x + bate.faceLocation.x, y: bate.block.location.y + bate.faceLocation.y, z: bate.block.location.z + bate.faceLocation.z };
-      k = Math.max(0.35, Math.min(1, (Math.hypot(q.x - o.x, q.y - o.y, q.z - o.z) - 0.35) / ONDE.frente));
-    }
+    const bate = raioBloco(p.dimension, o, v, ONDE.frente + 0.5, { includePassableBlocks: false, includeLiquidBlocks: false });
+    if (bate) k = Math.max(0.35, Math.min(1, (bate.dist - 0.35) / ONDE.frente));
   } catch {} // raio para fora do mundo carregado
   const pos = {
     x: o.x + (v.x * ONDE.frente + dir.x * ONDE.lado + cima.x * ONDE.cima) * k,

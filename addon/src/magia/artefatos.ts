@@ -30,6 +30,7 @@ import { SINAL_DE } from "./sinais";
 import { porte, segue } from "./vfx_segue";
 import { efeitoHostil } from "../combat/pvp";
 import { chao } from "../classes/golpe_util";
+import { raioBloco } from "../core/raio";
 
 // ---------------- ⚖ números ----------------
 export const RITMO_TIRO = 18;
@@ -265,8 +266,8 @@ function disparaHistoria(p: Player, a: Artefato, cheio: boolean, alvo: Entity | 
 function alcanceDaLinha(p: Player, de: Vector3, dir: Vector3): number {
   let longe = ALCANCE_TIRO;
   try {
-    const b = p.dimension.getBlockFromRay(de, dir, { maxDistance: ALCANCE_TIRO, includePassableBlocks: false });
-    if (b) longe = Math.hypot(b.block.x + b.faceLocation.x - de.x, b.block.y + b.faceLocation.y - de.y, b.block.z + b.faceLocation.z - de.z);
+    const b = raioBloco(p.dimension, de, dir, ALCANCE_TIRO, { includePassableBlocks: false });
+    if (b) longe = b.dist;
     const e = p.dimension.getEntitiesFromRay(de, dir, { maxDistance: longe }).sort((a, b) => a.distance - b.distance).find((h) => isTarget(h.entity, p));
     if (e) longe = e.distance;
   } catch {}
@@ -559,7 +560,7 @@ function ataqueForte(p: Player, a: Artefato) {
         let alvo = mira && alive(mira) && living(mira) && mira.dimension.id === dim.id && distXZ(mira.location, p.location) <= ALCANCE_TIRO + 4 && alcanca(dim, p.getHeadLocation(), mira) ? mira : naLinha(p);
         let onde = alvo ? { ...alvo.location } : undefined;
         if (!onde) {
-          const b = dim.getBlockFromRay(p.getHeadLocation(), v, { maxDistance: ALCANCE_TIRO, includePassableBlocks: false });
+          const b = raioBloco(dim, p.getHeadLocation(), v, ALCANCE_TIRO, { includePassableBlocks: false });
           onde = b ? { x: b.block.x + 0.5, y: b.block.y + 1, z: b.block.z + 0.5 } : add(p.location, mul(frente, 5));
         }
         onde = chao(dim, onde, 8);
@@ -621,7 +622,7 @@ function ataca(p: Player, agachado: boolean) {
   const { perto, travado } = presa(p, a);
   const longe = perto || travado ? undefined : naLinha(p);
   // sem inimigo e olhando um bloco ao alcance da mão: está quebrando, não atacando
-  if (!perto && !travado && !longe && p.getBlockFromViewDirection({ maxDistance: 6 })) return;
+  if (!perto && !travado && !longe && raioBloco(p.dimension, p.getHeadLocation(), p.getViewDirection(), 6)) return;
   viraParaAlvo(p);
   const custo = a.id === CENTELHA ? CUSTO.centelha : perto ? CUSTO.forma : CUSTO.tiro;
   const cheio = temMana(p, custo);

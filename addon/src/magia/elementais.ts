@@ -12,6 +12,7 @@ import { aponta, move, solto, tira } from "./efeitos";
 import { forte, retira, tem } from "./estados";
 import { alcanca, pulso, toca } from "./formas";
 import { guardaCarga } from "./passivas";
+import { raioBloco } from "../core/raio";
 
 /** dano em vezes o golpe de partida da magia; tempos em ticks; distâncias em blocos */
 export const EL = {
@@ -324,7 +325,7 @@ export function baque(p: Player, e: Entity, dano: number, de: Vector3) {
   const dir = norm({ x: q.x, y: 0, z: q.z });
   let parede: Vector3 | undefined;
   try {
-    const b = dim.getBlockFromRay(up(e.location, 0.9), dir, { maxDistance: forte(e) ? EL.jatoDagua.paredeForte : EL.jatoDagua.parede, includePassableBlocks: false, includeLiquidBlocks: false });
+    const b = raioBloco(dim, up(e.location, 0.9), dir, forte(e) ? EL.jatoDagua.paredeForte : EL.jatoDagua.parede, { includePassableBlocks: false, includeLiquidBlocks: false });
     if (b) parede = add(up(e.location, 0.9), mul(dir, Math.max(0.3, Math.hypot(b.block.x + 0.5 - e.location.x, b.block.z + 0.5 - e.location.z) - 0.5)));
   } catch {
     return; // fora do mundo carregado

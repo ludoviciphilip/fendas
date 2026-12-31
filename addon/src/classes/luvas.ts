@@ -16,6 +16,7 @@ import { mao } from "../combat/golpes";
 import { flash } from "../core/light";
 import { RGBA, distXZ, enemiesNear, fx, living, log, norm, now, sound, sub, up } from "../core/util";
 import { vfx } from "../core/vfx";
+import { raioBloco } from "../core/raio";
 
 const ACO: RGBA = [0.85, 0.92, 0.95, 1];
 const TERRA: RGBA = [0.62, 0.48, 0.34, 1];
@@ -46,7 +47,7 @@ function tapado(e: Entity, de: Vector3, ate: Vector3): boolean {
   const v = sub(ate, de), l = Math.hypot(v.x, v.y, v.z);
   if (l < 0.05) return false;
   try {
-    return !!e.dimension.getBlockFromRay(de, v, { maxDistance: l, includePassableBlocks: false, includeLiquidBlocks: false });
+    return !!raioBloco(e.dimension, de, v, l, { includePassableBlocks: false, includeLiquidBlocks: false });
   } catch {
     return true;
   }

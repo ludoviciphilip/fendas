@@ -11,6 +11,7 @@ import { alive, dealDamage, distXZ, health, living, log, now, playersNear, sound
 import { estica, leva, viajante } from "../magia/vfx_segue";
 import { Vfx } from "../core/vfx";
 import { Dissidente } from "./dissidentes_dados";
+import { raioBloco } from "../core/raio";
 
 type Tiro = NonNullable<Dissidente["tiro"]>;
 /** o que o golpe em curso já decidiu no preparo: para onde vai e o que está desenhado */
@@ -106,7 +107,7 @@ export function linhaLivre(e: Entity, alvo: Entity): boolean {
     const d = { x: b.x - a.x, y: b.y - a.y, z: b.z - a.z };
     const l = Math.hypot(d.x, d.y, d.z);
     if (l < 1) return true;
-    const h = e.dimension.getBlockFromRay(a, d, { maxDistance: l, includeLiquidBlocks: false, includePassableBlocks: false });
+    const h = raioBloco(e.dimension, a, d, l, { includeLiquidBlocks: false, includePassableBlocks: false });
     return !h || h.block.typeId.startsWith("fendas:luz_") || h.block.typeId.startsWith("minecraft:light_block");
   } catch (err) {
     log("familias: linha falhou", String(err));
@@ -146,7 +147,7 @@ function boca(e: Entity, t: Tiro, dir: Vector3, alvo?: Vector3): Vector3 {
   const n = Math.hypot(d.x, d.y, d.z);
   if (n < 0.05) return ponta;
   try {
-    const h = e.dimension.getBlockFromRay(corpo, d, { maxDistance: n, includeLiquidBlocks: false, includePassableBlocks: false });
+    const h = raioBloco(e.dimension, corpo, d, n, { includeLiquidBlocks: false, includePassableBlocks: false });
     return !h || h.block.typeId.startsWith("fendas:luz_") || h.block.typeId.startsWith("minecraft:light_block") ? ponta : corpo;
   } catch (err) {
     log("familias: origem do tiro", String(err));

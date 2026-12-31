@@ -17,6 +17,7 @@ import { speedTrail } from "../combat/trails";
 import { flash } from "../core/light";
 import { RGBA, distXZ, enemiesNear, fx, living, norm, now, sound, sub, up } from "../core/util";
 import { vfx } from "../core/vfx";
+import { raioBloco } from "../core/raio";
 
 const ACO: RGBA = [0.85, 0.92, 0.95, 1];
 const TERRA: RGBA = [0.62, 0.48, 0.34, 1];
@@ -40,7 +41,7 @@ const pesado = (e: Entity) => {
 };
 const parede = (e: Entity, dir: Vector3, d: number) => {
   try {
-    return !!e.dimension.getBlockFromRay(up(e.location, 0.6), dir, { maxDistance: d, includePassableBlocks: false, includeLiquidBlocks: false });
+    return !!raioBloco(e.dimension, up(e.location, 0.6), dir, d, { includePassableBlocks: false, includeLiquidBlocks: false });
   } catch {
     return false;
   }

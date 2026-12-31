@@ -12,6 +12,7 @@ import { focoNoAlvo } from "./passivas";
 import { COL, RGBA, add, alive, dealDamage, enemiesNear, fx, living, log, mul, norm, now, sub, up } from "../core/util";
 import type { Tipo } from "../realm/afinidades";
 import { Elemento, atinge } from "./estados";
+import { raioBloco } from "../core/raio";
 
 export type Dominio = "fogo" | "agua" | "gelo" | "raio" | "luz" | "sombra" | "arcano";
 export const DOMINIOS: Record<Dominio, { elemento?: Elemento; tipo: Tipo; cor: RGBA }> = {
@@ -151,7 +152,7 @@ export function alcanca(dim: Dimension, de: Vector3, alvo: Entity): boolean {
   const l = Math.hypot(q.x, q.y, q.z);
   if (l < 1.2) return true;
   try {
-    const b = dim.getBlockFromRay(de, norm(q), { maxDistance: l, includePassableBlocks: false, includeLiquidBlocks: false });
+    const b = raioBloco(dim, de, q, l, { includePassableBlocks: false, includeLiquidBlocks: false });
     return !b;
   } catch (e) {
     log("visada falhou", String(e));

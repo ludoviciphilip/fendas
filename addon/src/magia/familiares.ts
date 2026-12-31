@@ -17,6 +17,7 @@ import { Janela } from "../ui/janela";
 import { viraDiaDosMortos } from "./reacao_mortos";
 import { Ave, novaAve, pensaPassaro, startPassaro, tiraDoOmbro } from "./passaro";
 import { MARCA, TIPOS_FAMILIAR, chaoEm, estado, feridoHaPouco, ganchosInimigo, golpeNoCompanheiro, golpesDePerto, golpesEm, inimigoDeCompanheiro, iscas, nasce, noChao, passo, provoca, some, startSeguidores, tomba } from "./seguidores";
+import { raioBloco } from "../core/raio";
 
 export type Familiar = "lobo" | "lume" | "vigia" | "gralha" | "passaro";
 export interface DefFamiliar {
@@ -320,7 +321,7 @@ function persegue(e: Entity, p: Player, meu: Entity): boolean {
     ate = up(l, 1.4);
   const v = { x: ate.x - de.x, y: ate.y - de.y, z: ate.z - de.z };
   const n = Math.hypot(v.x, v.y, v.z);
-  return n < 1 || !p.dimension.getBlockFromRay(de, v, { maxDistance: n, includePassableBlocks: false });
+  return n < 1 || !raioBloco(p.dimension, de, v, n, { includePassableBlocks: false });
 }
 
 /** um lugar no chão, ao lado do dono; o dos pés dele é o último recurso */
