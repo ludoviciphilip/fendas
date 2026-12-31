@@ -6,7 +6,7 @@
 import { Entity, EntityDamageCause, EquipmentSlot, Player, Vector3, system, world } from "@minecraft/server";
 import { flash, lightAt } from "../core/light";
 import type { Vfx } from "../core/vfx";
-import { causaDe, add, alive, dealDamage, dist, enemiesNear, fx, isEnemy, living, log, mul, norm, now, playersNear, sound, sub, up, vidaExtra } from "../core/util";
+import { danoDe, causaDe, add, alive, dealDamage, dist, enemiesNear, fx, isEnemy, living, log, mul, norm, now, playersNear, sound, sub, up, vidaExtra } from "../core/util";
 import { escalaArea } from "./ajustes";
 import { aponta, move, solto, tira } from "./efeitos";
 import { forte, retira, tem } from "./estados";
@@ -55,7 +55,7 @@ function aoApanhar(e: Entity, f: Ouvinte): () => void {
 world.afterEvents.entityHurt.subscribe((ev) => {
   const s = ouvintes.get(ev.hurtEntity.id);
   if (!s || ev.damageSource.damagingEntity?.typeId !== "minecraft:player" || PARADOS.has(causaDe(ev))) return;
-  const dano = ev.damage * vidaExtra(ev.hurtEntity);
+  const dano = danoDe(ev) * vidaExtra(ev.hurtEntity);
   for (const f of [...s])
     try {
       f(dano);

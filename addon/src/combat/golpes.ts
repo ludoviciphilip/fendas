@@ -3,7 +3,7 @@
 // na frente dentro do alcance da arma, se o clique não acertou ninguém. Um tipo novo só precisa de uma linha em TIPOS.
 import { estaGasta } from "../core/desgaste";
 import { Entity, EquipmentSlot, GameMode, ItemStack, Player, system, world } from "@minecraft/server";
-import { COL, dealDamage, enemiesNear, fx, log, now, sound } from "../core/util";
+import { rastro, COL, dealDamage, enemiesNear, fx, log, now, sound } from "../core/util";
 import { weaponKind } from "../build/scaling";
 import { guardaErguida } from "./guarda_dados";
 import { actNow } from "./anim";
@@ -322,6 +322,7 @@ export function agendaImpacto(p: Player, fam: string, act: string, esp: Especial
   r.livreEm = t0 + (RITMO[act] ?? 0);
   const g: Golpe = { t0, fim: t0 + impactoDe(act) };
   r.atual = g;
+  rastro.f?.(`golpe aceito ${act} de ${p.id}`);
   const item = mao(p);
   const gasto0 = gastoDe(item);
   if (esp && p.isOnGround) {
@@ -360,6 +361,7 @@ export function agendaImpacto(p: Player, fam: string, act: string, esp: Especial
       // quem estava na mira do clique ainda conta se não fugiu para longe
       const mirado = n?.alvo.isValid && Math.hypot(n.alvo.location.x - p.location.x, n.alvo.location.z - p.location.z) <= alcance + 1.2 ? n.alvo : undefined;
       const alvo = jaAcertou ? undefined : (mirado ?? L[0]);
+      rastro.f?.(`impacto ${act} de ${p.id}: nativo ${n ? "sim" : "não"}, já acertou ${jaAcertou}, na frente ${L.length}, alvo ${alvo?.id ?? "nenhum"}`);
       if (alvo) {
         bate(alvo, base + bonusContra(item, alvo), alvo.id === n?.id ? n.dano : undefined);
         efeitosDoAtaque(p, alvo, item, n?.gasto ?? gasto0);

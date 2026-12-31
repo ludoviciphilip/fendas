@@ -437,9 +437,13 @@ export function naVez(alvo: Entity, autor: Player, espera: number, bate: () => b
 
 // ---------- a janela do jogo contando por jogador ----------
 // O jogo guarda a janela por ALVO: o golpe de um jogador apagava o do outro. Quando outro jogador está na janela, o golpe
-// deste entra pela causa "override" (a porta), que passa por ela, e o mod inteiro continua vendo a causa verdadeira.
-/** interruptor de teste: false = como antes */
-export const porta = { ligada: true };
+// deste entra pela causa "override" (a porta), e o mod inteiro continua vendo a causa verdadeira.
+// "override" NÃO ignora a janela: só entra se for maior que o último dano que entrou (e então entra inteiro e reabre a
+// janela). Por isso o golpe da porta sai um fio acima desse valor, e a sobra volta para a vida logo depois.
+/** interruptor de teste: false = como antes. `usos` conta os golpes pela porta */
+export const porta = { ligada: true, usos: 0 };
+/** linhas de rastro do caminho do golpe: só o simtime liga */
+export const rastro: { f?: (linha: string) => void } = {};
 /** quem está por trás do golpe: o jogador ou o dono da criatura */
 export function donoDoGolpe(e: Entity | undefined): string | undefined {
   try {
@@ -460,30 +464,35 @@ export interface Chamada {
   causa: string;
   pedido: number;
   porta: boolean;
-  /** o que o meu golpe anterior já tirou: só a diferença entra */
-  desconta: number;
+  /** pela porta: o que o meu golpe anterior já tirou, e a vida do alvo antes do applyDamage */
+  meu: number;
+  vida: number;
+  /** preenchidos no beforeEvent: o que o golpe tem de tirar, o que foi mandado a mais, e se vai direto na vida */
+  real?: number;
+  sobra?: number;
+  direto?: number;
 }
 let chamada: Chamada | undefined;
 interface Toque {
   t: number;
-  /** dano pedido (bruto): é o que decide se o golpe seguinte é "igual ou menor" */
-  pedido: number;
-  /** dano depois dos ganchos: é o que se desconta do maior */
+  /** dano depois dos ganchos: é o que o jogo compara, e o que se desconta do maior */
   final: number;
 }
 /** golpes que ENTRARAM (confirmados pelo afterEvent): alvo -> dono */
 const entrou = somemJunto(new Map<string, Map<string, Toque>>());
 /** vistos no beforeEvent e ainda sem confirmação: o engolido nunca confirma e sai em 2 ticks */
-let aCaminho: (Toque & { alvo: string; dono: string; fonte: string })[] = [];
+let aCaminho: (Toque & { alvo: string; dono: string; fonte?: string; mandado: number; causa: string; porta: boolean })[] = [];
+/** a janela que o JOGO tem aberta em cada alvo: desde quando, o último dano guardado, e se quem a abriu foi a porta */
+const doJogo = somemJunto(new Map<string, { t: number; v: number; porta: boolean }>());
 /** para os afterEvents: que causa tinha cada "override" que saiu do dealDamage, por (alvo, autor) */
-let traducoes: { chave: string; t: number; causa: string; dano: number }[] = [];
-/** quanto a armadura de cada alvo deixa passar de cada causa, medido nos golpes fora da porta */
+let traducoes: { chave: string; t: number; causa: string; dano: number; real: number }[] = [];
+/** pontos de armadura do jogo de cada alvo, por causa, resolvidos dos golpes fora da porta */
 const armadura = somemJunto(new Map<string, Map<string, number>>());
 
 function outroNaJanela(alvo: string, dono: string) {
   const t = now();
   for (const [d, x] of entrou.get(alvo) ?? []) if (d !== dono && t - x.t <= 10) return true;
-  return aCaminho.some((x) => x.alvo === alvo && x.dono !== dono && t - x.t <= 1);
+  return aCaminho.some((x) => x.alvo === alvo && x.dono && x.dono !== dono && t - x.t <= 1);
 }
 function meuNaJanela(alvo: string, dono: string): Toque | undefined {
   const t = now();
@@ -491,8 +500,50 @@ function meuNaJanela(alvo: string, dono: string): Toque | undefined {
   const velho = entrou.get(alvo)?.get(dono);
   return velho && t - velho.t < 10 ? velho : novo;
 }
+/** o último dano que o jogo guarda no alvo, ou 0 se a janela está fechada */
+function guardadoPeloJogo(alvo: string): number {
+  const t = now();
+  const j = doJogo.get(alvo);
+  let v = j && t - j.t <= 10 ? j.v : 0;
+  for (const x of aCaminho) if (x.alvo === alvo && t - x.t <= 1) v = Math.max(v, x.mandado);
+  return v;
+}
+/** o jogo reduz o golpe físico por R = max(A/5, A - d/2) / 25, até 0,8, com d = dano pedido (antes dos ganchos) */
+const reducao = (A: number, d: number) => Math.min(0.8, Math.max(A / 5, A - d / 2) / 25);
+function pontosDe(passou: number, d: number) {
+  const x = 25 * Math.max(0, 1 - passou);
+  return x < 0.02 ? 0 : x <= d / 8 ? 5 * x : x + d / 2;
+}
+/** armadura de um alvo para uma causa ainda não vista nele: outra física já vista, o que ele veste, ou a base do tipo */
+const PECA: Record<string, number[]> = { leather: [1, 3, 2, 1], golden: [2, 5, 3, 1], chainmail: [2, 5, 4, 1], iron: [2, 6, 5, 2], diamond: [3, 8, 6, 3], netherite: [3, 8, 6, 3] };
+const ARMADURA_BASE: Record<string, number> = { "minecraft:zombie": 2, "minecraft:husk": 2, "fendas:sentinela": 2 };
+const FISICA = new Set(["entityAttack", "projectile"]);
+function armaduraDe(alvo: Entity, causa: string): number {
+  const vistas = armadura.get(alvo.id);
+  const v = vistas?.get(causa);
+  if (v !== undefined) return v;
+  if (!FISICA.has(causa)) return 0;
+  for (const [c, a] of vistas ?? []) if (FISICA.has(c)) return a;
+  let a = ARMADURA_BASE[alvo.typeId] ?? 0;
+  try {
+    const eq = alvo.getComponent("minecraft:equippable") as { getEquipment(s: string): { typeId: string } | undefined } | undefined;
+    ["Head", "Chest", "Legs", "Feet"].forEach((s, i) => (a += PECA[eq?.getEquipment(s)?.typeId.replace("minecraft:", "").split("_")[0] ?? ""]?.[i] ?? 0));
+  } catch {} // o jogo nem sempre deixa ler o equipamento de um bicho
+  return a;
+}
 function chamadaDe(ev: { hurtEntity: Entity; damageSource: { damagingEntity?: Entity } }): Chamada | undefined {
   return chamada && chamada.alvo === ev.hurtEntity.id && chamada.fonte === ev.damageSource.damagingEntity?.id ? chamada : undefined;
+}
+type Depois = { hurtEntity: Entity; damage: number; damageSource: { cause: EntityDamageCause; damagingEntity?: Entity } };
+function traducaoDe(ev: Depois) {
+  const chave = `${ev.hurtEntity.id}|${ev.damageSource.damagingEntity?.id}`;
+  let melhor: (typeof traducoes)[number] | undefined;
+  for (const x of traducoes) if (x.chave === chave && now() - x.t <= 2 && (!melhor || Math.abs(x.dano - ev.damage) < Math.abs(melhor.dano - ev.damage))) melhor = x;
+  return melhor;
+}
+/** quanto um golpe tirou de verdade, nos afterEvents: pela porta, o evento pode trazer um pouco a mais (a sobra volta) */
+export function danoDe(ev: Depois): number {
+  return (ev.damageSource.cause as string) === "override" ? (traducaoDe(ev)?.real ?? ev.damage) : ev.damage;
 }
 /** a causa verdadeira de um golpe: só muda o que saiu da porta */
 export function causaDe(ev: { hurtEntity: Entity; damage: number; damageSource: { cause: EntityDamageCause; damagingEntity?: Entity } }): EntityDamageCause {
@@ -502,10 +553,7 @@ export function causaDe(ev: { hurtEntity: Entity; damage: number; damageSource: 
     const k = chamadaDe(ev);
     return k?.porta ? (k.causa as EntityDamageCause) : c;
   }
-  const chave = `${ev.hurtEntity.id}|${ev.damageSource.damagingEntity?.id}`;
-  let melhor: { causa: string; dano: number } | undefined;
-  for (const x of traducoes) if (x.chave === chave && now() - x.t <= 2 && (!melhor || Math.abs(x.dano - ev.damage) < Math.abs(melhor.dano - ev.damage))) melhor = x;
-  return (melhor?.causa as EntityDamageCause | undefined) ?? c;
+  return (traducaoDe(ev as Depois)?.causa as EntityDamageCause | undefined) ?? c;
 }
 const resistencia = (e: Entity) => {
   const x = e.getEffect("resistance");
@@ -517,18 +565,17 @@ export function abreGolpe(cru: EntityHurtBeforeEvent): { ev: EntityHurtBeforeEve
   const k = chamadaDe(cru), bruto = cru.damage, alvo = cru.hurtEntity;
   if (!k || alvo.typeId === "minecraft:player" || !(k.pedido > 0)) return { ev: cru, k, bruto };
   if (!k.porta) {
-    const dono = donoDoGolpe(cru.damageSource.damagingEntity);
     const r = resistencia(alvo);
-    if (dono && r > 0 && !SEM_PORTA.has(k.causa) && !outroNaJanela(alvo.id, dono) && !meuNaJanela(alvo.id, dono)) {
+    if (r > 0 && !SEM_PORTA.has(k.causa)) {
       const f = bruto / k.pedido / r;
       if (f > 0 && f <= 1.001) {
         if (!armadura.has(alvo.id)) armadura.set(alvo.id, new Map());
-        armadura.get(alvo.id)!.set(k.causa, f);
+        armadura.get(alvo.id)!.set(k.causa, pontosDe(f, k.pedido));
       }
     }
     return { ev: cru, k, bruto };
   }
-  if (bruto >= k.pedido * 0.999) cru.damage = bruto * resistencia(alvo) * (armadura.get(alvo.id)?.get(k.causa) ?? 1);
+  if (bruto >= k.pedido * 0.999) cru.damage = bruto * resistencia(alvo) * (1 - reducao(armaduraDe(alvo, k.causa), k.pedido));
   const fonte = cru.damageSource;
   const ev = {
     hurtEntity: alvo,
@@ -548,34 +595,49 @@ export function abreGolpe(cru: EntityHurtBeforeEvent): { ev: EntityHurtBeforeEve
   };
   return { ev: ev as EntityHurtBeforeEvent, k, bruto };
 }
-/** fim do beforeEvent, golpe não cancelado: anota quem está tentando entrar (só o afterEvent confirma) */
-export function fechaGolpe(cru: EntityHurtBeforeEvent, k: Chamada | undefined, bruto: number) {
+/** fim do beforeEvent, golpe não cancelado: acerta o valor do golpe da porta e anota quem está tentando entrar
+ *  (só o afterEvent confirma) */
+export function fechaGolpe(cru: EntityHurtBeforeEvent, k: Chamada | undefined) {
   const alvo = cru.hurtEntity, autor = cru.damageSource.damagingEntity;
-  if (!autor || alvo.typeId === "minecraft:player") return;
-  const dono = donoDoGolpe(autor);
+  if (alvo.typeId === "minecraft:player") return;
+  const dono = donoDoGolpe(autor) ?? "";
   const causa = k?.causa ?? (cru.damageSource.cause as string);
   const inteiro = cru.damage;
-  if (k?.porta && k.desconta > 0) {
-    cru.damage = Math.max(0, inteiro - k.desconta);
-    if (cru.damage <= 0) return void (cru.cancel = true);
+  let mandado = inteiro;
+  if (k?.porta) {
+    // contra o meu próprio golpe, a regra do jogo: igual ou menor some, maior só tira a diferença
+    k.real = inteiro - k.meu;
+    if (k.real <= 1e-6) return void (cru.cancel = true);
+    const guardado = guardadoPeloJogo(alvo.id);
+    mandado = Math.max(k.real, guardado > 0 ? guardado * 1.0001 + 0.001 : 0);
+    // o fio a mais não pode matar quem o golpe de verdade não mataria: aí tira direto da vida
+    if (k.vida <= mandado && k.vida > k.real) return void ((k.direto = k.real), (cru.cancel = true));
+    k.sobra = mandado - k.real;
+    cru.damage = mandado;
   }
   if (k && (cru.damageSource.cause as string) === "override") {
     traducoes = traducoes.filter((x) => now() - x.t <= 2);
-    traducoes.push({ chave: `${alvo.id}|${autor.id}`, t: now(), causa: k.porta ? k.causa : "override", dano: cru.damage });
+    traducoes.push({ chave: `${alvo.id}|${autor?.id}`, t: now(), causa: k.porta ? k.causa : "override", dano: mandado, real: k.porta ? k.real! : mandado });
   }
-  if (!dono || inteiro <= 0 || SEM_PORTA.has(causa)) return;
+  if (inteiro <= 0) return;
   aCaminho = aCaminho.filter((x) => now() - x.t <= 2);
-  aCaminho.push({ alvo: alvo.id, dono, fonte: autor.id, t: now(), pedido: k?.pedido ?? bruto, final: inteiro });
+  aCaminho.push({ alvo: alvo.id, dono, fonte: autor?.id, t: now(), final: inteiro, mandado, causa: cru.damageSource.cause as string, porta: !!k?.porta });
+  rastro.f?.(`antes: ${causa}${k?.porta ? " pela porta" : ""} de ${autor?.id} final ${inteiro.toFixed(3)} mandado ${mandado.toFixed(3)} guardado ${guardadoPeloJogo(alvo.id).toFixed(3)}`);
 }
 world.afterEvents.entityHurt.subscribe((ev) => {
   const i = aCaminho.findIndex((x) => x.alvo === ev.hurtEntity.id && x.fonte === ev.damageSource.damagingEntity?.id);
   if (i < 0) return;
   const [x] = aCaminho.splice(i, 1);
+  // a janela do jogo: override a reabre; golpe comum dentro dela só sobe o valor guardado
+  const j = doJogo.get(x.alvo), abre = x.causa === "override" || x.causa === "selfDestruct";
+  if (j && x.t - j.t < 10 && !abre) j.v = Math.max(j.v, x.mandado);
+  else doJogo.set(x.alvo, { t: x.t, v: x.mandado, porta: x.porta }); // um override de propósito reabre, mas não é a porta
+  if (!x.dono || SEM_PORTA.has(x.causa === "override" ? causaDe(ev) : x.causa)) return;
   if (!entrou.has(x.alvo)) entrou.set(x.alvo, new Map());
   const m = entrou.get(x.alvo)!, velho = m.get(x.dono);
-  // o maior dentro da janela não a reabre: só sobe o valor guardado
-  if (velho && x.t - velho.t < 10) Object.assign(velho, { pedido: Math.max(velho.pedido, x.pedido), final: Math.max(velho.final, x.final) });
-  else m.set(x.dono, { t: x.t, pedido: x.pedido, final: x.final });
+  // o maior dentro da minha janela não a reabre: só sobe o valor guardado
+  if (velho && x.t - velho.t < 10) velho.final = Math.max(velho.final, x.final);
+  else m.set(x.dono, { t: x.t, final: x.final });
 });
 
 export function dealDamage(target: Entity, amount: number, source?: Entity, cause: string = "magic", tipo?: string, miudo = false) {
@@ -584,23 +646,36 @@ export function dealDamage(target: Entity, amount: number, source?: Entity, caus
   // (até a 0.11.19 nenhum tiro de inimigo machucava). Conta como golpe do atirador: esquiva e bloqueio valem.
   const tiro = cause === "projectile";
   if (tiro) cause = source ? "entityAttack" : "magic";
-  // outro jogador na janela do alvo: entra pela porta. Contra os próprios golpes, a regra do jogo de sempre
-  let pelaPorta = false, desconta = 0;
+  // outro jogador na janela do alvo, ou a janela reaberta pela porta: entra pela porta. Contra os próprios golpes, a
+  // regra do jogo de sempre (sozinho nada disto acontece)
+  let pelaPorta = false, meu = 0, motivo = "";
   const dono = donoDoGolpe(source);
-  if (porta.ligada && dono && !SEM_PORTA.has(cause) && target.typeId !== "minecraft:player" && outroNaJanela(target.id, dono)) {
-    const meu = meuNaJanela(target.id, dono);
-    if (meu && amount <= meu.pedido) return true; // como o jogo responde a um golpe engolido
-    desconta = meu?.final ?? 0;
-    pelaPorta = true;
+  if (porta.ligada && dono && !SEM_PORTA.has(cause) && target.typeId !== "minecraft:player" && guardadoPeloJogo(target.id) > 0) {
+    const m = meuNaJanela(target.id, dono), j = doJogo.get(target.id);
+    if (outroNaJanela(target.id, dono)) motivo = "outro na janela";
+    else if (!m && j?.porta) motivo = "janela aberta pela porta";
+    if (motivo) (pelaPorta = true), (meu = m?.final ?? 0), porta.usos++;
   }
+  const h = target.getComponent("minecraft:health");
   const antes = { ...danoDoMod }, fora = chamada;
   danoDoMod.tiro = tiro;
   danoDoMod.agora = true;
   danoDoMod.miudo = miudo;
   danoDoMod.tipo = tipo; // tipo de dano (realm/afinidades.ts); vazio = o da arma na mão
-  chamada = { alvo: target.id, fonte: source?.id, causa: cause, pedido: amount, porta: pelaPorta, desconta };
+  const k: Chamada = { alvo: target.id, fonte: source?.id, causa: cause, pedido: amount, porta: pelaPorta, meu, vida: h?.currentValue ?? 0 };
+  chamada = k;
   try {
-    const feriu = target.applyDamage(amount, { cause: (pelaPorta ? "override" : cause) as any, damagingEntity: source });
+    let feriu = target.applyDamage(amount, { cause: (pelaPorta ? "override" : cause) as any, damagingEntity: source });
+    if (h && target.isValid) {
+      if (k.direto !== undefined) {
+        h.setCurrentValue(Math.max(0.01, k.vida - k.direto));
+        feriu = true;
+      } else if (k.sobra && h.currentValue > 0) {
+        const demais = Math.min(k.sobra, Math.max(0, k.vida - h.currentValue - k.real!));
+        if (demais > 0) h.setCurrentValue(Math.min(h.effectiveMax, h.currentValue + demais));
+      }
+    }
+    if (source?.typeId === "minecraft:player") rastro.f?.(`dealDamage ${cause} pedido ${amount.toFixed(2)} de ${source.id} porta ${pelaPorta ? `SIM (${motivo}, meu ${meu.toFixed(3)})` : "não"} resposta ${feriu} tirou ${(k.vida - (h && target.isValid ? h.currentValue : 0)).toFixed(3)}${k.direto !== undefined ? " (direto na vida)" : ""}`);
     if (feriu) marcaGolpe(target, source);
     return feriu;
   } catch (e) {

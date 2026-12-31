@@ -2,7 +2,7 @@
 // Todo golpe do jogador faz o alvo recuar (flinch), golpes fortes o jogam para trás, e quebrar a
 // postura o deixa cambaleando. Mais um impacto visual no ponto do golpe (clarão + faíscas na cor da arma).
 import { Entity, EntityDamageCause, EquipmentSlot, Player, system, world } from "@minecraft/server";
-import { causaDe, COL, RGBA, fx, now } from "../core/util";
+import { danoDe, causaDe, COL, RGBA, fx, now } from "../core/util";
 import { getRT } from "./state";
 import { hitFeel } from "./feel";
 import { TIPOS, mao } from "./golpes";
@@ -55,7 +55,7 @@ export function startReactions() {
     const melee = causa === EntityDamageCause.entityAttack;
     const r = getRT(src);
     // o que joga o corpo para trás: golpe pesado ou magia forte. Só o dano alto fazia golpe comum parecer quebra (0.16.7)
-    const big = (melee && now() < r.heavyUntil) || (causa === EntityDamageCause.magic && ev.damage >= MAGIA_FORTE);
+    const big = (melee && now() < r.heavyUntil) || (causa === EntityDamageCause.magic && danoDe(ev) >= MAGIA_FORTE);
     // o corpo cede pelo lado do golpe (cede.ts); cambaleando, ou sem clipe próprio, fica o recuo de sempre
     if ((stagUntil.get(tgt.id) ?? 0) > now() || !cede(src, tgt, causa, big)) react(tgt, golpeForte(src, causa, big) || now() <= (r.finalAte ?? 0) ? "heavy" : "flinch");
     if (!melee) return;

@@ -5,7 +5,7 @@
 // 10 ticks. Só visual: nada de dano, empurrão ou postura passa por aqui.
 import { Entity, EntityDamageCause, MolangVariableMap, Player, Vector3, system, world } from "@minecraft/server";
 import { getData } from "../core/data";
-import { causaDe, danoDoMod, now, vidaExtra } from "../core/util";
+import { causaDe, danoDe, danoDoMod, now, vidaExtra } from "../core/util";
 import { opcoesExtras } from "../magia/ajustes";
 import { golpeForte } from "./cede";
 import { isBehind } from "./combat";
@@ -143,7 +143,7 @@ world.afterEvents.entityHurt.subscribe((ev) => {
   const src = ev.damageSource.damagingEntity;
   if (!NUMEROS.ligado || !(src instanceof Player) || ev.damage <= 0) return;
   try {
-    if (verNumeros(src)) acertou(src, ev.hurtEntity, causaDe(ev), ev.damage);
+    if (verNumeros(src)) acertou(src, ev.hurtEntity, causaDe(ev), danoDe(ev));
   } catch {} // o alvo pode sumir no mesmo tick
 });
 

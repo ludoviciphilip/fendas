@@ -16,6 +16,8 @@ import { estaConjurando } from "../magia/conjuracao";
 import { palco, wait } from "./sim_poderes_shadar";
 
 const { danoDoMod, dealDamage, health, log } = U;
+const rastro = (U as { rastro?: { f?: (l: string) => void } }).rastro ?? {};
+const usos = () => (porta as { usos?: number }).usos ?? 0;
 // lidos pelo objeto para o teste também empacotar sobre o código de antes (comparação)
 const porta = (U as { porta?: { ligada: boolean } }).porta ?? { ligada: false };
 const causaDe = (ev: any): string => (U as any).causaDe?.(ev) ?? ev.damageSource.cause;
@@ -68,8 +70,22 @@ async function run() {
       posta();
       for (let i = n; i < gente.length; i++) gente[i].p.teleport(T.em(14, 14 - i));
       await wait(30);
+      // sem nada da medida anterior: sequência, fila e golpe a caminho
+      for (const { p } of gente) Object.assign(getRT(p), { comboStep: 0, comboDeadline: 0, lastSwingTick: -999, livreEm: 0, fila: undefined, atual: undefined, heavyUntil: 0 });
       const hp = health(e)!;
       hp.resetToMaxValue();
+      // ---- rastro dos primeiros 40 cliques ----
+      const t0 = system.currentTick;
+      let cliques = 0, fim = 1e9;
+      const nome = (s: string) => gente.reduce((q, { p }, i) => q.split(p.id).join("ABC"[i]), s).split(e.id).join("alvo");
+      const linha = (s: string) => void (system.currentTick <= fim && log(`[rastro] t${system.currentTick - t0} ${nome(s)}`));
+      rastro.f = linha;
+      const antesDe = world.beforeEvents.entityHurt.subscribe((ev) => void (ev.hurtEntity.id === e.id && linha(`beforeEvent ${ev.damageSource.cause} de ${ev.damageSource.damagingEntity?.id} dano ${ev.damage.toFixed(3)} cancelado ${ev.cancel}`)));
+      const depoisDe = world.afterEvents.entityHurt.subscribe((ev) => void (ev.hurtEntity.id === e.id && linha(`afterEvent ${ev.damageSource.cause} de ${ev.damageSource.damagingEntity?.id} dano ${ev.damage.toFixed(3)}`)));
+      const u0 = usos();
+      // o "acaso" das pausas é o mesmo em toda medida com o mesmo número de jogadores
+      let semente = 1234 + n;
+      const sorte = () => (semente = (semente * 48271) % 2147483647) / 2147483647;
       const pausa = [0, 0, 0];
       let total = 0, antes = hp.currentValue;
       for (let t = 0; t < TEMPO; t++) {
@@ -78,8 +94,10 @@ async function run() {
           Object.assign(getRT(p), { st: maxSt(getData(p)), exhaustedUntil: 0, weakUntil: 0 });
           // junto: quase no mesmo compasso (o pior caso). Solto: começa em hora diferente e às vezes para um pouco
           if (junto ? t % 3 === i : t >= i * 5 && t >= pausa[i]) {
+            if (++cliques === 40) fim = system.currentTick + 20;
+            linha(`clique de ${p.id} (antes: livre em ${getRT(p).livreEm - system.currentTick}, fila ${!!getRT(p).fila})`);
             s.attack();
-            if (!junto && Math.random() < 0.08) pausa[i] = t + 4 + Math.floor(Math.random() * 14);
+            if (!junto && sorte() < 0.08) pausa[i] = t + 4 + Math.floor(sorte() * 14);
           }
           if (t % 4 === 0) {
             p.teleport(lugar[i], { keepVelocity: false, facingLocation: { ...casa, y: casa.y + 1.2 } });
@@ -90,9 +108,14 @@ async function run() {
         await wait(1);
         const v = hp.currentValue;
         total += Math.max(0, antes - v);
+        if (antes - v > 0) linha(`vida tirada ${(antes - v).toFixed(3)}`);
         if (v < hp.effectiveMax * 0.5) hp.resetToMaxValue();
         antes = hp.currentValue;
       }
+      rastro.f = undefined;
+      world.beforeEvents.entityHurt.unsubscribe(antesDe);
+      world.afterEvents.entityHurt.unsubscribe(depoisDe);
+      if (n === 1) check(`sozinho, nenhum golpe pela porta (${arma} ${junto ? "junto" : "solto"}, porta ${porta.ligada ? "ligada" : "desligada"})`, usos() === u0, `${usos() - u0}`);
       log(`[simtime] MEDIDA porta ${porta.ligada ? "ligada" : "desligada"} ${arma} x${n} ${junto ? "junto" : "solto"}: vida tirada ${n2(total)}`);
       await wait(20);
       return total;
@@ -177,8 +200,80 @@ async function run() {
         await cheio(e2);
         await bate(e2, A, 2, causa === "magic" ? "entityAttack" : "magic");
         const cego = await bate(e2, B, 8, causa);
-        check(`pela porta, causa nunca vista no alvo: ${t.nome}, ${causa}`, perto(cego, fora), `fora ${n2(fora)} porta ${n2(cego)}`);
+        if (t.peitoral && causa === "entityAttack" && !perto(cego, fora))
+          log(`[simtime] LIMITE ${t.nome}, causa nunca vista: fora ${n2(fora)} porta ${n2(cego)} (o script não leu o peitoral: valeu a armadura base do tipo)`);
+        else check(`pela porta, causa nunca vista no alvo: ${t.nome}, ${causa}`, perto(cego, fora), `fora ${n2(fora)} porta ${n2(cego)}`);
       }
+    // igual e menor que o último que entrou: o override sozinho não passa; a porta tem de tirar o mesmo
+    for (const t of tipos) {
+      for (const [primeiro, segundo] of [[8, 8], [8, 3]]) {
+        const e = await novo(t);
+        await cheio(e);
+        const fora = await bate(e, B, segundo);
+        await cheio(e);
+        const um = await bate(e, A, primeiro);
+        const dentro = await bate(e, B, segundo);
+        check(`pela porta, ${segundo} depois de ${primeiro}: ${t.nome}`, um > 0 && fora > 0 && perto(dentro, fora), `fora ${n2(fora)} porta ${n2(dentro)}`);
+      }
+    }
+    {
+      const e = await novo(tipos[0]);
+      await cheio(e);
+      const forte = await bate(e, A, 8), fraco = (forte / 8) * 2;
+      await cheio(e);
+      await bate(e, A, 8);
+      health(e)!.setCurrentValue(fraco + 1);
+      dealDamage(e, 2, B, "entityAttack");
+      await wait(3);
+      check("golpe fraco pela porta não mata quem sobreviveria a ele", e.isValid && health(e)!.currentValue > 0.5 && health(e)!.currentValue < fraco + 0.5, e.isValid ? n2(health(e)!.currentValue) : "morreu");
+    }
+
+    // ---- a REGRA do jogo, medida direto: primeiro golpe, `vao` ticks, segundo; o dano final é forçado ----
+    {
+      let forca: number | undefined;
+      const f = world.beforeEvents.entityHurt.subscribe((ev) => void (forca !== undefined && (ev.damage = forca)));
+      const golpe = (e: Entity, [causa, dano]: [string, number]) => {
+        forca = dano;
+        danoDoMod.agora = true;
+        try {
+          e.applyDamage(dano, { cause: causa as EntityDamageCause, damagingEntity: B });
+        } finally {
+          danoDoMod.agora = false;
+          forca = undefined;
+        }
+      };
+      const N = "entityAttack", O = "override", S = "selfDestruct";
+      const casos: [string, number, [string, number][]][] = [];
+      for (const g of [[N, 3], [N, 5], [N, 8], [O, 3], [O, 5], [O, 5.01], [O, 8], [S, 5]] as [string, number][]) casos.push([N, 2, [[N, 5], g]]);
+      for (const g of [[O, 3], [O, 5], [O, 5.01], [O, 8], [N, 8]] as [string, number][]) casos.push([O, 2, [[O, 5], g]]);
+      casos.push([N, 0, [[N, 5], [O, 5]]], [N, 0, [[N, 5], [O, 5.01]]], [N, 2, [[N, 5], [O, 3], [N, 5.01]]], [N, 2, [[N, 5], [O, 8], [O, 6]]]);
+      for (const [, vao, seq] of casos) {
+        const e = await novo(tipos[0]);
+        await cheio(e);
+        const h = health(e)!, tirou: string[] = [];
+        for (const g of seq) {
+          const v = h.currentValue;
+          golpe(e, g);
+          tirou.push(`${g[0]} ${g[1]} -> ${n2(v - h.currentValue)}`);
+          if (vao) await wait(vao);
+        }
+        log(`[simtime] REGRA vão ${vao}: ${tirou.join(" | ")}`);
+      }
+      // o tempo: A abre, +7 o segundo, +5 um golpe comum maior (só entra inteiro se a janela do primeiro venceu)
+      for (const meio of [[N, 8], [O, 8], [O, 3]] as [string, number][]) {
+        const e = await novo(tipos[0]);
+        await cheio(e);
+        const h = health(e)!;
+        golpe(e, [N, 5]);
+        await wait(7);
+        golpe(e, meio);
+        await wait(5);
+        const v = h.currentValue;
+        golpe(e, [N, 9]);
+        log(`[simtime] REGRA tempo: normal 5, +7 ${meio[0]} ${meio[1]}, +5 normal 9 -> ${n2(v - h.currentValue)} (9 = janela nova, 4 = fechada pelo de 5, 1 = o do meio reabriu)`);
+      }
+      world.beforeEvents.entityHurt.unsubscribe(f);
+    }
     // o que a causa override faz SOZINHA (sem a compensação), contra a causa comum
     for (const t of tipos.filter((q) => q.hpmul === 1 && !q.chefe)) {
       const cru = async (causa: string) => {

@@ -8,7 +8,7 @@ import { cura } from "../core/cura";
 import { flash } from "../core/light";
 import { estadoHud } from "../ui/estado_hud";
 import { vfx, type Vfx } from "../core/vfx";
-import { causaDe, COL, RGBA, alive, dealDamage, enemiesNear, fx, living, log, msg, norm, now, playersNear, sound, sub, up, vidaNoGolpe } from "../core/util";
+import { danoDe, causaDe, COL, RGBA, alive, dealDamage, enemiesNear, fx, living, log, msg, norm, now, playersNear, sound, sub, up, vidaNoGolpe } from "../core/util";
 import { duraPraga, herdaPraga, novaPraga } from "./passivas";
 import { defineConjuracao } from "./conjuracao";
 import { forte } from "./estados";
@@ -420,7 +420,7 @@ function inicia() {
   world.afterEvents.entityHurt.subscribe((ev) => {
     const x = elos.get(ev.hurtEntity.id);
     if (!x || (causaDe(ev) as string) === "override" || now() >= x.ate) return;
-    x.junto += ev.damage * ELO_PARTE * (alive(x.b) && forte(x.b) ? 0.5 : 1);
+    x.junto += danoDe(ev) * ELO_PARTE * (alive(x.b) && forte(x.b) ? 0.5 : 1);
   });
   world.afterEvents.entityDie.subscribe((ev) => {
     const id = ev.deadEntity.id;
