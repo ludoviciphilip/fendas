@@ -929,8 +929,28 @@ def manto_anims(m):
                             ("recovery", .8, "once", recovery_s, "attack"), ("hit", .35, "once", hit_s, "idle"),
                             ("death", 1.2, "hold", death_s, "idle"), ("guard_in", .4, "hold", guard_in, "idle"),
                             ("guard", 1.6, "loop", guard, "guard_in"), ("guard_out", .4, "once", guard_out, "guard")])
-    # guard_* ficam como estavam (o Luis leu bem a guarda como o jogo a desenha)
+    # a guarda segurada fica como estava (o Luis leu bem a guarda como o jogo a desenha)
     sobre_parado(m, ("windup", "attack", "recovery", "hit", "death"))
+    # 0.16.15: a entrada e a saída da guarda somavam o parado duas vezes (salto de até 40°). Só as pontas mudam:
+    # guard_in sai do parado e chega à mesma guarda; guard_out sai dela e chega ao parado.
+    so_as_pontas(m, "guard_in", lambda u: 1 - u)
+    so_as_pontas(m, "guard_out", lambda u: u)
+
+
+def so_as_pontas(m, nome, peso):
+    """tira `peso(t/L)` do idle(0) de um clipe de pose inteira (o jogo soma o idle por baixo)."""
+    base = m.clips["idle"][2][0][1]
+    length, loop, frames = m.clips[nome]
+    novo = []
+    for t, pose in frames:
+        w, d = max(0.0, min(1.0, peso(t / length))), {}
+        for bone in m.bones:
+            a, b = pose.get(bone, {}), base.get(bone, {})
+            d[bone] = {"r": [x - w * y for x, y in zip(a.get("r", (0, 0, 0)), b.get("r", (0, 0, 0)))],
+                       "p": [x - w * y for x, y in zip(a.get("p", (0, 0, 0)), b.get("p", (0, 0, 0)))],
+                       "s": [x / (1 + (y - 1) * w) for x, y in zip(a.get("s", (1, 1, 1)), b.get("s", (1, 1, 1)))]}
+        novo.append((t, d))
+    m.clips[nome] = (length, loop, novo)
 
 
 # ================================================================ 2. CASULO QUEBRA-JURAS
