@@ -17,6 +17,7 @@ import { COR, Corpo, EL, EST, GOLPES, MAX_EFEITOS, NOME_EL, REPERTORIO, Tom, ano
 import { Desenhos } from "./chefe_vfx";
 import { poe, rumo } from "./irmas_golpes";
 import { Porta, abreNevoa, registraForma, vigiaArena } from "./nevoa";
+import { voando } from "./antiaereo";
 
 export const TAG = "fendas_experimento";
 export const CACO = "fendas:caco_cambiante";
@@ -169,6 +170,9 @@ const naArena = (s: Sitio, p: Vector3) => {
 };
 /** dentro do quadrado livre, onde ele anda */
 const noPiso = (s: Sitio, p: Vector3, folga = 0) => Math.abs(p.x - s.center.x) <= LABORATORIO.meio + folga && Math.abs(p.z - s.center.z) <= LABORATORIO.meio + folga;
+/** fora do alcance dos golpes de chão (2,2): parado em cima de algo ou no voo. Pulo não conta, nem o reforçado */
+export const noAlto = (chao: number, p: Player) =>
+  p.location.y - chao > 2.1 && (p.isOnGround || p.isGliding || !!p.getEffect("levitation") || p.getProperty("fendas:forma") === 2 || p.hasTag("fendas_na_vassoura") || voando(p));
 const daArena = (s: Sitio, dimensao: string) =>
   world.getDimension(dimensao).getPlayers({ location: s.center, maxDistance: LABORATORIO.meio * 3 }).filter((p) => living(p) && naArena(s, p.location));
 
@@ -582,7 +586,7 @@ function conduz(L: Luta) {
   const alvo = [...L.gente].sort((a, b) => distXZ(a.location, L.e.location) - distXZ(b.location, L.e.location))[0];
   if (!alvo) return;
   // quem voa ou se esconde na beira, fora do piso, o raio alcança
-  const longe = L.gente.find((p) => p.location.y > L.chao + 3.5 || !noPiso(L.sitio, p.location, 1.5));
+  const longe = L.gente.find((p) => noAlto(L.chao, p) || !noPiso(L.sitio, p.location, 1.5));
   if (longe && t >= L.livreEm && L.ultimo !== "cadeia") return usa(L, "cadeia", longe);
   if (t >= L.livreEm) {
     if (L.elemento === EL.gelo && !L.casca && t >= L.cascaEm && L.golpes >= 2) {

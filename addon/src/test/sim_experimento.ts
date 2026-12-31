@@ -1,8 +1,8 @@
 /** O Experimento: alavanca, trocas em ordem fixa e depois sorteadas, troca estragada, fraquezas, cenário, fases, volta
  *  com vida cheia, reinício, vitória com golpes comuns em cada elemento, prêmio por pessoa e nada sobrando.
  *  scriptevent fendas:simexperimento (SÓ no mundo de teste) */
-import { GameMode, Player, system } from "@minecraft/server";
-import { CACO, CRISTAL_CONTRA, Luta, REGRAS, experimentoTeste, pocaDe, ponto, puxaAlavanca, vidaPara } from "../boss/experimento";
+import { BlockVolume, GameMode, Player, system } from "@minecraft/server";
+import { CACO, CRISTAL_CONTRA, Luta, REGRAS, experimentoTeste, pocaDe, ponto, puxaAlavanca, vidaPara, noAlto } from "../boss/experimento";
 import { EL, EST, NOME_EL, registro } from "../boss/experimento_golpes";
 import { nevoaTeste } from "../boss/nevoa";
 import { CONQUISTA, porDestino } from "../build/fontes";
@@ -28,7 +28,7 @@ async function golpeia(L: Luta, p: Player, dano: number, tipo?: string): Promise
 
 async function run() {
   const chave = CONQUISTA.ligada;
-  await palco("experimento", 3300, async ({ s, c, novo, check, chefes }) => {
+  await palco("experimento", 3300, async ({ dim, s, c, novo, check, chefes }) => {
     CONQUISTA.ligada = true;
     const p = await novo("Ronda", 0, -10);
     const q = await novo("Vigia", 2, -10);
@@ -104,6 +104,39 @@ async function run() {
       experimentoTeste.pausa = true;
       await wait(2);
       check("golpes nas mangueiras estragam a troca", !L.troca && L.elemento === el && L.estado === EST.cansado && registro.some((x) => x[0] === "troca:estragada"), `${golpes} golpes, elemento ${el} -> ${L.elemento}, vida ${h.currentValue.toFixed(1)}`);
+      // ---- quem sobe numa cobertura: o raio alcança; quem só pula, não ----
+      experimentoTeste.pausa = true;
+      await quieto(L);
+      const chao = L.chao, base = { x: Math.floor(c.x) - 8, y: Math.floor(c.y), z: Math.floor(c.z) - 8 };
+      let pulou = 0, falsos = 0;
+      for (const forca of [-1, 1, 3]) {
+        p.removeEffect("jump_boost");
+        if (forca >= 0) p.addEffect("jump_boost", 200, { amplifier: forca, showParticles: false });
+        p.teleport({ x: base.x + 4.5, y: c.y, z: base.z + 0.5 });
+        await wait(10);
+        (p as unknown as { jump(): boolean }).jump();
+        for (let t = 0; t < 30; t++) {
+          await wait(1);
+          pulou = Math.max(pulou, p.location.y - chao);
+          if (noAlto(chao, p)) falsos++;
+        }
+      }
+      p.removeEffect("jump_boost");
+      check("pulo, comum ou reforçado, não chama o raio", falsos === 0 && pulou > 2.2, `${falsos} ticks contados, subiu até ${pulou.toFixed(2)}`);
+      dim.fillBlocks(new BlockVolume(base, { ...base, y: base.y + 2 }), "minecraft:stone");
+      p.teleport({ x: base.x + 0.5, y: base.y + 3, z: base.z + 0.5 });
+      await wait(10);
+      check("parado a 3 blocos conta como no alto", noAlto(chao, p), `${(p.location.y - chao).toFixed(2)} no chão ${p.isOnGround}`);
+      L.ultimo = "";
+      experimentoTeste.define(L, EL.fogo);
+      await ate(() => !L.fila.length, 100);
+      experimentoTeste.pausa = false;
+      const pegou = await ate(() => L.ultimo === "cadeia", 200, 1);
+      experimentoTeste.pausa = true;
+      check("e ele usa o raio em quem está lá", pegou, `último golpe ${L.ultimo}`);
+      dim.fillBlocks(new BlockVolume(base, { ...base, y: base.y + 2 }), "minecraft:air");
+      p.teleport(atras);
+      await quieto(L);
       // ---- fraquezas ----
       health(L.e)!.resetToMaxValue();
       for (const [e, fraco, outro] of [[EL.fogo, "gelo", "fogo"], [EL.gelo, "fogo", "gelo"], [EL.raio, "arcano", "tempestade"]] as const) {
