@@ -1,6 +1,7 @@
 // ======================= COVEN DAS TRÊS PEDRAS =======================
 // Desenho em art/vilas/coven.py (peças de até 32³ + coven_dados.ts). Aqui fica o jogo: clareira encaixada no
 // terreno, cultistas de guarda (não voltam depois de mortos), baú por jogador e a noite de ritual (só visual e som).
+import { daOuGuarda } from "../core/entregas";
 import { BlockPermutation, Dimension, ItemStack, Player, Vector3, system, world } from "@minecraft/server";
 import { worldGet, worldSet } from "../core/data";
 import { CONQUISTA, FONTE, porDestino } from "../build/fontes";
@@ -164,10 +165,7 @@ export function abreBau(p: Player, s: Sitio): boolean {
   }
   const inv = p.getComponent("minecraft:inventory")?.container;
   if (!inv) return false;
-  for (const it of saqueDoCoven(`${s.key}:${p.id}`, p)) {
-    const sobra = inv.addItem(it);
-    if (sobra) p.dimension.spawnItem(sobra, p.location);
-  }
+  for (const it of saqueDoCoven(`${s.key}:${p.id}`, p)) daOuGuarda(p, it);
   worldSet(chaveBau(s), [...ja, p.id]);
   msg(p, "§6O baú guardava uma parte para você.");
   premioDoCoven(p);

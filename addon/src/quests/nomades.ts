@@ -2,6 +2,7 @@
 // Viajantes dos seis povos na estrada, sozinhos ou em caravana. Cada encontro sorteia quem é, por que viaja, o que
 // perdeu, quem levou e onde está. No fim há uma escolha, e a pessoa volta outro dia lembrando dela (até 3 encontros).
 // O registro é do MUNDO (worldSet), não do jogador: quem estava junto participa da mesma história.
+import { daOuGuarda } from "../core/entregas";
 import { BlockPermutation, Dimension, Entity, ItemStack, Player, Vector3, system, world } from "@minecraft/server";
 import { getData, markDirty, worldGet, worldSet } from "../core/data";
 import { distXZ, foraDeCena, fx, isOverworld, log, msg, rand, sound } from "../core/util";
@@ -264,8 +265,7 @@ export function conclui(n: Nomade, i: number): boolean {
   return true;
 }
 function da(p: Player, id: string, q: number) {
-  const sobra = p.getComponent("minecraft:inventory")?.container?.addItem(new ItemStack(id, q));
-  if (sobra) p.dimension.spawnItem(sobra, p.location);
+  daOuGuarda(p, new ItemStack(id, q));
 }
 /** como a pessoa cumprimenta: motivo da viagem no primeiro encontro, a lembrança da escolha nos seguintes */
 export function saudacao(n: Nomade): string {

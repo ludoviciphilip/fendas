@@ -4,14 +4,15 @@
  * espera na fila (core/entregas.ts) e chega sozinho quando houver vaga, então nunca se perde no chão.
  */
 import { Player, system, world } from "@minecraft/server";
-import { SKILLS, learn, makeAsh, makeScroll, migrate, missingReq } from "../build/memory";
+import { SKILLS, learn, makeAsh, makeScroll, migrate, missingReq, scrollSkill, ashSkill } from "../build/memory";
 import { ABILITIES } from "../classes/abilities";
 import { getData, markDirty, saveData } from "../core/data";
-import { entregaPendentes, entregaUnico, montadores } from "../core/entregas";
+import { entregaPendentes, entregaUnico, fichadores, montadores } from "../core/entregas";
 import { log, msg, showTitle, sound } from "../core/util";
 
 const nomeDe = (id: string) => ABILITIES.get(id)?.name ?? id;
 export { entregaPendentes };
+fichadores.push((it) => (scrollSkill(it) ? "perg:" + scrollSkill(it) : ashSkill(it)));
 montadores.push((ficha) => (SKILLS[ficha] ? makeAsh(ficha, nomeDe(ficha)) : ficha.startsWith("perg:") ? makeScroll(ficha.slice(5), nomeDe(ficha.slice(5))) : undefined));
 /** quantas marcas de "primeira vez" cada jogador guarda (limite de tamanho das propriedades) */
 const MAX_PREMIOS = 300;

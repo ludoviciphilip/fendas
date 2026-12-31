@@ -4,6 +4,7 @@
  * que começa a luta, baús por jogador e o ar do lugar (fumaça, bolhas e vapor). A luta é de boss/experimento.ts e os
  * pontos vêm de world/laboratorio_dados.ts. Sem a arte juntada (VILA_LAYOUTS.laboratorio) o tipo nem é registrado.
  */
+import { daOuGuarda } from "../core/entregas";
 import { BlockPermutation, BlockVolume, Dimension, ItemStack, Player, Vector3, system, world } from "@minecraft/server";
 import { Sitio, fontesDeSitios, puxaAlavanca } from "../boss/experimento";
 import { worldGet, worldSet } from "../core/data";
@@ -221,10 +222,7 @@ export function abreBau(p: Player, center: Vector3, i: number): boolean {
   }
   const inv = p.getComponent("minecraft:inventory")?.container;
   if (!inv) return false;
-  for (const it of saqueDoLab(`${chave}:${p.id}`, p)) {
-    const sobra = inv.addItem(it);
-    if (sobra) p.dimension.spawnItem(sobra, p.location);
-  }
+  for (const it of saqueDoLab(`${chave}:${p.id}`, p)) daOuGuarda(p, it);
   worldSet(chave, [...ja, p.id]);
   msg(p, "§6O baú guardava uma parte para você.");
   p.playSound("random.chestopen");

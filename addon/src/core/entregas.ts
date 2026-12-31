@@ -1,6 +1,7 @@
 /**
  * Prêmio que só se ganha uma vez nunca cai no chão: espera em `data.entregas` até caber na mochila.
- * A ficha é o id da técnica (Cinza, formato de sempre), "perg:<id>" (pergaminho) ou "item:<typeId>".
+ * A ficha é o id da técnica (Cinza, formato de sempre), "perg:<id>" (pergaminho), "item:<typeId>" ou,
+ * para as sobras de um saque que só se abre uma vez, "item:<typeId>*<quantos>".
  * A entrega põe na mochila e só depois tira da fila, na mesma volta do servidor: se ele morrer exatamente no meio,
  * o pior que acontece é o prêmio chegar duas vezes, nunca sumir.
  */
@@ -19,7 +20,9 @@ function monta(ficha: string): ItemStack | undefined {
       const it = f(ficha);
       if (it) return it;
     }
-    return ficha.startsWith("item:") ? new ItemStack(ficha.slice(5), 1) : undefined;
+    if (!ficha.startsWith("item:")) return undefined;
+    const [id, n] = ficha.slice(5).split("*");
+    return new ItemStack(id, Number(n) || 1);
   } catch {
     return undefined;
   }
@@ -39,8 +42,16 @@ export function entregaPendentes(p: Player): void {
     const item = monta(d.entregas[i]);
     // ficha que este pacote não sabe montar continua guardada
     if (!item) i++;
-    else if (box.addItem(item)) break;
     else {
+      const sobra = box.addItem(item);
+      if (sobra) {
+        // pilha que coube em parte: fica na fila só o que falta
+        if (sobra.amount < item.amount) {
+          d.entregas[i] = `item:${sobra.typeId}*${sobra.amount}`;
+          mudou = true;
+        }
+        break;
+      }
       d.entregas.splice(i, 1);
       mudou = true;
     }
@@ -64,4 +75,22 @@ export function entregaUnico(p: Player, ficha: string): void {
   saveData(p);
   entregaPendentes(p);
   if (getData(p).entregas?.includes(ficha)) msg(p, CHEIA);
+}
+
+/** as fichas que sabem refazer um item qualquer de saque (pergaminho, Cinza ou item sem nada escrito) */
+export const fichadores: ((it: ItemStack) => string | undefined)[] = [];
+
+/** entrega o que veio de um saque ou pagamento de uma vez só: o que não couber espera na fila */
+export function daOuGuarda(p: Player, it: ItemStack): void {
+  const box = p.getComponent("minecraft:inventory")?.container;
+  const sobra = box ? box.addItem(it) : it;
+  if (!sobra) return;
+  let ficha: string | undefined;
+  for (const f of fichadores) ficha ??= f(sobra);
+  if (!ficha && !sobra.nameTag && !sobra.getLore().length) ficha = `item:${sobra.typeId}*${sobra.amount}`;
+  // item com texto próprio que ninguém sabe refazer: melhor aos pés do que perdido
+  if (!ficha) return void p.dimension.spawnItem(sobra, p.location);
+  (getData(p).entregas ??= []).push(ficha);
+  saveData(p);
+  msg(p, CHEIA);
 }

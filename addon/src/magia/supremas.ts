@@ -1,5 +1,6 @@
 /** Prêmios certos: as supremas (pergaminho, uma vez por jogador) e, com CONQUISTA.ligada, o que chefes e baús
  *  entregam pelo registro (build/fontes.ts). Tudo passa por quests/concede.ts, que não repete nem perde nada. */
+import { daOuGuarda } from "../core/entregas";
 import { ItemStack, Player } from "@minecraft/server";
 import { CONQUISTA, FONTE, porDestino, sorteaveis, type Destino, type Tema } from "../build/fontes";
 import { SKILLS, missingReq, weaponOk } from "../build/memory";
@@ -87,8 +88,7 @@ export function premioDoBau(p: Player, lugar: string, ids: string[]): "habilidad
   const id = escolheNoBau(p, ids);
   if (id && conquista(p, id)) return "habilidade";
   const it = new ItemStack("fendas:pena_celeste", COMPENSACAO);
-  const sobra = p.getComponent("minecraft:inventory")?.container?.addItem(it);
-  if (sobra) p.dimension.spawnItem(sobra, p.location);
+  daOuGuarda(p, it);
   msg(p, `§7Nada de novo para você neste baú: só §f${COMPENSACAO} Penas Celestes§7.`);
   return "compensacao";
 }

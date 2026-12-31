@@ -4,6 +4,7 @@
 // 3 passos" de cada posto de Missões, mas qualquer código pode registerChain() e usar
 // startChain()/tryTalkAdvance()/tryCollectTurnIn() — os ganchos de "kill" e "reach" já
 // avançam sozinhos (startChains() liga no killHooks global e numa checagem periódica).
+import { daOuGuarda } from "../core/entregas";
 import { entregaDoLugar } from "../magia/artefatos_dados";
 import { Dimension, Entity, ItemStack, Player, Vector3, system, world } from "@minecraft/server";
 import { getData, markDirty } from "../core/data";
@@ -142,8 +143,7 @@ function addChainRep(p: Player, race: string, amount: number) {
 }
 
 function give(p: Player, it: ItemStack) {
-  const left = p.getComponent("minecraft:inventory")?.container?.addItem(it);
-  if (left) p.dimension.spawnItem(left, p.location);
+  daOuGuarda(p, it);
 }
 
 /** a Caixinha espera quem terminar uma missão do povo feérico */

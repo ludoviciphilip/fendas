@@ -2,6 +2,7 @@
 // Desenho em art/vilas/abadia.py (peças de até 32³ + abadia_dados.ts). Aqui fica o jogo:
 // lago encaixado no terreno sem vazar, luzes, Mestre, guardas presos à capela, baú por jogador,
 // zona sem inimigos (tudo, menos a capela afundada), sino e vaga-lumes.
+import { daOuGuarda } from "../core/entregas";
 import { temConstrucao as temObra } from "../core/construcao";
 import { BlockTypes, BlockVolume, Dimension, Entity, ItemStack, Player, Vector3, system, world } from "@minecraft/server";
 import { worldGet, worldSet } from "../core/data";
@@ -296,10 +297,7 @@ export function abreBau(p: Player, s: Sitio): boolean {
   }
   const inv = p.getComponent("minecraft:inventory")?.container;
   if (!inv) return false;
-  for (const it of saqueDaAbadia(`${s.key}:${p.id}`, p)) {
-    const sobra = inv.addItem(it);
-    if (sobra) p.dimension.spawnItem(sobra, p.location);
-  }
+  for (const it of saqueDaAbadia(`${s.key}:${p.id}`, p)) daOuGuarda(p, it);
   worldSet(chaveBau(s), [...ja, p.id]);
   msg(p, "§6O baú guardava uma parte para você.");
   p.playSound("random.chestopen");

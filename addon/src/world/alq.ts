@@ -1,6 +1,7 @@
 // ======================= CASA ALQUÍMICA E CÍRCULO DRUIDA =======================
 // Desenho em art/vilas/casa_alquimica.py e circulo_druida.py (peças + alq_dados.ts). Aqui fica o jogo: colocação no
 // terreno, morador, lugar pacífico por dentro, baú por jogador, luz e ar. Falas, loja e pedido em quests/alquimia.ts.
+import { daOuGuarda } from "../core/entregas";
 import { entregaDoLugar } from "../magia/artefatos_dados";
 import { Dimension, Entity, ItemStack, Player, Vector3, system, world } from "@minecraft/server";
 import { CONQUISTA, Destino, FONTE, porDestino } from "../build/fontes";
@@ -289,10 +290,7 @@ export function abreBau(p: Player, s: Sitio, i: number): boolean {
   }
   const inv = p.getComponent("minecraft:inventory")?.container;
   if (!inv) return false;
-  for (const it of saqueDe(s, i, p)) {
-    const sobra = inv.addItem(it);
-    if (sobra) p.dimension.spawnItem(sobra, p.location);
-  }
+  for (const it of saqueDe(s, i, p)) daOuGuarda(p, it);
   worldSet(chaveBau(s, i), [...ja, p.id]);
   msg(p, "§6O baú guardava uma parte para você.");
   premio(p, s);

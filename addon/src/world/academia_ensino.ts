@@ -2,6 +2,7 @@
 // Aulas do Mestre de Feitiços, livros da biblioteca, prova final (Meteoro) e Tempestade no fundo da ala em ruínas.
 // As janelas só chamam as funções exportadas, que o fendas:simensino testa direto.
 // Nada da aula ou da prova é gravado além da aula paga: morte, saída, troca de dimensão e reinício acabam com o resto.
+import { daOuGuarda } from "../core/entregas";
 import { BlockVolume, Dimension, Entity, EntityDamageCause, EquipmentSlot, ItemStack, Player, Vector3, system, world } from "@minecraft/server";
 import { CONQUISTA, Destino, FONTE, porDestino } from "../build/fontes";
 import { SKILLS, learn, migrate, missingReq, semRequisito } from "../build/memory";
@@ -477,10 +478,7 @@ export function devolvePenas(p: Player): number {
   d.ensino!.pagas = [];
   markDirty(p);
   saveData(p);
-  for (let resta = total; resta > 0; resta -= 64) {
-    const sobra = inv.addItem(new ItemStack(PENA, Math.min(64, resta)));
-    if (sobra) p.dimension.spawnItem(sobra, p.location);
-  }
+  for (let resta = total; resta > 0; resta -= 64) daOuGuarda(p, new ItemStack(PENA, Math.min(64, resta)));
   msg(p, `§aAs aulas não se cobram mais: §f${total} Penas Celestes§a voltaram para você.`);
   return total;
 }

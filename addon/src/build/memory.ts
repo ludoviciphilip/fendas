@@ -2,6 +2,7 @@
 // Qualquer personagem aprende qualquer habilidade (pergaminhos, kits, chefes). Para EQUIPAR e USAR,
 // precisa dos atributos pedidos e, nas magias, do catalisador certo na mão (cajado/selo).
 // Vagas ativas: 3 + níveis 10/20/30/40 + Pedras da Memória (até 4). Trocar só em Santuário ou cama.
+import { daOuGuarda } from "../core/entregas";
 import { makeArtefato } from "../magia/artefatos_dados";
 import { VEU } from "../magia/veu_dados";
 import { ItemStack, Player, system } from "@minecraft/server";
@@ -324,8 +325,7 @@ export function migrate(p: Player) {
     system.runTimeout(() => {
       for (const id of cats)
         try {
-          const left = p.getComponent("minecraft:inventory")?.container?.addItem(new ItemStack(id, 1));
-          if (left) p.dimension.spawnItem(left, p.location);
+          daOuGuarda(p, new ItemStack(id, 1));
         } catch {}
       msg(p, "§b§lFendas v0.8 — Sem Classes!§r §7Sua classe virou sua §fOrigem§7. Agora qualquer um aprende qualquer habilidade: veja §fDiário → Habilidades e Memória§7." + (cats.length ? " §7Você recebeu um §fcatalisador§7: magias exigem §9cajado§7 ou §6selo§7 na mão (vale a secundária)." : ""));
     }, 60);

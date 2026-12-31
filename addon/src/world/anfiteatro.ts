@@ -2,6 +2,7 @@
 // Desenho em art/vilas/anfiteatro.py (peças de até 32³ + anfiteatro_dados.ts). Aqui fica o lugar no mundo: nascimento
 // raro na floresta, as três máscaras de pedra que acendem e o baú escondido no fundo do palco. A luta é de outro módulo,
 // que usa anfiteatros(), pontoNoMundo() e acendeMascara().
+import { daOuGuarda } from "../core/entregas";
 import { ItemStack, Player, Vector3, system, world } from "@minecraft/server";
 import type { Dimension } from "@minecraft/server";
 import { temConstrucao } from "../core/construcao";
@@ -177,10 +178,7 @@ export function abreBau(p: Player, s: Sitio): boolean {
   }
   const inv = p.getComponent("minecraft:inventory")?.container;
   if (!inv) return false;
-  for (const it of saqueDoAnfiteatro(`${s.key}:${p.id}`, p)) {
-    const sobra = inv.addItem(it);
-    if (sobra) p.dimension.spawnItem(sobra, p.location);
-  }
+  for (const it of saqueDoAnfiteatro(`${s.key}:${p.id}`, p)) daOuGuarda(p, it);
   worldSet(chaveBau(s), [...ja, p.id]);
   msg(p, "§6Atrás da cena, alguém guardou uma parte para você.");
   p.playSound("random.chestopen");

@@ -10,6 +10,7 @@ import { efeitosDoAtaque } from "../combat/golpes";
 import { getRT } from "../combat/state";
 import { KEY_QUEBRADO, aceitaRecomeco, estaQuebrado, flushDirty, forget, getData, markDirty, mundoIlegivel, saveData, worldGet, worldSet } from "../core/data";
 import { estaGasta } from "../core/desgaste";
+import { daOuGuarda } from "../core/entregas";
 import { dealDamage, health, log, semHabilidade } from "../core/util";
 import { ARTEFATOS, premioDoLugar } from "../magia/artefatos_dados";
 import { saiEmPergaminho } from "../magia/onde_aprende";
@@ -84,6 +85,16 @@ async function run() {
     entregaPendentes(p);
     entregaPendentes(p);
     check("prêmio: chega um só de cada", pergs(p, raro) === 1 && conta(p, lugar.id) === 1 && !getData(p).entregas, `${pergs(p, raro)} ${conta(p, lugar.id)} ${JSON.stringify(getData(p).entregas)}`);
+
+    // ---- saque de uma vez só: a pilha espera vaga ----
+    inv(p).clearAll();
+    enche(p);
+    inv(p).setItem(0, new ItemStack("minecraft:diamond", 62));
+    daOuGuarda(p, new ItemStack("minecraft:diamond", 5));
+    check("saque: cabe parte, o resto espera", conta(p, "minecraft:diamond") === 64 && getData(p).entregas?.join() === "item:minecraft:diamond*3", `${conta(p, "minecraft:diamond")} ${JSON.stringify(getData(p).entregas)}`);
+    inv(p).setItem(1, undefined);
+    entregaPendentes(p);
+    check("saque: chega o que faltava, uma vez", conta(p, "minecraft:diamond") === 67 && !getData(p).entregas, `${conta(p, "minecraft:diamond")} ${JSON.stringify(getData(p).entregas)}`);
 
     // ---- registro ilegível ----
     const TORTO = "{quebrado";
