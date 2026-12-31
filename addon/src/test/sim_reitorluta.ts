@@ -4,7 +4,7 @@ import { system, world } from "@minecraft/server";
 import { reitorTeste } from "../boss/reitor";
 import { EST, GOLPES, REPERTORIO, TETO, particulas, registro } from "../boss/reitor_golpes";
 import { setClass } from "../combat/state";
-import { health, living, log } from "../core/util";
+import { foraDeCena, health, living, log } from "../core/util";
 import { ate, cura, palco, vesteFerro, wait } from "./reitor_util";
 
 async function run() {
@@ -23,6 +23,19 @@ async function run() {
       log("[simreitorluta] DIÁRIO: o boneco morreu", ev.damageSource.cause, "de", ev.damageSource.damagingEntity?.typeId ?? "ninguém", "golpe", L.golpe ?? "nenhum");
     });
     system.runTimeout(() => world.afterEvents.entityDie.unsubscribe(morre), 12000);
+    // se a luta ficar sem ninguém, diz por quê: onde o boneco está, com quanta vida e quem o tirou de cena
+    let avisos = 0;
+    const olheiro = system.runInterval(() => {
+      if (L.vazioDesde === undefined || L.fim || avisos >= 12) return;
+      avisos++;
+      try {
+        const q = p.location;
+        log(`[simreitorluta] VAZIO há ${system.currentTick - L.vazioDesde}: boneco ${p.isValid} em ${(q.x - c.x).toFixed(1)},${(q.y - c.y).toFixed(1)},${(q.z - c.z).toFixed(1)} vida ${health(p)?.currentValue} vivo ${living(p)} fora ${foraDeCena.has(p.id)} modo ${p.getGameMode()} dimensão ${p.dimension.id}; chefe em ${(L.e.location.x - c.x).toFixed(1)},${(L.e.location.z - c.z).toFixed(1)} golpe ${L.golpe ?? "nenhum"}`);
+      } catch (x) {
+        log("[simreitorluta] VAZIO: não deu para ler o boneco", String(x));
+      }
+    }, 10);
+    system.runTimeout(() => system.clearRun(olheiro), 12000);
     reitorTeste.pausa = true;
     await ate(() => system.currentTick > L.intocavelAte, 120);
     reitorTeste.pausa = false;
