@@ -6,6 +6,7 @@ import { Entity, EntityDamageCause, Player, Vector3, system, world } from "@mine
 import { ABILITIES, Ability, enemiesAlong, potencia, rayReach, rotateY } from "./abilities";
 import { TAU, chao, depois, em, empurra, fere, ocupa, roda, rumo } from "./golpe_util";
 import { leque, rajada, salta } from "./cinzas2";
+import { comoGolpe, comoTiro } from "../combat/origens";
 import { SKILLS } from "../build/memory";
 import { addPostureExt, getMarks, hurtHooks, vidaExtra } from "../combat/combat";
 import { playAct } from "../combat/anim";
@@ -46,7 +47,7 @@ const seguraPulo = (e: Entity) => {
 };
 /** golpe com tipo de dano próprio */
 export function tipado(p: Player, e: Entity, d: number, tipo: string, postura: number): boolean {
-  if (!dealDamage(e, d, p, "magic", tipo)) return false;
+  if (!comoGolpe(() => dealDamage(e, d, p, "magic", tipo))) return false;
   if (living(e)) addPostureExt(e, postura);
   return true;
 }
@@ -54,12 +55,12 @@ export function tipado(p: Player, e: Entity, d: number, tipo: string, postura: n
  * Golpes em sequência com dano garantido. O jogo descarta acertos com menos de meio segundo entre si, então o dano
  * dos golpes rápidos fica guardado e sai a cada 10 ticks. `fim` = ticks até o golpe final, que sai na hora com o que sobrou.
  */
-export function sequencia(p: Player, tipo: string, fim = 0) {
+export function sequencia(p: Player, tipo: string, fim = 0, tiro = false) {
   const m = new Map<string, { e: Entity; ult: number; d: number; post: number }>();
   const tf = fim ? now() + fim : 0;
   const entrega = (q: { e: Entity; ult: number; d: number; post: number }) => {
     if (!q.d || !p.isValid || !living(q.e)) return;
-    if (!tipado(p, q.e, q.d, tipo, q.post)) return;
+    if (!(tiro ? comoTiro(1, () => tipado(p, q.e, q.d, tipo, q.post)) : tipado(p, q.e, q.d, tipo, q.post))) return;
     q.ult = now();
     q.d = q.post = 0;
     // o empurrão de cada acerto tiraria o alvo do resto da técnica
@@ -1004,7 +1005,7 @@ def({
         flash(dim, q, 15, 5);
         sound(dim, "random.explode", q, 1, 0.9);
         for (const e of enemiesNear(dim, q, 3.5, p)) {
-          if (!tipado(p, e, d, "fogo", 26)) continue;
+          if (!comoTiro(1, () => tipado(p, e, d, "fogo", 26))) continue;
           if (living(e)) e.setOnFire(3, true);
           empurra(e, norm(sub(e.location, q)), 0.9, 0.35);
         }

@@ -2,6 +2,7 @@
 // Qualquer personagem aprende qualquer habilidade (pergaminhos, kits, chefes). Para EQUIPAR e USAR,
 // precisa dos atributos pedidos e, nas magias, do catalisador certo na mão (cajado/selo).
 // Vagas ativas: 3 + níveis 10/20/30/40 + Pedras da Memória (até 4). Trocar só em Santuário ou cama.
+import { punhosValem } from "../combat/origens";
 import { makeArtefato } from "../magia/artefatos_dados";
 import { VEU } from "../magia/veu_dados";
 import { ItemStack, Player, system } from "@minecraft/server";
@@ -272,19 +273,19 @@ export const ORIGIN_EXTRA: Record<string, string[]> = {
 };
 /** kit da origem (até 4, que é o que a tela mostra): arma ou catalisador, apoio e poções */
 export const ORIGIN_KIT: Record<string, string[]> = {
-  guerreiro: ["minecraft:iron_sword", "fendas:escudo_cavaleiro", "fendas:pocao_cura_1", "fendas:pocao_folego"],
+  guerreiro: ["minecraft:iron_sword", "fendas:escudo_ferro", "fendas:pocao_cura_1", "fendas:pocao_folego"],
   mago: ["fendas:cajado_aprendiz", "fendas:artefato_arcano", "fendas:pocao_cura_1", "fendas:pocao_mana"],
-  paladino: ["fendas:maca_ferro", "fendas:selo_sagrado", "fendas:pocao_cura_1", "fendas:pocao_mana"],
+  paladino: ["fendas:maca_ferro", "fendas:selo_sagrado", "fendas:escudo_ferrado", "fendas:pocao_cura_1"],
   arqueiro: ["fendas:arco_curto", "minecraft:arrow", "fendas:adaga_ferro", "fendas:pocao_cura_1"],
   assassino: ["fendas:adaga_ferro", "fendas:espada_curta_ferro", "fendas:pocao_cura_1", "fendas:pocao_folego"],
   druida: ["fendas:selo_sagrado", "fendas:artefato_arcano", "fendas:pocao_cura_1", "fendas:pocao_mana"],
-  monge: ["fendas:luvas_ferro", "minecraft:leather_chestplate", "fendas:pocao_cura_1", "fendas:pocao_folego"],
+  monge: ["fendas:luvas_ferro", "minecraft:bread", "fendas:pocao_cura_1", "fendas:pocao_folego"],
   bruxo: ["fendas:varinha_aprendiz", "fendas:artefato_arcano", "fendas:pocao_cura_1", "fendas:pocao_mana"],
   feiticeiro: ["fendas:varinha_aprendiz", "fendas:artefato_arcano", "fendas:pocao_cura_1", "fendas:pocao_mana"],
   bardo: ["fendas:violino_tempestade", "fendas:pocao_cura_1", "fendas:pocao_mana", "fendas:pocao_folego"],
 };
 /** quantos de cada; o que não está aqui vem um */
-const KIT_QUANTOS: Record<string, number> = { "minecraft:arrow": 32, "fendas:pocao_cura_1": 3, "fendas:pocao_mana": 3, "fendas:pocao_folego": 2 };
+const KIT_QUANTOS: Record<string, number> = { "minecraft:arrow": 32, "minecraft:bread": 6, "fendas:pocao_cura_1": 3, "fendas:pocao_mana": 3, "fendas:pocao_folego": 2 };
 export const WEAPON_NAMES: Record<string, string> = { shortsword: "espada curta", hatchet: "machadinha", gauntlet: "luvas", bow: "arco ou besta", gun: "arma de fogo", fists: "mãos vazias", melee: "arma corpo a corpo", sword: "espada", axe: "machado", dagger: "adaga", halberd: "alabarda", mace: "maça", katana: "katana", greatsword: "espadona", spear: "lança", trident: "tridente", scythe: "foice" };
 const MELEE = ["sword", "axe", "dagger", "halberd", "mace", "katana", "greatsword", "spear", "trident", "shortsword", "hatchet", "gauntlet", "scythe"];
 export const weaponOk = (need: string | undefined, kind: string) => !need || (need === "melee" ? MELEE.includes(kind) : need === kind);
@@ -369,7 +370,7 @@ export function canUse(p: Player, id: string): { why: string; power: number } {
     const wk = mainhand(p)?.typeId === "fendas:emblema" ? "fists" : weaponKind(mainhand(p));
     // a Ceifadora do Inverno era alabarda: a Cinza gravada nela fica, só não sai
     if (wk === "scythe" && m.weapon === "halberd" && weaponArt(mainhand(p)) === id) return { why: "§7Essa Cinza é de alabarda, e esta arma agora é uma foice. Agache e use para trocar de técnica.", power: 1 };
-    if (!weaponOk(m.weapon, wk)) return { why: `§7Precisa de ${WEAPON_NAMES[m.weapon!] ?? m.weapon} na mão.`, power: 1 };
+    if (!(m.weapon === "fists" ? punhosValem(getData(p).cls, wk) : weaponOk(m.weapon, wk))) return { why: `§7Precisa de ${WEAPON_NAMES[m.weapon!] ?? m.weapon} na mão.`, power: 1 };
     return { why: "", power: 1 };
   }
   if (m.school === "racial") return { why: "", power: 1 };
