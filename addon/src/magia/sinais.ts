@@ -24,7 +24,7 @@ export const SINAL_DE: Record<string, Sinal> = {
   maldicao: "maldicao", maldicao_peso: "maldicao", maldicao_silencio: "maldicao", maldicao_elo: "maldicao",
   dreno: "necromancia", erguer_ossos: "necromancia", osso_guardiao: "necromancia", ultimo_suspiro: "necromancia",
   tempo_lento: "tempo", retroceder: "tempo", apressar: "tempo",
-  bosque: "vida", laco_espinhos: "vida", raizes_vivas: "vida", dom_vida: "vida", florescer: "vida",
+  sarca: "vida", bosque: "vida", laco_espinhos: "vida", raizes_vivas: "vida", dom_vida: "vida", florescer: "vida",
   miragens: "ilusao", veu_esquecido: "ilusao", pavor: "ilusao", encanto_feerico: "ilusao",
   pele_pedra: "transmutacao", trocar_material: "transmutacao", arma_mudada: "transmutacao",
   estrondo: "raio", grande_final: "raio", marcha_trovao: "bencao", canto_abrigo: "bencao", coro_hipnotico: "ilusao", acalanto: "ilusao",

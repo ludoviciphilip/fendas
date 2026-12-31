@@ -32,7 +32,7 @@ export const TABELA: Record<Grupo, Record<Efeito, string>> = {
     mana: "sombra_desobediente sapo_brejo erguer_ossos",
   },
   crescente: {
-    area: "brasa labareda muralha_chamas meteoro rajada_fogo fogo_fatuo raio_saltador lanca_raios tempestade corrente_raios raizes_vivas dom_vida",
+    area: "sarca brasa labareda muralha_chamas meteoro rajada_fogo fogo_fatuo raio_saltador lanca_raios tempestade corrente_raios raizes_vivas dom_vida",
     dura: "bosque",
     mana: "florescer sementes_travessas",
   },

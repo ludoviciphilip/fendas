@@ -39,7 +39,7 @@ function deAntes(id: string): string | undefined {
 }
 const precoDeAntes = (id: string) => (id === "veu_aprendiz" ? 8 : 15 + Math.max(0, Math.max(0, ...Object.values(SKILLS[id].req)) - 8) * 2);
 /** contagens de hoje */
-const HOJE = { suprema: 5, mercador: 19, milagre: 13, academia: 48 };
+const HOJE = { suprema: 5, mercador: 20, milagre: 13, academia: 48 };
 
 export function simFontes() {
   let fails = 0;
@@ -57,7 +57,7 @@ export function simFontes() {
     check("tarefa em toda fonte, pista no que não se compra", fontes.every((id) => FONTE[id].tarefa && (FONTE[id].destino === "mercador" || FONTE[id].pista)), fontes.filter((id) => !FONTE[id].tarefa || (FONTE[id].destino !== "mercador" && !FONTE[id].pista)).join());
     check("preço só no Mercador, igual ao de hoje", fontes.every((id) => (FONTE[id].preco !== undefined) === (FONTE[id].destino === "mercador") && (FONTE[id].preco === undefined || FONTE[id].preco === precoDeAntes(id))));
     check("provisório sempre diz o destino final", fontes.every((id) => !!FONTE[id].provisorio === !!FONTE[id].destinoFinal));
-    check("consultas por destino e por molde", porDestino("mercador").length === 26 && vendidas().length === 26 && porMolde("travessia").includes("trilha_gelo"));
+    check("consultas por destino e por molde", porDestino("mercador").length === 27 && vendidas().length === 27 && porMolde("travessia").includes("trilha_gelo"));
     // o que sai de baú ou de chefe tem molde "nenhum"; todo o resto precisa de missão e de quem a ofereça
     const semMissao = fontes.filter((id) => FONTE[id].molde !== "nenhum" && !MISSOES.has(id));
     check("toda habilidade com molde tem missão", !semMissao.length, `${semMissao.length}`);
@@ -109,7 +109,7 @@ export function simFontes() {
     // ---- chave ligada ----
     CONQUISTA.ligada = true;
     const loja = skills.filter((id) => (ondeAprende(id) ?? "mercador") === "mercador");
-    check("ligada: o Mercador vende só o básico", loja.length === 26 && loja.every((id) => FONTE[id].destino === "mercador"), `${loja.length}`);
+    check("ligada: o Mercador vende só o básico", loja.length === 27 && loja.every((id) => FONTE[id].destino === "mercador"), `${loja.length}`);
     check("ligada: sorteio pelo registro, mesmo na ala em ruínas", skills.every((id) => saiEmPergaminho(id) === FONTE[id].sorteio && saiEmPergaminho(id, true) === FONTE[id].sorteio));
     check("ligada: o sapo sai da Academia", ondeAprende("sapo_brejo") === "missao" && FONTE.sapo_brejo.destino === "palafita");
     check("ligada: aulas só do que é da Academia e da Abadia", magiasDe("academia").every((id) => FONTE[id].destino === "academia") && magiasDe("milagre").every((id) => FONTE[id].destino === "abadia"), `${magiasDe("academia").length}/${magiasDe("milagre").length}`);

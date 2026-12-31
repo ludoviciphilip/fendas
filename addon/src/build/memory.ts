@@ -53,6 +53,7 @@ export const SKILLS: Record<string, SkillMeta> = {
   passo_sombrio: { school: "tecnica", req: { des: 9 }, base: 0 },
   bosque: { school: "milagre", req: { fe: 8 }, base: 0 },
   palma: { school: "tecnica", req: { des: 7 }, weapon: "fists", base: 8 },
+  sarca: { school: "milagre", req: { fe: 8 }, base: 9 },
   maldicao: { school: "encantamento", req: { fe: 5, pre: 6 }, base: 1.8 },
   fogo_fatuo: { school: "encantamento", req: { fe: 5, pre: 6 }, base: 5 },
   lanca_raios: { school: "encantamento", req: { int: 9 }, base: 12 },
@@ -266,7 +267,8 @@ export const ORIGIN_EXTRA: Record<string, string[]> = {
   mago: [VEU.id],
   // um segundo elemento, para trocar entre os dois e carregar o golpe
   feiticeiro: ["brasa", VEU.id],
-  druida: [VEU.id],
+  // um ataque fraco para a primeira noite; o papel continua sendo o Bosque
+  druida: ["sarca", VEU.id],
   bruxo: ["fogo_fatuo", VEU.id],
   bardo: ["marcha_trovao", VEU.id],
 };
