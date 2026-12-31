@@ -3,7 +3,7 @@
  * A IA do Minecraft não deixa escolher o alvo, e assim elas perseguiriam animais de amigos: tudo é movido daqui.
  */
 import { Block, Dimension, Entity, Vector3, system, world } from "@minecraft/server";
-import { RGBA, alive, dealDamage, fx, isEnemy, log, now, sound, up } from "../core/util";
+import { somemJunto, RGBA, alive, dealDamage, fx, isEnemy, log, now, sound, up } from "../core/util";
 import { altura } from "../core/altura";
 
 export const TIPO_SERVO = "fendas:servo_ossos";
@@ -29,7 +29,7 @@ export const ganchosInimigo: {
   mira?: (e: Entity) => boolean;
 } = {};
 /** inimigo -> companheiro que o feriu há pouco */
-export const provocados = new Map<string, { isca: string; ate: number }>();
+export const provocados = somemJunto(new Map<string, { isca: string; ate: number }>());
 export function provoca(inimigo: Entity, isca: Entity) {
   if (iscas.has(isca.id)) provocados.set(inimigo.id, { isca: isca.id, ate: now() + 100 });
 }

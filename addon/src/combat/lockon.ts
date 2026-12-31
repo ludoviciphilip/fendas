@@ -383,6 +383,10 @@ export function defineBotaoMira(p: Player, slot: number) {
   p.setDynamicProperty(SLOT_KEY, n >= 1 && n <= 9 ? n : undefined);
   msg(p, n >= 1 && n <= 9 ? `§aEspaço ${n} da barra agora é o botão da mira.§7 Um toque prende ou troca de alvo; dois seguidos soltam. §8/fendas:botaomira 0 desliga.` : "§7Botão da mira desligado.");
 }
+export const botaoMiraDe = (p: Player): number => {
+  const n = p.getDynamicProperty(SLOT_KEY);
+  return typeof n === "number" ? n : 0;
+};
 /** um toque prende (ou passa ao próximo); dois em meio segundo soltam */
 export function botaoMira(p: Player) {
   const t = system.currentTick, ha = t - (apertou.get(p.id) ?? -99);

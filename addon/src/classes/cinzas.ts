@@ -167,7 +167,7 @@ def({
 def({
   id: "fio_execucao",
   name: "Fio da Execução",
-  desc: "Finalizador: consome a postura acumulada do alvo (dobra o dano com +50%) e executa quem estiver abaixo de 25% de vida (2,5× em elites/chefes).",
+  desc: "Finalizador: consome a postura acumulada do alvo (com metade ou mais, o dano dobra) e executa quem estiver com menos de um quarto da vida. Em elites e chefes, em vez de executar, o golpe vale duas vezes e meia.",
   st: 36,
   cd: 320,
   cast: (p) => {
@@ -231,7 +231,7 @@ def({
 def({
   id: "lamina_vendaval",
   name: "Lâmina do Vendaval",
-  desc: "3 cortes rapidíssimos avançando, ignorando a janela do combo. Cada corte 0,6× dano da arma; o 3º abala a postura.",
+  desc: "3 cortes rapidíssimos avançando, ignorando a janela do combo. O 3º abala a postura. O dano cresce com a potência.",
   st: 32,
   cd: 280,
   cast: (p) => {

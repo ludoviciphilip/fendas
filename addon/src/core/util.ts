@@ -1,5 +1,15 @@
 import { Dimension, Entity, MolangVariableMap, Player, TitleDisplayOptions, Vector3, system, world } from "@minecraft/server";
 
+// mapas guardados por id de entidade: a entrada sai quando a entidade some do mundo
+const porEntidade: { delete(id: string): boolean }[] = [];
+export function somemJunto<M extends { delete(id: string): boolean }>(m: M): M {
+  porEntidade.push(m);
+  return m;
+}
+world.afterEvents.entityRemove.subscribe((ev) => {
+  for (const m of porEntidade) m.delete(ev.removedEntityId);
+});
+
 export const DIM_ARQ = "fendas:arquipelago";
 export const DIM_EXP = "fendas:expedicoes";
 export const NS = "fendas";

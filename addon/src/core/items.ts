@@ -1,3 +1,4 @@
+import { PROP_LENDA } from "./marcas";
 import { EnchantmentType, ItemStack } from "@minecraft/server";
 import { rand } from "./util";
 
@@ -54,22 +55,26 @@ export function makeLegendary(kind: Legendary): ItemStack {
     case "lamina":
       it = new ItemStack("minecraft:diamond_sword", 1);
       it.nameTag = "§6Lâmina Tempestuosa";
-      it.setLore(["§7Golpes pesados têm 30% de chance de", "§7invocar um raio.", "§8fendas:lamina"]);
+      it.setLore(["§7Golpes pesados têm 30% de chance de", "§7invocar um raio."]);
+      it.setDynamicProperty(PROP_LENDA, "fendas:lamina");
       break;
     case "arco":
       it = new ItemStack("minecraft:bow", 1);
       it.nameTag = "§6Arco do Céu Partido";
-      it.setLore(["§7Flechas empurram os inimigos com força.", "§8fendas:arco"]);
+      it.setLore(["§7Flechas empurram os inimigos com força."]);
+      it.setDynamicProperty(PROP_LENDA, "fendas:arco");
       break;
     case "cajado":
       it = new ItemStack("fendas:cajado_ventania", 1);
       it.nameTag = "§6Cajado da Ventania";
-      it.setLore(["§7Na mão secundária: habilidades com mana", "§7custam 15% menos.", "§8fendas:cajado"]);
+      it.setLore(["§7Na mão secundária: habilidades com mana", "§7custam 15% menos."]);
+      it.setDynamicProperty(PROP_LENDA, "fendas:cajado");
       break;
     default:
       it = new ItemStack("minecraft:elytra", 1);
       it.nameTag = "§6Asa de Zéfira";
-      it.setLore(["§7Não se desgasta no Arquipélago.", "§8fendas:asa"]);
+      it.setLore(["§7Não se desgasta no Arquipélago."]);
+      it.setDynamicProperty(PROP_LENDA, "fendas:asa");
   }
   try {
     const ench = it.getComponent("minecraft:enchantable");

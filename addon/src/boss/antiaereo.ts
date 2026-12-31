@@ -8,7 +8,7 @@ import { Entity, Player, Vector3, system, world } from "@minecraft/server";
 import { cinzasTeste } from "../classes/cinzas2";
 import { getMarks, hurtHooks } from "../combat/combat";
 import { getRT } from "../combat/state";
-import { RGBA, add, dealDamage, fx, living, log, mul, norm, now, playersNear, sound, sub, up } from "../core/util";
+import { somemJunto, RGBA, add, dealDamage, fx, living, log, mul, norm, now, playersNear, sound, sub, up } from "../core/util";
 import { vfx, Vfx } from "../core/vfx";
 
 export type Chefe = "rei" | "capitao" | "cleriga" | "guardiao" | "devorador" | "verme";
@@ -147,7 +147,7 @@ world.afterEvents.entityHurt.subscribe((ev) => {
 });
 
 // ================================ o golpe ================================
-const proxima = new Map<string, number>(); // chefe -> quando pode tentar de novo
+const proxima = somemJunto(new Map<string, number>()); // chefe -> quando pode tentar de novo
 function poe(e: Entity, n: number) {
   try {
     e.setProperty("fendas:acao", n);

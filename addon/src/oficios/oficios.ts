@@ -53,7 +53,7 @@ export const OFICIOS: OficioDef[] = [
     how: "Quebre minérios com picareta.",
     perks: [
       { lvl: 3, name: "Veio", desc: "Quebrar um minério com picareta extrai o veio inteiro (até 32 blocos). Fortuna e Toque Suave valem." },
-      { lvl: 7, name: "Olho de Garimpeiro", desc: "15% de chance de drop dobrado nos minérios do veio." },
+      { lvl: 7, name: "Olho de Garimpeiro", desc: "15% de chance de minério em dobro no veio." },
       { lvl: 12, name: "Fôlego de Mina", desc: "Abaixo da altura 40 com picareta na mão: Pressa I. §8(Mestre)" },
       { lvl: 20, name: "Fundição", desc: "Ferro, ouro e cobre brutos saem já em lingote. §8(Mestre)" },
     ],
@@ -78,10 +78,10 @@ export const OFICIOS: OficioDef[] = [
     icon: "textures/items/bow_standby",
     how: "Abata animais e monstros do Overworld.",
     perks: [
-      { lvl: 3, name: "Esfolar", desc: "50% de chance de drop extra (carne, couro, penas, lã…)." },
+      { lvl: 3, name: "Esfolar", desc: "50% de chance de material a mais (carne, couro, penas, lã…)." },
       { lvl: 7, name: "Fogueira de Campo", desc: "Carnes caem já assadas." },
       { lvl: 12, name: "Predador", desc: "+15% de dano em criaturas do Overworld. §8(Mestre)" },
-      { lvl: 20, name: "Troféu", desc: "5% de chance de dropar a cabeça do monstro (zumbi, esqueleto, creeper…). §8(Mestre)" },
+      { lvl: 20, name: "Troféu", desc: "5% de chance de o monstro deixar a cabeça (zumbi, esqueleto, creeper…). §8(Mestre)" },
     ],
   },
 ];

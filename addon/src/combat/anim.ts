@@ -38,7 +38,7 @@
  */
 import { Entity, Player, system } from "@minecraft/server";
 import { ANIM_TICKS } from "./blade_paths";
-import { anim as rawAnim } from "../core/util";
+import { somemJunto, anim as rawAnim } from "../core/util";
 import { CLIPES_SAIA, SAIAS_LONGAS } from "../realm/armaduras_dados";
 
 // Mantido em sincronia com ACTS em scripts/gen_player_anims.py — a ordem
@@ -138,7 +138,7 @@ export function isAnimEnabled(p: Player): boolean {
 // nada mexeu). O /playanimation, sim, funciona no jogador (D/E/F do /fendas:animteste).
 // Todas as ações usam o MESMO controller ("fendas_act"): a nova substitui a anterior,
 // então golpes não acumulam e a pose volta ao normal quando o clipe (não-loop) acaba.
-export const lastAct = new Map<string, string>(); // para testes
+export const lastAct = somemJunto(new Map<string, string>()); // para testes
 /** ação em curso por jogador (para a postura não atropelar o golpe e a aura seguir a lâmina) */
 export const actNow = new Map<string, { name: string; start: number; until: number }>();
 /** com vestido longo, o golpe usa a versão de passo curto: as pernas ficam dentro do pano */

@@ -11,7 +11,7 @@ import { hurtHooks } from "../combat/combat";
 import { lockTarget } from "../combat/lockon";
 import { efeitoHostil, podeFerir } from "../combat/pvp";
 import { getData } from "../core/data";
-import { RGBA, add, alive, dealDamage, enemiesNear, fx, isEnemy, living, log, msg, mul, norm, sound, sub, up, vidaNoGolpe, semEmpurrao } from "../core/util";
+import { somemJunto, RGBA, add, alive, dealDamage, enemiesNear, fx, isEnemy, living, log, msg, mul, norm, sound, sub, up, vidaNoGolpe, semEmpurrao } from "../core/util";
 import { faixaDe } from "../realm/faixas";
 import { defineConjuracao } from "./conjuracao";
 import { forte } from "./estados";
@@ -94,7 +94,7 @@ export interface Sapo {
 const sapos = new Map<string, Sapo>();
 const presos = new Map<string, Preso>();
 /** quem acabou de sair não toma a queda do voo */
-const soltos = new Map<string, number>();
+const soltos = somemJunto(new Map<string, number>());
 
 const antes = freios.distraido;
 freios.distraido = (e) => !!antes?.(e) || presos.has(e.id);

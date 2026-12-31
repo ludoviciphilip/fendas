@@ -6,6 +6,7 @@
  * Com mais de um encantamento, o primeiro da lista manda (aura e corte); o segundo só aparece no impacto.
  * Armas especiais (ASSINATURA) mantêm o efeito próprio e recebem só o impacto.
  */
+import { marcasDe } from "../core/marcas";
 import { EnchantmentType, Entity, EntityDamageCause, EquipmentSlot, ItemStack, Player, Vector3, system, world } from "@minecraft/server";
 import { health, log, msg, norm } from "../core/util";
 import { Vfx, vfx } from "../core/vfx";
@@ -42,7 +43,7 @@ export function encantosDe(item: ItemStack | undefined): Encanto[] {
   const out: Encanto[] = [];
   if (!item) return out;
   try {
-    const lore = item.getLore().join(" ").toLowerCase();
+    const lore = marcasDe(item).toLowerCase();
     if (lore.includes("fendas:lamina") || lore.includes("tempestade")) out.push({ estilo: "raio", nivel: 3, forca: 1 });
     const lista = item.getComponent("minecraft:enchantable")?.getEnchantments() ?? [];
     for (const [id, estilo, max] of ENCH) {

@@ -18,7 +18,7 @@ import { getRT, maxSt, naVassoura } from "../combat/state";
 import { POSTURA_TIRO_CHEFE, TIROS } from "../combat/tiro_dados";
 import { getData } from "../core/data";
 import { raioBloco } from "../core/raio";
-import { add, enemiesNear, living, log, morador, mul, norm, now, sub } from "../core/util";
+import { somemJunto, add, enemiesNear, living, log, morador, mul, norm, now, sub } from "../core/util";
 import { apaga } from "../core/vfx";
 import { forte } from "../magia/estados";
 import { formaDe } from "../races/formas";
@@ -230,7 +230,7 @@ export const posturaTiro = (e: Entity, q: number) => q * (chefe(e) ? POSTURA_TIR
 export const ferir = (p: Player, e: Entity, dano: number, postura: number) => living(e) && !morador(e) && fere(p, e, dano, posturaTiro(e, postura));
 
 // ------------------------------------------------------------------ queda
-const semDano = new Map<string, number>();
+const semDano = somemJunto(new Map<string, number>());
 export const semQueda = (e: Entity, ticks: number) => void semDano.set(e.id, now() + ticks);
 hurtHooks.push((ev) => {
   if (ev.damageSource.cause === "fall" && now() < (semDano.get(ev.hurtEntity.id) ?? 0)) ev.cancel = true;

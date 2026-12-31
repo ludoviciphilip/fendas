@@ -1,3 +1,4 @@
+import { botaoMiraDe, defineBotaoMira } from "../combat/lockon";
 import { NOME_ABADIA } from "../world/abadia_nome";
 import { NOME_COVEN } from "../world/coven_ritual";
 import { opcoesExtras } from "../magia/ajustes";
@@ -804,6 +805,8 @@ async function optionsMenu(p: Player): Promise<void> {
       [`Câmera: §e${CAMERA_LABEL[cam]}`, () => setCameraMode(p, cam === "acao" ? "vanilla" : "acao")],
       [`Câmera pela arma: ${lig(cameraPelaArma(p))}`, () => (setCameraPelaArma(p, !cameraPelaArma(p)), msg(p, cameraPelaArma(p) ? "§7Magia, arco e arma de fogo na mão: §eprimeira pessoa§7. Corpo a corpo: §ecâmera de ação§7." : "§7A câmera volta a ser a que você escolheu."))],
       [`Câmera presa no alvo: ${lig(cameraTrava(p))}`, () => setCameraTrava(p, !cameraTrava(p))],
+      // cada toque passa ao espaço seguinte da barra; depois do 9, desliga
+      [`Botão da mira: §e${botaoMiraDe(p) ? `espaço ${botaoMiraDe(p)} da barra` : "§cdesligado"}`, () => defineBotaoMira(p, (botaoMiraDe(p) + 1) % 10)],
       [`PvP entre jogadores: ${lig(pvpLigado(p))}`, () => void definePvp(p)],
       [`HUD do Fendas: ${lig(d.hud)}`, () => (d.hud = !d.hud)],
       [`Bússola no alto: ${lig(d.bussola !== false)}`, () => (d.bussola = d.bussola === false)],

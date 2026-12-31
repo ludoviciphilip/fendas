@@ -1,3 +1,4 @@
+import { marcasDe } from "../core/marcas";
 import { EquipmentSlot, Player, system, world } from "@minecraft/server";
 import { COL, FxOpts, RGBA, basisFromYaw, fx, particle } from "../core/util";
 
@@ -38,7 +39,7 @@ export function startVfx() {
             for (const [id, lv, eff, col, van, ch] of AURAS) if (e.type.id === id && e.level >= lv) parts.push([eff, col, van, ch]);
           }
         }
-        const lore = item.getLore().join("|");
+        const lore = marcasDe(item);
         for (const [mark, eff, col] of LORE_AURAS) if (lore.includes(mark)) parts.push([eff, col, "", 0.7]);
         if (!parts.length) continue;
         const base = handPos(p);

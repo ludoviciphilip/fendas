@@ -1,3 +1,4 @@
+import { marcasDe } from "./marcas";
 import { ItemStack, Player, system, world } from "@minecraft/server";
 import { msg } from "./util";
 
@@ -8,7 +9,7 @@ const LEGEND_MARKS = ["fendas:lamina", "fendas:arco", "fendas:cajado", "fendas:a
 export function isSoulbound(it: ItemStack): boolean {
   if (ESSENTIAL.has(it.typeId)) return true;
   try {
-    const lore = it.getLore().join("|");
+    const lore = marcasDe(it);
     return LEGEND_MARKS.some((m) => lore.includes(m));
   } catch {
     return false;

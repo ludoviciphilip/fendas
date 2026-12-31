@@ -1,3 +1,4 @@
+import { marcasDe } from "../core/marcas";
 import { ajustaGrupo } from "../boss/coop";
 import { BlockVolume, Dimension, EquipmentSlot, ItemStack, Player, Vector3, system, world } from "@minecraft/server";
 import { getData, markDirty, worldGet, worldSet } from "../core/data";
@@ -800,7 +801,7 @@ export function startRealm() {
         if (k % 8 === 0) {
           const eq = p.getComponent("minecraft:equippable");
           const chest = eq?.getEquipment(EquipmentSlot.Chest);
-          if (chest && chest.getLore().some((l) => l.includes("fendas:asa"))) {
+          if (chest && marcasDe(chest).includes("fendas:asa")) {
             const dur = chest.getComponent("minecraft:durability");
             if (dur && dur.damage > 0) {
               dur.damage = 0;

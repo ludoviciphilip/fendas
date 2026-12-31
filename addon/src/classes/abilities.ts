@@ -800,7 +800,7 @@ def({
 def({
   id: "julgamento",
   name: "Julgamento",
-  desc: "Uma coluna de luz desce sobre o alvo após 0,6 s. Dano 11 × potência (+50% contra mortos-vivos).",
+  desc: "Uma coluna de luz desce sobre o alvo após 0,6 s. Dano 11, maior quanto mais potência você tiver (+50% contra mortos-vivos).",
   mp: 30,
   cd: 160,
   cast: (p) => {
@@ -854,7 +854,7 @@ def({
 def({
   id: "dreno",
   name: "Dreno de Alma",
-  desc: "Feixe por 1 s que tira vida do alvo (até 12 blocos) e devolve metade para você. 5 × 2 × potência.",
+  desc: "Feixe por 1 s que tira vida do alvo (até 12 blocos) e devolve metade para você. Cinco puxadas de 2 de dano, mais fortes quanto mais potência você tiver.",
   mp: 20,
   cd: 100,
   cast: (p) => {
@@ -939,7 +939,7 @@ def({
 def({
   id: "explosao_arcana",
   name: "Explosão Arcana",
-  desc: "Concentra energia por 0,4 s e explode em volta de você (5 blocos), empurrando. Dano 10 × potência.",
+  desc: "Concentra energia por 0,4 s e explode em volta de você (5 blocos), empurrando. Dano 10, maior quanto mais potência você tiver.",
   mp: 40,
   cd: 240,
   cast: (p) => {

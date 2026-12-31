@@ -1,3 +1,4 @@
+import { marcasDe } from "../core/marcas";
 import { armaGasta, avisaGasta } from "../core/desgaste";
 import {
   EntityDamageCause,
@@ -338,13 +339,7 @@ function paladinNear(p: Player) {
   return false;
 }
 
-function lore(item: { getLore(): string[] } | undefined): string {
-  try {
-    return item ? item.getLore().join("|") : "";
-  } catch {
-    return "";
-  }
-}
+const lore = (item: ItemStack | undefined): string => marcasDe(item);
 
 // --------------- dano ---------------
 function onHurtBefore(ev: EntityHurtBeforeEvent) {

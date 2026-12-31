@@ -30,7 +30,7 @@ export const STEPS: Step[] = [
   { title: "Fique mais forte (nível 5)", how: "Cace nas ilhas, faça missões do §fQuadro§7 no Santuário e distribua atributos no Diário.", done: (p) => getData(p).lvl >= 5 },
   {
     title: "Arme-se no Santuário",
-    how: "Fale com o §eMercador§7: catalisadores, armas, pergaminhos e Cinzas de Guerra custam §bPenas Celestes§7 (drop dos mobs).",
+    how: "Fale com o §eMercador§7: catalisadores, armas, pergaminhos e Cinzas de Guerra custam §bPenas Celestes§7 (os monstros deixam).",
     done: (p) => (getData(p).learned?.length ?? 0) >= 2 || zefiraDown(),
   },
   {

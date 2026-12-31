@@ -1,3 +1,4 @@
+import { marcasDe } from "./core/marcas";
 import "./classes/abilities"; // primeiro de todos: por outro caminho, magia/passivas carrega antes de combat/combat e o mod não liga
 import { defineBotaoMira, medeAtaque } from "./combat/lockon";
 import { mostraEncantos } from "./combat/encantos";
@@ -199,7 +200,7 @@ system.beforeEvents.startup.subscribe((ev) => {
     {
       name: "fendas:vitrine",
       description: "Mostra os efeitos visuais do Fendas",
-      permissionLevel: CommandPermissionLevel.Any,
+      permissionLevel: CommandPermissionLevel.GameDirectors,
       cheatsRequired: false,
       optionalParameters: [{ name: "efeito", type: CustomCommandParamType.String }],
     },
@@ -295,11 +296,11 @@ system.beforeEvents.startup.subscribe((ev) => {
     (origin) => asPlayer(origin, (p) => alternaCameraTrava(p))
   );
   cr.registerCommand(
-    { name: "fendas:testemouse", description: "Mede se o mouse chega ao servidor com a câmera presa (diagnóstico)", permissionLevel: CommandPermissionLevel.Any, cheatsRequired: false },
+    { name: "fendas:testemouse", description: "Mede se o mouse chega ao servidor com a câmera presa (diagnóstico)", permissionLevel: CommandPermissionLevel.GameDirectors, cheatsRequired: false },
     (origin) => asPlayer(origin, (p) => medeMouse(p))
   );
   cr.registerCommand(
-    { name: "fendas:animteste", description: "Testa as animações próprias (diagnóstico)", permissionLevel: CommandPermissionLevel.Any, cheatsRequired: false },
+    { name: "fendas:animteste", description: "Testa as animações próprias (diagnóstico)", permissionLevel: CommandPermissionLevel.GameDirectors, cheatsRequired: false },
     (origin) =>
       asPlayer(origin, (p) => {
         const run = (c: string) => () => void p.runCommand(c);
@@ -1230,7 +1231,7 @@ function start() {
     if (!alive(target) || (target.typeId === "minecraft:player" && !podeFerir(src, target))) return;
     try {
       const bow = (src as Player).getComponent("minecraft:equippable")?.getEquipment(EquipmentSlot.Mainhand);
-      if (!bow?.getLore().some((l) => l.includes("fendas:arco"))) return;
+      if (!marcasDe(bow).includes("fendas:arco")) return;
       const dir = norm(sub(target.location, src.location));
       target.applyKnockback({ x: dir.x * 1.4, z: dir.z * 1.4 }, 0.3);
     } catch {}
