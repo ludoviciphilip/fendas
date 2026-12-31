@@ -7,7 +7,7 @@ import { BOBINA, CALDEIRA, PASSOS, passosTeste, vaporTeste } from "../classes/ti
 import { emUso } from "../classes/tiro_util";
 import { tryDodge } from "../combat/combat";
 import { dispara, tiroTeste } from "../combat/distancia";
-import { dealDamage } from "../core/util";
+import { log, dealDamage } from "../core/util";
 import { lockTarget, toggleLock } from "../combat/lockon";
 import { getRT } from "../combat/state";
 import { getData } from "../core/data";
@@ -315,6 +315,34 @@ simTecnicas("tecvapor", 1220, ["bobina_presa", "caldeira", "arrastao", "tres_pas
   check("caldeira: depois da esquiva não há mais tiro", soma(a, i0) < previsto * 0.5, `${n1(soma(a, i0))}`);
 
   // ======================= Arrastão =======================
+  /** distância até o jogador a cada 2 ticks; `fim` é a do fim do puxão (depois dele o bicho anda por conta própria) */
+  const trilha = (e: Entity) => {
+    const v: number[] = [];
+    const t0 = system.currentTick;
+    const run = system.runInterval(() => void (e.isValid && (v[system.currentTick - t0] = Math.hypot(e.location.x - p.location.x, e.location.z - p.location.z))), 1);
+    return () => {
+      system.clearRun(run);
+      const fim = v[24] ?? NaN;
+      return { fim, texto: `fim ${n2(fim)}, depois ${n2(v[v.length - 1])} [${v.filter((_, k) => k % 2 === 0).map((x) => x.toFixed(1)).join(" ")}]` };
+    };
+  };
+  // sonda: com um morador parado bem no caminho dos puxados (só mede; quem está na frente segura o corpo de quem vem)
+  {
+    await limpa();
+    await prepara("fendas:arpao_vapor");
+    const tres = [await boneco(0, -3.5), await boneco(2.2, -4.5), await boneco(-2.2, -4)];
+    const meioCaminho = morador();
+    const la = em(0.1, 0, -6.7);
+    const segura = system.runInterval(() => meioCaminho.isValid && meioCaminho.teleport(la), 1);
+    await wait(8);
+    olha(em(0, 1.4, 0));
+    await wait(6);
+    const segue = tres.map(trilha);
+    solta("arrastao");
+    await wait(46);
+    system.clearRun(segura);
+    log("[simtecvapor] SONDA arrastão com morador no caminho:", segue.map((x) => x().texto).join(" | "));
+  }
   await limpa();
   await prepara("fendas:arpao_vapor");
   const leves = [await boneco(0, -3.5), await boneco(2.2, -4.5), await boneco(-2.2, -4)];
@@ -329,6 +357,10 @@ simTecnicas("tecvapor", 1220, ["bobina_presa", "caldeira", "arrastao", "tres_pas
   const lc = { ...chefao.location };
   i0 = danos.length;
   const segueC = rastreia(chefao);
+  // o morador passeava para o caminho dos puxados e a medida virava sorte: aqui ele fica onde foi posto
+  const lugarM = { ...m2.location };
+  const prendeM = system.runInterval(() => m2.isValid && m2.teleport(lugarM), 1);
+  const segueL = leves.map(trilha);
   previsto = solta("arrastao");
   await wait(12);
   // o instante do golpe
@@ -337,9 +369,10 @@ simTecnicas("tecvapor", 1220, ["bobina_presa", "caldeira", "arrastao", "tres_pas
   const cabos = efeitos().filter((e) => e.typeId === "fendas:vfx_tv_cabo").length;
   check("arrastão: um cabo visível em cada um", cabos === 4, `${cabos}`);
   await wait(30);
-  const d = (e: Entity) => Math.hypot(e.location.x - p.location.x, e.location.z - p.location.z);
+  system.clearRun(prendeM);
+  const trilhas = segueL.map((x) => x());
   check("arrastão: dano do contrato em todos do cone", [...leves, chefao].every((e) => perto(soma(e, i0), previsto)), [...leves, chefao].map((e) => n1(soma(e, i0))).join() + ` de ${n1(previsto)}`);
-  check("arrastão: os leves param a uns 2,5 blocos", leves.every((e) => d(e) > 1.9 && d(e) < 3.1), leves.map((e) => d(e).toFixed(2)).join());
+  check("arrastão: os leves param a uns 2,5 blocos", trilhas.every((x) => x.fim > 1.9 && x.fim < 3.1), trilhas.map((x) => x.texto).join(" | "));
   const doArrasto = segueC();
   check("arrastão: chefe só leva o dano", Math.hypot(chefao.location.x - lc.x, chefao.location.z - lc.z) < 0.6, `andou ${n2(Math.hypot(chefao.location.x - lc.x, chefao.location.z - lc.z))}; ${doArrasto.texto}`);
   (["fora do alcance", "aliado", "morador"] as const).forEach((quem, k) => {
