@@ -3,6 +3,17 @@
 Lista única do que só o Luis consegue confirmar jogando (visual, controle, som, ritmo). Sem spoilers.
 Servidor de teste: `192.168.100.197`, porta `19142` (o IP pode mudar; conferir antes). Marcar com [x] e anotar o que ele disse.
 
+## 0.16.11: consertos de armas e inimigos
+- [ ] Coice em 1ª pessoa: Revólver, Besta, Arpão e Morteiro. O do Arpão mudou pouco: está fraco?
+- [ ] Bala e virote visíveis saindo do cano, com vapor fino, sem bolas brancas.
+- [ ] Arcos ficam na tela ao puxar e soltar. A flecha da Asa e Osso está baixa demais?
+- [ ] Corda da Besta reta quando solta, em V quando armada.
+- [ ] Mira travada com arco em inimigo no alto de um morro, na beirada e andando de lado.
+- [ ] A mira solta se o inimigo se esconde por 2 s: ficou incômodo?
+- [ ] Manto e Besteiro: golpe, caminhada e recarga da besta naturais.
+- [ ] Carregador: gelo rachando quando a porta bate no chão.
+- [ ] Grimório: página das bênçãos dos lugares de poder ativas.
+
 ## 0.16.10: famílias de inimigos
 - [ ] Os 13 em jogo, de dia e de noite: tamanho, cores, brilho dos olhos e passos sem deslizar (`/fendas:invocar`).
 - [ ] Guardas: dá para ver quando o Manto, o Casulo, o Carregador e o Casco fecham e abrem? O pano do Manto estica sem falha?
