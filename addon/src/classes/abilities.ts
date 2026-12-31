@@ -51,6 +51,7 @@ import { cdDe } from "../magia/maestria";
 import { herdeiro } from "../magia/herdeiro";
 import { emAula, saiuSemConjurar } from "../magia/aula";
 import { PROPRIAS, SKILLS, propriaDe, canUse, migrate, weaponArt, weaponOk } from "../build/memory";
+import { TECNICAS_TIRO, sabeTecnica, tecnicaDaArma } from "../build/tecnicas_tiro";
 import { DE_PRESSAGIO, forcaDeEfeito } from "../combat/pressagio";
 import { antesDaMagia, duraPraga, ecoArcano, herdaPraga, morreuMaldito, novaPraga } from "../magia/passivas";
 import { CATALYSTS, catalystFor, fits, mainhand, maoEsquerda, weaponKind, weaponMult } from "../build/scaling";
@@ -1280,6 +1281,8 @@ export function abilitiesFor(p: Player, hs = handSet(p)): Ability[] {
     try {
       const propria = propriaDe(mainhand(p)?.typeId);
       if (propria) push(propria);
+      const tec = tecnicaDaArma(mainhand(p)?.typeId);
+      if (tec && sabeTecnica(p, tec.id)) push(tec.id);
       const art = weaponArt(mainhand(p));
       if (art) push(art);
     } catch {}
@@ -1415,7 +1418,7 @@ export function castSelected(p: Player) {
       return;
     }
     const meta = SKILLS[a.id];
-    if (PROPRIAS[a.id] || meta?.school === "tecnica") power = weaponMult(p);
+    if (PROPRIAS[a.id] || TECNICAS_TIRO[a.id] || meta?.school === "tecnica") power = weaponMult(p);
     else if (meta) {
       power = u.power;
     }
@@ -1494,7 +1497,7 @@ cdDe.f = (id) => A.get(id)?.cd;
 export function custoMana(p: Player, a: Ability): number {
   if (!a.mp) return 0;
   if (a.racial) return custoPossivel(getData(p), a.mp);
-  const m = PROPRIAS[a.id] ? undefined : SKILLS[a.id];
+  const m = PROPRIAS[a.id] || TECNICAS_TIRO[a.id] ? undefined : SKILLS[a.id];
   const doFoco = m && m.school !== "tecnica" ? (catalystFor(p, m.school)?.cat.costMult ?? 1) : 1;
   const custo = a.mp * doFoco * ajusteDe(p, a.id).mana;
   return !m || emAula.get(p.id) === a.id ? custoPossivel(getData(p), custo) : custo;

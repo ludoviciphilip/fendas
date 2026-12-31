@@ -1,5 +1,6 @@
 // Ficha do que se compra: lore curta, o que faz e o que exige. Números e textos de efeito vêm do código, nunca repetidos aqui.
 import { TIROS } from "../combat/tiro_dados";
+import { sabeTecnica, tecnicaDaArma } from "../build/tecnicas_tiro";
 import { ItemStack, Player } from "@minecraft/server";
 import { ATTR_NAMES, AttrKey, getData } from "../core/data";
 import { total } from "../combat/state";
@@ -17,6 +18,18 @@ import { pedidosDaAula } from "../quests/requisitos";
 import { custoMana } from "../classes/abilities";
 
 const LORE_SKILL: Record<string, string> = {
+  revoo_curto: "Quem recua sabendo para onde ainda está caçando.",
+  prego_longo: "Os velhos arqueiros diziam que uma boa flecha também serve de fechadura.",
+  quatro_voltas: "Cada roldana guarda uma volta, e a flecha leva as quatro consigo.",
+  sentinela_manivela: "Um vigia que não dorme, enquanto a corda durar.",
+  baioneta: "Quando a pólvora não basta, o mosquete ainda tem uma ponta.",
+  coice_chao: "O coice que derruba o ombro também levanta o homem.",
+  tiro_quebra: "Há conversas que terminam antes da resposta.",
+  seis_nomes: "Diz o nome de cada um antes, para não errar a conta.",
+  bobina_presa: "O raio não escolhe caminho. A bobina escolhe por ele.",
+  caldeira: "O ponteiro passou do vermelho e ninguém largou o gatilho.",
+  arrastao: "Na costa, rede boa não pergunta o que trouxe.",
+  tres_passos: "Um, dois, três: e o chão responde a cada um.",
   brado: "Antes da primeira espada, houve o primeiro grito.",
   estrondo: "Toda ópera começa pedindo silêncio. Esta pede do jeito dela.",
   marcha_trovao: "Ninguém se cansa enquanto o compasso não deixa.",
@@ -360,6 +373,10 @@ function fichaItem(p: Player, id: string): string {
     if (dur) out.push(`${H("Durabilidade:")} ${dur}`);
     const tec = ABILITIES.get(propriaDe(id) ?? "");
     if (tec) out.push("", `${H("Técnica própria:")} §e${tec.name}§r`, ...(LORE_SKILL[tec.id] ? [`§7§o${LORE_SKILL[tec.id]}§r`] : []), tec.desc, `${H("Custo:")} ${tec.st} de stamina   ${H("Recarga:")} ${recarga(tec.cd)}`);
+    const tt = tecnicaDaArma(id);
+    const hab = tt && ABILITIES.get(tt.id);
+    if (hab && sabeTecnica(p, hab.id)) out.push("", `${H("Técnica própria:")} §e${hab.name}§r`, `§7§o${LORE_SKILL[hab.id]}§r`, hab.desc, `${H("Custo:")} ${hab.st} de stamina   ${H("Recarga:")} ${recarga(hab.cd)}`, "§7Agachar + usar.");
+    else if (hab) out.push("", `${H("Técnica própria:")} §7ainda não aprendida§r`, "§7§oHá nesta arma um jeito que ainda não se mostrou.§r");
   } else if (cat) {
     out.push(
       cat.kind === "instrumento" ? "Toca canções. Vai na mão principal; nas mãos de quem não é Bardo, soa mais fraco. Depois de cada acorde há um tique: golpear junto dele fortalece o próximo." : cat.kind === "selo" ? "Lança milagres e encantamentos." : "Lança feitiços e encantamentos.",

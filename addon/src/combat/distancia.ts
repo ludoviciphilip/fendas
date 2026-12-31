@@ -464,7 +464,7 @@ function acerta(p: Player, e: Entity, d: number, T: Tiro, dir: Vector3, empurrao
 }
 const quando = (t: number, f: () => void) => void (t > 0 ? system.runTimeout(f, t) : f());
 /** a boca do cano fica à direita e abaixo do olho */
-const bocaDe = (olho: Vector3, dir: Vector3) => add(olho, { x: dir.x * 1.3 - dir.z * 0.25, y: dir.y * 1.3 - 0.22, z: dir.z * 1.3 + dir.x * 0.25 });
+export const bocaDe = (olho: Vector3, dir: Vector3) => add(olho, { x: dir.x * 1.3 - dir.z * 0.25, y: dir.y * 1.3 - 0.22, z: dir.z * 1.3 + dir.x * 0.25 });
 /** quanto vale uma bala desta arma nas mãos de `p` agora */
 const forcaDoTiro = (p: Player, T: Tiro) => T.dano * weaponMult(p, mao(p)) * (1 + 0.1 * nivel(mao(p), "power")) * (now() < (maoQuente.get(p.id) ?? 0) ? 1.3 : 1);
 /** inimigos que a linha do tiro pega, do mais perto ao mais longe, e até onde o projétil vai */

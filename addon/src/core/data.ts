@@ -78,6 +78,8 @@ export interface PlayerData {
   equip?: string[];
   memStones?: number;
   originKit?: boolean;
+  /** técnicas próprias de armas à distância já aprendidas (build/tecnicas_tiro.ts); fora de FICA: povo novo, do zero */
+  tecTiro?: string[];
   ato1?: number;
   abilSel?: Record<string, string>; // v0.10.1: habilidade escolhida por conjunto (emblema/cajado/selo/arma) // passo da trilha principal (v0.10)
   // v0.11 — "O Mundo Vivo": cadeias de missões secundárias das vilas (quests/chains.ts)
