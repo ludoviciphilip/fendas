@@ -274,8 +274,16 @@ simTecnicas("tecpolvora", 1160, ["baioneta", "coice_chao", "tiro_quebra", "seis_
     }
     check("tiro_quebra: depois ele volta a lutar", voltou, `golpes no jogador desde o fim do duelo: ${golpesEm(p.id, t1)}; bandido em ${onde(c.b.location)}`);
     await fimDuelo();
-    const quieto = await duelo(true, "nada");
+    let quieto = await duelo(true, "nada");
     await fimDuelo();
+    const passos = [quieto.andou];
+    for (let i = 0; i < 2; i++) {
+      const outro = await duelo(true, "nada");
+      await fimDuelo();
+      passos.push(outro.andou);
+      if (outro.andou > quieto.andou) quieto = outro;
+    }
+    log(`[simtecpolvora] chefe sem tiro andou ${passos.map((n) => n.toFixed(2)).join(" ")}`);
     const comum = await duelo(true, "comum");
     await fimDuelo();
     const chefe = await duelo(true, "tecnica");

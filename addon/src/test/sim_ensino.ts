@@ -113,7 +113,7 @@ async function run() {
   try {
     // ---- contagens ----
     const n = [magiasDe("mercador"), magiasDe("academia"), magiasDe("milagre"), magiasDe("suprema")].map((l) => l.length);
-    check("divisão 19/48/13/5 = 85", n.join("/") === "19/48/13/5", n.join("/"));
+    check("divisão 20/48/13/5 = 86", n.join("/") === "20/48/13/5", n.join("/"));
     check("as cinco supremas", [...magiasDe("suprema")].sort().join() === [...SUPREMAS].sort().join(), magiasDe("suprema").join());
     const excl = magiasDe("academia").filter(exclusiva);
     check("13 exclusivas da Academia", excl.length === 13, excl.join());

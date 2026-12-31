@@ -611,13 +611,18 @@ async function conversas() {
       check("vela: começa", !!t);
       if (t) {
         const h = p.getComponent("minecraft:health") as unknown as { currentValue: number; setCurrentValue(v: number): void };
-        h.setCurrentValue(VIDA_MINIMA + 1);
+        h.setCurrentValue(VIDA_MINIMA);
         p.teleport(meio(ponto(quadro(t), { d: 2, w: 0 })), { keepVelocity: false });
         p.isSneaking = true;
         // a vida volta sozinha: sem segurar, ela passava do preço no meio da espera e a vela aceitava, com razão
-        for (let i = 0; i < 12; i++) (h.setCurrentValue(VIDA_MINIMA + 1), await wait(1));
+        let menor = 99;
+        for (let i = 0; i < 12; i++) {
+          h.setCurrentValue(VIDA_MINIMA);
+          await wait(1);
+          menor = Math.min(menor, h.currentValue);
+        }
         p.isSneaking = false;
-        check("vela: fraco demais, ela recusa", h.currentValue >= VIDA_MINIMA + 1 && !t.m.sombra, `${h.currentValue}`);
+        check("vela: fraco demais, ela recusa", menor >= VIDA_MINIMA && !t.m.sombra, `menor ${menor}, agora ${h.currentValue}, aceitou ${!!t.m.sombra}`);
         h.setCurrentValue(20);
         await wait(8);
         p.isSneaking = true;

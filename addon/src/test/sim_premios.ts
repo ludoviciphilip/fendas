@@ -91,6 +91,10 @@ async function run(): Promise<void> {
     check("fundo: quem não venceu não leva", abreBauDoFundo(C, r.siteId) === "fora" && !ganhas(C, tema).length);
 
     // mochila cheia: a Cinza espera e chega depois
+    // a ordem entre a magia e a Cinza é sorteada; aqui a que falta tem de ser a Cinza, que é a que ocupa lugar na mochila
+    const cinza = "lanca_relampago";
+    getData(B).conquistas = [...(getData(B).conquistas ?? []).filter((id) => !chefe.includes(id)), ...chefe.filter((id) => id !== cinza)];
+    check("mochila cheia: falta a Cinza do chefe", chefe.includes(cinza) && !ganhas(B, chefe).includes(cinza) && ganhas(B, chefe).length === chefe.length - 1, `${ganhas(B, chefe)}`);
     for (let i = 0; i < inv(B).size; i++) inv(B).setItem(i, new ItemStack("minecraft:dirt", 64));
     r = await vence([A, B]);
     check("segunda vitória: cada um recebe a que faltava", r.morreu && ganhas(A, chefe).length === chefe.length && ganhas(B, chefe).length === chefe.length, `${ganhas(A, chefe)} | ${ganhas(B, chefe)}`);
