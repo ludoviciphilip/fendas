@@ -122,6 +122,9 @@ export function recuoLivre(p: Player, tras: Vector3): number {
   }
   return ate;
 }
+/** impulso para andar `quer` blocos no ar; o fator é medido no servidor (simsondasalto) */
+export const FATOR_SALTO = { h: 0.16, y: 0.36 };
+export const impulsoSalto = (dir: Vector3, quer: number): Vector3 => ({ x: dir.x * quer * FATOR_SALTO.h, y: FATOR_SALTO.y, z: dir.z * quer * FATOR_SALTO.h });
 function revoo(p: Player) {
   const u = comeca(p, "revoo_curto", { dura: 18, preparo: SALTO.em, esquivaEncerra: true });
   if (!u) return false;
@@ -138,16 +141,20 @@ function revoo(p: Player) {
     if (quer < SALTO.min) return; // sem espaço: só atira
     pulando = true;
     semQueda(p, 60);
-    // passos contados e conferidos um a um; o primeiro sai neste mesmo tick
-    const v = quer / SALTO.ticks;
-    let dados = 0;
+    // um impulso só, como na esquiva: empurrar de novo a cada tick andava 40% do pedido no servidor e sairia aos trancos com atraso de rede
+    const de = { ...p.location };
+    p.clearVelocity();
+    p.applyImpulse(impulsoSalto(tras, quer));
+    let k = 0;
     u.sempre(() => {
       if (!pulando) return;
-      p.clearVelocity();
-      const prox = add(p.location, mul(tras, v));
-      if (dados >= SALTO.ticks || corpoEm(p.dimension, prox, 0.3, 1.8) === "parede" || !chaoSeguro(p.dimension, prox, 3)) return void (pulando = false);
-      p.applyKnockback({ x: tras.x * v, z: tras.z * v }, dados < 2 ? 0.3 : 0.06);
-      dados++;
+      // chegou onde o caminho foi conferido: não passa dali
+      if (++k > 14 || Math.hypot(p.location.x - de.x, p.location.z - de.z) >= quer) {
+        pulando = false;
+        const y = p.getVelocity().y;
+        p.clearVelocity();
+        if (y < 0) p.applyImpulse({ x: 0, y, z: 0 });
+      }
     });
     u.aoFim(() => {
       if (pulando && p.isValid) p.clearVelocity();
