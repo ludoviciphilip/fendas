@@ -132,7 +132,8 @@ async function run() {
       const golpes = r().golpe - n0;
       const vaos = quando.slice(1).map((t, i) => t - quando[i]);
       log(`[simconsertos] MEDIDA ${arma}: ${golpes} golpes, ${quando.length} feriram; intervalos ${vaos.join(" ")}; dano ${valor.map((v) => v.toFixed(1)).join(" ")}`);
-      check(`medida feita: ${arma}`, golpes > 5 && quando.length > 0, `${golpes} golpes`);
+      // o último pode ainda estar a caminho quando a contagem acaba
+      check(`clicando sem parar, todo golpe fere: ${arma}`, golpes > 5 && quando.length >= golpes - 1 && vaos.every((v) => v >= 10), `${quando.length} de ${golpes}, menor intervalo ${Math.min(...vaos)}`);
     }
     void C;
   });

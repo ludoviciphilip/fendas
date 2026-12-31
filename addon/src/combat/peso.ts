@@ -14,16 +14,19 @@ import { HitKind, hitFeel } from "./feel";
 import { arrasta, leveza } from "./puxao";
 import { getRT } from "./state";
 
-/** ticks do clique até o próximo golpe poder sair: o peso da arma na mão */
+/**
+ * ticks do clique até o próximo golpe poder sair: o peso da arma na mão. Somado à parada, dois impactos seguidos têm de ficar a 10 ou
+ * mais: antes disso o jogo descarta o dano (medido em 31/12: a adaga perdia o 2º golpe de toda sequência).
+ */
 export const RITMO: Record<string, number> = {
   s_c1: 9, s_c2: 9, s_c3: 10, s_fin: 15, s_heavy: 16, s_run: 12, s_dodge: 10, s_charged: 16,
   a_c1: 12, a_c2: 12, a_fin: 20, a_heavy: 21, a_run: 15, a_dodge: 12, a_charged: 21,
-  d_c1: 6, d_c2: 6, d_c3: 7, d_fin: 11, d_heavy: 12, d_run: 9, d_dodge: 7, d_charged: 13,
+  d_c1: 8, d_c2: 8, d_c3: 7, d_fin: 11, d_heavy: 12, d_run: 9, d_dodge: 7, d_charged: 13,
   h_c1: 14, h_c2: 14, h_fin: 19, h_heavy: 18, h_run: 15, h_dodge: 12, h_charged: 22,
   sp_c1: 9, sp_c2: 9, sp_c3: 12, sp_fin: 16, sp_heavy: 17, sp_run: 14, sp_dodge: 10, sp_charged: 18,
   k_c1: 9, k_c2: 8, k_c3: 10, k_fin: 17, k_heavy: 16, k_run: 12, k_dodge: 9, k_charged: 18,
   gs_c1: 19, gs_c2: 19, gs_fin: 27, gs_heavy: 28, gs_run: 21, gs_dodge: 15, gs_charged: 31,
-  ss_c1: 7, ss_c2: 7, ss_c3: 8, ss_fin: 13, ss_heavy: 14, ss_run: 11, ss_dodge: 8, ss_charged: 15,
+  ss_c1: 8, ss_c2: 8, ss_c3: 8, ss_fin: 13, ss_heavy: 14, ss_run: 11, ss_dodge: 8, ss_charged: 15,
   hx_c1: 9, hx_c2: 9, hx_c3: 10, hx_fin: 15, hx_heavy: 16, hx_run: 12, hx_dodge: 9, hx_charged: 16,
   gl_c1: 6, gl_c2: 6, gl_c3: 8, gl_fin: 14, gl_heavy: 17, gl_run: 11, gl_dodge: 8, gl_charged: 17,
   tr_c1: 11, tr_c2: 11, tr_c3: 13, tr_fin: 18, tr_heavy: 20, tr_run: 14, tr_dodge: 11, tr_charged: 19,
