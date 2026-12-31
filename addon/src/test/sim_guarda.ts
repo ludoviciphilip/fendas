@@ -165,7 +165,15 @@ async function run() {
         await ergue();
         await leva(e);
         await wait(3);
-        const gasto = eq.getEquipment(EquipmentSlot.Offhand)?.getComponent("minecraft:durability")?.damage;
+        // o item fica guardado: lido direto de um item temporário, o servidor às vezes recusa ("Failed to get property 'damage'")
+        const naMao = eq.getEquipment(EquipmentSlot.Offhand);
+        const durNaMao = naMao?.getComponent("minecraft:durability");
+        let gasto: number | string = `sem leitura (${naMao?.typeId ?? "mão vazia"})`;
+        try {
+          if (durNaMao) gasto = durNaMao.damage;
+        } catch (x) {
+          gasto = `${naMao?.typeId}: ${String(x)}`;
+        }
         check(`${E.nome}: gasta um ponto por golpe defendido`, gasto === durab - 1, String(gasto));
         await ergue();
         await leva(e);
