@@ -621,8 +621,9 @@ function ataca(p: Player, agachado: boolean) {
   if (pesado) return falta > 0 ? aviso(p, `§7Ataque forte descansando: ${Math.ceil(falta / 20)} s.`) : ataqueForte(p, a);
   const { perto, travado } = presa(p, a);
   const longe = perto || travado ? undefined : naLinha(p);
-  // sem inimigo e olhando um bloco ao alcance da mão: está quebrando, não atacando
-  if (!perto && !travado && !longe && raioBloco(p.dimension, p.getHeadLocation(), p.getViewDirection(), 6)) return;
+  // sem inimigo e olhando um bloco ao alcance da mão: está quebrando, não atacando (o alcance curto do jogo na diagonal é
+  // bem-vindo aqui: com raioBloco, olhar para o chão adiante engoliria o ataque)
+  if (!perto && !travado && !longe && p.getBlockFromViewDirection({ maxDistance: 6 })) return;
   viraParaAlvo(p);
   const custo = a.id === CENTELHA ? CUSTO.centelha : perto ? CUSTO.forma : CUSTO.tiro;
   const cheio = temMana(p, custo);

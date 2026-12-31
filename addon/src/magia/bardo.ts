@@ -16,7 +16,6 @@ import { adormece, alvos, atordoa, dormindo, fereSom, liga } from "./bardo_contr
 import { corda, tocaEfeito } from "./bardo_efeitos";
 import { bardoGanchos, controleDoSom, danoDoSom, posturaDoSom } from "./bardo_cancoes";
 import { estaConjurando } from "./conjuracao";
-import { raioBloco } from "../core/raio";
 
 bardoGanchos.conjunto = conjuntoDe;
 
@@ -153,7 +152,7 @@ function soa(p: Player, i: Instrumento, dir: Vector3, dano: number, o: { ritmo: 
 
 /** sem ninguém à vista e olhando um bloco perto: está quebrando, não tocando */
 function quebrando(p: Player, dir: Vector3, alcance: number) {
-  return !naFrente(p, dir, alcance, 75).length && !!raioBloco(p.dimension, p.getHeadLocation(), p.getViewDirection(), 5);
+  return !naFrente(p, dir, alcance, 75).length && !!p.getBlockFromViewDirection({ maxDistance: 5 });
 }
 
 function acorde(p: Player, i: Instrumento) {
