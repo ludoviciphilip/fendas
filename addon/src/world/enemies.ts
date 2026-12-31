@@ -24,6 +24,7 @@ import { lutaPerto } from "../boss/nevoa";
 import { ganchos } from "../magia/ganchos_adivinha";
 import { Dimension, Entity, Player, Vector3, system, world } from "@minecraft/server";
 import { LAMINAS } from "./laminas";
+import { antiaereo } from "../boss/antiaereo";
 import { lutaRei, morreRei } from "../boss/rei_sitiado";
 import { lutaCapitao, morreCapitao, orfaoDoCapitao } from "../boss/capitao";
 import { lutaCleriga, morreCleriga } from "../boss/cleriga";
@@ -99,7 +100,7 @@ interface EnemyAI {
   enrageSpawn?: { kind: string; n: number }; // convoca ajudantes na troca de fase (ver aiTick)
 }
 
-const ENEMY_AI: Record<string, EnemyAI> = {
+export const ENEMY_AI: Record<string, EnemyAI> = {
   // magos do mundo (0.15.41): luta própria em world/magos.ts, com o passo e o estado deles; aqui só o registro
   mago_brasa: { aggro: 22, hitAcao: 0, deathAcao: 0, moves: [], luta: () => {} },
   mago_geada: { aggro: 22, hitAcao: 0, deathAcao: 0, moves: [], luta: () => {} },
@@ -364,12 +365,15 @@ interface AiState {
   mergulho?: "entrando" | "fundo" | "aviso" | "saindo";
   mergulhoEm: number;
   saida?: Vector3;
+  /** verme: o cuspe de areia em quem voa (linha do tempo do golpe e até quando ele fica ocupado) */
+  ar: { vez: number };
+  arAte: number;
 }
 const states = new Map<string, AiState>();
 function stateOf(e: Entity): AiState {
   let s = states.get(e.id);
   if (!s) {
-    s = { stage: "idle", investeEm: 0, until: 0, cooldownUntil: 0, moveIdx: 0, lastPhase: 0, mergulhoEm: 0 };
+    s = { stage: "idle", investeEm: 0, until: 0, cooldownUntil: 0, moveIdx: 0, lastPhase: 0, mergulhoEm: 0, ar: { vez: 0 }, arAte: 0 };
     states.set(e.id, s);
   }
   return s;
@@ -557,6 +561,17 @@ function rastroLamina(e: Entity, pts: number[][]) {
       for (const f of [0.1, 0.45, 0.75, 1]) fx(e.dimension, "fendas:streak", em(q, f), { color: f === 1 ? [1, 0.93, 0.85, 1] : [0.85, 0.3, 0.24, 0.75], dir, radius: Math.max(0.35, len * 1.6), size: f === 1 ? 0.09 : 0.14 + f * 0.1, life: 0.2 + f * 0.14 });
     }, Math.max(1, q[0]));
   }
+}
+
+// ---------------- cuspe de areia em quem voa (verme_dunas) ----------------
+export const vermeArTeste = { pausa: false };
+/** true = o cuspe está no controle deste tick: nem morde nem mergulha enquanto cospe */
+function cospeAreia(e: Entity, st: AiState, t: number): boolean {
+  if (t < st.arAte) return true;
+  if (vermeArTeste.pausa || st.stage !== "idle" || st.mergulho || t < getMarks(e).stunUntil) return false;
+  const dura = antiaereo(e, "verme", st.ar);
+  if (dura) st.arAte = t + dura;
+  return dura > 0;
 }
 
 // ---------------- mergulho na areia (verme_dunas) ----------------
@@ -804,6 +819,7 @@ function aiTick(e: Entity, kind: string, ai: EnemyAI) {
   }
   const calado = freios.calado?.(e);
   const mudo = calado === "mudo";
+  if (kind === "verme_dunas" && !mudo && cospeAreia(e, st, t)) return;
   // quem já está debaixo da areia termina o mergulho: parar no meio o deixaria preso lá
   if (ai.burrow && (!mudo || st.mergulho) && mergulha(e, st, t, ai)) return;
   // o golpe que já vinha se perde junto: quem está com medo ou atrás de uma miragem recomeça do zero

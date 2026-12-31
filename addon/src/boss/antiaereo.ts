@@ -11,7 +11,7 @@ import { getRT } from "../combat/state";
 import { RGBA, add, dealDamage, fx, living, log, mul, norm, now, playersNear, sound, sub, up } from "../core/util";
 import { vfx, Vfx } from "../core/vfx";
 
-export type Chefe = "rei" | "capitao" | "cleriga" | "guardiao" | "devorador";
+export type Chefe = "rei" | "capitao" | "cleriga" | "guardiao" | "devorador" | "verme";
 interface Golpe {
   aviso: string;
   som: [string, number];
@@ -31,6 +31,10 @@ interface Golpe {
   /** velocidade de descida enquanto pesado, em blocos por tick */
   desce: number;
   prende?: boolean;
+  /** de onde sai, à frente e acima dos pés (sem isto, de 2 blocos acima dele) */
+  boca?: { frente: number; alto: number };
+  /** sem partículas de brilho nem batida de ferro: aviso e acerto são só os desenhos dele */
+  seco?: boolean;
 }
 export const GOLPES: Record<Chefe, Golpe> = {
   rei: { aviso: "§cA corrente do Rei sobe! §eMude de rumo ou esquive", som: ["random.anvil_land", 1.7], acao: [3, 4], cor: [0.72, 0.74, 0.78, 1], dano: 8, peso: 50, puxa: 0.16, desce: 0.22 },
@@ -38,6 +42,8 @@ export const GOLPES: Record<Chefe, Golpe> = {
   cleriga: { aviso: "§dA Clériga lança a corrente! §eMude de rumo ou esquive", som: ["random.anvil_land", 0.7], acao: [18, 19], cor: [0.86, 0.68, 0.3, 1], malha: "cle_corrente", clarao: "cl_clarao", impacto: "cl_impacto", dano: 8, peso: 100, puxa: 0, desce: 0.28, prende: true },
   guardiao: { aviso: "§bGelo nas suas asas! §eMude de rumo ou esquive", som: ["random.glass", 0.4], acao: [16, 17], cor: [0.7, 0.93, 1, 1], malha: "gua_bloco", tam: 1.2, dano: 8, peso: 80, puxa: 0, desce: 0.24 },
   devorador: { aviso: "§aO cipó alcança o ar! §eMude de rumo ou esquive", som: ["mob.ravager.ambient", 1.2], acao: [1, 2], cor: [0.45, 0.85, 0.25, 1], malha: "dev_cipo", tam: 1.2, clarao: "dv_clarao", impacto: "dv_impacto", dano: 8, peso: 50, puxa: 0.14, desce: 0.22 },
+  // o cuspe sai da boca (a cabeça fica a 1,85 de altura, um bloco à frente) com o mesmo dano da mordida
+  verme: { aviso: "§eO Verme puxa areia para cuspir! Mude de rumo ou esquive", som: ["dig.sand", 0.5], acao: [1, 2], cor: [0.79, 0.68, 0.45, 1], malha: "vm_jorro", clarao: "vm_sopro", impacto: "vm_estouro", dano: 7, peso: 40, puxa: 0, desce: 0.2, boca: { frente: 1, alto: 1.85 }, seco: true },
 };
 /** tempo do aviso, quanto antes de soltar a mira trava, velocidade, folga de acerto, intervalo entre tentativas e tempo de voo antes da 1ª */
 export const AR = { aviso: 22, trava: 6, vel: 1.4, raio: 1.5, recarga: 90, carencia: 20, alcance: 28, altura: 2.5 };
@@ -149,6 +155,12 @@ function poe(e: Entity, n: number) {
     log("antiaéreo: ação recusada", e.typeId, n, String(x));
   }
 }
+/** o ponto de onde o golpe sai, virado para `para` */
+export function saidaDe(e: Entity, g: Golpe, para: Vector3): Vector3 {
+  if (!g.boca) return up(e.location, 2);
+  const x = para.x - e.location.x, z = para.z - e.location.z, l = Math.hypot(x, z) || 1;
+  return add(up(e.location, g.boca.alto), { x: (x / l) * g.boca.frente, y: 0, z: (z / l) * g.boca.frente });
+}
 function acerta(e: Entity, p: Player, g: Golpe, chefe: Chefe, dir: Vector3) {
   if (safou(p) || !dealDamage(p, g.dano, e, "entityAttack")) return;
   conta("acerto:" + chefe);
@@ -162,12 +174,13 @@ function acerta(e: Entity, p: Player, g: Golpe, chefe: Chefe, dir: Vector3) {
     p.applyKnockback({ x: (volta.x / l) * f, z: (volta.z / l) * f }, 0.05);
   } else p.applyImpulse({ x: dir.x * 0.15, y: -g.desce, z: dir.z * 0.15 });
   if (g.prende) p.addEffect("slowness", 30, { amplifier: 3, showParticles: false });
+  if (g.seco) return void sound(p.dimension, "dig.sand", p.location, 1, 0.8);
   fx(p.dimension, "fendas:burst", up(p.location, 1), { color: g.cor, count: 24, speed: 4, size: 0.12 });
   sound(p.dimension, "random.anvil_land", p.location, 0.6, 1.2);
 }
 function lanca(e: Entity, p: Player, g: Golpe, chefe: Chefe, para: Vector3) {
   const dim = e.dimension;
-  let pos = up(e.location, 2);
+  let pos = saidaDe(e, g, para);
   const dir = norm(sub(para, pos));
   let andou = 0;
   const bola = g.malha ? vfx(dim, g.malha, pos, dir, { tam: g.tam }) : undefined;
@@ -195,7 +208,7 @@ function lanca(e: Entity, p: Player, g: Golpe, chefe: Chefe, para: Vector3) {
         const m = add(pos, mul(dir, AR.vel * f));
         const b = dim.getBlock(m);
         if (b && !b.isAir && !b.isLiquid && !/light_block|^fendas:luz_/.test(b.typeId)) return fim();
-        fx(dim, "fendas:mote", m, { color: g.cor, size: 0.22, life: 0.3, speed: 0 });
+        if (!g.seco) fx(dim, "fendas:mote", m, { color: g.cor, size: 0.22, life: 0.3, speed: 0 });
         if (living(p) && Math.hypot(p.location.x - m.x, p.location.y + 0.9 - m.y, p.location.z - m.z) <= AR.raio) {
           acerta(e, p, g, chefe, dir);
           return fim();
@@ -242,6 +255,11 @@ export function antiaereo(e: Entity, chefe: Chefe, L: { vez: number }): number {
     passo(k, () => {
       const d = sub(alvo.location, e.location);
       e.setRotation({ x: 0, y: (Math.atan2(-d.x, d.z) * 180) / Math.PI });
+      if (g.seco) {
+        // areia juntando na boca, virada para quem vai levar
+        if (g.clarao) vfx(e.dimension, g.clarao, saidaDe(e, g, alvo.location), sub(alvo.location, e.location), { tam: 0.6 + (0.6 * k) / AR.aviso });
+        return void sound(alvo.dimension, g.som[0], e.location, 1, g.som[1] + k / 40);
+      }
       fx(e.dimension, "fendas:converge", up(e.location, 2), { color: g.cor, count: 14, radius: 1.4, life: 0.25 });
       // a linha do golpe, do chefe até quem voa
       const de = up(e.location, 2);
@@ -251,9 +269,11 @@ export function antiaereo(e: Entity, chefe: Chefe, L: { vez: number }): number {
     // trava onde a pessoa vai estar se não mudar de rumo
     const v = alvo.getVelocity();
     const q = up(alvo.location, 0.9);
-    const chega = AR.trava + Math.hypot(q.x - e.location.x, q.y - e.location.y - 2, q.z - e.location.z) / AR.vel;
+    const de = saidaDe(e, g, q);
+    const chega = AR.trava + Math.hypot(q.x - de.x, q.y - de.y, q.z - de.z) / AR.vel;
     para = add(q, { x: v.x * chega, y: Math.max(-0.4, Math.min(0.3, v.y)) * chega, z: v.z * chega });
-    fx(e.dimension, "fendas:twinkle", up(e.location, 2.2), { color: g.cor, count: 1, size: 0.5, life: 0.25 });
+    if (!g.seco) fx(e.dimension, "fendas:twinkle", up(e.location, 2.2), { color: g.cor, count: 1, size: 0.5, life: 0.25 });
+    conta("trava:" + chefe);
     sound(alvo.dimension, "random.orb", alvo.location, 0.8, 0.5);
   });
   passo(AR.aviso, () => {

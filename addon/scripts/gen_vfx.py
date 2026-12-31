@@ -5363,6 +5363,33 @@ EFEITOS["fm_porta"] = _fm_3d(fm_porta, 24, 128)
 # ================ FIM: porta do Carregador (fm_porta) ================
 
 
+# ================ Verme das Dunas (boss/antiaereo.ts): o cuspe de areia contra quem voa (vm_) ================
+# Só areia: grãos foscos, sem nada aceso. `vm_jorro` voa (frente = -Z), `vm_sopro` sai da boca e `vm_estouro` bate em quem é pego.
+VM_AREIA = _fm_grao("c9ae72", "dcc48a", "a88c55", "8f7444", semente=1601, bloco=1)
+VM_ESCURA = _fm_grao("8f7444", "a88c55", "6e5832", semente=1602, bloco=1)
+
+
+def vm_jorro():
+    """um bolo de areia compacta, bojudo na frente, soltando torrões atrás"""
+    m, B = ART.Modelo(), {}
+    n = m.osso("nucleo")
+    for z, l in ((-5.0, 3.6), (-2.6, 7.0), (.6, 8.0), (3.6, 6.0), (6.0, 3.8)):
+        m.cx(n, (0, 0, z), (l, l, 2.8), VM_AREIA)
+    for x, y, z, t in ((3.8, 2.4, -1.0, 2.8), (-4.0, -1.6, .8, 3.0), (1.2, -4.0, 2.4, 2.4), (-2.0, 3.8, -2.6, 2.2)):
+        m.cx(n, (x, y, z), (t, t, t), VM_ESCURA)
+    B[n] = {"rotation": [0, 0, "query.anim_time * 540"], "scale": ["1.0 + math.sin(query.anim_time * 1300) * 0.1", "1.0 - math.sin(query.anim_time * 1300) * 0.1", 1]}
+    for i, (x, y, z, t) in enumerate(((2.0, 1.0, 10.0, 3.0), (-2.4, -1.4, 13.6, 2.4), (.8, 2.6, 17.0, 1.8), (-.6, -2.4, 20.0, 1.4), (1.6, -.4, 23.0, 1.0))):
+        o = m.osso(f"torrao{i}", pivo=(x, y, z))
+        m.cx(o, (x, y, z), (t, t, t * 1.3), VM_AREIA if i % 2 else VM_ESCURA)
+        B[o] = {"position": [f"math.cos(query.anim_time * 1100 + {i * 70}) * 1.1", f"math.sin(query.anim_time * 1400 + {i * 110}) * 1.1", 0]}
+    return _fm_forma(m, B)
+
+
+EFEITOS["vm_jorro"] = _fm_3d(vm_jorro, 30, 128, segue=True)
+EFEITOS["vm_sopro"] = _fm_3d(_fm_estouro([(9, 11, 6, 2.6, VM_AREIA), (7, 7, 9, 1.6, VM_ESCURA)], .5, 1631), 12, 128)
+EFEITOS["vm_estouro"] = _fm_3d(_fm_estouro([(9, 15, 10, 3.4, VM_AREIA), (12, 20, 6, 1.8, VM_ESCURA)], .75, 1632), 16, 128)
+
+
 # ================ técnicas de tiro (0.16.13): um arquivo por equipe, para não disputarem o fim deste ================
 import types as _types
 sys_tiro = __import__("sys")
