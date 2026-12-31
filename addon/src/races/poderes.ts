@@ -110,8 +110,11 @@ const FICA: (keyof PlayerData)[] = ["v", "race", "kit", "originKit", "hud", "amb
 export function recomeca(p: Player, tudo = false): void {
   encerraForma(p, "troca");
   const d = getData(p) as unknown as Record<string, unknown>;
+  // prêmio em item ainda na fila já foi ganho: atravessa a troca, como o que está na mochila
+  const fila = tudo ? [] : (getData(p).entregas ?? []).filter((f) => f.includes(":"));
   for (const k of Object.keys(d)) if (tudo || !FICA.includes(k as keyof PlayerData)) delete d[k];
   for (const [k, v] of Object.entries(freshData())) if (!(k in d)) d[k] = v;
+  if (fila.length) d.entregas = fila;
   const r = getRT(p);
   r.vigorApplied = -1;
   applyVigor(p);

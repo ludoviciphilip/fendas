@@ -29,6 +29,7 @@ import { cinzasPara, listaDoLugar, pergaminhosPara, premioDoBau, premioDoChefe, 
 import { CONQUISTA, type Tema } from "../build/fontes";
 import { ensinaDoChefe } from "../build/tecnicas_tiro";
 import { primeiraVez } from "../quests/concede";
+import { entregaUnico } from "../core/entregas";
 import { CUSTOM_WEAPONS, GUARDADAS } from "../build/scaling";
 import { entregaDoLugar, premioDoArtefato } from "../magia/artefatos_dados";
 import { premioDaVarinha } from "../magia/varinhas_dados";
@@ -293,25 +294,22 @@ function startBossDeathHook() {
         const dados = getData(p);
         const arma = especialDe(site.kind, dados.especiais ?? [], Rp);
         if (arma) {
-          premio.push(new ItemStack(arma, 1));
-          if (!dados.especiais?.includes(arma)) (dados.especiais ??= []).push(arma);
-          markDirty(p);
           msg(p, `§6Arma especial: §f${CUSTOM_WEAPONS[arma].name}`);
+          // a primeira de cada uma é prêmio único; a repetida, por sorte, pode cair aos pés
+          if (dados.especiais?.includes(arma)) premio.push(new ItemStack(arma, 1));
+          else {
+            (dados.especiais ??= []).push(arma);
+            entregaUnico(p, "item:" + arma);
+          }
         }
         const mat = materialDoChefe(site.kind);
         if (mat) {
           premio.push(new ItemStack(mat, MATERIAL_POR_VITORIA));
           msg(p, `§b${MATERIAIS_CHEFE[mat].nome} x${MATERIAL_POR_VITORIA}§7: o Ferreiro do Santuário sabe o que fazer com isto.`);
         }
-        const art = premioDoArtefato(p, site.kind);
-        if (art) premio.push(art);
-        const varinha = premioDaVarinha(p, site.kind);
-        if (varinha) premio.push(varinha);
-        const suprema = premioSupremo(p, site.kind);
-        if (suprema) {
-          premio.push(suprema);
-          msg(p, `§6Um saber raro: §f${suprema.nameTag}`);
-        }
+        premioDoArtefato(p, site.kind);
+        premioDaVarinha(p, site.kind);
+        if (premioSupremo(p, site.kind)) msg(p, "§6Um saber raro chegou num pergaminho.");
         rewardItems(p, premio);
         // o aviso da conquista (quests/concede.ts) toma o lugar do título da área
         const conquistou = CONQUISTA.ligada && premioDoChefe(p, site.kind);

@@ -375,10 +375,7 @@ export const falaBibliotecaria = (p: Player, s: Sitio) => {
 export const bauDoFundo = (s: Sitio) => pontoNoMundo(s.center, MARCOS.academia.chests[0]);
 /** uma vez por jogador; devolve true se entregou */
 export function pegaTempestade(p: Player): boolean {
-  const it = daSuprema(p, "tempestade");
-  if (!it) return false;
-  const sobra = p.getComponent("minecraft:inventory")?.container?.addItem(it);
-  if (sobra) p.dimension.spawnItem(sobra, p.location);
+  if (!daSuprema(p, "tempestade")) return false;
   msg(p, "§6No fundo do baú há um pergaminho com o seu nome: §fTempestade§6.");
   return true;
 }

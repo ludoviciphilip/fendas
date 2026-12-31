@@ -1,4 +1,5 @@
 /** Os sete artefatos de história (0.15.53): golpes, travas, balanço e prêmio. scriptevent fendas:simhistorias (SÓ no mundo de teste) */
+import { temPremio } from "../core/entregas";
 import { EquipmentSlot, ItemStack, system } from "@minecraft/server";
 import { getRT, maxSt, setClass } from "../combat/state";
 import { getData } from "../core/data";
@@ -160,7 +161,7 @@ async function run() {
       // ---- prêmio: um por pessoa ----
       getData(amigo.p).especiais = [];
       for (const a of HISTORIAS)
-        check(`prêmio ${a.lugar}: entrega uma vez`, premioDoLugar(amigo.p, a.lugar!)?.typeId === a.id && !premioDoLugar(amigo.p, a.lugar!));
+        check(`prêmio ${a.lugar}: entrega uma vez`, premioDoLugar(amigo.p, a.lugar!) && temPremio(amigo.p, a.id) && !premioDoLugar(amigo.p, a.lugar!));
       // ---- um minuto clicando num alvo: a conta do balanço ----
       setClass(p, "mago");
       for (const h of ["fogo", ...HISTORIAS.map((a) => a.historia!)] as (Historia | "fogo")[]) {

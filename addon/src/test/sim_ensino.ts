@@ -288,8 +288,9 @@ async function run() {
       prepara(p);
       check("Tempestade uma vez por jogador", E.pegaTempestade(p) && !E.pegaTempestade(p) && soube([...Array(36).keys()].map((i) => p.getComponent("minecraft:inventory")!.container!.getItem(i))).includes("tempestade"));
       for (const [chefe, sk] of [["devorador_selva", "florescer"], ["cleriga_corrompida", "bencao_vigilia"], ["rei_sitiado", "ultimo_canto"]]) {
-        const um = premioSupremo(p, chefe);
-        check(`${chefe} dá ${sk} uma vez`, scrollSkill(um) === sk && !premioSupremo(p, chefe));
+        const deu = premioSupremo(p, chefe);
+        const na = soube([...Array(36).keys()].map((i) => p.getComponent("minecraft:inventory")!.container!.getItem(i)));
+        check(`${chefe} dá ${sk} uma vez`, deu && na.includes(sk) && !premioSupremo(p, chefe), na.join());
       }
       check("outro chefe não dá suprema; quem já sabe não recebe", !premioSupremo(p, "capitao_bandido") && (learn(q, "florescer"), !premioSupremo(q, "devorador_selva")));
 

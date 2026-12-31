@@ -3,6 +3,7 @@
  * Sem dependência das regras de luta: a escala, a loja e o salão do chefe importam daqui sem fechar ciclo.
  * As regras (pressa, bônus, estados mais longos, projétil veloz) ficam em varinhas.ts.
  */
+import { entregaUnico, montadores } from "../core/entregas";
 import { ItemStack, Player } from "@minecraft/server";
 import { getData, markDirty } from "../core/data";
 import { log, msg } from "../core/util";
@@ -99,15 +100,14 @@ export function makeVarinha(id: string): ItemStack | undefined {
 }
 
 /** primeira vitória contra o chefe dela: uma por pessoa (as seguintes se compram) */
-export function premioDaVarinha(p: Player, chefe: string): ItemStack | undefined {
+export function premioDaVarinha(p: Player, chefe: string): boolean {
   const v = VARINHAS.find((x) => x.chefe === chefe);
-  if (!v) return undefined;
+  if (!v) return false;
   const d = getData(p);
-  if (d.especiais?.includes(v.id)) return undefined;
-  const it = makeVarinha(v.id);
-  if (!it) return undefined;
+  if (d.especiais?.includes(v.id) || !makeVarinha(v.id)) return false;
   (d.especiais ??= []).push(v.id);
-  markDirty(p);
   msg(p, `§6Varinha: §f${v.name}§7. Cabe numa mão só: a outra fica livre.`);
-  return it;
+  entregaUnico(p, "item:" + v.id);
+  return true;
 }
+montadores.push((ficha) => (ficha.startsWith("item:") && VARINHAS.some((v) => v.id === ficha.slice(5)) ? makeVarinha(ficha.slice(5)) : undefined));

@@ -11,10 +11,10 @@ import { conquista, premioEmPergaminho, primeiraVez, temConquista } from "../que
 /** primeira vitória contra o chefe */
 export const SUPREMA_DO_CHEFE: Record<string, string> = { devorador_selva: "florescer", cleriga_corrompida: "bencao_vigilia", rei_sitiado: "ultimo_canto" };
 
-/** o pergaminho, ou undefined se já recebeu ou já sabe (quem já sabe continua podendo receber depois de recomeçar) */
-export const daSuprema = (p: Player, id: string): ItemStack | undefined => premioEmPergaminho(p, id);
+/** entrega o pergaminho; false se já recebeu ou já sabe (quem já sabe continua podendo receber depois de recomeçar) */
+export const daSuprema = (p: Player, id: string): boolean => premioEmPergaminho(p, id);
 /** com a chave ligada o chefe entrega por premioDoChefe, sem pergaminho */
-export const premioSupremo = (p: Player, chefe: string) => (!CONQUISTA.ligada && SUPREMA_DO_CHEFE[chefe] ? daSuprema(p, SUPREMA_DO_CHEFE[chefe]) : undefined);
+export const premioSupremo = (p: Player, chefe: string) => !CONQUISTA.ligada && !!SUPREMA_DO_CHEFE[chefe] && daSuprema(p, SUPREMA_DO_CHEFE[chefe]);
 
 // ---------------- o que a pessoa já tem e o que consegue usar ----------------
 export const jaTem = (p: Player, id: string): boolean => temConquista(p, id) || !!getData(p).learned?.includes(id);

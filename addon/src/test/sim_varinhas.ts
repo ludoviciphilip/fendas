@@ -1,4 +1,5 @@
 /** As quatro varinhas: reconhecimento, pressa, força, bônus, artefato, loja e prêmio. scriptevent fendas:simvarinhas (SÓ no mundo de teste) */
+import { temPremio } from "../core/entregas";
 import { getMarks } from "../combat/combat";
 import { Entity, EquipmentSlot, ItemStack, system, world } from "@minecraft/server";
 import { SKILLS, semRequisito } from "../build/memory";
@@ -188,9 +189,9 @@ async function run() {
       d().especiais = [];
       for (const v of VARINHAS.filter((x) => x.chefe)) {
         check(`${v.name}: o chefe existe e não dá artefato`, !!LAR_ESPECIAIS[v.chefe!] && !ARTEFATOS.some((a) => a.chefe === v.chefe));
-        check(`${v.name}: primeira vitória entrega uma vez`, premioDaVarinha(p, v.chefe!)?.typeId === v.id && premioDaVarinha(p, v.chefe!) === undefined);
+        check(`${v.name}: primeira vitória entrega uma vez`, premioDaVarinha(p, v.chefe!) && temPremio(p, v.id) && !premioDaVarinha(p, v.chefe!));
       }
-      check("chefe sem varinha não entrega nada", premioDaVarinha(p, "guardiao_gelo") === undefined);
+      check("chefe sem varinha não entrega nada", !premioDaVarinha(p, "guardiao_gelo"));
       const inv = p.getComponent("minecraft:inventory")!.container!;
       inv.clearAll();
       segura();

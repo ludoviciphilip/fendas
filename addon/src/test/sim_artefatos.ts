@@ -1,4 +1,5 @@
 /** Artefatos flutuantes: projétil, as quatro formas e a limpeza. scriptevent fendas:simartefatos (SÓ no mundo de teste) */
+import { temPremio } from "../core/entregas";
 import { Entity, EquipmentSlot, ItemStack, system, world } from "@minecraft/server";
 import { getMarks } from "../combat/combat";
 import { getRT, maxSt } from "../combat/state";
@@ -72,7 +73,7 @@ async function run() {
       // ---- de onde vem (0.16.11) ----
       getData(q).especiais = [];
       check("o castelo não entrega mais artefato", !premioDoLugar(q, "castelo"));
-      check("o Rosto do Último Ato vem do Ator, uma vez", premioDoLugar(q, "ator")?.typeId === "fendas:artefato_mascara" && !premioDoLugar(q, "ator"));
+      check("o Rosto do Último Ato vem do Ator, uma vez", premioDoLugar(q, "ator") && temPremio(q, "fendas:artefato_mascara") && !premioDoLugar(q, "ator"));
       getData(q).especiais = ["fendas:artefato_mascara"];
       check("quem já tinha continua com ele e não ganha outro", !premioDoLugar(q, "ator") && getData(q).especiais!.includes("fendas:artefato_mascara"));
       getData(q).especiais = [];
@@ -346,7 +347,7 @@ async function run() {
 
       // ---- prêmio do chefe ----
       getData(q).especiais = [];
-      check("chefe entrega o artefato só na primeira vitória", premioDoArtefato(q, "verme_dunas")?.typeId === "fendas:artefato_fogo" && !premioDoArtefato(q, "verme_dunas"));
+      check("chefe entrega o artefato só na primeira vitória", premioDoArtefato(q, "verme_dunas") && temPremio(q, "fendas:artefato_fogo") && !premioDoArtefato(q, "verme_dunas"));
     } finally {
       world.afterEvents.entityHurt.unsubscribe(ouve);
       getRT(p).sustenta = undefined;

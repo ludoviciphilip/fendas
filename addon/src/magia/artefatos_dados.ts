@@ -2,8 +2,9 @@
  * Os artefatos flutuantes (quatro de elemento e a Centelha, de quem começa): quem são, quanto custam e de qual chefe vêm (as regras ficam em artefatos.ts).
  * Sem dependência das regras de luta: a loja e o salão do chefe importam daqui sem fechar ciclo.
  */
+import { entregaUnico, montadores } from "../core/entregas";
 import { ItemStack, Player } from "@minecraft/server";
-import { getData, markDirty } from "../core/data";
+import { getData } from "../core/data";
 import { log, msg } from "../core/util";
 
 export type ElementoArtefato = "fogo" | "gelo" | "raio" | "sombra" | "arcano";
@@ -59,35 +60,23 @@ export function makeArtefato(id: string): ItemStack | undefined {
   }
 }
 
-/** onde cada um espera: o primeiro que a pessoa vencer ou abrir ali entrega o seu, uma vez; nunca se compra */
-export function premioDoLugar(p: Player, lugar: string): ItemStack | undefined {
-  const a = ARTEFATOS.find((x) => x.lugar === lugar);
-  if (!a || getData(p).especiais?.includes(a.id)) return undefined;
-  const it = makeArtefato(a.id);
-  if (!it) return undefined;
+montadores.push((ficha) => (ficha.startsWith("item:") && artefatoDe(ficha.slice(5)) ? makeArtefato(ficha.slice(5)) : undefined));
+
+function daArtefato(p: Player, a: Artefato | undefined, fala: (a: Artefato) => string): boolean {
+  if (!a || getData(p).especiais?.includes(a.id) || !makeArtefato(a.id)) return false;
   (getData(p).especiais ??= []).push(a.id);
-  markDirty(p);
-  msg(p, `§6Artefato: §f${a.nome}§7. §o${a.lore}`);
-  return it;
-}
-/** o mesmo, já na mochila (ou aos pés); para quem abre um baú */
-export function entregaDoLugar(p: Player, lugar: string): boolean {
-  const it = premioDoLugar(p, lugar);
-  if (!it) return false;
-  const sobra = p.getComponent("minecraft:inventory")?.container?.addItem(it);
-  if (sobra) p.dimension.spawnItem(sobra, p.location);
+  msg(p, fala(a));
+  entregaUnico(p, "item:" + a.id);
   return true;
 }
+/** onde cada um espera: o primeiro que a pessoa vencer ou abrir ali entrega o seu, uma vez; nunca se compra */
+export function premioDoLugar(p: Player, lugar: string): boolean {
+  return daArtefato(p, ARTEFATOS.find((x) => x.lugar === lugar), (a) => `§6Artefato: §f${a.nome}§7. §o${a.lore}`);
+}
+export function entregaDoLugar(p: Player, lugar: string): boolean {
+  return premioDoLugar(p, lugar);
+}
 /** primeira vitória contra o chefe do elemento: um por pessoa (os seguintes se compram) */
-export function premioDoArtefato(p: Player, chefe: string): ItemStack | undefined {
-  const a = ARTEFATOS.find((x) => x.chefe === chefe);
-  if (!a) return undefined;
-  const d = getData(p);
-  if (d.especiais?.includes(a.id)) return undefined;
-  const it = makeArtefato(a.id);
-  if (!it) return undefined;
-  (d.especiais ??= []).push(a.id);
-  markDirty(p);
-  msg(p, `§6Artefato: §f${a.nome}§7. Leve na mão secundária, com cajado ou varinha na principal.`);
-  return it;
+export function premioDoArtefato(p: Player, chefe: string): boolean {
+  return daArtefato(p, ARTEFATOS.find((x) => x.chefe === chefe), (a) => `§6Artefato: §f${a.nome}§7. Leve na mão secundária, com cajado ou varinha na principal.`);
 }

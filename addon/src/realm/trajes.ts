@@ -2,6 +2,7 @@
  * Trajes clássicos de mago (0.15.53): três roupas com menos proteção que o ferro. Ganham-se explorando, uma peça por vez e sem
  * repetir, e cada conjunto completo dá uma ajuda pequena e diferente. Desenho e números: scripts/gen_armaduras.py.
  */
+import { entregaUnico, montadores } from "../core/entregas";
 import { ItemStack, Player, system, world } from "@minecraft/server";
 import { atRestPlace } from "../build/memory";
 import { custoDeCorrida } from "../combat/combat";
@@ -78,6 +79,7 @@ export function temPeca(p: Player, id: string, q: Peca): boolean {
   const d = getData(p);
   if (d.premios?.includes(marca(id, q)) || d.visuais?.includes(`${id}:${q}`)) return true;
   const item = itemDe(id, q);
+  if (d.entregas?.includes("item:" + item)) return true;
   const inv = p.getComponent("minecraft:inventory")?.container;
   for (let i = 0; inv && i < inv.size; i++) if (inv.getItem(i)?.typeId === item) return true;
   const eq = p.getComponent("minecraft:equippable");
@@ -91,20 +93,22 @@ export function pecaDeTraje(id: string, q: Peca): ItemStack {
   return it;
 }
 
+montadores.push((ficha) => {
+  for (const id of Object.keys(PECAS_DE_TRAJE)) for (const q of PECAS) if (ficha === "item:" + itemDe(id, q)) return pecaDeTraje(id, q);
+  return undefined;
+});
+
 /** até `n` peças que faltam; devolve as entregues */
 export function entregaPecas(p: Player, id: string, n: number): Peca[] {
   const livres = PECAS.filter((q) => !temPeca(p, id, q));
   const dadas: Peca[] = [];
-  const inv = p.getComponent("minecraft:inventory")?.container;
-  if (!inv) return dadas;
+  if (!p.getComponent("minecraft:inventory")?.container) return dadas;
   while (dadas.length < n && livres.length) {
     const [q] = livres.splice(Math.min(livres.length - 1, Math.floor(sorteio.rnd() * livres.length)), 1);
-    const sobra = inv.addItem(pecaDeTraje(id, q));
-    if (sobra) p.dimension.spawnItem(sobra, p.location);
     (getData(p).premios ??= []).push(marca(id, q));
-    markDirty(p);
     dadas.push(q);
     msg(p, `§dVocê ganhou: §f${PECAS_DE_TRAJE[id][q][0]}§d. §7§o${PECAS_DE_TRAJE[id][q][1]}`);
+    entregaUnico(p, "item:" + itemDe(id, q));
   }
   if (dadas.length) sound(p.dimension, "armor.equip_leather", p.location, 1, 1.1);
   return dadas;

@@ -666,10 +666,7 @@ function vigia() {
 
 // Zéfira não passa pelo salão de world/dungeons.ts
 bossHooks.push((players) => {
-  for (const p of players) {
-    const it = premioDoArtefato(p, "zefira");
-    if (it) rewardItems(p, [it]);
-  }
+  for (const p of players) premioDoArtefato(p, "zefira");
 });
 
 world.afterEvents.worldLoad.subscribe(() => {
