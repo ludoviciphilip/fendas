@@ -277,7 +277,7 @@ def receita_arma(rid, padrao, ing):
         "key": {"M": ing, "S": {"item": "minecraft:stick"}}, "unlock": [{"item": "minecraft:stick"}], "result": {"item": f"fendas:{rid}", "count": 1}}})
 
 for _m, (_nome, _dano, _dur, _ing) in MATERIAIS.items():
-    for _arma, _padrao in (("adaga", [" M", "S "]), ("alabarda", ["MM ", "MSM", " S "]), ("maca", ["MMM", "MSM", " S "]), ("katana", ["  M", " M ", "S  "]), ("espadona", ["MMM", "MMM", " S "]), ("espada_curta", ["M ", "MS"]), ("machadinha", ["MM", "S "]), ("luvas", ["M M", "S S"]), ("foice", ["MMM", "  S", "  S"])):
+    for _arma, _padrao in (("adaga", [" M", "S "]), ("alabarda", ["MM ", "MSM", " S "]), ("maca", ["MMM", "MSM", " S "]), ("katana", ["  M", " M ", "S  "]), ("espadona", [" MM", "MMM", "SM "]), ("espada_curta", ["M ", "MS"]), ("machadinha", ["MM", "S "]), ("luvas", ["M M", "S S"]), ("foice", ["MMM", "  S", "  S"])):
         if _m != "netherite":
             receita_arma(f"{_arma}_{_m}", _padrao, _ing)
             continue
