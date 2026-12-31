@@ -47,10 +47,11 @@ export function boca(p: Player, dir: Vector3): Vector3 {
   return { x: o.x + dir.x * f - dir.z * 0.25, y: o.y + dir.y * f - b, z: o.z + dir.z * f + dir.x * 0.25 };
 }
 /**
- * A ponta do Arpão a Vapor na câmera de quem atira, a cada tick da varrida em diante (direita, cima, frente em blocos):
- * medida no desenho de 1ª pessoa do gesto, para o cabo de cada puxado sair dela.
+ * A ponta do Arpão a Vapor a cada tick da varrida em diante, do olho de quem atira (direita, cima, frente em blocos): é a
+ * do desenho em 3ª pessoa, e o gesto de 1ª pessoa leva a boca ao mesmo ponto da tela. O cabo de cada puxado nasce nela.
+ * Gerada junto do attachable (art/armas/tiro_fp_vapor.py imprime a tabela).
  */
-const PONTA_CABO: [number, number, number][] = [[0.247, -0.406, 1.2], [0.185, -0.396, 1.2], [0.192, -0.397, 1.2], [0.212, -0.4, 1.2], [0.212, -0.399, 1.2], [0.215, -0.355, 1.2], [0.23, -0.305, 1.2], [0.205, -0.298, 1.2], [0.177, -0.325, 1.2], [0.159, -0.345, 1.2], [0.147, -0.359, 1.2]];
+const PONTA_CABO: [number, number, number][] = [[0.151, -0.658, 1.735], [0.071, -0.674, 1.8], [0.112, -0.686, 1.761], [0.137, -0.68, 1.708], [0.151, -0.67, 1.634], [0.165, -0.653, 1.552], [0.177, -0.64, 1.482], [0.189, -0.631, 1.422], [0.198, -0.614, 1.365], [0.199, -0.584, 1.306], [0.189, -0.546, 1.247]];
 function pontaCabo(p: Player, i: number): Vector3 {
   const [direita, cima, frente] = PONTA_CABO[Math.max(0, Math.min(PONTA_CABO.length - 1, i))];
   const d = aimDir(p);
@@ -301,7 +302,7 @@ registra(
 );
 
 // ======================= Arrastão =======================
-export const ARRASTAO = { golpe: 12, dura: 24, alcance: 7, cosseno: 0.62, para: 2.5, postura: 20 };
+export const ARRASTAO = { golpe: 12, dura: 24, alcance: 7, cosseno: 0.62, para: 2.5, postura: 20, passo: 0.6 };
 
 registra(
   "arrastao",
@@ -313,7 +314,6 @@ registra(
     for (const [em, tom] of [[3, 0.7], [7, 0.9], [10, 1.2]]) u.passo(em, () => sound(p.dimension, "item.trident.riptide_1", p.location, 0.35, tom));
     u.passo(ARRASTAO.golpe, () => {
       const dir = plano(mira(p, ARRASTAO.alcance).dir);
-      u.efeito(vfx(p.dimension, efeito("tv_varre"), up(p.location, 0.6), dir));
       sound(p.dimension, "item.trident.throw", p.location, 1, 0.6);
       sound(p.dimension, "tile.piston.in", p.location, 0.9, 0.7);
       const pegos = noCone(p, dir, ARRASTAO.alcance, ARRASTAO.cosseno);
@@ -332,21 +332,32 @@ registra(
       const liga = (i = 0) => {
         for (const x of cabos) {
           if (!living(x.e)) apaga(x.c);
-          else estica(x.c, pontaCabo(p, i), meio(x.e));
+          else {
+            const de = pontaCabo(p, i);
+            const v = sub(meio(x.e), de);
+            const l = Math.hypot(v.x, v.y, v.z);
+            // a ponta para na frente do corpo, não no meio dele
+            estica(x.c, de, add(de, mul(v, Math.max(0.3, l - 0.3) / (l || 1))));
+          }
         }
       };
       liga();
       u.sempre((k) => {
+        // o dano do jogo empurra no tick seguinte: o puxão começa depois dele, aos passos, para o cabo encurtar junto
+        const desde = k - ARRASTAO.golpe - 2;
+        if (desde >= 0 && desde < 8) {
+          for (const e of puxados) {
+            if (!living(e) || !visivel(p.dimension, olho(p), meio(e))) continue;
+            // jogador (PvP) leva um tranco só: a função dele é um empurrão, não um passo
+            if (e.typeId === "minecraft:player" && desde > 0) continue;
+            const d = Math.hypot(e.location.x - p.location.x, e.location.z - p.location.z);
+            if (d > ARRASTAO.para) puxaAte(p, e, e.typeId === "minecraft:player" ? d - ARRASTAO.para : Math.min(ARRASTAO.passo, d - ARRASTAO.para));
+          }
+          if (desde === 0 && puxados.length) sound(p.dimension, "item.trident.return", p.location, 0.8, 0.8);
+        }
+        // depois do puxão deste tick: o cabo mede a posição nova
         if (k < ARRASTAO.golpe + 10) liga(k - ARRASTAO.golpe);
         else if (k === ARRASTAO.golpe + 10) cabos.forEach((x) => apaga(x.c));
-        // o dano do jogo empurra no tick seguinte: o puxão começa depois dele
-        if (k !== ARRASTAO.golpe + 2) return;
-        for (const e of puxados) {
-          if (!living(e) || !visivel(p.dimension, olho(p), meio(e))) continue;
-          const d = Math.hypot(e.location.x - p.location.x, e.location.z - p.location.z);
-          if (d > ARRASTAO.para) puxaAte(p, e, d - ARRASTAO.para);
-        }
-        if (puxados.length) sound(p.dimension, "item.trident.return", p.location, 0.8, 0.8);
       });
     });
     return true;

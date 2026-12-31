@@ -88,7 +88,7 @@ def angulo(a, b):
     return math.degrees(math.acos(max(-1.0, min(1.0, float(a @ b)))))
 
 
-def mirar(G, nome, abaixo=0.0, eleva=None):
+def mirar(G, nome, abaixo=0.0, eleva=None, sobe=0.0):
     """(osso, graus) para o cano apontar o tiro: o que está na mira a 5 blocos, ou o arco do morteiro (`eleva`)"""
     osso = dono_da_ponta(G, nome)
     osso = "mao" if osso == "arma" else osso
@@ -96,7 +96,7 @@ def mirar(G, nome, abaixo=0.0, eleva=None):
     def custo(x):
         boca, dire = cano_fp(G, nome, osso, x)
         if eleva is None:
-            quer = np.array((0.0, -math.tan(math.radians(abaixo)) * 80, 80.0)) - boca
+            quer = np.array((0.0, -math.tan(math.radians(abaixo)) * 80 - sobe * boca[2], 80.0)) - boca
         else:
             quer = np.array((0.0, math.sin(math.radians(eleva)), math.cos(math.radians(eleva))))
         quer = quer / np.linalg.norm(quer)
@@ -168,7 +168,21 @@ def reto(G, nome, janela, eleva=0.0):
         d = M[:3, :3] @ (0, 1, 0)
         return d / np.linalg.norm(d)
 
-    quadros_, x, pior = {}, np.zeros(3), 0.0
+    quadros_, x, pior, pontas = {}, np.zeros(3), 0.0, []
+    boca = np.array(ponta(G, nome) + [1.0])
+
+    def onde(M, delta):
+        """a ponta, do olho de quem está em pé: (direita, cima, frente) em blocos"""
+        for n in ("mao", "arma", "vd_recuo"):
+            b = bases.get(n)
+            if not b:
+                continue
+            p, r, s = parado.get(n, (zero, zero, um))
+            M = M @ F.monta(p, r + np.array(b.get("rotation", (0, 0, 0)), float) + (delta if n == "mao" else 0), s, b["pivot"])
+            if n == osso:
+                break
+        v = (M @ boca)[:3] * .9375 / 16
+        return np.array((-v[0], v[1] - 1.62, -v[2]))
     for i in range(int(round(L * 40)) + 1):
         tt = min(L, i / 40)
         peso = max(0.0, min(1.0, (tt - janela[0]) * 10 + 1, (janela[1] - tt) * 10 + 1))
@@ -189,8 +203,9 @@ def reto(G, nome, janela, eleva=0.0):
                     passo /= 2
             pior = max(pior, angulo(cano(B, x), alvo))
         quadros_[str(round(tt, 3))] = [r3(v) for v in x * peso]
+        pontas.append(onde(braco(tt), x * peso))
     print(f"tv 3a: {nome}: sobra máxima {pior:.1f} graus")
-    return L, quadros_
+    return L, quadros_, pontas
 
 
 # ------------------------------------------------------------------ efeitos presos à arma
@@ -231,7 +246,7 @@ def janelas(inicios, dura, n):
     return " || ".join(dentro), f"math.clamp({q}, 0.0, {n - 1}.0)"
 
 
-def prende(G, nome, efeitos, mexe, janela, eleva=0.0):
+def prende(G, nome, efeitos, mexe, janela, eleva=0.0, depois=None):
     """acrescenta ao attachable da arma os `efeitos` = (apelido, ossos, texturas, (W, H), condição, quadro) e a animação
     `mexe` (vale nas duas câmeras); entra quando o tiro_fp grava o attachable"""
     caminho = G["RP"] / f"attachables/{nome}.json"
@@ -259,10 +274,12 @@ def prende(G, nome, efeitos, mexe, janela, eleva=0.0):
         MEXE[f"animation.fendas_vapor_tv.{nome}"] = {"loop": True, "bones": mexe}
         d["animations"]["tv_mexe"] = f"animation.fendas_vapor_tv.{nome}"
         d["scripts"]["animate"] = d["scripts"]["animate"] + ["tv_mexe"]
-        L, giro_ = reto(G, nome, janela, eleva)
+        L, giro_, pontas = reto(G, nome, janela, eleva)
         MEXE[f"animation.fendas_vapor_tv.{nome}_reto"] = {"loop": True, "animation_length": L, "anim_time_update": f"math.min(v.tt_t, {L})", "bones": {"mao": {"rotation": giro_}}}
         d["animations"]["tv_reto"] = f"animation.fendas_vapor_tv.{nome}_reto"
         d["scripts"]["animate"] = d["scripts"]["animate"] + [{"tv_reto": f"context.is_first_person == 0.0 && v.tt_t < {L}"}]
+        if depois:
+            depois(d, pontas)
         antes(G["RP"] / "render_controllers/fendas_tv_tiro.rc.json", {"format_version": "1.10.0", "render_controllers": RCS})
         antes(G["RP"] / "animations/fendas_vapor_tv.animation.json", {"format_version": "1.8.0", "animations": MEXE})
         antes(p, a)
@@ -324,8 +341,11 @@ def rifle(G, t):
     bate = coice(t, LACO, .05, .45)
     sobe = coice(t, LACO + .17, .07, .36)     # o cano só sobe depois de o laço ter saído
     volta = trecho(t, .70, .86, .90, 1.08)
-    osso, delta = mirar(G, "rifle_bobina")
-    pos = G["na_mao"]([(arma, (-1.4, 1.6, .4), None), (bate, (.5, -.4, -3.0), None), (volta, (.2, -.9, 0), None)])
+    osso, delta = mirar(G, "rifle_bobina", sobe=.16 / F.FOCO)
+    # o rifle mal aparece parado: sobe 16% da altura da tela enquanto arma e dispara, com a boca abaixo da mira
+    alto = .16 * float(cano_fp(G, "rifle_bobina", osso, delta)[0][2]) / F.FOCO
+    pos = G["na_mao"]([(arma, (-1.4, 1.6, .4), None), (bate, (.5, -.4, -3.0), None), (volta, (.2, -.9, 0), None),
+                       (trecho(t, .0, .2, .85, 1.08), (0, r3(alto), 0), None)])
     bones = {"mao": {"position": pos}, "arma": {"rotation": [f"{sobe} * -20.0 + {arma} * 9.0", 0, f"{arma} * -16.0"]}}
     soma_rot(bones, osso, trecho(t, .22, .37, .62, .80), delta)
     prende(G, "rifle_bobina", [clarao(G, "rifle_bobina", [LACO], 7, 14)], {}, (LACO, LACO + .17))
@@ -370,36 +390,58 @@ def repetidor(G, t):
     return bones
 
 
+CABO = (.57, 1.05)      # o trecho em que a boca, em 1ª pessoa, fica onde a ponta da 3ª aparece na tela
+
+
+def cabo_na_ponta(G, osso, delta):
+    """em 1ª pessoa a boca vai para o ponto da tela onde está a ponta em 3ª: assim o cabo que o mundo desenha a partir dela
+    nasce na arma nas duas câmeras. Imprime a tabela PONTA_CABO de classes/tiro_vapor.ts (um ponto por tick desde o golpe)"""
+    def depois(d, pontas):
+        boca0 = cano_fp(G, "arpao_vapor", osso, delta)[0]
+        R = F.corpo(None, None, 0, 0, {})[:3, :3]
+        quadros_, tabela = {}, []
+        for i, P in enumerate(pontas):
+            tt = i / 40
+            peso = max(0.0, min(1.0, (tt - CABO[0]) / .13 + 1, 1 - (tt - CABO[1]) / .15))
+            puxa = max(0.0, math.sin(min(1.0, max(0.0, (tt - .72) / .3)) * math.pi))
+            z = boca0[2] - 1.6 * puxa
+            alvo = np.array((P[0] / P[2], P[1] / P[2] + F.DESVIO / F.FOCO, 1.0)) * z
+            quadros_[str(round(tt, 3))] = [r3(v) for v in R.T @ (alvo - boca0) * peso]
+            if i % 2 == 0 and 12 <= i // 2 <= 22:
+                tabela.append([r3(v) for v in P])
+        print("tv cabo:", tabela)
+        L = len(pontas)
+        nome = "animation.fendas_vapor_tv.arpao_vapor_cabo_fp"
+        MEXE[nome] = {"loop": True, "animation_length": r3((L - 1) / 40), "anim_time_update": f"math.min(v.tt_t, {r3((L - 1) / 40)})", "bones": {"mao": {"position": quadros_}}}
+        d["animations"]["tv_cabo_fp"] = nome
+        d["scripts"]["animate"] = d["scripts"]["animate"] + [{"tv_cabo_fp": f"context.is_first_person == 1.0 && v.tt_t < {r3((L - 1) / 40)}"}]
+    return depois
+
+
 def arpao(G, t):
     roda = trecho(t, .02, .14, .42, .54)
-    joga = coice(t, VARRE, .06, .34)
-    puxa = coice(t, .80, .12, .40)
-    pos = G["na_mao"]([(roda, (1.3, 1.0, 0), (f"math.cos({t} * 1050.0)", f"math.sin({t} * 1050.0)", "0.0")), (roda, (-.6, .8, -1.2), None),
-                       (joga, (-1.6, .2, 1.6), None), (puxa, (.8, -1.4, -4.0), None)])
+    pos = G["na_mao"]([(roda, (1.3, 1.0, 0), (f"math.cos({t} * 1050.0)", f"math.sin({t} * 1050.0)", "0.0")), (roda, (-.6, .8, -1.2), None)])
     carretel = f"(math.clamp({t}, 0.0, .6) * 1500.0 - math.clamp({t} - .78, 0.0, .36) * 2200.0)"
     osso, delta = mirar(G, "arpao_vapor")
-    bones = {"mao": {"position": pos}, "arma": {"rotation": [f"{roda} * math.sin({t} * 1050.0) * 9.0 - {puxa} * 17.0", 0, f"{roda} * math.cos({t} * 1050.0) * 14.0"]},
+    bones = {"mao": {"position": pos}, "arma": {"rotation": [f"{roda} * math.sin({t} * 1050.0) * 9.0", 0, f"{roda} * math.cos({t} * 1050.0) * 14.0"]},
              "vd_carretel_e": {"rotation": [carretel, 0, 0]}, "vd_carretel_d": {"rotation": [carretel, 0, 0]}, "vd_rolo": {"rotation": [carretel, 0, 0]}}
-    soma_rot(bones, osso, trecho(t, .44, .57, .78, .94), delta)
+    soma_rot(bones, osso, trecho(t, .44, .57, 1.05, 1.20), delta)
+    # perto da câmera a varrida é menor
+    bones["tv_vr"] = {"scale": [.6, .6, .6]}
     b = ponta(G, "arpao_vapor")
     dono = dono_da_ponta(G, "arpao_vapor")
-    # o cabo girando em volta da boca, e depois o laço que sai dela e varre da direita para a esquerda
-    anel = [{"name": "tv_anel", "parent": dono, "pivot": b}, disco("tv_anel_d", "tv_anel", b, 15, (0, 0, 64, 64))]
-    cabo = [{"name": "tv_laco", "parent": dono, "pivot": b}]
-    for i in range(3):
-        for lado, g in (("a", 0), ("b", 90)):
-            cabo.append(placa(f"tv_c{i}{lado}", "tv_laco", [b[0], r3(b[1] + 14 * i), b[2]], 6, 14, (0, 0, 8, 16), g))
+    # o gancho roda uma vez em volta da boca, na ponta de um cabo curto (1,75 bloco): só durante o giro
+    varrida = [{"name": "tv_vg", "parent": dono, "pivot": b}, {"name": "tv_vr", "parent": "tv_vg", "pivot": b, "rotation": [0, 0, 90]}]
     for lado, g in (("a", 0), ("b", 90)):
-        cabo.append(placa(f"tv_g{lado}", "tv_laco", [b[0], r3(b[1] + 42), b[2]], 8, 8, (16, 0, 16, 16), g))
-    fim = r3(VARRE + .34)
-    estica = f"math.clamp((v.tt_t - {VARRE}) * 9.0, 0.15, 1.0) * math.clamp(({fim} - v.tt_t) * 8.0, 0.0, 1.0)"
-    varre = f"math.clamp((v.tt_t - {r3(VARRE + .03)}) * 4.2, 0.0, 1.0) * 104.0 - 52.0"
+        varrida.append(placa(f"tv_vc{0 if lado == 'a' else 1}", "tv_vr", b, 5, 22, (0, 0, 8, 16), g))
+        varrida.append(placa(f"tv_vh{lado}", "tv_vr", [b[0], r3(b[1] + 22), b[2]], 7, 7, (16, 0, 16, 16), g))
+    ini, fim = .10, .54
+    cresce = f"math.clamp((v.tt_t - {ini}) * 10.0, 0.2, 1.0) * math.clamp(({fim} - v.tt_t) * 9.0, 0.0, 1.0)"
     prende(G, "arpao_vapor",
-           [("anel", anel, quadros(G, "tv_arma_anel", D.giro()), (64, 64), f"v.tt_t >= 0.08 && v.tt_t < {r3(VARRE - .04)}", "math.mod(math.floor(v.tt_t * 20.0), 6.0)"),
-            ("laco", cabo, quadros(G, "tv_arma_cabo", D.cabos()), (32, 16), f"v.tt_t >= {VARRE} && v.tt_t < {fim}", "math.mod(math.floor(v.tt_t * 14.0), 6.0)"),
+           [("varre", varrida, quadros(G, "tv_arma_cabo", D.cabos()), (32, 16), f"v.tt_t >= {ini} && v.tt_t < {fim}", "math.mod(math.floor(v.tt_t * 14.0), 6.0)"),
             clarao(G, "arpao_vapor", [VARRE], 6, 10)],
-           {"tv_anel": {"rotation": [0, "v.tt_t * -1500.0", 0]}, "tv_laco": {"rotation": [0, 0, varre], "scale": [1, estica, 1]},
-            "vd_arpao": {"scale": "(v.tt_t > 0.12 && v.tt_t < 1.04) ? 0.0 : 1.0"}}, (VARRE, VARRE + .17))
+           {"tv_vg": {"rotation": [0, f"(v.tt_t - {ini}) * -820.0", 0], "scale": [cresce, cresce, cresce]},
+            "vd_arpao": {"scale": "(v.tt_t > 0.12 && v.tt_t < 1.04) ? 0.0 : 1.0"}}, (VARRE, CABO[1]), depois=cabo_na_ponta(G, osso, delta))
     return bones
 
 

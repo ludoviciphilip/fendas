@@ -209,60 +209,6 @@ def prende():
     return qs + [tela(48, 48)[0]]
 
 
-# ------------------------------------------------------------------ arpão: giro e varrida
-def giro():
-    """cabo girando, visto de cima: um arco fino com o gancho na ponta"""
-    qs = []
-    for k in range(6):
-        im, d = tela(64, 64)
-        a0 = k * 60
-        for r, ini, fim, c, w in ((27, 0, 250, ACO[1], 2), (25, 150, 250, LATAO[2], 1), (20, 60, 190, ACO[3], 1)):
-            d.arc((32 - r, 32 - r, 32 + r, 32 + r), a0 + ini, a0 + fim, fill=c, width=w)
-        a = math.radians(a0 + 250)
-        x, y = 32 + math.cos(a) * 26, 32 + math.sin(a) * 26
-        ponto(d, x, y, LATAO[1], 2)
-        for s in (-.5, .5):
-            d.line((x, y, x + math.cos(a + 1.57 + s) * 7, y + math.sin(a + 1.57 + s) * 7), fill=ACO[0])
-        d.line((32, 32, x, y), fill=ACO[2])
-        rng = np.random.default_rng(980 + k)
-        for i in range(5):
-            b = math.radians(a0 + rng.uniform(150, 250))
-            ponto(d, 32 + math.cos(b) * rng.uniform(27, 31), 32 + math.sin(b) * rng.uniform(27, 31), FAISCA[1 + i % 3])
-        qs.append(im)
-    return qs
-
-
-def varre():
-    """a varrida no chão, vista de cima (frente para o alto): o gancho corre o cone da direita para a esquerda"""
-    qs, T, c = [], 192, 96
-    for k in range(9):
-        rng = np.random.default_rng(990 + k)
-        im, d = tela(T, T)
-        frente = min(1.0, (k + 1) / 5)
-        some = max(0.0, (k - 4) / 4)
-        # PIL: 0 grau = direita, 270 = frente; o cone vai de 322 (direita) a 218 (esquerda)
-        fim, ini = 322 - 104 * frente, 322 - 104 * max(0.0, some)
-        for r, col, w, falha in ((92, ACO[1], 1, .08), (86, LATAO[2], 1, .45), (72, ACO[2], 1, .7)):
-            a = fim
-            while a < ini:
-                if rng.random() > falha + some * .5:
-                    d.arc((c - r, c - r, c + r, c + r), a, min(ini, a + 4), fill=col, width=w)
-                a += 4
-        a = math.radians(fim)
-        x, y = c + math.cos(a) * 91, c + math.sin(a) * 91
-        if k < 6:
-            d.line((c + math.cos(a) * 16, c + math.sin(a) * 16, x, y), fill=ACO[2])
-            ponto(d, x, y, LATAO[1], 1)
-            for s in (-.6, .6):
-                d.line((x, y, x + math.cos(a - 1.57 + s) * 7, y + math.sin(a - 1.57 + s) * 7), fill=ACO[0])
-        for i in range(int(14 * (1 - some))):
-            b = math.radians(rng.uniform(fim, max(fim + 1, ini)))
-            r = rng.uniform(80, 95)
-            d.line((c + math.cos(b) * r, c + math.sin(b) * r, c + math.cos(b) * (r - 3), c + math.sin(b) * (r - 3)), fill=FAISCA[1 + i % 3])
-        qs.append(im)
-    return qs + [tela(T, T)[0]]
-
-
 # ------------------------------------------------------------------ morteiro
 def granada():
     """atlas 32x16: corpo de latão (0..8), cinta (8..16) e faísca do pavio (16..32)"""
@@ -374,12 +320,15 @@ def registra(V):
 
     N = 8  # segmentos de 1 bloco: o `longe` diz quantos aparecem (o último, em parte)
 
+    # o comprimento chega um tick depois de a entidade nascer (e o padrão da propriedade é 40 blocos): até lá, nada aparece
+    CHEGOU = "query.life_time > 0.08"
+
     def corrente(larg, uv):
         bones, anim = [RAIZ, DEITA], dict(INCLINA)
         for i in range(N):
             for l, g in (("a", 0), ("b", 90)):
                 bones.append(placa(f"s{i}{l}", larg, 16, uv, g, (0, i * 16, 0), pai="deita"))
-                k = f"math.clamp(query.property('fendas:longe') - {i}, 0.0, 1.0)"
+                k = f"({CHEGOU} ? math.clamp(query.property('fendas:longe') - {i}, 0.0, 1.0) : 0.0)"
                 anim[f"s{i}{l}"] = {"scale": [f"{k} > 0.0 ? 1.0 : 0.0", k, "1.0"]}
         return bones, anim
     b, a = corrente(9, (0, 0, 16, 16))
@@ -387,10 +336,8 @@ def registra(V):
     b, a = corrente(5, (0, 0, 8, 16))
     ate = "math.min(8.0, query.property('fendas:longe')) * 16.0"
     b += [placa(f"g{l}", 9, 9, (16, 0, 16, 16), g, (0, -5, 0), pai="deita") for l, g in (("a", 0), ("b", 90))]
-    a.update({f"g{l}": {"position": [0, ate, 0]} for l in "ab"})
+    a.update({f"g{l}": {"position": [0, ate, 0], "scale": f"{CHEGOU} ? 1.0 : 0.0"} for l in "ab"})
     EFEITOS["tv_cabo"] = dict(quadros=cabos(), laco=14, tam=(32, 16), dura=26, longo=True, bones=b, anim=a)
-
-    EFEITOS["tv_varre"] = dict(quadros=varre(), tam=(192, 192), dura=10, bones=[RAIZ, chao("a", 228, (0, 0, 192, 192), 0)], anim={"raiz": {"scale": 1.0}})
 
     EFEITOS["tv_granada"] = dict(quadros=granada(), laco=16, tam=(32, 16), dura=34,
                                  bones=[RAIZ, {"name": "gira", "parent": "raiz", "pivot": [0, 0, 0]},
