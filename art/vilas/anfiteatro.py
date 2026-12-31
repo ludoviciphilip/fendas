@@ -40,120 +40,108 @@ ASSENTO_V = 15              # o ator espera sentado, de costas para a face do pa
 APAGADA = "polished_blackstone"
 ACESAS = {"riso": "fendas:mascara_riso", "choro": "fendas:mascara_choro", "furia": "fendas:mascara_furia"}
 
-# 13 x 17, decalcadas do alvo (recorte endireitado e reduzido) e corrigidas célula a célula.
+# 11 x 15, máscara de teatro: testa baixa em degraus (5, 7, 9), 11 dos olhos às bochechas, queixo de 3 recuado.
 # 1ª matriz, material: C face (calcita), D sombra (andesito polido), K rachadura (tufo), B miolo da boca (preto),
-#                      G vão que acende (olhos, sulcos de lágrima, contorno da boca)
+#                      G vão que acende (olhos, sulcos de lágrima, contorno da boca), nunca na beirada do rosto
 # 2ª matriz, profundidade: blocos à frente da parede (0 a 4)
 MATERIAL = {"C": "calcite", "D": "polished_andesite", "K": "tuff", "B": "black_concrete"}
 DESENHO = {
     "riso": (
-        ("..CCCCCKCCC..",
-         ".CCCCCCKCCCC.",
-         ".CCCCCKCCCCC.",
-         ".CCCCCCCCCCC.",
-         "CCCCCCCCCCCCC",
-         "CCDDDCCCDDDCC",
-         "CCGGGCCCGGGCC",
-         "CCGCGCCCGCGCC",
-         "CCCCCCCCCCCCC",
-         ".CDDCCCCCDDC.",
-         ".GGCCDDDCCGG.",
-         "..GGGGGGGGG..",
-         "..CGBBBBBGC..",
-         "...CGGGGGC...",
-         "...CCCCCCC...",
-         "....CCCCC....",
-         "....CDDDC...."),
-        ("..000000000..",
-         ".01111111110.",
-         ".01111111110.",
-         ".01111111110.",
-         "0111111111110",
-         "0122212122210",
-         "0100012100010",
-         "0110102010110",
-         "0111113111110",
-         ".12212421221.",
-         ".00111111100.",
-         "..000000000..",
-         "..100000001..",
-         "...1000001...",
-         "...0111110...",
-         "....01210....",
-         "....00000....")),
+        ("...CCCKC...",
+         "..CCCCKCC..",
+         ".CCCCKCCCC.",
+         "CDDDCCCDDDC",
+         "CCGGCCCGGCC",
+         "CGCCGCGCCGC",
+         "CCCCCCCCCCC",
+         "CCCCCCCCCCC",
+         "CDDCCDCCDDC",
+         ".CGCCCCCGC.",
+         ".CGGGGGGGC.",
+         "..CGBBBGC..",
+         "..CCGGGCC..",
+         "...CCCCC...",
+         "....CCC...."),
+        ("...00000...",
+         "..0111110..",
+         ".011111110.",
+         "02221112220",
+         "01111211110",
+         "11111211111",
+         "11111211111",
+         "12211311221",
+         "12211211221",
+         ".110111011.",
+         ".111111111.",
+         "..1100011..",
+         "..1111111..",
+         "...11111...",
+         "....000....")),
     "choro": (
-        ("..CCCKCCCCC..",
-         ".CCCKCCCCCCC.",
-         ".CCCCCCCCCCC.",
-         ".CCCCCCCCCCC.",
-         "CCCCDCCCDCCCC",
-         "CCDDCCCCCDDCC",
-         "CDCGGCCCGGCDC",
-         "CCGGCCCCCGGCC",
-         "CCCCCCCCCCCCC",
-         ".CGCCCCCCCGC.",
-         ".CGCCDDDCCGC.",
-         "..GCCGGGCCG..",
-         "..CCGBBBGCC..",
-         "...CGCCCGC...",
-         "...CCCCCCC...",
-         "....CCCCC....",
-         "....CDDDC...."),
-        ("..000000000..",
-         ".01111111110.",
-         ".01111111110.",
-         ".01121112110.",
-         "0122112112210",
-         "0211112111120",
-         "0110012100110",
-         "0100113110010",
-         "0111113111110",
-         ".10112321101.",
-         ".10111111101.",
-         "..011000110..",
-         "..110000011..",
-         "...1011101...",
-         "...0111110...",
-         "....01210....",
-         "....00000....")),
+        ("...CKCCC...",
+         "..CCKCCCC..",
+         ".CCCCCCCCC.",
+         "CCCCDCDCCCC",
+         "CDDDCCCDDDC",
+         "CCCGGCGGCCC",
+         "CCGCCCCCGCC",
+         "CCCCCCCCCCC",
+         "CCGCCDCCGCC",
+         ".CGCCCCCGC.",
+         ".CCCGGGCCC.",
+         "..CGDDDGC..",
+         "..CGCCCGC..",
+         "...CCCCC...",
+         "....CCC...."),
+        ("...00000...",
+         "..0111110..",
+         ".011111110.",
+         "01112121110",
+         "02221212220",
+         "11111211111",
+         "11111211111",
+         "11111211111",
+         "11111211111",
+         ".111111111.",
+         ".111111111.",
+         "..1100011..",
+         "..1100011..",
+         "...11111...",
+         "....000....")),
     "furia": (
-        ("..CCCCKCCCC..",
-         ".CCCCCKCCCCC.",
-         ".CCCCCCKCCCC.",
-         ".CCCCCCCCCCC.",
-         "CDDCCCCCCCDDC",
-         "CCCDDCCCDDCCC",
-         "CCGGGDCDGGGCC",
-         "CCCCGCCCGCCCC",
-         "CCCCCCCCCCCCC",
-         ".CDDCCCCCDDC.",
-         ".CCCGGGGGCCC.",
-         "..CGCBCBCGC..",
-         "..CGBBBBBGC..",
-         "...GGGGGGG...",
-         "...GCCCCCG...",
-         "....CCCCC....",
-         "....CDDDC...."),
-        ("..000000000..",
-         ".01111111110.",
-         ".01111111110.",
-         ".22111111122.",
-         "0112212122110",
-         "0111123211110",
-         "0100012100010",
-         "0111013101110",
-         "0111113111110",
-         ".12212421221.",
-         ".11100000111.",
-         "..101010101..",
-         "..100000001..",
-         "...0000000...",
-         "...0111110...",
-         "....01210....",
-         "....00000....")),
+        ("...CCKCC...",
+         "..CCCKCCC..",
+         ".CCCCCKCCC.",
+         "CDDCCCCCDDC",
+         "CCCDDCDDCCC",
+         "CGGCCCCCGGC",
+         "CCGGCCCGGCC",
+         "CCCCCCCCCCC",
+         "CDDCCDCCDDC",
+         ".CCCGGGCCC.",
+         ".CCGCBCGCC.",
+         "..CGGGGGC..",
+         "..CCCCCCC..",
+         "...CCCCC...",
+         "....CCC...."),
+        ("...00000...",
+         "..0111110..",
+         ".011111110.",
+         "02211111220",
+         "11122222110",
+         "11111211111",
+         "11111211111",
+         "12111311121",
+         "12211211221",
+         ".111111111.",
+         ".111101111.",
+         "..1111111..",
+         "..1111111..",
+         "...11111...",
+         "....000....")),
 }
 # (nome, u do meio, altura da fileira de baixo acima do chão)
-MASCARAS = (("riso", -14, 6), ("choro", 0, 8), ("furia", 14, 6))
+MASCARAS = (("riso", -14, 7), ("choro", 0, 9), ("furia", 14, 7))
 
 
 def ruido(a, b, s, k=0):
@@ -530,21 +518,27 @@ def mascaras(m):
     """a profundidade 0 fica na face do muro (v 19); cada ponto de fundura avança um bloco para o centro"""
     for nome, cu, base in MASCARAS:
         linhas, fundura = DESENHO[nome]
+        meia = len(linhas[0]) // 2
         acende = []
+        # atrás e em volta da peça o muro fica fechado em pedra escura: nada de céu nas beiradas do rosto
+        for u in range(cu - meia - 1, cu + meia + 2):
+            for y in range(G + PEITORIL, G + base + len(linhas)):
+                for v in MURO_V[0], MURO_V[0] + 1:
+                    if m.vazio(u, y, v):
+                        m.set(u, y, v, "deepslate_bricks")
         for i, linha in enumerate(linhas):
             y = G + base + len(linhas) - 1 - i
             for col, ch in enumerate(linha):
                 if ch == ".":
                     continue
-                u, d = cu - 6 + col, int(fundura[i][col])
+                u, d = cu - meia + col, int(fundura[i][col])
                 for v in range(15, 19 - d):                 # nada na frente da peça
                     m.set(u, y, v, "air")
-                if ch == "G":
-                    m.set(u, y, 19, APAGADA)
-                    acende.append((u, y, 19))
-                    continue
                 for v in range(19 - d, 20):
-                    m.set(u, y, v, MATERIAL[ch])
+                    m.set(u, y, v, MATERIAL.get(ch, "calcite"))
+                if ch == "G":                               # à flor do rosto, visível também de baixo
+                    m.set(u, y, 19 - d, APAGADA)
+                    acende.append((u, y, 19 - d))
         m.mascaras[nome] = sorted(acende)
 
 
@@ -665,7 +659,9 @@ def ruina(m):
 
 
 def na_mascara(u, y, folga=0):
-    return any(abs(u - cu) <= 6 + folga and base - folga <= y < base + len(DESENHO[n][0]) + folga for n, cu, base in MASCARAS)
+    """a peça e um bloco de respiro em volta: ali não entra hera"""
+    return any(abs(u - cu) <= len(DESENHO[n][0][0]) // 2 + 1 + folga and base - 1 - folga <= y < base + len(DESENHO[n][0]) + 1 + folga
+               for n, cu, base in MASCARAS)
 
 
 def heras(m):
@@ -1036,7 +1032,7 @@ def checar(m):
         ys = [G + base for n, _, base in MASCARAS if n == nome][0]
         alt = len(DESENHO[nome][0])
         print(f"máscara {nome}: {len(DESENHO[nome][0][0])} x {alt}, de {ys - G} a {ys - G + alt - 1} acima do chão, {len(lista)} blocos que acendem")
-        diz(f"máscara {nome}: vão tapado", [p for p in lista if not all(m.vazio(p[0], p[1], v) for v in (15, 16, 17, 18))])
+        diz(f"máscara {nome}: vão tapado", [p for p in lista if not all(m.vazio(p[0], p[1], v) for v in range(15, p[2]))])
     fora = [p for p in g if math.hypot(C - p[0], p[2] - C) > PLANO]
     diz("blocos além do raio plano", fora)
     n = len({(x, z) for x, y, z in cheios if y > G + 1 and math.hypot(x - C, z - C) <= RAIO})
