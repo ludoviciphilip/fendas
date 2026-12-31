@@ -860,8 +860,9 @@ varinha 0,8x no dano e no intervalo.
 | Bardo | 1 | 80 | 80 | 4 | Estrondo | 15 | 5 | 6 | 11,2 s |
 | Bardo | 20 | 140 | 80 | 5 | Estrondo | 15 | 9 | 6 | 11,2 s |
 
-As linhas de Maldição Definhante destas quatro tabelas são de antes da 0.16.15, quando a base dela passou de 1,8 para 3:
-multiplique por 1,67.
+**0.16.15:** a maldição e os Fogos-Fátuos contam em trilha própria (`dealDamage` com trilha): não apagam nem são apagados pelos outros golpes
+do mesmo jogador. A base da maldição segue em 1,8 e a dos Fogos-Fátuos foi de 5 para 4. Servidor, nível 1, um alvo, um minuto: Bruxo 298 → 366,
+Mago 379, Feiticeiro 439. Subir a maldição para 3 sem a trilha piorava (250).
 
 ### Dano por minuto num alvo, nível 1 — antes (maestria 1 → 5)
 

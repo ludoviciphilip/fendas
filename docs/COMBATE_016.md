@@ -19,8 +19,8 @@ A ordem é proposta; o Luis pode trocar.
 | 0.16.11 | Consertos do teste de 30/12: coice em 1ª pessoa, projéteis visíveis, arcos que saíam da tela, corda da besta, mira em alvo mais alto, Manto, Besteiro, efeito da porta do Carregador; bênçãos no Grimório | no servidor de teste desde 30/12, 22:33 |
 | 0.16.12 | Chefe novo que muda de rosto a cada fase (o último ator, num teatro em ruínas); ajuste geral dos outros chefes | no servidor de teste desde 31/12, 05:06 |
 | 0.16.13 | Técnicas próprias dos arcos e armas de fogo | no servidor de teste desde 31/12, 07:31 |
-| 0.16.14 | Propósito e equilíbrio de todas as origens (tabela em `ROADMAP.md`, "Rebalanceamento das origens") | proposta aprovada pelo Luis em 31/12 |
-| 0.16.15 | Revisão geral pedida pelo Luis em 31/12: consertos de equilíbrio, arenas, progressão, animações e efeitos | em andamento, `feat/v1615` |
+| 0.16.14 | Propósito e equilíbrio de todas as origens (tabela em `ROADMAP.md`, "Rebalanceamento das origens") | pronta, dentro da 0.16.15; espera o ok do Luis para subir |
+| 0.16.15 | Revisão geral pedida pelo Luis em 31/12: consertos de equilíbrio, arenas, progressão, animações e efeitos | pronta em `feat/v1615`; espera o ok do Luis para subir |
 
 **Fora da 0.16 (Luis, 29/12):** o portal do Arquipélago e os serviços do Santuário no Overworld vão para a versão do próprio
 Arquipélago. "nem faz sentido mexermos no arquipélago agora, já que ele vai ganhar um update próprio".
@@ -249,3 +249,24 @@ de `core/raio.ts` (bateria `fendas:simraios`); não chamar `getBlockFromRay` dir
 **Vida dos chefes, 0.16.12 (Luis, 30/12: só a vida; dano, avisos e postura ficam).** Capitão 170 → 340, Clériga 170 → 280, Guardião de Gelo 210 → 360,
 Devorador 200 → 360, Rei Sitiado 460 → 750, Três Irmãs 120/80/130 → 170/110/180. Ator, Reitor e Experimento não mudam. "o restante dos bosses eu sinto que os
 danos estão bons, especialmente porque os níveis estão liberados agora". Não voltar a propor menos dano no Rei, avisos mais longos nem teto nos anéis.
+
+## 0.16.15: revisão geral (31/12)
+**Dano em time (`core/util.ts`).** O jogo descarta golpe a menos de meio segundo do anterior **no mesmo alvo**, venha de quem vier: jogadores apagavam
+os golpes uns dos outros. A porta em `dealDamage` guarda a janela por jogador e, quando outro dono está na janela, aplica o golpe com `selfDestruct`
+(entra inteiro, com autor). Sozinho nada muda; em jogador (PvP) também não. Quem lê a causa usa `causaDe(ev)`. Servidor, `fendas:simtime`:
+
+| Arma | 2 antes | 2 agora | 3 antes | 3 agora |
+|---|---|---|---|---|
+| Espada, mesmo compasso | 1,01x | 2,01x | 1,12x | 3,01x |
+| Espada, ritmo solto | 1,19x | 2,12x | 1,49x | 2,80x |
+| Espadona, mesmo compasso | 1,03x | 1,99x | 1,15x | 2,99x |
+| Espadona, ritmo solto | 1,10x | 2,00x | 1,84x | 2,92x |
+
+Ainda dividem a janela com o dono: lobo familiar, ácido dos preparos, lodo do Sapo, pinos da boneca, elo do Bardo, sulco da foice, Chuva da Nuvem e
+reações elementais. Flecha comum, fogo e veneno do jogo ficam fora da porta.
+
+**Chefes em grupo:** vida +85% por pessoa (fica); postura +60% → +100%, com a recuperação junto (4/8/12/20 por segundo com 1/2/3/5).
+**Verme das Dunas da sala:** vida 202 → 370, barra de postura 70 → 680, elite e mini-chefe (não é executado, puxado, pregado nem congelado inteiro).
+O do deserto não muda.
+**Prêmios:** sobra de saque em lugar não carregado espera na fila (`noChaoOuGuarda`), sem interromper o prêmio dos companheiros.
+**Salões já construídos** não mudam com o conserto das arenas; só os que ainda vão nascer.

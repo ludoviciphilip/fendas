@@ -3,6 +3,24 @@
 Lista única do que só o Luis consegue confirmar jogando (visual, controle, som, ritmo). Sem spoilers.
 Servidor de teste: `192.168.100.197`, porta `19142` (o IP pode mudar; conferir antes). Marcar com [x] e anotar o que ele disse.
 
+## 0.16.15 (com a 0.16.14 junto): origens, escudos simples e revisão geral
+Pronta, ainda fora do servidor de teste. O que mais vale olhar primeiro está no topo.
+- [ ] Em dupla ou trio, batendo no mesmo inimigo: a luta anda? O inimigo pisca de vermelho e reage a cada golpe? O empurrão somado incomoda?
+- [ ] Chefes em grupo: a postura quebra num ritmo bom (nem toda hora, nem nunca)?
+- [ ] As quatro magias contínuas em 1ª pessoa: o jato nasce na ponta e não cobre a mira. Ficou curto demais?
+- [ ] Escudo de Madeira, Ferrado e de Ferro na mão, parado e erguido, em 1ª e 3ª pessoa.
+- [ ] Guerreiro: depois de defender, o golpe pesado seguinte vale a pena. Paladino: defender fortalece a aura do grupo.
+- [ ] Arqueiro: a distância compensa. Assassino: golpe depois do Passo Sombrio. Monge: luvas desde o começo.
+- [ ] Druida: a Sarça em linha, em 1ª pessoa, é gostosa de usar?
+- [ ] Bruxo: maldição com Fogos-Fátuos. Feiticeiro: alternar elementos a cada magia.
+- [ ] Verme das Dunas da masmorra: agora é luta de chefe. Empolga ou cansa?
+- [ ] Clériga, Rainha do Mel, Matriarca e Vagoneta contra um jogador só: rápidas demais? (a conta diz 60 a 90 s)
+- [ ] Salões de chefe novos: a câmera fica presa perto da parede? A esquiva funciona no canto?
+- [ ] Adaga e espada curta: a sequência ficou um pouco mais lenta, mas nenhum golpe se perde. O ritmo agrada?
+- [ ] Animações acertadas: Escavador, Guardiã do Favo, Sentinela, Harpia, Vagoneta, Rainha, Matriarca, Atirador, Zangão, Gralha e Manto.
+- [ ] Repetidor e Arco de Roldanas: a mira ficou livre?
+- [ ] Switch 2: conjuração com cajado e varinha pesa?
+
 ## 0.16.13: técnicas das armas à distância
 No servidor de teste desde 31/12, 07:31. `/fendas:tecnicas` dá as doze armas com as técnicas liberadas. Agachar + usar solta a técnica.
 - [ ] As doze em 1ª pessoa: a mira fica livre e o efeito sai da arma? Já sabido e em conserto: o anel de vapor do Repetidor passa sobre a mira, e o Arco de Roldanas a cruza por um instante.
