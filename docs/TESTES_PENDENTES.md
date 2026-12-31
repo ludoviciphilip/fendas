@@ -4,10 +4,11 @@ Lista única do que só o Luis consegue confirmar jogando (visual, controle, som
 Servidor de teste: `192.168.100.197`, porta `19142` (o IP pode mudar; conferir antes). Marcar com [x] e anotar o que ele disse.
 
 ## 0.16.11: consertos de armas e inimigos
-- [ ] Coice em 1ª pessoa: Revólver, Besta, Arpão e Morteiro. O do Arpão mudou pouco: está fraco?
-- [ ] Bala e virote visíveis saindo do cano, com vapor fino, sem bolas brancas.
-- [ ] Arcos ficam na tela ao puxar e soltar. A flecha da Asa e Osso está baixa demais?
-- [ ] Corda da Besta reta quando solta, em V quando armada.
+Luis, 30/12: "As armas do update estão todas aprovadas!"
+- [x] (30/12) Coice em 1ª pessoa: Revólver, Besta, Arpão e Morteiro.
+- [x] (30/12) Bala e virote visíveis saindo do cano, com vapor fino, sem bolas brancas.
+- [x] (30/12) Arcos ficam na tela ao puxar e soltar. A flecha da Asa e Osso está baixa demais?
+- [x] (30/12) Corda da Besta reta quando solta, em V quando armada.
 - [ ] Mira travada com arco em inimigo no alto de um morro, na beirada e andando de lado.
 - [ ] A mira solta se o inimigo se esconde por 2 s: ficou incômodo?
 - [ ] Manto e Besteiro: golpe, caminhada e recarga da besta naturais.
@@ -23,13 +24,13 @@ Servidor de teste: `192.168.100.197`, porta `19142` (o IP pode mudar; conferir a
 - [ ] Bandos: procissão à noite na neve, tripulação de dia na costa e no mangue. A dificuldade em grupo de 3 está justa?
 
 ## 0.16.9: armas à distância
-- [ ] As cinco armas novas em 1ª e 3ª pessoa: mira livre, mãos no lugar, partes que giram (`/fendas:arsenal`).
+- [x] (30/12) As cinco armas novas em 1ª e 3ª pessoa: mira livre, mãos no lugar, partes que giram (`/fendas:arsenal`).
 - [x] Soltar no ponto e recarga com ritmo: o aviso chega a tempo. (30/12, teclado e mouse; falta o controle)
 - [ ] Revólver: agachado + atacar descarrega o tambor, sem atrapalhar escudo nem Cinza.
 - [x] (30/12) Arpão: puxa o leve; em pesado e chefe puxa você, sem mexer a câmera.
 - [x] (30/12) Morteiro: granada em arco, fere o grupo, poupa aliado e bloco.
 - [x] (30/12) Flechas de fogo, gelo e fumaça: a primeira da barra é a usada; o modelo acompanha a flecha.
-- [ ] Projéteis novos visíveis em movimento, inclusive a bala das armas antigas.
+- [x] (30/12) Projéteis novos visíveis em movimento, inclusive a bala das armas antigas.
 - [ ] Se um tiro certeiro não causar dano, anotar arma e inimigo (aconteceu uma vez em teste, sem causa achada).
 
 ## 0.16.8: consertos

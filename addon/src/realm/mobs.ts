@@ -224,12 +224,12 @@ export function nemesisVictory(killer: Entity, victim: Player) {
 }
 
 // --------------- spawn ---------------
-export function spawnMob(dim: Dimension, kind: string, loc: Vector3, extra?: { hpmul?: number; dmgmul?: number; tag?: string; name?: string; couraca?: number }): Entity | undefined {
+export function spawnMob(dim: Dimension, kind: string, loc: Vector3, extra?: { hpmul?: number; dmgmul?: number; tag?: string; name?: string; couraca?: number; evento?: string }): Entity | undefined {
   const k = MOBS[kind];
   if (!k) return undefined;
   let e: Entity;
   try {
-    e = dim.spawnEntity(k.type, loc);
+    e = extra?.evento ? dim.spawnEntity(k.type, loc, { spawnEvent: extra.evento }) : dim.spawnEntity(k.type, loc);
     // zumbi e husk nascem filhotes em 1 de cada 20: um Sentinela bebê é cômico, e a mira passa por cima dele
     for (let i = 0; i < 8 && e.getComponent("minecraft:is_baby"); i++) {
       e.remove();

@@ -1,6 +1,6 @@
 /** O sopro da Goela da Fornalha: a camada da boca liga, apaga no fim, na morte, na troca de arma e na interrupção; o dano não muda com ela.
  *  scriptevent fendas:simgoela (SÓ no mundo de teste). O desenho só o cliente mostra. */
-import { EntityHurtAfterEvent, EquipmentSlot, GameMode, ItemStack, Player, system, world } from "@minecraft/server";
+import { Entity, EntityHurtAfterEvent, EquipmentSlot, GameMode, ItemStack, Player, system, world } from "@minecraft/server";
 import { spawnSimulatedPlayer } from "@minecraft/server-gametest";
 import { BAFO_DITO, BAFO_FIM, BAFO_OLHAR } from "../classes/arsenal";
 import { potencia } from "../classes/abilities";
@@ -56,8 +56,9 @@ async function run() {
       alvo.addEffect("slowness", 2000, { amplifier: 10 });
       alvo.addEffect("weakness", 2000, { amplifier: 10 });
       const golpes: number[] = [];
+      const cheio = (e: Entity) => e.isValid && (health(e)?.currentValue ?? 0) > 0 && health(e)?.resetToMaxValue();
       const ouve = world.afterEvents.entityHurt.subscribe((ev: EntityHurtAfterEvent) => {
-        if (ev.hurtEntity.id === alvo.id && ev.damageSource.damagingEntity?.id === q.id) golpes.push(ev.damage);
+        if (ev.hurtEntity.id === alvo.id && ev.damageSource.damagingEntity?.id === q.id) golpes.push(ev.damage), cheio(alvo);
       });
       check("o botão direito dispara", await sopra());
       await wait(3);
@@ -74,14 +75,14 @@ async function run() {
       check("apaga no fim", camada() === 0, String(camada()));
       world.afterEvents.entityHurt.unsubscribe(ouve);
       const total = golpes.reduce((a, b) => a + b, 0);
-      alvo.remove();
+      if (alvo.isValid) alvo.remove();
       // o mesmo calendário de golpes da técnica (8 sopros de d*0,1 e a explosão de d*0,6), sem chama nenhuma: o dano é o de antes
       const outro = spawnMob(dim, "sentinela", { x: X + 0.5, y: Y, z: Z + 0.5 }, { tag: "fendas_teste" })!;
       outro.addEffect("slowness", 2000, { amplifier: 10 });
       await wait(20);
       const ref: number[] = [];
       const ouve2 = world.afterEvents.entityHurt.subscribe((ev: EntityHurtAfterEvent) => {
-        if (ev.hurtEntity.id === outro.id && ev.damageSource.damagingEntity?.id === q.id) ref.push(ev.damage);
+        if (ev.hurtEntity.id === outro.id && ev.damageSource.damagingEntity?.id === q.id) ref.push(ev.damage), cheio(outro);
       });
       const d = PROPRIAS.bafo_fornalha.base * potencia();
       const bate = sequencia(q, "fogo", 41);
@@ -91,7 +92,7 @@ async function run() {
       world.afterEvents.entityHurt.unsubscribe(ouve2);
       const antes = ref.reduce((a, b) => a + b, 0);
       check("o dano sai igual", antes > 0 && Math.abs(total / antes - 1) < 0.08, `técnica ${total.toFixed(2)} (${golpes.length} golpes), calendário ${antes.toFixed(2)} (${ref.length})`);
-      outro.remove();
+      if (outro.isValid) outro.remove();
 
       // ---- sem alvo: segue o olhar ----
       await sopra();

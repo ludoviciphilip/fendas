@@ -178,3 +178,4 @@ import "./test/sim_tec_cordas"; // 0.16.13: técnicas próprias das armas à dis
 import "./test/sim_tec_polvora";
 import "./test/sim_tec_vapor";
 import "./test/sim_goela";
+import "./test/sim_sondaguarda";

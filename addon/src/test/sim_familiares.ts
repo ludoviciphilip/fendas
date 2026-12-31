@@ -274,7 +274,10 @@ async function run() {
       check("sobra sem dono é limpa, o meu fica", !solto.isValid && !!meu()?.e?.isValid);
       recomeca(p);
       await wait(25);
-      check("trocar de povo leva os familiares", !getData(p).familiares && !meu() && fora() === 0, `${fora()}`);
+      // os que aparecem soltos no mundo (procura) não são de ninguém e não contam
+      const soltos = new Set([...familiaresTeste.selvagens.values()].map((s) => s.e.id));
+      const resto = TIPOS_FAMILIAR.flatMap((type) => dim.getEntities({ type, location: C, maxDistance: 60 })).filter((e) => !soltos.has(e.id));
+      check("trocar de povo leva os familiares", !getData(p).familiares && !meu() && !resto.length, `dados ${!!getData(p).familiares}, meu ${!!meu()}, sobra ${resto.map((e) => `${e.typeId}[${e.getTags().join()}]`).join() || "nada"}, selvagens ${[...familiaresTeste.selvagens.keys()].join() || "nenhum"}`);
     } finally {
       for (const k of IDS) solta(k);
       familiaresTeste.recolhe(p.id);

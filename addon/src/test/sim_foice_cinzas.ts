@@ -260,9 +260,16 @@ async function run() {
           check("espantalho: não empurra o jogador", distXZ(p.location, aqui) < 0.3, distXZ(p.location, aqui).toFixed(2));
           if (e.isValid) {
             const v = health(e)!.currentValue;
+            // os inimigos que ele atraiu continuam batendo: conta só o que vem de jogador
+            let deJogador = 0;
+            const ouve = world.afterEvents.entityHurt.subscribe((ev) => {
+              if (ev.hurtEntity.id === e.id && ev.damageSource.damagingEntity?.typeId === "minecraft:player") deJogador += ev.damage;
+            });
             dealDamage(e, 10, amigo, "magic");
             await wait(2);
-            check("espantalho: jogador não o fere", health(e)!.currentValue >= v, `${v} -> ${health(e)!.currentValue}`);
+            world.afterEvents.entityHurt.unsubscribe(ouve);
+            const v1 = health(e)?.currentValue ?? 0;
+            check("espantalho: jogador não o fere", deJogador === 0 && v - v1 < 9, `de jogador ${deJogador}; vida ${v} -> ${v1}`);
           }
         }
         await wait(ESPANTALHO.dura);

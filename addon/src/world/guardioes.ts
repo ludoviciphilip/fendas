@@ -16,6 +16,8 @@ import { MANTO, freios } from "../magia/freios";
 import { viajante } from "../magia/vfx_segue";
 
 export const TAG_GUARDA = "fendas_guarda_lugar";
+/** quem luta pelo script já nasce sem alvo próprio: pedir a troca depois às vezes não soltava o alvo que a IA do jogo tinha escolhido */
+export const eventoDeGuarda = (kind: string) => (kind === "espectro_vento" || kind === "desbotado_pranteadora" ? "fendas:vira_guarda" : undefined);
 /** posto do guardião (Vector3): ele não persegue além da corrente */
 export const PROP_POSTO = "fendas:posto";
 const CORRENTE = 13;
