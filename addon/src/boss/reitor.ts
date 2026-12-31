@@ -465,12 +465,13 @@ function ataca(L: Luta, alvo: Player): boolean {
     let g = L.seq.shift()!;
     // quem abriu distância no meio da sequência é alcançado: perto ele reaparece junto, longe manda as marcas
     const d = distXZ(alvo.location, L.e.location);
-    if (d > GOLPES[g].longe) {
-      g = d > 9 || L.historia[0] === "folheada" ? "ditado" : "folheada";
-      if (repetePar(L.historia, [g])) g = g === "ditado" ? "folheada" : "ditado";
+    if (d > GOLPES[g].longe) g = d > 9 || L.historia[0] === "folheada" ? "ditado" : "folheada";
+    if (g !== L.historia[0] && !repetePar(L.historia, [g])) {
+      usa(L, g, alvo);
+      return true;
     }
-    usa(L, g, alvo);
-    return true;
+    // a troca faria o jogador ver o mesmo de novo: larga a sequência e escolhe outra coisa
+    L.seq = [];
   }
   let c: string[] | undefined;
   const castigado = L.castigo && L.gente.find((p) => p.id === L.castigo!.id);
