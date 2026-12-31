@@ -12,7 +12,7 @@ import sys
 
 sys.dont_write_bytecode = True
 from build_dis_desbotados import (A, A2, Model, P, R, RP, clip, cut, folds, hexc, merge, mmul, mott, mt, mv, per, pix,
-                                  ragged, rnd, rot_between, shade, solve, tone, to_euler, write, FACES)
+                                  ragged, rnd, rot_between, shade, sobre_parado, solve, tone, to_euler, write, FACES)
 
 METALS = ("cu_", "ch_", "st_")
 
@@ -789,6 +789,7 @@ def escudo():
               mott("3c3834", seed=44), mott(plate_l, seed=45), 4.4, 5.4)
     escudo_anims(m)
     bake(m, ("skirtF", "flapR", "flapL", "capeLow", "cape"), SG, weapon="shield")
+    sobre_parado(m)
     write(m, metals=METALS)
 
 
@@ -1042,6 +1043,7 @@ def diretor():
               copper("9c6440", 55), 3.2, 4.4)
     diretor_anims(m)
     bake(m, ("skirtF", "skirtB", "capeB", "capeA", "capeR", "capeL", "keysR", "keysL", "keysB"), DG, weapon="halberd")
+    sobre_parado(m)
     write(m, metals=METALS)
 
 

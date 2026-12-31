@@ -82,8 +82,10 @@ def encadeia(anims):
 
 
 # 0.16.11: nestes, o clipe de ação é só a DIFERENÇA para o idle (que o jogo soma por baixo). Trocar a forma do Euler
-# de uma diferença muda a pose; quem encadeia é o construtor (sobre_parado em build_dis_familias_a.py).
-ADITIVOS = {"desbotado_manto", "carcereiro_besteiro"}
+# de uma diferença muda a pose; quem encadeia é o construtor (sobre_parado em build_dis_familias_a.py; nos quatro da
+# 0.16.12, em build_dis_desbotados.py, onde a pose inteira já sai encadeada).
+ADITIVOS = {"desbotado_manto", "carcereiro_besteiro",
+            "desbotado_lanceiro", "oco_rastejante", "carcereiro_diretor", "carcereiro_escudo"}
 for f, ids in segura.items():
     d = load(f)
     n = 0 if f.name.split(".")[0] in ADITIVOS else encadeia(d["animations"])
