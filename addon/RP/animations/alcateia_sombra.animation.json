@@ -6438,7 +6438,8 @@
       ]
      }
     }
-   }
+   },
+   "anim_time_update": "query.anim_time + query.delta_time * math.min(query.ground_speed / 2.31, 2.2)"
   },
   "animation.fendas.alcateia_sombra.windup": {
    "loop": "hold_on_last_frame",

@@ -19047,7 +19047,7 @@
    "uuid": "73525c2b-79cf-52fa-8bbf-c37f100866bb",
    "name": "move",
    "loop": "loop",
-   "length": 0.8,
+   "length": 0.5869,
    "snapping": 24,
    "animators": {
     "c3704ce2-7952-5167-927d-503c897822b2": {
@@ -19070,7 +19070,7 @@
       {
        "uuid": "e0672392-f7cc-5c1a-bddf-0d1dc81cb44c",
        "channel": "rotation",
-       "time": 0.04,
+       "time": 0.0293,
        "data_points": [
         {
          "x": "0.0",
@@ -19083,7 +19083,7 @@
       {
        "uuid": "fd64702e-552e-5fdf-8ce6-5ce9ba0441aa",
        "channel": "rotation",
-       "time": 0.08,
+       "time": 0.0587,
        "data_points": [
         {
          "x": "0.0",
@@ -19096,7 +19096,7 @@
       {
        "uuid": "3e52286e-ec58-55e9-8084-688d7ec4863c",
        "channel": "rotation",
-       "time": 0.12,
+       "time": 0.088,
        "data_points": [
         {
          "x": "0.0",
@@ -19109,7 +19109,7 @@
       {
        "uuid": "8ebc7649-1e89-5f30-9205-d0dfd291c351",
        "channel": "rotation",
-       "time": 0.16,
+       "time": 0.1174,
        "data_points": [
         {
          "x": "0.0",
@@ -19122,7 +19122,7 @@
       {
        "uuid": "6b8cc165-3762-5989-9c55-fcaf1a04409b",
        "channel": "rotation",
-       "time": 0.2,
+       "time": 0.1467,
        "data_points": [
         {
          "x": "0.0",
@@ -19135,7 +19135,7 @@
       {
        "uuid": "91cf943f-99af-5a91-ac5c-4a3e699f7e4d",
        "channel": "rotation",
-       "time": 0.24,
+       "time": 0.1761,
        "data_points": [
         {
          "x": "0.0",
@@ -19148,7 +19148,7 @@
       {
        "uuid": "40a16725-1350-5e7f-9d0c-1d9ba2a23ed8",
        "channel": "rotation",
-       "time": 0.28,
+       "time": 0.2054,
        "data_points": [
         {
          "x": "0.0",
@@ -19161,7 +19161,7 @@
       {
        "uuid": "b08243f3-f1b7-5729-a329-257c547e95eb",
        "channel": "rotation",
-       "time": 0.32,
+       "time": 0.2348,
        "data_points": [
         {
          "x": "0.0",
@@ -19174,7 +19174,7 @@
       {
        "uuid": "e0c49c7f-cd91-5231-856f-1c20178d2a7b",
        "channel": "rotation",
-       "time": 0.36,
+       "time": 0.2641,
        "data_points": [
         {
          "x": "0.0",
@@ -19187,7 +19187,7 @@
       {
        "uuid": "37668dcf-3b1a-5c1c-9659-4bfb8054497f",
        "channel": "rotation",
-       "time": 0.4,
+       "time": 0.2934,
        "data_points": [
         {
          "x": "0.0",
@@ -19200,7 +19200,7 @@
       {
        "uuid": "d561804a-e786-597f-9a84-9c6852bb9d57",
        "channel": "rotation",
-       "time": 0.44,
+       "time": 0.3228,
        "data_points": [
         {
          "x": "0.0",
@@ -19213,7 +19213,7 @@
       {
        "uuid": "2384e01a-adcd-5940-ba1d-21a089b209df",
        "channel": "rotation",
-       "time": 0.48,
+       "time": 0.3521,
        "data_points": [
         {
          "x": "0.0",
@@ -19226,7 +19226,7 @@
       {
        "uuid": "a6d90732-6bfa-578a-86f4-cfa610e58b9a",
        "channel": "rotation",
-       "time": 0.52,
+       "time": 0.3815,
        "data_points": [
         {
          "x": "0.0",
@@ -19239,7 +19239,7 @@
       {
        "uuid": "0ffd40f8-7c27-5fe3-96be-1ee175bb8062",
        "channel": "rotation",
-       "time": 0.56,
+       "time": 0.4108,
        "data_points": [
         {
          "x": "0.0",
@@ -19252,7 +19252,7 @@
       {
        "uuid": "5f74849e-8615-5b44-870c-f47e92b27345",
        "channel": "rotation",
-       "time": 0.6,
+       "time": 0.4402,
        "data_points": [
         {
          "x": "0.0",
@@ -19265,7 +19265,7 @@
       {
        "uuid": "3ce73064-2cf7-5e9f-9161-f68b9129dcb4",
        "channel": "rotation",
-       "time": 0.64,
+       "time": 0.4695,
        "data_points": [
         {
          "x": "0.0",
@@ -19278,7 +19278,7 @@
       {
        "uuid": "07b7eecf-2796-5e1f-9dc1-ce8a60b864da",
        "channel": "rotation",
-       "time": 0.68,
+       "time": 0.4989,
        "data_points": [
         {
          "x": "0.0",
@@ -19291,7 +19291,7 @@
       {
        "uuid": "8e4c5619-15f8-5c8a-addf-95ae7e5c61f0",
        "channel": "rotation",
-       "time": 0.72,
+       "time": 0.5282,
        "data_points": [
         {
          "x": "0.0",
@@ -19304,7 +19304,7 @@
       {
        "uuid": "b68ed434-a3cd-544e-8024-c0710d9765bb",
        "channel": "rotation",
-       "time": 0.76,
+       "time": 0.5575,
        "data_points": [
         {
          "x": "0.0",
@@ -19317,7 +19317,7 @@
       {
        "uuid": "f1aa556a-c0b2-56dd-b37e-056174597144",
        "channel": "rotation",
-       "time": 0.8,
+       "time": 0.5869,
        "data_points": [
         {
          "x": "0.0",
@@ -19343,7 +19343,7 @@
       {
        "uuid": "3ba979c3-4e89-5355-88ef-1a2052d3e275",
        "channel": "position",
-       "time": 0.04,
+       "time": 0.0293,
        "data_points": [
         {
          "x": "0.0",
@@ -19356,7 +19356,7 @@
       {
        "uuid": "9caafca5-dae6-5d40-bd37-6dd2369fb39e",
        "channel": "position",
-       "time": 0.08,
+       "time": 0.0587,
        "data_points": [
         {
          "x": "0.0",
@@ -19369,7 +19369,7 @@
       {
        "uuid": "b08099ea-0b84-5d82-8330-08038cfe585b",
        "channel": "position",
-       "time": 0.12,
+       "time": 0.088,
        "data_points": [
         {
          "x": "0.0",
@@ -19382,7 +19382,7 @@
       {
        "uuid": "aab4c8b6-70a0-55f1-b9d7-a4b7bd6a35dd",
        "channel": "position",
-       "time": 0.16,
+       "time": 0.1174,
        "data_points": [
         {
          "x": "0.0",
@@ -19395,7 +19395,7 @@
       {
        "uuid": "01733a65-0744-58db-90c6-910fa6cfe762",
        "channel": "position",
-       "time": 0.2,
+       "time": 0.1467,
        "data_points": [
         {
          "x": "0.0",
@@ -19408,7 +19408,7 @@
       {
        "uuid": "7b460b7d-b6ba-5621-b8b8-2ab6ea5a1f2b",
        "channel": "position",
-       "time": 0.24,
+       "time": 0.1761,
        "data_points": [
         {
          "x": "0.0",
@@ -19421,7 +19421,7 @@
       {
        "uuid": "6f9ef020-99e1-5283-9f9f-9fca0c632417",
        "channel": "position",
-       "time": 0.28,
+       "time": 0.2054,
        "data_points": [
         {
          "x": "0.0",
@@ -19434,7 +19434,7 @@
       {
        "uuid": "c5041a52-e32e-5cdb-bbb4-05800d1e9ddb",
        "channel": "position",
-       "time": 0.32,
+       "time": 0.2348,
        "data_points": [
         {
          "x": "0.0",
@@ -19447,7 +19447,7 @@
       {
        "uuid": "4d51d96f-0738-546f-9b4f-a0f84e9fbd3f",
        "channel": "position",
-       "time": 0.36,
+       "time": 0.2641,
        "data_points": [
         {
          "x": "0.0",
@@ -19460,7 +19460,7 @@
       {
        "uuid": "19db4a7e-54c7-5d40-96dc-3a6978e5bb5c",
        "channel": "position",
-       "time": 0.4,
+       "time": 0.2934,
        "data_points": [
         {
          "x": "0.0",
@@ -19473,7 +19473,7 @@
       {
        "uuid": "6c083b23-f5ed-540f-82c5-933d330324d6",
        "channel": "position",
-       "time": 0.44,
+       "time": 0.3228,
        "data_points": [
         {
          "x": "0.0",
@@ -19486,7 +19486,7 @@
       {
        "uuid": "2a9171b1-07e4-5640-b708-06cdb7b4f9e4",
        "channel": "position",
-       "time": 0.48,
+       "time": 0.3521,
        "data_points": [
         {
          "x": "0.0",
@@ -19499,7 +19499,7 @@
       {
        "uuid": "c60a965c-1938-5f79-8698-f4ec9ed4b38d",
        "channel": "position",
-       "time": 0.52,
+       "time": 0.3815,
        "data_points": [
         {
          "x": "0.0",
@@ -19512,7 +19512,7 @@
       {
        "uuid": "f4a53742-95c7-5073-b675-fa0e12cbd1a7",
        "channel": "position",
-       "time": 0.56,
+       "time": 0.4108,
        "data_points": [
         {
          "x": "0.0",
@@ -19525,7 +19525,7 @@
       {
        "uuid": "ae81259f-ac59-5fcc-b0c4-3436a4443663",
        "channel": "position",
-       "time": 0.6,
+       "time": 0.4402,
        "data_points": [
         {
          "x": "0.0",
@@ -19538,7 +19538,7 @@
       {
        "uuid": "6803f1cd-bf96-5648-8066-77732352bc56",
        "channel": "position",
-       "time": 0.64,
+       "time": 0.4695,
        "data_points": [
         {
          "x": "0.0",
@@ -19551,7 +19551,7 @@
       {
        "uuid": "55e129f7-4ae6-59c1-89ed-2fa8b0dd7de9",
        "channel": "position",
-       "time": 0.68,
+       "time": 0.4989,
        "data_points": [
         {
          "x": "0.0",
@@ -19564,7 +19564,7 @@
       {
        "uuid": "3055d09f-8f8b-589d-b734-ff737b5290ef",
        "channel": "position",
-       "time": 0.72,
+       "time": 0.5282,
        "data_points": [
         {
          "x": "0.0",
@@ -19577,7 +19577,7 @@
       {
        "uuid": "a40bde01-4676-5b59-8399-a4762146e18f",
        "channel": "position",
-       "time": 0.76,
+       "time": 0.5575,
        "data_points": [
         {
          "x": "0.0",
@@ -19590,7 +19590,7 @@
       {
        "uuid": "836679e5-c74c-5c93-bfce-363b1ae14974",
        "channel": "position",
-       "time": 0.8,
+       "time": 0.5869,
        "data_points": [
         {
          "x": "0.0",
@@ -19622,7 +19622,7 @@
       {
        "uuid": "09b4e678-3dbc-5426-9ed6-9e5ea30be591",
        "channel": "rotation",
-       "time": 0.04,
+       "time": 0.0293,
        "data_points": [
         {
          "x": "-10.43",
@@ -19635,7 +19635,7 @@
       {
        "uuid": "48b5d089-f070-54fa-9f7b-cdfa9d776df5",
        "channel": "rotation",
-       "time": 0.08,
+       "time": 0.0587,
        "data_points": [
         {
          "x": "-8.93",
@@ -19648,7 +19648,7 @@
       {
        "uuid": "be8e304d-fb45-5c07-83cf-0479f25984bc",
        "channel": "rotation",
-       "time": 0.12,
+       "time": 0.088,
        "data_points": [
         {
          "x": "-7.07",
@@ -19661,7 +19661,7 @@
       {
        "uuid": "6ca1050f-a066-5ccd-acf8-0f521d74a2b8",
        "channel": "rotation",
-       "time": 0.16,
+       "time": 0.1174,
        "data_points": [
         {
          "x": "-5.57",
@@ -19674,7 +19674,7 @@
       {
        "uuid": "3893ce5b-5826-529e-a044-81a018cdc910",
        "channel": "rotation",
-       "time": 0.2,
+       "time": 0.1467,
        "data_points": [
         {
          "x": "-5.0",
@@ -19687,7 +19687,7 @@
       {
        "uuid": "f2a8f15d-d954-50a0-bd67-9677e4c1240a",
        "channel": "rotation",
-       "time": 0.24,
+       "time": 0.1761,
        "data_points": [
         {
          "x": "-5.57",
@@ -19700,7 +19700,7 @@
       {
        "uuid": "df6985f2-83e9-5fa0-837b-1cd6d309ef7c",
        "channel": "rotation",
-       "time": 0.28,
+       "time": 0.2054,
        "data_points": [
         {
          "x": "-7.07",
@@ -19713,7 +19713,7 @@
       {
        "uuid": "d89505b0-f4a0-545c-ba73-147df1d99112",
        "channel": "rotation",
-       "time": 0.32,
+       "time": 0.2348,
        "data_points": [
         {
          "x": "-8.93",
@@ -19726,7 +19726,7 @@
       {
        "uuid": "dba5ac30-2533-52b9-8cc3-3371bcc30ea0",
        "channel": "rotation",
-       "time": 0.36,
+       "time": 0.2641,
        "data_points": [
         {
          "x": "-10.43",
@@ -19739,7 +19739,7 @@
       {
        "uuid": "2b2bc6cb-6594-5ab9-ac4d-0253241bfeff",
        "channel": "rotation",
-       "time": 0.4,
+       "time": 0.2934,
        "data_points": [
         {
          "x": "-11.0",
@@ -19752,7 +19752,7 @@
       {
        "uuid": "62e4f968-342a-50e3-a194-b484f4903493",
        "channel": "rotation",
-       "time": 0.44,
+       "time": 0.3228,
        "data_points": [
         {
          "x": "-10.43",
@@ -19765,7 +19765,7 @@
       {
        "uuid": "97319da7-dedc-5ac0-8791-3c0812478c19",
        "channel": "rotation",
-       "time": 0.48,
+       "time": 0.3521,
        "data_points": [
         {
          "x": "-8.93",
@@ -19778,7 +19778,7 @@
       {
        "uuid": "391032c6-216f-5222-bb3f-1f63521a2f77",
        "channel": "rotation",
-       "time": 0.52,
+       "time": 0.3815,
        "data_points": [
         {
          "x": "-7.07",
@@ -19791,7 +19791,7 @@
       {
        "uuid": "f25ccb5e-e680-55e7-b614-c4bc0d4d1d31",
        "channel": "rotation",
-       "time": 0.56,
+       "time": 0.4108,
        "data_points": [
         {
          "x": "-5.57",
@@ -19804,7 +19804,7 @@
       {
        "uuid": "43da73bd-3b6d-5760-a7f5-edab9ce1c6a3",
        "channel": "rotation",
-       "time": 0.6,
+       "time": 0.4402,
        "data_points": [
         {
          "x": "-5.0",
@@ -19817,7 +19817,7 @@
       {
        "uuid": "c3fd16c1-977b-55bf-875e-9285e8ee4972",
        "channel": "rotation",
-       "time": 0.64,
+       "time": 0.4695,
        "data_points": [
         {
          "x": "-5.57",
@@ -19830,7 +19830,7 @@
       {
        "uuid": "3ea7c08c-e40b-5ee1-84fd-3a2256fc436a",
        "channel": "rotation",
-       "time": 0.68,
+       "time": 0.4989,
        "data_points": [
         {
          "x": "-7.07",
@@ -19843,7 +19843,7 @@
       {
        "uuid": "895c1035-ea42-530c-b161-d2f3c97da685",
        "channel": "rotation",
-       "time": 0.72,
+       "time": 0.5282,
        "data_points": [
         {
          "x": "-8.93",
@@ -19856,7 +19856,7 @@
       {
        "uuid": "be9f0592-220a-57ab-a17a-3b9793ed39cb",
        "channel": "rotation",
-       "time": 0.76,
+       "time": 0.5575,
        "data_points": [
         {
          "x": "-10.43",
@@ -19869,7 +19869,7 @@
       {
        "uuid": "6ecabb9f-0d5e-530f-b003-a3984d20142f",
        "channel": "rotation",
-       "time": 0.8,
+       "time": 0.5869,
        "data_points": [
         {
          "x": "-11.0",
@@ -19901,7 +19901,7 @@
       {
        "uuid": "ec13002f-ee1c-5351-ba8d-6ced8e8387c6",
        "channel": "rotation",
-       "time": 0.04,
+       "time": 0.0293,
        "data_points": [
         {
          "x": "8.0",
@@ -19914,7 +19914,7 @@
       {
        "uuid": "074e5558-b5e1-5acb-bd8c-8f689aa30017",
        "channel": "rotation",
-       "time": 0.08,
+       "time": 0.0587,
        "data_points": [
         {
          "x": "8.0",
@@ -19927,7 +19927,7 @@
       {
        "uuid": "b31b4f9e-f1c3-5822-9ffc-5301ea05930b",
        "channel": "rotation",
-       "time": 0.12,
+       "time": 0.088,
        "data_points": [
         {
          "x": "8.0",
@@ -19940,7 +19940,7 @@
       {
        "uuid": "3e5e03b8-89f2-5ebf-a259-617966e08fe1",
        "channel": "rotation",
-       "time": 0.16,
+       "time": 0.1174,
        "data_points": [
         {
          "x": "8.0",
@@ -19953,7 +19953,7 @@
       {
        "uuid": "4eb946be-b563-5ae6-bad1-4efd2ad107c0",
        "channel": "rotation",
-       "time": 0.2,
+       "time": 0.1467,
        "data_points": [
         {
          "x": "8.0",
@@ -19966,7 +19966,7 @@
       {
        "uuid": "a0748017-8bb8-5374-a01b-e9f4a82871f4",
        "channel": "rotation",
-       "time": 0.24,
+       "time": 0.1761,
        "data_points": [
         {
          "x": "8.0",
@@ -19979,7 +19979,7 @@
       {
        "uuid": "9223cbff-28eb-50bb-8a91-4905d62b1faa",
        "channel": "rotation",
-       "time": 0.28,
+       "time": 0.2054,
        "data_points": [
         {
          "x": "8.0",
@@ -19992,7 +19992,7 @@
       {
        "uuid": "1341f09b-3bf3-58e9-9536-f385fc6a2e74",
        "channel": "rotation",
-       "time": 0.32,
+       "time": 0.2348,
        "data_points": [
         {
          "x": "8.0",
@@ -20005,7 +20005,7 @@
       {
        "uuid": "448e7a92-63c7-5c59-8673-7ade5c6d39f9",
        "channel": "rotation",
-       "time": 0.36,
+       "time": 0.2641,
        "data_points": [
         {
          "x": "8.0",
@@ -20018,7 +20018,7 @@
       {
        "uuid": "d4e3feae-0de8-5977-b71e-336f8899c5ca",
        "channel": "rotation",
-       "time": 0.4,
+       "time": 0.2934,
        "data_points": [
         {
          "x": "8.0",
@@ -20031,7 +20031,7 @@
       {
        "uuid": "b1a00a03-80e3-5203-8f45-b006495d4d28",
        "channel": "rotation",
-       "time": 0.44,
+       "time": 0.3228,
        "data_points": [
         {
          "x": "8.0",
@@ -20044,7 +20044,7 @@
       {
        "uuid": "c512b1ac-8bcb-5232-b705-e5504bd26b40",
        "channel": "rotation",
-       "time": 0.48,
+       "time": 0.3521,
        "data_points": [
         {
          "x": "8.0",
@@ -20057,7 +20057,7 @@
       {
        "uuid": "26b33d00-d585-5f9e-b3fe-93c0b60fb219",
        "channel": "rotation",
-       "time": 0.52,
+       "time": 0.3815,
        "data_points": [
         {
          "x": "8.0",
@@ -20070,7 +20070,7 @@
       {
        "uuid": "af4483b4-abfb-57b7-b07e-0cb31d0e727c",
        "channel": "rotation",
-       "time": 0.56,
+       "time": 0.4108,
        "data_points": [
         {
          "x": "8.0",
@@ -20083,7 +20083,7 @@
       {
        "uuid": "fbe060c3-20f7-5083-a955-e27fec4bd10e",
        "channel": "rotation",
-       "time": 0.6,
+       "time": 0.4402,
        "data_points": [
         {
          "x": "8.0",
@@ -20096,7 +20096,7 @@
       {
        "uuid": "fa1d165d-311d-55a1-adbf-7df49ebcef5c",
        "channel": "rotation",
-       "time": 0.64,
+       "time": 0.4695,
        "data_points": [
         {
          "x": "8.0",
@@ -20109,7 +20109,7 @@
       {
        "uuid": "48635358-c772-5a4e-b956-1623e3259d8f",
        "channel": "rotation",
-       "time": 0.68,
+       "time": 0.4989,
        "data_points": [
         {
          "x": "8.0",
@@ -20122,7 +20122,7 @@
       {
        "uuid": "bd901dc9-f018-5dbb-b540-e96a7cca51be",
        "channel": "rotation",
-       "time": 0.72,
+       "time": 0.5282,
        "data_points": [
         {
          "x": "8.0",
@@ -20135,7 +20135,7 @@
       {
        "uuid": "bf223d16-153d-50c6-b18c-412d6625f525",
        "channel": "rotation",
-       "time": 0.76,
+       "time": 0.5575,
        "data_points": [
         {
          "x": "8.0",
@@ -20148,7 +20148,7 @@
       {
        "uuid": "811b0493-d35e-5024-b1f0-880f713ff150",
        "channel": "rotation",
-       "time": 0.8,
+       "time": 0.5869,
        "data_points": [
         {
          "x": "8.0",
@@ -20180,7 +20180,7 @@
       {
        "uuid": "8e971a57-0e29-5aa7-8820-b055bfde1ddd",
        "channel": "rotation",
-       "time": 0.04,
+       "time": 0.0293,
        "data_points": [
         {
          "x": "-9.0",
@@ -20193,7 +20193,7 @@
       {
        "uuid": "626f2a9b-8c82-5417-9693-d9faeea19441",
        "channel": "rotation",
-       "time": 0.08,
+       "time": 0.0587,
        "data_points": [
         {
          "x": "-9.0",
@@ -20206,7 +20206,7 @@
       {
        "uuid": "11887fa0-056b-51fd-a04d-708f37a1b2fc",
        "channel": "rotation",
-       "time": 0.12,
+       "time": 0.088,
        "data_points": [
         {
          "x": "-9.0",
@@ -20219,7 +20219,7 @@
       {
        "uuid": "f7669601-e911-5888-b656-5f5707f47d3b",
        "channel": "rotation",
-       "time": 0.16,
+       "time": 0.1174,
        "data_points": [
         {
          "x": "-9.0",
@@ -20232,7 +20232,7 @@
       {
        "uuid": "1726a7ea-3256-5017-b6ef-a29d17237de5",
        "channel": "rotation",
-       "time": 0.2,
+       "time": 0.1467,
        "data_points": [
         {
          "x": "-9.0",
@@ -20245,7 +20245,7 @@
       {
        "uuid": "05042e42-0ada-57d5-aa3e-b34d78fa82e1",
        "channel": "rotation",
-       "time": 0.24,
+       "time": 0.1761,
        "data_points": [
         {
          "x": "-9.0",
@@ -20258,7 +20258,7 @@
       {
        "uuid": "ca32be39-bac3-5dcf-856a-73b12830a4d8",
        "channel": "rotation",
-       "time": 0.28,
+       "time": 0.2054,
        "data_points": [
         {
          "x": "-9.0",
@@ -20271,7 +20271,7 @@
       {
        "uuid": "9a4b4506-c9f6-5b51-ae74-965f4a5e871a",
        "channel": "rotation",
-       "time": 0.32,
+       "time": 0.2348,
        "data_points": [
         {
          "x": "-9.0",
@@ -20284,7 +20284,7 @@
       {
        "uuid": "08cfee1d-4aab-519e-9615-97176c568c9f",
        "channel": "rotation",
-       "time": 0.36,
+       "time": 0.2641,
        "data_points": [
         {
          "x": "-9.0",
@@ -20297,7 +20297,7 @@
       {
        "uuid": "4442f56a-3fe6-50b6-9a46-4768420294b4",
        "channel": "rotation",
-       "time": 0.4,
+       "time": 0.2934,
        "data_points": [
         {
          "x": "-9.0",
@@ -20310,7 +20310,7 @@
       {
        "uuid": "3689bfe7-c9f6-54da-8186-b7b37d33de06",
        "channel": "rotation",
-       "time": 0.44,
+       "time": 0.3228,
        "data_points": [
         {
          "x": "-9.0",
@@ -20323,7 +20323,7 @@
       {
        "uuid": "63400a47-2f3a-58a9-b7bc-263497d105cc",
        "channel": "rotation",
-       "time": 0.48,
+       "time": 0.3521,
        "data_points": [
         {
          "x": "-9.0",
@@ -20336,7 +20336,7 @@
       {
        "uuid": "a84a20aa-009a-59d0-a1e9-f1b33b33824a",
        "channel": "rotation",
-       "time": 0.52,
+       "time": 0.3815,
        "data_points": [
         {
          "x": "-9.0",
@@ -20349,7 +20349,7 @@
       {
        "uuid": "0e090f6c-6e30-503a-98d6-6ce126cf0615",
        "channel": "rotation",
-       "time": 0.56,
+       "time": 0.4108,
        "data_points": [
         {
          "x": "-9.0",
@@ -20362,7 +20362,7 @@
       {
        "uuid": "4cd897b6-8064-5173-bb51-9546cc38f631",
        "channel": "rotation",
-       "time": 0.6,
+       "time": 0.4402,
        "data_points": [
         {
          "x": "-9.0",
@@ -20375,7 +20375,7 @@
       {
        "uuid": "4adf737a-dcb0-5dbe-a257-356f9f2f03d1",
        "channel": "rotation",
-       "time": 0.64,
+       "time": 0.4695,
        "data_points": [
         {
          "x": "-9.0",
@@ -20388,7 +20388,7 @@
       {
        "uuid": "bcd5e32d-6d6e-53f8-bed1-0dba9be4239f",
        "channel": "rotation",
-       "time": 0.68,
+       "time": 0.4989,
        "data_points": [
         {
          "x": "-9.0",
@@ -20401,7 +20401,7 @@
       {
        "uuid": "74592b75-a5f2-52a4-826b-95b9690579fa",
        "channel": "rotation",
-       "time": 0.72,
+       "time": 0.5282,
        "data_points": [
         {
          "x": "-9.0",
@@ -20414,7 +20414,7 @@
       {
        "uuid": "98d4511f-63b4-59b4-b905-212e23584d62",
        "channel": "rotation",
-       "time": 0.76,
+       "time": 0.5575,
        "data_points": [
         {
          "x": "-9.0",
@@ -20427,7 +20427,7 @@
       {
        "uuid": "324592a1-ad28-52f7-80d0-5e15c194a021",
        "channel": "rotation",
-       "time": 0.8,
+       "time": 0.5869,
        "data_points": [
         {
          "x": "-9.0",
@@ -20459,7 +20459,7 @@
       {
        "uuid": "e7468bd0-6b1d-59c3-adf9-3e4cca4d5650",
        "channel": "rotation",
-       "time": 0.04,
+       "time": 0.0293,
        "data_points": [
         {
          "x": "-4.05",
@@ -20472,7 +20472,7 @@
       {
        "uuid": "f611745b-96f2-5794-805a-7c31388a1106",
        "channel": "rotation",
-       "time": 0.08,
+       "time": 0.0587,
        "data_points": [
         {
          "x": "-5.0",
@@ -20485,7 +20485,7 @@
       {
        "uuid": "4ed40913-7e7b-5f75-a674-1196e18b7e18",
        "channel": "rotation",
-       "time": 0.12,
+       "time": 0.088,
        "data_points": [
         {
          "x": "-4.05",
@@ -20498,7 +20498,7 @@
       {
        "uuid": "f4fb801f-18f2-558a-9e45-24a6bddee3c2",
        "channel": "rotation",
-       "time": 0.16,
+       "time": 0.1174,
        "data_points": [
         {
          "x": "-1.55",
@@ -20511,7 +20511,7 @@
       {
        "uuid": "034d7c65-1fce-5a6b-9656-6f7d5e79f6c7",
        "channel": "rotation",
-       "time": 0.2,
+       "time": 0.1467,
        "data_points": [
         {
          "x": "1.55",
@@ -20524,7 +20524,7 @@
       {
        "uuid": "6e79345f-8551-5d8c-bfd4-7e777380d163",
        "channel": "rotation",
-       "time": 0.24,
+       "time": 0.1761,
        "data_points": [
         {
          "x": "4.05",
@@ -20537,7 +20537,7 @@
       {
        "uuid": "214141b1-bda9-5d74-94a4-494804a8ed66",
        "channel": "rotation",
-       "time": 0.28,
+       "time": 0.2054,
        "data_points": [
         {
          "x": "5.0",
@@ -20550,7 +20550,7 @@
       {
        "uuid": "a8949f41-0612-591d-a553-05dc2230d589",
        "channel": "rotation",
-       "time": 0.32,
+       "time": 0.2348,
        "data_points": [
         {
          "x": "4.05",
@@ -20563,7 +20563,7 @@
       {
        "uuid": "17a4caa2-a98f-5a35-95b4-71a3695cd514",
        "channel": "rotation",
-       "time": 0.36,
+       "time": 0.2641,
        "data_points": [
         {
          "x": "1.55",
@@ -20576,7 +20576,7 @@
       {
        "uuid": "13813856-350d-5069-827d-6ce7c646f127",
        "channel": "rotation",
-       "time": 0.4,
+       "time": 0.2934,
        "data_points": [
         {
          "x": "-1.55",
@@ -20589,7 +20589,7 @@
       {
        "uuid": "490d8993-278e-5779-a96a-61f66cf8ca1d",
        "channel": "rotation",
-       "time": 0.44,
+       "time": 0.3228,
        "data_points": [
         {
          "x": "-4.05",
@@ -20602,7 +20602,7 @@
       {
        "uuid": "a61120e9-efdb-5b25-92ae-affe5e60e8c5",
        "channel": "rotation",
-       "time": 0.48,
+       "time": 0.3521,
        "data_points": [
         {
          "x": "-5.0",
@@ -20615,7 +20615,7 @@
       {
        "uuid": "91321d1c-2d53-5aba-9b2c-8114eb4d701d",
        "channel": "rotation",
-       "time": 0.52,
+       "time": 0.3815,
        "data_points": [
         {
          "x": "-4.05",
@@ -20628,7 +20628,7 @@
       {
        "uuid": "a3806a73-dc29-59d8-8954-a72961399379",
        "channel": "rotation",
-       "time": 0.56,
+       "time": 0.4108,
        "data_points": [
         {
          "x": "-1.55",
@@ -20641,7 +20641,7 @@
       {
        "uuid": "3cad4000-ceb4-5bab-9363-4d18b666a57d",
        "channel": "rotation",
-       "time": 0.6,
+       "time": 0.4402,
        "data_points": [
         {
          "x": "1.55",
@@ -20654,7 +20654,7 @@
       {
        "uuid": "a5822974-9804-5080-9261-0c67a06900f4",
        "channel": "rotation",
-       "time": 0.64,
+       "time": 0.4695,
        "data_points": [
         {
          "x": "4.05",
@@ -20667,7 +20667,7 @@
       {
        "uuid": "37d5e384-7c2e-5639-8c30-50d1239d2c9d",
        "channel": "rotation",
-       "time": 0.68,
+       "time": 0.4989,
        "data_points": [
         {
          "x": "5.0",
@@ -20680,7 +20680,7 @@
       {
        "uuid": "70b2003d-56ec-58c9-b8ab-f7cf59d2081a",
        "channel": "rotation",
-       "time": 0.72,
+       "time": 0.5282,
        "data_points": [
         {
          "x": "4.05",
@@ -20693,7 +20693,7 @@
       {
        "uuid": "5fc87b73-b8e9-57d2-8f90-39d82a1219a4",
        "channel": "rotation",
-       "time": 0.76,
+       "time": 0.5575,
        "data_points": [
         {
          "x": "1.55",
@@ -20706,7 +20706,7 @@
       {
        "uuid": "0a9f506d-f570-5e18-94bd-a54ec60b7cb4",
        "channel": "rotation",
-       "time": 0.8,
+       "time": 0.5869,
        "data_points": [
         {
          "x": "-1.55",
@@ -20738,7 +20738,7 @@
       {
        "uuid": "f82c413a-a3a5-5d93-85de-b651730e535f",
        "channel": "rotation",
-       "time": 0.04,
+       "time": 0.0293,
        "data_points": [
         {
          "x": "-9.71",
@@ -20751,7 +20751,7 @@
       {
        "uuid": "f2d53913-897f-5f82-b4b2-7e6ff77b60e2",
        "channel": "rotation",
-       "time": 0.08,
+       "time": 0.0587,
        "data_points": [
         {
          "x": "-12.0",
@@ -20764,7 +20764,7 @@
       {
        "uuid": "a2a516d1-fa21-5b7d-9dfb-ecf154a8d70d",
        "channel": "rotation",
-       "time": 0.12,
+       "time": 0.088,
        "data_points": [
         {
          "x": "-9.71",
@@ -20777,7 +20777,7 @@
       {
        "uuid": "9ec1e226-1f26-5d64-918d-658121a29727",
        "channel": "rotation",
-       "time": 0.16,
+       "time": 0.1174,
        "data_points": [
         {
          "x": "-3.71",
@@ -20790,7 +20790,7 @@
       {
        "uuid": "c37fdb12-de18-5803-a7ea-652a1b969741",
        "channel": "rotation",
-       "time": 0.2,
+       "time": 0.1467,
        "data_points": [
         {
          "x": "3.71",
@@ -20803,7 +20803,7 @@
       {
        "uuid": "dfa19119-5abc-58d6-a9de-456f3d58d57c",
        "channel": "rotation",
-       "time": 0.24,
+       "time": 0.1761,
        "data_points": [
         {
          "x": "9.71",
@@ -20816,7 +20816,7 @@
       {
        "uuid": "794e84c7-3bf9-5f65-818a-846db7cc46e3",
        "channel": "rotation",
-       "time": 0.28,
+       "time": 0.2054,
        "data_points": [
         {
          "x": "12.0",
@@ -20829,7 +20829,7 @@
       {
        "uuid": "ece0a239-3349-5a7f-a76a-79855af7ba68",
        "channel": "rotation",
-       "time": 0.32,
+       "time": 0.2348,
        "data_points": [
         {
          "x": "9.71",
@@ -20842,7 +20842,7 @@
       {
        "uuid": "c275dd81-c7df-5357-af65-f48565668b9b",
        "channel": "rotation",
-       "time": 0.36,
+       "time": 0.2641,
        "data_points": [
         {
          "x": "3.71",
@@ -20855,7 +20855,7 @@
       {
        "uuid": "7d7e03b6-14a6-5bd6-890e-d32c530d8794",
        "channel": "rotation",
-       "time": 0.4,
+       "time": 0.2934,
        "data_points": [
         {
          "x": "-3.71",
@@ -20868,7 +20868,7 @@
       {
        "uuid": "6e2b938a-3697-52a0-9867-2854ce5bb84d",
        "channel": "rotation",
-       "time": 0.44,
+       "time": 0.3228,
        "data_points": [
         {
          "x": "-9.71",
@@ -20881,7 +20881,7 @@
       {
        "uuid": "4238d008-55b6-5d60-9135-7cea6cf813a1",
        "channel": "rotation",
-       "time": 0.48,
+       "time": 0.3521,
        "data_points": [
         {
          "x": "-12.0",
@@ -20894,7 +20894,7 @@
       {
        "uuid": "9260f511-4d26-5a00-91a6-dd7d3d9cf973",
        "channel": "rotation",
-       "time": 0.52,
+       "time": 0.3815,
        "data_points": [
         {
          "x": "-9.71",
@@ -20907,7 +20907,7 @@
       {
        "uuid": "688a6f02-1134-59a9-86c6-53c502215e1a",
        "channel": "rotation",
-       "time": 0.56,
+       "time": 0.4108,
        "data_points": [
         {
          "x": "-3.71",
@@ -20920,7 +20920,7 @@
       {
        "uuid": "c777a236-afcb-5ad0-a202-cdcc570a8d74",
        "channel": "rotation",
-       "time": 0.6,
+       "time": 0.4402,
        "data_points": [
         {
          "x": "3.71",
@@ -20933,7 +20933,7 @@
       {
        "uuid": "56884a1e-5947-515c-9090-e384317e8efa",
        "channel": "rotation",
-       "time": 0.64,
+       "time": 0.4695,
        "data_points": [
         {
          "x": "9.71",
@@ -20946,7 +20946,7 @@
       {
        "uuid": "09df7bf1-2ae2-59bb-9850-4571abe2ddd5",
        "channel": "rotation",
-       "time": 0.68,
+       "time": 0.4989,
        "data_points": [
         {
          "x": "12.0",
@@ -20959,7 +20959,7 @@
       {
        "uuid": "3a45e12d-36c1-5396-a937-86973b1a2653",
        "channel": "rotation",
-       "time": 0.72,
+       "time": 0.5282,
        "data_points": [
         {
          "x": "9.71",
@@ -20972,7 +20972,7 @@
       {
        "uuid": "cb7f8581-e163-52eb-83db-92db22746951",
        "channel": "rotation",
-       "time": 0.76,
+       "time": 0.5575,
        "data_points": [
         {
          "x": "3.71",
@@ -20985,7 +20985,7 @@
       {
        "uuid": "87f7f81f-6e12-540e-876c-4bb834632bfc",
        "channel": "rotation",
-       "time": 0.8,
+       "time": 0.5869,
        "data_points": [
         {
          "x": "-3.71",
@@ -21017,7 +21017,7 @@
       {
        "uuid": "bf4611fd-3f45-58d0-9f0e-e3f30610b4c2",
        "channel": "rotation",
-       "time": 0.04,
+       "time": 0.0293,
        "data_points": [
         {
          "x": "-11.41",
@@ -21030,7 +21030,7 @@
       {
        "uuid": "7ad03345-051a-50fc-89f5-e915af529908",
        "channel": "rotation",
-       "time": 0.08,
+       "time": 0.0587,
        "data_points": [
         {
          "x": "-11.41",
@@ -21043,7 +21043,7 @@
       {
        "uuid": "f644ea9f-04ae-5857-a805-d7f15fbc0daa",
        "channel": "rotation",
-       "time": 0.12,
+       "time": 0.088,
        "data_points": [
         {
          "x": "-7.05",
@@ -21056,7 +21056,7 @@
       {
        "uuid": "77c6969e-405e-59eb-b40a-bb6031f3fc6d",
        "channel": "rotation",
-       "time": 0.16,
+       "time": 0.1174,
        "data_points": [
         {
          "x": "0.0",
@@ -21069,7 +21069,7 @@
       {
        "uuid": "fa85e9ee-a428-5dcb-b2f2-353b3ab8f6b5",
        "channel": "rotation",
-       "time": 0.2,
+       "time": 0.1467,
        "data_points": [
         {
          "x": "7.05",
@@ -21082,7 +21082,7 @@
       {
        "uuid": "d99db650-0511-546b-bf7d-c5afceae1e29",
        "channel": "rotation",
-       "time": 0.24,
+       "time": 0.1761,
        "data_points": [
         {
          "x": "11.41",
@@ -21095,7 +21095,7 @@
       {
        "uuid": "d476c0a8-cd63-566d-856c-ce849f0c92b8",
        "channel": "rotation",
-       "time": 0.28,
+       "time": 0.2054,
        "data_points": [
         {
          "x": "11.41",
@@ -21108,7 +21108,7 @@
       {
        "uuid": "fbcc4e21-0d18-5a18-a632-05bf7b90faa2",
        "channel": "rotation",
-       "time": 0.32,
+       "time": 0.2348,
        "data_points": [
         {
          "x": "7.05",
@@ -21121,7 +21121,7 @@
       {
        "uuid": "a1f5c9bc-f8bf-5301-8ac5-3897e223680c",
        "channel": "rotation",
-       "time": 0.36,
+       "time": 0.2641,
        "data_points": [
         {
          "x": "0.0",
@@ -21134,7 +21134,7 @@
       {
        "uuid": "a660f700-45cb-5a07-b9b0-dd1ecfb46967",
        "channel": "rotation",
-       "time": 0.4,
+       "time": 0.2934,
        "data_points": [
         {
          "x": "-7.05",
@@ -21147,7 +21147,7 @@
       {
        "uuid": "6c07905c-2176-5b90-8ac4-07a9a4a93f18",
        "channel": "rotation",
-       "time": 0.44,
+       "time": 0.3228,
        "data_points": [
         {
          "x": "-11.41",
@@ -21160,7 +21160,7 @@
       {
        "uuid": "d3af7f95-8ada-5ab1-8460-2c2dbf94664a",
        "channel": "rotation",
-       "time": 0.48,
+       "time": 0.3521,
        "data_points": [
         {
          "x": "-11.41",
@@ -21173,7 +21173,7 @@
       {
        "uuid": "398a5f9f-608d-542a-8367-f0f71b550147",
        "channel": "rotation",
-       "time": 0.52,
+       "time": 0.3815,
        "data_points": [
         {
          "x": "-7.05",
@@ -21186,7 +21186,7 @@
       {
        "uuid": "61baadb9-1199-52b3-ade0-d18cdb6cceb8",
        "channel": "rotation",
-       "time": 0.56,
+       "time": 0.4108,
        "data_points": [
         {
          "x": "0.0",
@@ -21199,7 +21199,7 @@
       {
        "uuid": "51189824-e77f-5fec-8c00-a7a5008d1038",
        "channel": "rotation",
-       "time": 0.6,
+       "time": 0.4402,
        "data_points": [
         {
          "x": "7.05",
@@ -21212,7 +21212,7 @@
       {
        "uuid": "2aecf85a-d450-577e-89c3-bf0b4f0e978f",
        "channel": "rotation",
-       "time": 0.64,
+       "time": 0.4695,
        "data_points": [
         {
          "x": "11.41",
@@ -21225,7 +21225,7 @@
       {
        "uuid": "e5e59a88-6e6f-57b5-bec1-46f6dd8e6b1b",
        "channel": "rotation",
-       "time": 0.68,
+       "time": 0.4989,
        "data_points": [
         {
          "x": "11.41",
@@ -21238,7 +21238,7 @@
       {
        "uuid": "24385ab4-e4bf-5a9d-9ff3-bd2e85e026a7",
        "channel": "rotation",
-       "time": 0.72,
+       "time": 0.5282,
        "data_points": [
         {
          "x": "7.05",
@@ -21251,7 +21251,7 @@
       {
        "uuid": "9139b3f2-e4dd-503a-a3f5-133e5b719b6c",
        "channel": "rotation",
-       "time": 0.76,
+       "time": 0.5575,
        "data_points": [
         {
          "x": "0.0",
@@ -21264,7 +21264,7 @@
       {
        "uuid": "5f8f6eef-5487-5ef9-9445-4794c674422e",
        "channel": "rotation",
-       "time": 0.8,
+       "time": 0.5869,
        "data_points": [
         {
          "x": "-7.05",
@@ -21296,7 +21296,7 @@
       {
        "uuid": "af8f0f3c-b307-57bb-abbd-0da39a2b7a03",
        "channel": "rotation",
-       "time": 0.04,
+       "time": 0.0293,
        "data_points": [
         {
          "x": "8.09",
@@ -21309,7 +21309,7 @@
       {
        "uuid": "f0d1de8a-4818-5137-a505-fdd8ff2be801",
        "channel": "rotation",
-       "time": 0.08,
+       "time": 0.0587,
        "data_points": [
         {
          "x": "10.0",
@@ -21322,7 +21322,7 @@
       {
        "uuid": "66703ee5-6ce3-5d32-a261-9aee9e402a10",
        "channel": "rotation",
-       "time": 0.12,
+       "time": 0.088,
        "data_points": [
         {
          "x": "8.09",
@@ -21335,7 +21335,7 @@
       {
        "uuid": "b3bda4b7-25ac-5d0e-970d-734490be4c5d",
        "channel": "rotation",
-       "time": 0.16,
+       "time": 0.1174,
        "data_points": [
         {
          "x": "3.09",
@@ -21348,7 +21348,7 @@
       {
        "uuid": "42152043-a7a2-5b41-b286-c6c525912dea",
        "channel": "rotation",
-       "time": 0.2,
+       "time": 0.1467,
        "data_points": [
         {
          "x": "-3.09",
@@ -21361,7 +21361,7 @@
       {
        "uuid": "35fcddcc-e635-5ce6-a810-bde4645ce1e3",
        "channel": "rotation",
-       "time": 0.24,
+       "time": 0.1761,
        "data_points": [
         {
          "x": "-8.09",
@@ -21374,7 +21374,7 @@
       {
        "uuid": "4fdeb953-5d0a-5fd2-a2ba-9192ec273f80",
        "channel": "rotation",
-       "time": 0.28,
+       "time": 0.2054,
        "data_points": [
         {
          "x": "-10.0",
@@ -21387,7 +21387,7 @@
       {
        "uuid": "3138e442-937c-54af-b432-b98777be4d43",
        "channel": "rotation",
-       "time": 0.32,
+       "time": 0.2348,
        "data_points": [
         {
          "x": "-8.09",
@@ -21400,7 +21400,7 @@
       {
        "uuid": "62510f39-34b3-57d6-b6f3-fdeab4576092",
        "channel": "rotation",
-       "time": 0.36,
+       "time": 0.2641,
        "data_points": [
         {
          "x": "-3.09",
@@ -21413,7 +21413,7 @@
       {
        "uuid": "2319b4b0-cad9-5e86-8209-2e7c631f098f",
        "channel": "rotation",
-       "time": 0.4,
+       "time": 0.2934,
        "data_points": [
         {
          "x": "3.09",
@@ -21426,7 +21426,7 @@
       {
        "uuid": "18e72b43-e303-584c-b17e-122fc63ad332",
        "channel": "rotation",
-       "time": 0.44,
+       "time": 0.3228,
        "data_points": [
         {
          "x": "8.09",
@@ -21439,7 +21439,7 @@
       {
        "uuid": "99ef8dd9-0be1-5d13-9dac-e587147a2b8f",
        "channel": "rotation",
-       "time": 0.48,
+       "time": 0.3521,
        "data_points": [
         {
          "x": "10.0",
@@ -21452,7 +21452,7 @@
       {
        "uuid": "2cd322ee-412b-5a2c-a2fa-df9d2186d21e",
        "channel": "rotation",
-       "time": 0.52,
+       "time": 0.3815,
        "data_points": [
         {
          "x": "8.09",
@@ -21465,7 +21465,7 @@
       {
        "uuid": "4b01550b-f94d-5b33-9c1f-1ef4d45d5e94",
        "channel": "rotation",
-       "time": 0.56,
+       "time": 0.4108,
        "data_points": [
         {
          "x": "3.09",
@@ -21478,7 +21478,7 @@
       {
        "uuid": "5cd4363b-b3a4-53a8-9f7c-6013b75d2e27",
        "channel": "rotation",
-       "time": 0.6,
+       "time": 0.4402,
        "data_points": [
         {
          "x": "-3.09",
@@ -21491,7 +21491,7 @@
       {
        "uuid": "c5b73fc2-5082-5248-8e49-85a1b2cc1776",
        "channel": "rotation",
-       "time": 0.64,
+       "time": 0.4695,
        "data_points": [
         {
          "x": "-8.09",
@@ -21504,7 +21504,7 @@
       {
        "uuid": "0fba7f26-4d56-50cd-9d9a-efeffe002101",
        "channel": "rotation",
-       "time": 0.68,
+       "time": 0.4989,
        "data_points": [
         {
          "x": "-10.0",
@@ -21517,7 +21517,7 @@
       {
        "uuid": "c1151f8d-52c6-564b-be12-3dfd917561c0",
        "channel": "rotation",
-       "time": 0.72,
+       "time": 0.5282,
        "data_points": [
         {
          "x": "-8.09",
@@ -21530,7 +21530,7 @@
       {
        "uuid": "1c7eab7f-f2a9-54e0-88d8-fb8098aa2b8e",
        "channel": "rotation",
-       "time": 0.76,
+       "time": 0.5575,
        "data_points": [
         {
          "x": "-3.09",
@@ -21543,7 +21543,7 @@
       {
        "uuid": "3002be54-6d42-5bef-9f36-703c78f6e0e3",
        "channel": "rotation",
-       "time": 0.8,
+       "time": 0.5869,
        "data_points": [
         {
          "x": "3.09",
@@ -21575,7 +21575,7 @@
       {
        "uuid": "9027b455-28ff-56f4-a2f8-1904a9372a2b",
        "channel": "rotation",
-       "time": 0.04,
+       "time": 0.0293,
        "data_points": [
         {
          "x": "-1.85",
@@ -21588,7 +21588,7 @@
       {
        "uuid": "52b754c9-bfd0-502a-96d2-c99909acfebf",
        "channel": "rotation",
-       "time": 0.08,
+       "time": 0.0587,
        "data_points": [
         {
          "x": "0.0",
@@ -21601,7 +21601,7 @@
       {
        "uuid": "f46bfe71-972d-50da-8688-444d3b781e77",
        "channel": "rotation",
-       "time": 0.12,
+       "time": 0.088,
        "data_points": [
         {
          "x": "1.85",
@@ -21614,7 +21614,7 @@
       {
        "uuid": "13d9701d-ef83-5ee1-9de6-17e8baf5e44d",
        "channel": "rotation",
-       "time": 0.16,
+       "time": 0.1174,
        "data_points": [
         {
          "x": "3.53",
@@ -21627,7 +21627,7 @@
       {
        "uuid": "f643ff8f-0969-5995-97fc-054f71e6171c",
        "channel": "rotation",
-       "time": 0.2,
+       "time": 0.1467,
        "data_points": [
         {
          "x": "4.85",
@@ -21640,7 +21640,7 @@
       {
        "uuid": "0fd6b25e-3d4e-59ca-ac20-a0d652ac0a25",
        "channel": "rotation",
-       "time": 0.24,
+       "time": 0.1761,
        "data_points": [
         {
          "x": "5.71",
@@ -21653,7 +21653,7 @@
       {
        "uuid": "e970a948-f87b-5345-a8c0-97f04b44a35f",
        "channel": "rotation",
-       "time": 0.28,
+       "time": 0.2054,
        "data_points": [
         {
          "x": "6.0",
@@ -21666,7 +21666,7 @@
       {
        "uuid": "c84c0f15-1dec-5e7c-8f3a-31d41ab9b23a",
        "channel": "rotation",
-       "time": 0.32,
+       "time": 0.2348,
        "data_points": [
         {
          "x": "5.71",
@@ -21679,7 +21679,7 @@
       {
        "uuid": "e38cbf27-48a7-5903-8f7b-8be98693efb1",
        "channel": "rotation",
-       "time": 0.36,
+       "time": 0.2641,
        "data_points": [
         {
          "x": "4.85",
@@ -21692,7 +21692,7 @@
       {
        "uuid": "2a8af961-f07b-5e91-bf5a-558790f185cd",
        "channel": "rotation",
-       "time": 0.4,
+       "time": 0.2934,
        "data_points": [
         {
          "x": "3.53",
@@ -21705,7 +21705,7 @@
       {
        "uuid": "231e3733-1a7f-59f9-ba2a-701681d3a801",
        "channel": "rotation",
-       "time": 0.44,
+       "time": 0.3228,
        "data_points": [
         {
          "x": "1.85",
@@ -21718,7 +21718,7 @@
       {
        "uuid": "9cb0e503-865f-5f44-951e-4971e20c540b",
        "channel": "rotation",
-       "time": 0.48,
+       "time": 0.3521,
        "data_points": [
         {
          "x": "0.0",
@@ -21731,7 +21731,7 @@
       {
        "uuid": "a2e83d2d-f602-5ea0-8d8c-79e73f72abd7",
        "channel": "rotation",
-       "time": 0.52,
+       "time": 0.3815,
        "data_points": [
         {
          "x": "-1.85",
@@ -21744,7 +21744,7 @@
       {
        "uuid": "2d76488b-b2d7-56b2-b894-ccefb766c943",
        "channel": "rotation",
-       "time": 0.56,
+       "time": 0.4108,
        "data_points": [
         {
          "x": "-3.53",
@@ -21757,7 +21757,7 @@
       {
        "uuid": "1e91658b-818d-57aa-9f1b-e509d088b668",
        "channel": "rotation",
-       "time": 0.6,
+       "time": 0.4402,
        "data_points": [
         {
          "x": "-4.85",
@@ -21770,7 +21770,7 @@
       {
        "uuid": "56011e6e-4d2c-5968-b08c-af8961e2a0c3",
        "channel": "rotation",
-       "time": 0.64,
+       "time": 0.4695,
        "data_points": [
         {
          "x": "-5.71",
@@ -21783,7 +21783,7 @@
       {
        "uuid": "17490c7b-4e3c-5002-80d8-f6387173f213",
        "channel": "rotation",
-       "time": 0.68,
+       "time": 0.4989,
        "data_points": [
         {
          "x": "-6.0",
@@ -21796,7 +21796,7 @@
       {
        "uuid": "fd4a82cf-7f39-501e-9e71-e37f8e389b45",
        "channel": "rotation",
-       "time": 0.72,
+       "time": 0.5282,
        "data_points": [
         {
          "x": "-5.71",
@@ -21809,7 +21809,7 @@
       {
        "uuid": "7314357a-5ab7-5c73-b260-09c5eaad5523",
        "channel": "rotation",
-       "time": 0.76,
+       "time": 0.5575,
        "data_points": [
         {
          "x": "-4.85",
@@ -21822,7 +21822,7 @@
       {
        "uuid": "7c55e0ac-764f-516b-ab82-9357aa8b0ea7",
        "channel": "rotation",
-       "time": 0.8,
+       "time": 0.5869,
        "data_points": [
         {
          "x": "-3.53",
@@ -21854,7 +21854,7 @@
       {
        "uuid": "1b36112f-7a71-5648-9b63-71e7d226f435",
        "channel": "rotation",
-       "time": 0.04,
+       "time": 0.0293,
        "data_points": [
         {
          "x": "-5.58",
@@ -21867,7 +21867,7 @@
       {
        "uuid": "c7ba9a24-4b22-5043-9f1b-b911cad93159",
        "channel": "rotation",
-       "time": 0.08,
+       "time": 0.0587,
        "data_points": [
         {
          "x": "-4.62",
@@ -21880,7 +21880,7 @@
       {
        "uuid": "145da356-6ea7-578b-b17e-3d37b4c74340",
        "channel": "rotation",
-       "time": 0.12,
+       "time": 0.088,
        "data_points": [
         {
          "x": "-3.21",
@@ -21893,7 +21893,7 @@
       {
        "uuid": "148b3ce1-3108-506b-9c12-f193d29d9a6b",
        "channel": "rotation",
-       "time": 0.16,
+       "time": 0.1174,
        "data_points": [
         {
          "x": "-1.49",
@@ -21906,7 +21906,7 @@
       {
        "uuid": "89c8599a-cd58-5c23-a8f9-0fd77a507c4e",
        "channel": "rotation",
-       "time": 0.2,
+       "time": 0.1467,
        "data_points": [
         {
          "x": "0.38",
@@ -21919,7 +21919,7 @@
       {
        "uuid": "cc085b8e-68c1-5858-b3a3-b0cafdf2c1cb",
        "channel": "rotation",
-       "time": 0.24,
+       "time": 0.1761,
        "data_points": [
         {
          "x": "2.21",
@@ -21932,7 +21932,7 @@
       {
        "uuid": "96ef8f52-6281-5fb7-a9cd-58c1324f5525",
        "channel": "rotation",
-       "time": 0.28,
+       "time": 0.2054,
        "data_points": [
         {
          "x": "3.82",
@@ -21945,7 +21945,7 @@
       {
        "uuid": "88c7dbd0-d6fa-5915-8dd2-25eb249c1d03",
        "channel": "rotation",
-       "time": 0.32,
+       "time": 0.2348,
        "data_points": [
         {
          "x": "5.07",
@@ -21958,7 +21958,7 @@
       {
        "uuid": "3f4b4758-b2c0-5a3d-808f-1d1f5150d7c0",
        "channel": "rotation",
-       "time": 0.36,
+       "time": 0.2641,
        "data_points": [
         {
          "x": "5.81",
@@ -21971,7 +21971,7 @@
       {
        "uuid": "296e2b2a-ee9f-517f-abf1-c46bf843ac4e",
        "channel": "rotation",
-       "time": 0.4,
+       "time": 0.2934,
        "data_points": [
         {
          "x": "5.99",
@@ -21984,7 +21984,7 @@
       {
        "uuid": "aec4749b-7db6-56df-9f5b-fa5ee99bc137",
        "channel": "rotation",
-       "time": 0.44,
+       "time": 0.3228,
        "data_points": [
         {
          "x": "5.58",
@@ -21997,7 +21997,7 @@
       {
        "uuid": "d63b0c98-ef72-53c3-adda-ad8c7db8fc03",
        "channel": "rotation",
-       "time": 0.48,
+       "time": 0.3521,
        "data_points": [
         {
          "x": "4.62",
@@ -22010,7 +22010,7 @@
       {
        "uuid": "11af76c7-a99e-5c7c-a26c-e270b9a3b6ba",
        "channel": "rotation",
-       "time": 0.52,
+       "time": 0.3815,
        "data_points": [
         {
          "x": "3.21",
@@ -22023,7 +22023,7 @@
       {
        "uuid": "29090ce4-1a61-5f2b-9b34-da6b5a5ef4c0",
        "channel": "rotation",
-       "time": 0.56,
+       "time": 0.4108,
        "data_points": [
         {
          "x": "1.49",
@@ -22036,7 +22036,7 @@
       {
        "uuid": "5b789024-0036-509d-99cf-7979e6e5640a",
        "channel": "rotation",
-       "time": 0.6,
+       "time": 0.4402,
        "data_points": [
         {
          "x": "-0.38",
@@ -22049,7 +22049,7 @@
       {
        "uuid": "ba35cf2c-dfb0-580d-a18a-06b113662448",
        "channel": "rotation",
-       "time": 0.64,
+       "time": 0.4695,
        "data_points": [
         {
          "x": "-2.21",
@@ -22062,7 +22062,7 @@
       {
        "uuid": "d7b1a574-a6ed-5f03-9c01-1f91df1227eb",
        "channel": "rotation",
-       "time": 0.68,
+       "time": 0.4989,
        "data_points": [
         {
          "x": "-3.82",
@@ -22075,7 +22075,7 @@
       {
        "uuid": "d0f0d074-81da-5dd1-aa8d-1ee04388a212",
        "channel": "rotation",
-       "time": 0.72,
+       "time": 0.5282,
        "data_points": [
         {
          "x": "-5.07",
@@ -22088,7 +22088,7 @@
       {
        "uuid": "c305b64d-0259-5372-9492-eb09f230f0aa",
        "channel": "rotation",
-       "time": 0.76,
+       "time": 0.5575,
        "data_points": [
         {
          "x": "-5.81",
@@ -22101,7 +22101,7 @@
       {
        "uuid": "5be15215-d9f6-5c02-9a52-a6f2d3ed7d97",
        "channel": "rotation",
-       "time": 0.8,
+       "time": 0.5869,
        "data_points": [
         {
          "x": "-5.99",
@@ -22133,7 +22133,7 @@
       {
        "uuid": "4194e2b0-58a1-5cd9-a79e-8eceeb67b6d7",
        "channel": "rotation",
-       "time": 0.04,
+       "time": 0.0293,
        "data_points": [
         {
          "x": "-5.26",
@@ -22146,7 +22146,7 @@
       {
        "uuid": "a6e110f7-ed54-535d-a5b2-5683e61a44d8",
        "channel": "rotation",
-       "time": 0.08,
+       "time": 0.0587,
        "data_points": [
         {
          "x": "-5.89",
@@ -22159,7 +22159,7 @@
       {
        "uuid": "86255d89-36ab-511b-8db7-8330032d9199",
        "channel": "rotation",
-       "time": 0.12,
+       "time": 0.088,
        "data_points": [
         {
          "x": "-5.95",
@@ -22172,7 +22172,7 @@
       {
        "uuid": "5dc300c9-fa2e-5fa9-8e05-fe05d7e74ca4",
        "channel": "rotation",
-       "time": 0.16,
+       "time": 0.1174,
        "data_points": [
         {
          "x": "-5.43",
@@ -22185,7 +22185,7 @@
       {
        "uuid": "4af337b8-7101-5b12-b5b9-e5dfb58cd30c",
        "channel": "rotation",
-       "time": 0.2,
+       "time": 0.1467,
        "data_points": [
         {
          "x": "-4.37",
@@ -22198,7 +22198,7 @@
       {
        "uuid": "4a97e937-6749-55d3-807a-b28c22e6b913",
        "channel": "rotation",
-       "time": 0.24,
+       "time": 0.1761,
        "data_points": [
         {
          "x": "-2.89",
@@ -22211,7 +22211,7 @@
       {
        "uuid": "a25fc2e2-6fff-54f4-bb61-873f134ff6f3",
        "channel": "rotation",
-       "time": 0.28,
+       "time": 0.2054,
        "data_points": [
         {
          "x": "-1.12",
@@ -22224,7 +22224,7 @@
       {
        "uuid": "6b871f72-ea21-5f69-9bf1-2d8e4a921a1e",
        "channel": "rotation",
-       "time": 0.32,
+       "time": 0.2348,
        "data_points": [
         {
          "x": "0.75",
@@ -22237,7 +22237,7 @@
       {
        "uuid": "067d0f62-ced2-5b36-8d04-5f170b72ca6f",
        "channel": "rotation",
-       "time": 0.36,
+       "time": 0.2641,
        "data_points": [
         {
          "x": "2.55",
@@ -22250,7 +22250,7 @@
       {
        "uuid": "7dcaea20-ae45-578d-939e-1175615407ab",
        "channel": "rotation",
-       "time": 0.4,
+       "time": 0.2934,
        "data_points": [
         {
          "x": "4.11",
@@ -22263,7 +22263,7 @@
       {
        "uuid": "33ee767d-88e1-5c54-9431-2c87fca866c3",
        "channel": "rotation",
-       "time": 0.44,
+       "time": 0.3228,
        "data_points": [
         {
          "x": "5.26",
@@ -22276,7 +22276,7 @@
       {
        "uuid": "b9b34cf7-99ac-5bbc-9086-8b20a00c7383",
        "channel": "rotation",
-       "time": 0.48,
+       "time": 0.3521,
        "data_points": [
         {
          "x": "5.89",
@@ -22289,7 +22289,7 @@
       {
        "uuid": "af85f0f6-f707-5fbe-871e-3d8a736ca515",
        "channel": "rotation",
-       "time": 0.52,
+       "time": 0.3815,
        "data_points": [
         {
          "x": "5.95",
@@ -22302,7 +22302,7 @@
       {
        "uuid": "c4b83b7d-ffd6-5822-9797-6a0a3df3aba8",
        "channel": "rotation",
-       "time": 0.56,
+       "time": 0.4108,
        "data_points": [
         {
          "x": "5.43",
@@ -22315,7 +22315,7 @@
       {
        "uuid": "68fa1982-5266-56e1-b41b-074de3a0c810",
        "channel": "rotation",
-       "time": 0.6,
+       "time": 0.4402,
        "data_points": [
         {
          "x": "4.37",
@@ -22328,7 +22328,7 @@
       {
        "uuid": "73cb55b7-2abd-57d1-80c0-00a49c4901a9",
        "channel": "rotation",
-       "time": 0.64,
+       "time": 0.4695,
        "data_points": [
         {
          "x": "2.89",
@@ -22341,7 +22341,7 @@
       {
        "uuid": "65db7dac-7f7f-5259-a18c-7f4eb7c96f6a",
        "channel": "rotation",
-       "time": 0.68,
+       "time": 0.4989,
        "data_points": [
         {
          "x": "1.12",
@@ -22354,7 +22354,7 @@
       {
        "uuid": "6f038ac7-40db-54ef-8e00-36cee87e5550",
        "channel": "rotation",
-       "time": 0.72,
+       "time": 0.5282,
        "data_points": [
         {
          "x": "-0.75",
@@ -22367,7 +22367,7 @@
       {
        "uuid": "430daf96-af16-5782-a2a3-19032bf5c20c",
        "channel": "rotation",
-       "time": 0.76,
+       "time": 0.5575,
        "data_points": [
         {
          "x": "-2.55",
@@ -22380,7 +22380,7 @@
       {
        "uuid": "8000b0f4-35f6-5a1a-8bbd-92afe39acd3c",
        "channel": "rotation",
-       "time": 0.8,
+       "time": 0.5869,
        "data_points": [
         {
          "x": "-4.11",
@@ -22412,7 +22412,7 @@
       {
        "uuid": "d91bd623-967a-5f13-a2af-f998027aee33",
        "channel": "rotation",
-       "time": 0.04,
+       "time": 0.0293,
        "data_points": [
         {
          "x": "-1.12",
@@ -22425,7 +22425,7 @@
       {
        "uuid": "da771193-792f-5413-a9b9-72b849c9c4ef",
        "channel": "rotation",
-       "time": 0.08,
+       "time": 0.0587,
        "data_points": [
         {
          "x": "-2.89",
@@ -22438,7 +22438,7 @@
       {
        "uuid": "48276b6b-d0a0-5811-98ad-773efdf3f9d9",
        "channel": "rotation",
-       "time": 0.12,
+       "time": 0.088,
        "data_points": [
         {
          "x": "-4.37",
@@ -22451,7 +22451,7 @@
       {
        "uuid": "b77c7b57-623e-5823-9ff6-445f2308214f",
        "channel": "rotation",
-       "time": 0.16,
+       "time": 0.1174,
        "data_points": [
         {
          "x": "-5.43",
@@ -22464,7 +22464,7 @@
       {
        "uuid": "3253396b-d76d-5ea7-b870-1bd8a28c533c",
        "channel": "rotation",
-       "time": 0.2,
+       "time": 0.1467,
        "data_points": [
         {
          "x": "-5.95",
@@ -22477,7 +22477,7 @@
       {
        "uuid": "52decdef-aa87-594c-b855-5c18acce0c43",
        "channel": "rotation",
-       "time": 0.24,
+       "time": 0.1761,
        "data_points": [
         {
          "x": "-5.89",
@@ -22490,7 +22490,7 @@
       {
        "uuid": "cd9866a0-42bb-53e8-9e7d-d5e6cee6889c",
        "channel": "rotation",
-       "time": 0.28,
+       "time": 0.2054,
        "data_points": [
         {
          "x": "-5.26",
@@ -22503,7 +22503,7 @@
       {
        "uuid": "7443f78b-7538-56d4-961b-f495a17bce52",
        "channel": "rotation",
-       "time": 0.32,
+       "time": 0.2348,
        "data_points": [
         {
          "x": "-4.11",
@@ -22516,7 +22516,7 @@
       {
        "uuid": "bbda92ce-d9c9-5ccb-9ca5-604355354ffe",
        "channel": "rotation",
-       "time": 0.36,
+       "time": 0.2641,
        "data_points": [
         {
          "x": "-2.55",
@@ -22529,7 +22529,7 @@
       {
        "uuid": "ca893785-1a09-5c74-aa1a-9b65e28c2c1d",
        "channel": "rotation",
-       "time": 0.4,
+       "time": 0.2934,
        "data_points": [
         {
          "x": "-0.75",
@@ -22542,7 +22542,7 @@
       {
        "uuid": "4a10254d-1a4b-5739-a1ee-3e7a90b69dfc",
        "channel": "rotation",
-       "time": 0.44,
+       "time": 0.3228,
        "data_points": [
         {
          "x": "1.12",
@@ -22555,7 +22555,7 @@
       {
        "uuid": "7d08651d-3d31-5f06-b859-7b85743b5d81",
        "channel": "rotation",
-       "time": 0.48,
+       "time": 0.3521,
        "data_points": [
         {
          "x": "2.89",
@@ -22568,7 +22568,7 @@
       {
        "uuid": "a3da87f0-8a87-5234-a525-cbda70e739d6",
        "channel": "rotation",
-       "time": 0.52,
+       "time": 0.3815,
        "data_points": [
         {
          "x": "4.37",
@@ -22581,7 +22581,7 @@
       {
        "uuid": "b8a541e7-94ff-5ffe-9953-b7df3ae4fc72",
        "channel": "rotation",
-       "time": 0.56,
+       "time": 0.4108,
        "data_points": [
         {
          "x": "5.43",
@@ -22594,7 +22594,7 @@
       {
        "uuid": "39f5a329-0bc1-5870-afb9-0fcd65790c3b",
        "channel": "rotation",
-       "time": 0.6,
+       "time": 0.4402,
        "data_points": [
         {
          "x": "5.95",
@@ -22607,7 +22607,7 @@
       {
        "uuid": "700a8203-b812-5b97-8865-5a342c339ca5",
        "channel": "rotation",
-       "time": 0.64,
+       "time": 0.4695,
        "data_points": [
         {
          "x": "5.89",
@@ -22620,7 +22620,7 @@
       {
        "uuid": "6d66e8c1-9df7-57b8-b57d-8e2c01c2672d",
        "channel": "rotation",
-       "time": 0.68,
+       "time": 0.4989,
        "data_points": [
         {
          "x": "5.26",
@@ -22633,7 +22633,7 @@
       {
        "uuid": "52c04f5d-7525-5e83-9010-562771541c06",
        "channel": "rotation",
-       "time": 0.72,
+       "time": 0.5282,
        "data_points": [
         {
          "x": "4.11",
@@ -22646,7 +22646,7 @@
       {
        "uuid": "d2eb56d0-6fb1-5652-91aa-22999f9d5b9a",
        "channel": "rotation",
-       "time": 0.76,
+       "time": 0.5575,
        "data_points": [
         {
          "x": "2.55",
@@ -22659,7 +22659,7 @@
       {
        "uuid": "6c175d66-0c27-583f-937a-d42239f3a88a",
        "channel": "rotation",
-       "time": 0.8,
+       "time": 0.5869,
        "data_points": [
         {
          "x": "0.75",
@@ -22691,7 +22691,7 @@
       {
        "uuid": "383e2a01-913c-5177-a90c-f636ef7786e5",
        "channel": "rotation",
-       "time": 0.04,
+       "time": 0.0293,
        "data_points": [
         {
          "x": "3.82",
@@ -22704,7 +22704,7 @@
       {
        "uuid": "9a8011f2-1f3b-5ab2-8fef-226a59dbc090",
        "channel": "rotation",
-       "time": 0.08,
+       "time": 0.0587,
        "data_points": [
         {
          "x": "2.21",
@@ -22717,7 +22717,7 @@
       {
        "uuid": "815c031b-c8af-5515-be68-587ecd7756fa",
        "channel": "rotation",
-       "time": 0.12,
+       "time": 0.088,
        "data_points": [
         {
          "x": "0.38",
@@ -22730,7 +22730,7 @@
       {
        "uuid": "616de787-b296-54cf-831b-b26ad963cd3a",
        "channel": "rotation",
-       "time": 0.16,
+       "time": 0.1174,
        "data_points": [
         {
          "x": "-1.49",
@@ -22743,7 +22743,7 @@
       {
        "uuid": "c7e76817-46c4-52f1-8dc7-70b3eb6f14f6",
        "channel": "rotation",
-       "time": 0.2,
+       "time": 0.1467,
        "data_points": [
         {
          "x": "-3.21",
@@ -22756,7 +22756,7 @@
       {
        "uuid": "6bcd89d1-a00b-5f19-9297-c7eebc217084",
        "channel": "rotation",
-       "time": 0.24,
+       "time": 0.1761,
        "data_points": [
         {
          "x": "-4.62",
@@ -22769,7 +22769,7 @@
       {
        "uuid": "0ddfd5bd-7be1-5108-8f5c-1de4d47dfa6f",
        "channel": "rotation",
-       "time": 0.28,
+       "time": 0.2054,
        "data_points": [
         {
          "x": "-5.58",
@@ -22782,7 +22782,7 @@
       {
        "uuid": "ea6a1ac0-bdbe-540d-9706-544afef899b0",
        "channel": "rotation",
-       "time": 0.32,
+       "time": 0.2348,
        "data_points": [
         {
          "x": "-5.99",
@@ -22795,7 +22795,7 @@
       {
        "uuid": "7a4f92c2-dd29-592f-9db0-637f8ed3b392",
        "channel": "rotation",
-       "time": 0.36,
+       "time": 0.2641,
        "data_points": [
         {
          "x": "-5.81",
@@ -22808,7 +22808,7 @@
       {
        "uuid": "a3385660-d731-5c96-981c-0cb461f6207d",
        "channel": "rotation",
-       "time": 0.4,
+       "time": 0.2934,
        "data_points": [
         {
          "x": "-5.07",
@@ -22821,7 +22821,7 @@
       {
        "uuid": "8cdd0d1e-f1ff-587f-8bfd-952711cf6ae0",
        "channel": "rotation",
-       "time": 0.44,
+       "time": 0.3228,
        "data_points": [
         {
          "x": "-3.82",
@@ -22834,7 +22834,7 @@
       {
        "uuid": "525234f5-ae78-5cd1-aa18-87241629c921",
        "channel": "rotation",
-       "time": 0.48,
+       "time": 0.3521,
        "data_points": [
         {
          "x": "-2.21",
@@ -22847,7 +22847,7 @@
       {
        "uuid": "a002ff48-73d2-53c8-bd7c-71bab967c808",
        "channel": "rotation",
-       "time": 0.52,
+       "time": 0.3815,
        "data_points": [
         {
          "x": "-0.38",
@@ -22860,7 +22860,7 @@
       {
        "uuid": "068ed0e9-1140-58ad-88c0-8c7a885b3c6d",
        "channel": "rotation",
-       "time": 0.56,
+       "time": 0.4108,
        "data_points": [
         {
          "x": "1.49",
@@ -22873,7 +22873,7 @@
       {
        "uuid": "1285e557-f105-5f6c-ba6b-fc95213c533c",
        "channel": "rotation",
-       "time": 0.6,
+       "time": 0.4402,
        "data_points": [
         {
          "x": "3.21",
@@ -22886,7 +22886,7 @@
       {
        "uuid": "cda4ad4c-c52c-5bbd-bf7c-4336d38c4d2d",
        "channel": "rotation",
-       "time": 0.64,
+       "time": 0.4695,
        "data_points": [
         {
          "x": "4.62",
@@ -22899,7 +22899,7 @@
       {
        "uuid": "cf5b3d3f-a4ab-5b44-838f-d1fdfa78e172",
        "channel": "rotation",
-       "time": 0.68,
+       "time": 0.4989,
        "data_points": [
         {
          "x": "5.58",
@@ -22912,7 +22912,7 @@
       {
        "uuid": "2b47f9ab-9bc4-597f-a314-03e9adebda55",
        "channel": "rotation",
-       "time": 0.72,
+       "time": 0.5282,
        "data_points": [
         {
          "x": "5.99",
@@ -22925,7 +22925,7 @@
       {
        "uuid": "5d993e41-49aa-5762-a0bd-fa29feb9dd46",
        "channel": "rotation",
-       "time": 0.76,
+       "time": 0.5575,
        "data_points": [
         {
          "x": "5.81",
@@ -22938,7 +22938,7 @@
       {
        "uuid": "44375839-deab-5242-96c9-d3eb635b01f0",
        "channel": "rotation",
-       "time": 0.8,
+       "time": 0.5869,
        "data_points": [
         {
          "x": "5.07",
@@ -22970,7 +22970,7 @@
       {
        "uuid": "ea5cb1ce-7898-56c6-be0e-3f9be74d3b00",
        "channel": "rotation",
-       "time": 0.04,
+       "time": 0.0293,
        "data_points": [
         {
          "x": "6.0",
@@ -22983,7 +22983,7 @@
       {
        "uuid": "bcd4da3a-14a9-5b3f-9ffb-a6a436f567c1",
        "channel": "rotation",
-       "time": 0.08,
+       "time": 0.0587,
        "data_points": [
         {
          "x": "5.71",
@@ -22996,7 +22996,7 @@
       {
        "uuid": "f1102f31-06cf-5ac0-95ab-3ee68ca3e09d",
        "channel": "rotation",
-       "time": 0.12,
+       "time": 0.088,
        "data_points": [
         {
          "x": "4.85",
@@ -23009,7 +23009,7 @@
       {
        "uuid": "ab77a084-64cd-58fa-a8fe-24e36b634f58",
        "channel": "rotation",
-       "time": 0.16,
+       "time": 0.1174,
        "data_points": [
         {
          "x": "3.53",
@@ -23022,7 +23022,7 @@
       {
        "uuid": "2df6c6f0-0fed-5690-8805-5646c43e7923",
        "channel": "rotation",
-       "time": 0.2,
+       "time": 0.1467,
        "data_points": [
         {
          "x": "1.85",
@@ -23035,7 +23035,7 @@
       {
        "uuid": "f9e7f283-d57f-5ade-bd06-ad0d128a7293",
        "channel": "rotation",
-       "time": 0.24,
+       "time": 0.1761,
        "data_points": [
         {
          "x": "0.0",
@@ -23048,7 +23048,7 @@
       {
        "uuid": "ef372480-0dad-5186-a145-26342b1d6c9d",
        "channel": "rotation",
-       "time": 0.28,
+       "time": 0.2054,
        "data_points": [
         {
          "x": "-1.85",
@@ -23061,7 +23061,7 @@
       {
        "uuid": "2afaeb34-ceb2-5059-bf2e-2fa0a035e55e",
        "channel": "rotation",
-       "time": 0.32,
+       "time": 0.2348,
        "data_points": [
         {
          "x": "-3.53",
@@ -23074,7 +23074,7 @@
       {
        "uuid": "024dc46b-4145-553d-83d4-ccb0bac7768d",
        "channel": "rotation",
-       "time": 0.36,
+       "time": 0.2641,
        "data_points": [
         {
          "x": "-4.85",
@@ -23087,7 +23087,7 @@
       {
        "uuid": "7da417ad-3bd5-5b76-8509-3e17f2936ed9",
        "channel": "rotation",
-       "time": 0.4,
+       "time": 0.2934,
        "data_points": [
         {
          "x": "-5.71",
@@ -23100,7 +23100,7 @@
       {
        "uuid": "771d7f4b-e83b-51aa-ac96-2e2bb6c95c0a",
        "channel": "rotation",
-       "time": 0.44,
+       "time": 0.3228,
        "data_points": [
         {
          "x": "-6.0",
@@ -23113,7 +23113,7 @@
       {
        "uuid": "6de02645-b5ed-5658-bd35-56be8b01eb53",
        "channel": "rotation",
-       "time": 0.48,
+       "time": 0.3521,
        "data_points": [
         {
          "x": "-5.71",
@@ -23126,7 +23126,7 @@
       {
        "uuid": "8aa133a8-b23b-5bac-b5b9-c6ff71299710",
        "channel": "rotation",
-       "time": 0.52,
+       "time": 0.3815,
        "data_points": [
         {
          "x": "-4.85",
@@ -23139,7 +23139,7 @@
       {
        "uuid": "1e92c76a-ab22-5df4-a6d8-bde714c1f764",
        "channel": "rotation",
-       "time": 0.56,
+       "time": 0.4108,
        "data_points": [
         {
          "x": "-3.53",
@@ -23152,7 +23152,7 @@
       {
        "uuid": "3120196c-159d-51f7-8487-a7070d6cfba9",
        "channel": "rotation",
-       "time": 0.6,
+       "time": 0.4402,
        "data_points": [
         {
          "x": "-1.85",
@@ -23165,7 +23165,7 @@
       {
        "uuid": "475288a6-a366-5187-9f12-1dc4106cc7d3",
        "channel": "rotation",
-       "time": 0.64,
+       "time": 0.4695,
        "data_points": [
         {
          "x": "0.0",
@@ -23178,7 +23178,7 @@
       {
        "uuid": "446776da-ecf4-59d9-b6de-939634ab93be",
        "channel": "rotation",
-       "time": 0.68,
+       "time": 0.4989,
        "data_points": [
         {
          "x": "1.85",
@@ -23191,7 +23191,7 @@
       {
        "uuid": "78347ba4-eb28-5977-8e47-6193e38d7694",
        "channel": "rotation",
-       "time": 0.72,
+       "time": 0.5282,
        "data_points": [
         {
          "x": "3.53",
@@ -23204,7 +23204,7 @@
       {
        "uuid": "0064f56d-f245-56be-aacc-d0cec4bfde75",
        "channel": "rotation",
-       "time": 0.76,
+       "time": 0.5575,
        "data_points": [
         {
          "x": "4.85",
@@ -23217,7 +23217,7 @@
       {
        "uuid": "a5004bfa-a360-5f4f-aa1e-fdbfd6ec8216",
        "channel": "rotation",
-       "time": 0.8,
+       "time": 0.5869,
        "data_points": [
         {
          "x": "5.71",
@@ -23249,7 +23249,7 @@
       {
        "uuid": "61775c70-f5d8-59f9-82e9-a3f08d2e219e",
        "channel": "rotation",
-       "time": 0.04,
+       "time": 0.0293,
        "data_points": [
         {
          "x": "-28.53",
@@ -23262,7 +23262,7 @@
       {
        "uuid": "3344288c-6e19-5ad7-97e5-4d464900b38b",
        "channel": "rotation",
-       "time": 0.08,
+       "time": 0.0587,
        "data_points": [
         {
          "x": "-24.27",
@@ -23275,7 +23275,7 @@
       {
        "uuid": "afff15b6-0914-5b9f-8cd5-f7e18cbc1e6c",
        "channel": "rotation",
-       "time": 0.12,
+       "time": 0.088,
        "data_points": [
         {
          "x": "-17.63",
@@ -23288,7 +23288,7 @@
       {
        "uuid": "848e8d12-0e72-518d-b178-19818c7ec705",
        "channel": "rotation",
-       "time": 0.16,
+       "time": 0.1174,
        "data_points": [
         {
          "x": "-9.27",
@@ -23301,7 +23301,7 @@
       {
        "uuid": "39c8a60c-6adf-5cba-a818-13489a201f3d",
        "channel": "rotation",
-       "time": 0.2,
+       "time": 0.1467,
        "data_points": [
         {
          "x": "0.0",
@@ -23314,7 +23314,7 @@
       {
        "uuid": "2d17a3ce-0b31-5442-8553-13ebf06fba13",
        "channel": "rotation",
-       "time": 0.24,
+       "time": 0.1761,
        "data_points": [
         {
          "x": "9.27",
@@ -23327,7 +23327,7 @@
       {
        "uuid": "2b73f98d-2f7a-5035-aa88-c24483557bbf",
        "channel": "rotation",
-       "time": 0.28,
+       "time": 0.2054,
        "data_points": [
         {
          "x": "17.63",
@@ -23340,7 +23340,7 @@
       {
        "uuid": "ca27d5bc-667a-58ce-88c2-03badb8fb737",
        "channel": "rotation",
-       "time": 0.32,
+       "time": 0.2348,
        "data_points": [
         {
          "x": "24.27",
@@ -23353,7 +23353,7 @@
       {
        "uuid": "24d444bf-19b7-5d36-8a7b-b9c58b595f4f",
        "channel": "rotation",
-       "time": 0.36,
+       "time": 0.2641,
        "data_points": [
         {
          "x": "28.53",
@@ -23366,7 +23366,7 @@
       {
        "uuid": "bd6427db-5c5a-52b1-a6f6-899f9c54231a",
        "channel": "rotation",
-       "time": 0.4,
+       "time": 0.2934,
        "data_points": [
         {
          "x": "30.0",
@@ -23379,7 +23379,7 @@
       {
        "uuid": "1716c201-a907-5b8e-b0a0-792f8eb6c7ff",
        "channel": "rotation",
-       "time": 0.44,
+       "time": 0.3228,
        "data_points": [
         {
          "x": "28.53",
@@ -23392,7 +23392,7 @@
       {
        "uuid": "02bc569c-1d99-5960-a820-b05bffb813f7",
        "channel": "rotation",
-       "time": 0.48,
+       "time": 0.3521,
        "data_points": [
         {
          "x": "24.27",
@@ -23405,7 +23405,7 @@
       {
        "uuid": "4b9da90e-7459-53f7-9fa2-2334e4dab1d4",
        "channel": "rotation",
-       "time": 0.52,
+       "time": 0.3815,
        "data_points": [
         {
          "x": "17.63",
@@ -23418,7 +23418,7 @@
       {
        "uuid": "a50147ba-6c9d-52ac-828b-29fa1e2a13e8",
        "channel": "rotation",
-       "time": 0.56,
+       "time": 0.4108,
        "data_points": [
         {
          "x": "9.27",
@@ -23431,7 +23431,7 @@
       {
        "uuid": "d3447b21-2cb9-5d27-ab24-26718de5e8fc",
        "channel": "rotation",
-       "time": 0.6,
+       "time": 0.4402,
        "data_points": [
         {
          "x": "0.0",
@@ -23444,7 +23444,7 @@
       {
        "uuid": "069b025b-f16e-5915-8ad6-bf71e46500c7",
        "channel": "rotation",
-       "time": 0.64,
+       "time": 0.4695,
        "data_points": [
         {
          "x": "-9.27",
@@ -23457,7 +23457,7 @@
       {
        "uuid": "afe259c8-22f4-5fc2-ae40-39ab3adaa297",
        "channel": "rotation",
-       "time": 0.68,
+       "time": 0.4989,
        "data_points": [
         {
          "x": "-17.63",
@@ -23470,7 +23470,7 @@
       {
        "uuid": "33fbe699-a7cf-5d2d-9958-6d67bd895998",
        "channel": "rotation",
-       "time": 0.72,
+       "time": 0.5282,
        "data_points": [
         {
          "x": "-24.27",
@@ -23483,7 +23483,7 @@
       {
        "uuid": "0a0118d1-ec3c-5ab7-9e12-1a6a69c72bf4",
        "channel": "rotation",
-       "time": 0.76,
+       "time": 0.5575,
        "data_points": [
         {
          "x": "-28.53",
@@ -23496,7 +23496,7 @@
       {
        "uuid": "fb79624b-2e17-57c3-a582-c8f52a15bd31",
        "channel": "rotation",
-       "time": 0.8,
+       "time": 0.5869,
        "data_points": [
         {
          "x": "-30.0",
@@ -23528,7 +23528,7 @@
       {
        "uuid": "0b0787d2-5601-53b4-a9e4-6a1b8beeb22c",
        "channel": "rotation",
-       "time": 0.04,
+       "time": 0.0293,
        "data_points": [
         {
          "x": "2.59",
@@ -23541,7 +23541,7 @@
       {
        "uuid": "1ad99a36-2495-5779-ae03-1a23f60e907f",
        "channel": "rotation",
-       "time": 0.08,
+       "time": 0.0587,
        "data_points": [
         {
          "x": "2.0",
@@ -23554,7 +23554,7 @@
       {
        "uuid": "16b38a89-3f19-5c23-b800-25ee5932051e",
        "channel": "rotation",
-       "time": 0.12,
+       "time": 0.088,
        "data_points": [
         {
          "x": "2.59",
@@ -23567,7 +23567,7 @@
       {
        "uuid": "0906d529-a9e9-506d-a1d5-d97ab625a8c3",
        "channel": "rotation",
-       "time": 0.16,
+       "time": 0.1174,
        "data_points": [
         {
          "x": "4.29",
@@ -23580,7 +23580,7 @@
       {
        "uuid": "3a0aaf8f-1a1d-5f88-9a1e-fa1ced8fee2d",
        "channel": "rotation",
-       "time": 0.2,
+       "time": 0.1467,
        "data_points": [
         {
          "x": "6.95",
@@ -23593,7 +23593,7 @@
       {
        "uuid": "841e3b3b-8b39-52e3-a2e6-fb5c66d7c71a",
        "channel": "rotation",
-       "time": 0.24,
+       "time": 0.1761,
        "data_points": [
         {
          "x": "10.29",
@@ -23606,7 +23606,7 @@
       {
        "uuid": "3a51468d-e59b-54f7-aad8-d0f18834f2cf",
        "channel": "rotation",
-       "time": 0.28,
+       "time": 0.2054,
        "data_points": [
         {
          "x": "14.0",
@@ -23619,7 +23619,7 @@
       {
        "uuid": "f650611c-5173-50e9-a606-0c9bf5aa1801",
        "channel": "rotation",
-       "time": 0.32,
+       "time": 0.2348,
        "data_points": [
         {
          "x": "17.71",
@@ -23632,7 +23632,7 @@
       {
        "uuid": "8a8708f7-d4d8-5583-a73c-0c542022b939",
        "channel": "rotation",
-       "time": 0.36,
+       "time": 0.2641,
        "data_points": [
         {
          "x": "21.05",
@@ -23645,7 +23645,7 @@
       {
        "uuid": "9085c08a-4d08-5c01-b210-deab5c056efc",
        "channel": "rotation",
-       "time": 0.4,
+       "time": 0.2934,
        "data_points": [
         {
          "x": "23.71",
@@ -23658,7 +23658,7 @@
       {
        "uuid": "8699a0b6-6d36-5263-adb9-10c334ea6f71",
        "channel": "rotation",
-       "time": 0.44,
+       "time": 0.3228,
        "data_points": [
         {
          "x": "25.41",
@@ -23671,7 +23671,7 @@
       {
        "uuid": "7f9307de-182a-5a95-b256-a45dab03e6f6",
        "channel": "rotation",
-       "time": 0.48,
+       "time": 0.3521,
        "data_points": [
         {
          "x": "26.0",
@@ -23684,7 +23684,7 @@
       {
        "uuid": "706023ce-5764-578f-a868-355ab4ca2c2b",
        "channel": "rotation",
-       "time": 0.52,
+       "time": 0.3815,
        "data_points": [
         {
          "x": "25.41",
@@ -23697,7 +23697,7 @@
       {
        "uuid": "febf3a1a-6dba-5f67-92ed-c6cce636921f",
        "channel": "rotation",
-       "time": 0.56,
+       "time": 0.4108,
        "data_points": [
         {
          "x": "23.71",
@@ -23710,7 +23710,7 @@
       {
        "uuid": "81c6d6c5-e0c2-516b-9351-4d9104399b69",
        "channel": "rotation",
-       "time": 0.6,
+       "time": 0.4402,
        "data_points": [
         {
          "x": "21.05",
@@ -23723,7 +23723,7 @@
       {
        "uuid": "a5edaa53-4f56-5f59-8679-dd799dbe2a37",
        "channel": "rotation",
-       "time": 0.64,
+       "time": 0.4695,
        "data_points": [
         {
          "x": "17.71",
@@ -23736,7 +23736,7 @@
       {
        "uuid": "363fea82-d5be-5de4-a5f9-b53a4f6d850f",
        "channel": "rotation",
-       "time": 0.68,
+       "time": 0.4989,
        "data_points": [
         {
          "x": "14.0",
@@ -23749,7 +23749,7 @@
       {
        "uuid": "e331effd-fbfa-5eb7-80e3-a019118d9bad",
        "channel": "rotation",
-       "time": 0.72,
+       "time": 0.5282,
        "data_points": [
         {
          "x": "10.29",
@@ -23762,7 +23762,7 @@
       {
        "uuid": "e29d315b-2558-5062-9528-dd4cb26b8e05",
        "channel": "rotation",
-       "time": 0.76,
+       "time": 0.5575,
        "data_points": [
         {
          "x": "6.95",
@@ -23775,7 +23775,7 @@
       {
        "uuid": "6aa17363-1ed7-58ae-909e-c57f45209009",
        "channel": "rotation",
-       "time": 0.8,
+       "time": 0.5869,
        "data_points": [
         {
          "x": "4.29",
@@ -23807,7 +23807,7 @@
       {
        "uuid": "01e70a09-991f-53a0-b66c-120c2a6b2a8c",
        "channel": "rotation",
-       "time": 0.04,
+       "time": 0.0293,
        "data_points": [
         {
          "x": "-8.23",
@@ -23820,7 +23820,7 @@
       {
        "uuid": "77764bca-8c49-5289-8b42-e51571557be8",
        "channel": "rotation",
-       "time": 0.08,
+       "time": 0.0587,
        "data_points": [
         {
          "x": "-11.33",
@@ -23833,7 +23833,7 @@
       {
        "uuid": "59195c35-687f-5ab0-9c8c-5a0cf966fd4e",
        "channel": "rotation",
-       "time": 0.12,
+       "time": 0.088,
        "data_points": [
         {
          "x": "-13.31",
@@ -23846,7 +23846,7 @@
       {
        "uuid": "c9e4d980-ab94-5834-8c28-198285026a57",
        "channel": "rotation",
-       "time": 0.16,
+       "time": 0.1174,
        "data_points": [
         {
          "x": "-14.0",
@@ -23859,7 +23859,7 @@
       {
        "uuid": "8a92bd94-6452-5c2f-a196-6cd88897cac1",
        "channel": "rotation",
-       "time": 0.2,
+       "time": 0.1467,
        "data_points": [
         {
          "x": "-13.31",
@@ -23872,7 +23872,7 @@
       {
        "uuid": "61b146e4-2e98-565e-ab39-d629be0ca2f5",
        "channel": "rotation",
-       "time": 0.24,
+       "time": 0.1761,
        "data_points": [
         {
          "x": "-11.33",
@@ -23885,7 +23885,7 @@
       {
        "uuid": "e08e8d82-bd0d-50b0-aa2b-de0951029714",
        "channel": "rotation",
-       "time": 0.28,
+       "time": 0.2054,
        "data_points": [
         {
          "x": "-8.23",
@@ -23898,7 +23898,7 @@
       {
        "uuid": "2236d855-686c-5952-abb4-9db64837cb90",
        "channel": "rotation",
-       "time": 0.32,
+       "time": 0.2348,
        "data_points": [
         {
          "x": "-4.33",
@@ -23911,7 +23911,7 @@
       {
        "uuid": "46576423-0785-5ac0-937d-884d46e867be",
        "channel": "rotation",
-       "time": 0.36,
+       "time": 0.2641,
        "data_points": [
         {
          "x": "0.0",
@@ -23924,7 +23924,7 @@
       {
        "uuid": "5c866b81-1852-52c3-8554-151c6393c855",
        "channel": "rotation",
-       "time": 0.4,
+       "time": 0.2934,
        "data_points": [
         {
          "x": "4.33",
@@ -23937,7 +23937,7 @@
       {
        "uuid": "c9378064-e58a-5a84-b324-d03825e647d6",
        "channel": "rotation",
-       "time": 0.44,
+       "time": 0.3228,
        "data_points": [
         {
          "x": "8.23",
@@ -23950,7 +23950,7 @@
       {
        "uuid": "c02d3145-5425-55f6-bab0-fa8cbb2a61e6",
        "channel": "rotation",
-       "time": 0.48,
+       "time": 0.3521,
        "data_points": [
         {
          "x": "11.33",
@@ -23963,7 +23963,7 @@
       {
        "uuid": "a669abd9-3887-5148-8fa1-3009667dbc02",
        "channel": "rotation",
-       "time": 0.52,
+       "time": 0.3815,
        "data_points": [
         {
          "x": "13.31",
@@ -23976,7 +23976,7 @@
       {
        "uuid": "73da5ca4-c7ea-555b-aa70-cc390ac6aee5",
        "channel": "rotation",
-       "time": 0.56,
+       "time": 0.4108,
        "data_points": [
         {
          "x": "14.0",
@@ -23989,7 +23989,7 @@
       {
        "uuid": "951ff9e7-c527-5c90-b6cc-5e16a474c8cb",
        "channel": "rotation",
-       "time": 0.6,
+       "time": 0.4402,
        "data_points": [
         {
          "x": "13.31",
@@ -24002,7 +24002,7 @@
       {
        "uuid": "d9c6aa48-8c1b-5c0d-a2f4-c5f85a41e028",
        "channel": "rotation",
-       "time": 0.64,
+       "time": 0.4695,
        "data_points": [
         {
          "x": "11.33",
@@ -24015,7 +24015,7 @@
       {
        "uuid": "24a56344-9bf1-5f84-a50b-5bddaf65e014",
        "channel": "rotation",
-       "time": 0.68,
+       "time": 0.4989,
        "data_points": [
         {
          "x": "8.23",
@@ -24028,7 +24028,7 @@
       {
        "uuid": "4253328d-0043-5846-ae8a-8c134e45b234",
        "channel": "rotation",
-       "time": 0.72,
+       "time": 0.5282,
        "data_points": [
         {
          "x": "4.33",
@@ -24041,7 +24041,7 @@
       {
        "uuid": "11409f71-7682-5440-8ffa-31472c439383",
        "channel": "rotation",
-       "time": 0.76,
+       "time": 0.5575,
        "data_points": [
         {
          "x": "0.0",
@@ -24054,7 +24054,7 @@
       {
        "uuid": "d9fabf4c-0e6b-52c8-9b95-97708fee7f5e",
        "channel": "rotation",
-       "time": 0.8,
+       "time": 0.5869,
        "data_points": [
         {
          "x": "-4.33",
@@ -24076,7 +24076,7 @@
        "time": 0.0,
        "data_points": [
         {
-         "x": "30.78",
+         "x": "37.867",
          "y": "0.0",
          "z": "0.0"
         }
@@ -24086,10 +24086,10 @@
       {
        "uuid": "dbb3c8eb-3288-521f-b0a6-44dfb3582a6f",
        "channel": "rotation",
-       "time": 0.04,
+       "time": 0.0293,
        "data_points": [
         {
-         "x": "26.7",
+         "x": "31.796",
          "y": "0.0",
          "z": "0.0"
         }
@@ -24099,10 +24099,10 @@
       {
        "uuid": "11cdfa74-c673-579e-adbf-5d0edaa79b71",
        "channel": "rotation",
-       "time": 0.08,
+       "time": 0.0587,
        "data_points": [
         {
-         "x": "20.88",
+         "x": "23.135",
          "y": "0.0",
          "z": "0.0"
         }
@@ -24112,10 +24112,10 @@
       {
        "uuid": "ff525440-ab9e-5995-a172-e0ac88e65739",
        "channel": "rotation",
-       "time": 0.12,
+       "time": 0.088,
        "data_points": [
         {
-         "x": "14.41",
+         "x": "13.507",
          "y": "0.0",
          "z": "0.0"
         }
@@ -24125,10 +24125,10 @@
       {
        "uuid": "aa680a30-98a3-5d94-b600-568d9658e728",
        "channel": "rotation",
-       "time": 0.16,
+       "time": 0.1174,
        "data_points": [
         {
-         "x": "8.56",
+         "x": "4.802",
          "y": "0.0",
          "z": "0.0"
         }
@@ -24138,10 +24138,10 @@
       {
        "uuid": "6d994d29-fb7c-553a-a52a-a2d35b270940",
        "channel": "rotation",
-       "time": 0.2,
+       "time": 0.1467,
        "data_points": [
         {
-         "x": "3.94",
+         "x": "-2.073",
          "y": "0.0",
          "z": "0.0"
         }
@@ -24151,10 +24151,10 @@
       {
        "uuid": "10acd777-79fa-5c35-a3ca-e4a31610a55f",
        "channel": "rotation",
-       "time": 0.24,
+       "time": 0.1761,
        "data_points": [
         {
-         "x": "0.74",
+         "x": "-6.835",
          "y": "0.0",
          "z": "0.0"
         }
@@ -24164,10 +24164,10 @@
       {
        "uuid": "d2885c9e-f0a8-534b-9b5b-01d683c40f1c",
        "channel": "rotation",
-       "time": 0.28,
+       "time": 0.2054,
        "data_points": [
         {
-         "x": "-1.42",
+         "x": "-10.05",
          "y": "0.0",
          "z": "0.0"
         }
@@ -24177,10 +24177,10 @@
       {
        "uuid": "7689568c-7b71-543c-bb9a-f3e13478e5e3",
        "channel": "rotation",
-       "time": 0.32,
+       "time": 0.2348,
        "data_points": [
         {
-         "x": "-3.41",
+         "x": "-13.011",
          "y": "0.0",
          "z": "0.0"
         }
@@ -24190,10 +24190,10 @@
       {
        "uuid": "c0ade4a2-fe60-5094-95ae-5e589fa3292c",
        "channel": "rotation",
-       "time": 0.36,
+       "time": 0.2641,
        "data_points": [
         {
-         "x": "-5.71",
+         "x": "-16.433",
          "y": "0.0",
          "z": "0.0"
         }
@@ -24203,10 +24203,10 @@
       {
        "uuid": "aae70753-aecb-591e-b7f9-f6c848795ff0",
        "channel": "rotation",
-       "time": 0.4,
+       "time": 0.2934,
        "data_points": [
         {
-         "x": "-8.76",
+         "x": "-20.972",
          "y": "0.0",
          "z": "0.0"
         }
@@ -24216,10 +24216,10 @@
       {
        "uuid": "c79278d1-1251-5a54-be20-b6c748daf50d",
        "channel": "rotation",
-       "time": 0.44,
+       "time": 0.3228,
        "data_points": [
         {
-         "x": "-12.63",
+         "x": "-26.731",
          "y": "0.0",
          "z": "0.0"
         }
@@ -24229,10 +24229,10 @@
       {
        "uuid": "365235d0-fada-5440-9dfa-66682b8b4d1c",
        "channel": "rotation",
-       "time": 0.48,
+       "time": 0.3521,
        "data_points": [
         {
-         "x": "-13.12",
+         "x": "-27.46",
          "y": "0.0",
          "z": "0.0"
         }
@@ -24242,10 +24242,10 @@
       {
        "uuid": "28876be5-9be7-5a17-bee5-e26ae04dad8b",
        "channel": "rotation",
-       "time": 0.52,
+       "time": 0.3815,
        "data_points": [
         {
-         "x": "-5.16",
+         "x": "-15.615",
          "y": "0.0",
          "z": "0.0"
         }
@@ -24255,10 +24255,10 @@
       {
        "uuid": "9d9c7243-9242-52f3-9539-7b236f2b98bc",
        "channel": "rotation",
-       "time": 0.56,
+       "time": 0.4108,
        "data_points": [
         {
-         "x": "6.25",
+         "x": "1.364",
          "y": "0.0",
          "z": "0.0"
         }
@@ -24268,10 +24268,10 @@
       {
        "uuid": "50110190-5cc8-592e-b5d4-57bc96b846b7",
        "channel": "rotation",
-       "time": 0.6,
+       "time": 0.4402,
        "data_points": [
         {
-         "x": "20.51",
+         "x": "22.584",
          "y": "0.0",
          "z": "0.0"
         }
@@ -24281,10 +24281,10 @@
       {
        "uuid": "c7e7b661-3115-5de5-a8e3-b90d4f41ff90",
        "channel": "rotation",
-       "time": 0.64,
+       "time": 0.4695,
        "data_points": [
         {
-         "x": "34.71",
+         "x": "43.715",
          "y": "0.0",
          "z": "0.0"
         }
@@ -24294,10 +24294,10 @@
       {
        "uuid": "7d6a10d6-e300-570a-83a4-f843b7e9a374",
        "channel": "rotation",
-       "time": 0.68,
+       "time": 0.4989,
        "data_points": [
         {
-         "x": "43.83",
+         "x": "57.287",
          "y": "0.0",
          "z": "0.0"
         }
@@ -24307,10 +24307,10 @@
       {
        "uuid": "a167f086-b4e1-5b4f-b500-69566b282c91",
        "channel": "rotation",
-       "time": 0.72,
+       "time": 0.5282,
        "data_points": [
         {
-         "x": "45.64",
+         "x": "59.98",
          "y": "0.0",
          "z": "0.0"
         }
@@ -24320,10 +24320,10 @@
       {
        "uuid": "750b514a-0aed-589e-853f-76bcd42e53d3",
        "channel": "rotation",
-       "time": 0.76,
+       "time": 0.5575,
        "data_points": [
         {
-         "x": "40.69",
+         "x": "52.614",
          "y": "0.0",
          "z": "0.0"
         }
@@ -24333,10 +24333,10 @@
       {
        "uuid": "6448d226-a527-5493-bb16-36e1e2ac02ca",
        "channel": "rotation",
-       "time": 0.8,
+       "time": 0.5869,
        "data_points": [
         {
-         "x": "30.78",
+         "x": "37.867",
          "y": "0.0",
          "z": "0.0"
         }
@@ -24355,7 +24355,7 @@
        "time": 0.0,
        "data_points": [
         {
-         "x": "-13.04",
+         "x": "-5.833",
          "y": "0.0",
          "z": "0.0"
         }
@@ -24365,10 +24365,10 @@
       {
        "uuid": "afa8153e-4565-57da-a86b-2b10b24763a5",
        "channel": "rotation",
-       "time": 0.04,
+       "time": 0.0293,
        "data_points": [
         {
-         "x": "-15.06",
+         "x": "-8.839",
          "y": "0.0",
          "z": "0.0"
         }
@@ -24378,10 +24378,10 @@
       {
        "uuid": "5ed27fec-e05a-5d7f-9a89-e6ddbbf6a23f",
        "channel": "rotation",
-       "time": 0.08,
+       "time": 0.0587,
        "data_points": [
         {
-         "x": "-14.46",
+         "x": "-7.946",
          "y": "0.0",
          "z": "0.0"
         }
@@ -24391,10 +24391,10 @@
       {
        "uuid": "c622c61a-9c6c-513e-bd36-85fb75340e2b",
        "channel": "rotation",
-       "time": 0.12,
+       "time": 0.088,
        "data_points": [
         {
-         "x": "-12.19",
+         "x": "-4.568",
          "y": "0.0",
          "z": "0.0"
         }
@@ -24404,10 +24404,10 @@
       {
        "uuid": "cf8e3976-1eef-54d3-9a33-bcdbdc9b1a8f",
        "channel": "rotation",
-       "time": 0.16,
+       "time": 0.1174,
        "data_points": [
         {
-         "x": "-9.84",
+         "x": "-1.071",
          "y": "0.0",
          "z": "0.0"
         }
@@ -24417,10 +24417,10 @@
       {
        "uuid": "f3f91006-f623-5b85-bc53-94ccffbe1187",
        "channel": "rotation",
-       "time": 0.2,
+       "time": 0.1467,
        "data_points": [
         {
-         "x": "-8.8",
+         "x": "0.476",
          "y": "0.0",
          "z": "0.0"
         }
@@ -24430,10 +24430,10 @@
       {
        "uuid": "2e487e4e-9845-5ba2-88bb-da0b003cba08",
        "channel": "rotation",
-       "time": 0.24,
+       "time": 0.1761,
        "data_points": [
         {
-         "x": "-9.75",
+         "x": "-0.937",
          "y": "0.0",
          "z": "0.0"
         }
@@ -24443,10 +24443,10 @@
       {
        "uuid": "ee40bba2-bd21-5e32-8ca3-302fe52762c9",
        "channel": "rotation",
-       "time": 0.28,
+       "time": 0.2054,
        "data_points": [
         {
-         "x": "-12.29",
+         "x": "-4.717",
          "y": "0.0",
          "z": "0.0"
         }
@@ -24456,10 +24456,10 @@
       {
        "uuid": "8c702b2d-e8f9-506e-86ce-24182a458f9c",
        "channel": "rotation",
-       "time": 0.32,
+       "time": 0.2348,
        "data_points": [
         {
-         "x": "-15.09",
+         "x": "-8.884",
          "y": "0.0",
          "z": "0.0"
         }
@@ -24469,10 +24469,10 @@
       {
        "uuid": "83435532-d1a8-512f-8816-8a39e887ca9f",
        "channel": "rotation",
-       "time": 0.36,
+       "time": 0.2641,
        "data_points": [
         {
-         "x": "-16.99",
+         "x": "-11.711",
          "y": "0.0",
          "z": "0.0"
         }
@@ -24482,10 +24482,10 @@
       {
        "uuid": "c6629099-4780-521c-974c-e500348ccf91",
        "channel": "rotation",
-       "time": 0.4,
+       "time": 0.2934,
        "data_points": [
         {
-         "x": "-16.84",
+         "x": "-11.488",
          "y": "0.0",
          "z": "0.0"
         }
@@ -24495,10 +24495,10 @@
       {
        "uuid": "818ddebd-fb12-5904-9a43-98e4b038dc78",
        "channel": "rotation",
-       "time": 0.44,
+       "time": 0.3228,
        "data_points": [
         {
-         "x": "-14.23",
+         "x": "-7.604",
          "y": "0.0",
          "z": "0.0"
         }
@@ -24508,10 +24508,10 @@
       {
        "uuid": "43da7260-a76c-59a9-9598-0725dcd5fc43",
        "channel": "rotation",
-       "time": 0.48,
+       "time": 0.3521,
        "data_points": [
         {
-         "x": "-16.36",
+         "x": "-10.774",
          "y": "0.0",
          "z": "0.0"
         }
@@ -24521,10 +24521,10 @@
       {
        "uuid": "f0b7540d-2527-57a3-b947-b02e7893c0f8",
        "channel": "rotation",
-       "time": 0.52,
+       "time": 0.3815,
        "data_points": [
         {
-         "x": "-28.01",
+         "x": "-28.11",
          "y": "0.0",
          "z": "0.0"
         }
@@ -24534,10 +24534,10 @@
       {
        "uuid": "68e38684-7d0b-5825-bd84-3e01c0967ec5",
        "channel": "rotation",
-       "time": 0.56,
+       "time": 0.4108,
        "data_points": [
         {
-         "x": "-38.01",
+         "x": "-42.991",
          "y": "0.0",
          "z": "0.0"
         }
@@ -24547,10 +24547,10 @@
       {
        "uuid": "44e04538-a974-5c59-885c-baa1c284fdd3",
        "channel": "rotation",
-       "time": 0.6,
+       "time": 0.4402,
        "data_points": [
         {
-         "x": "-44.81",
+         "x": "-53.11",
          "y": "0.0",
          "z": "0.0"
         }
@@ -24560,10 +24560,10 @@
       {
        "uuid": "06e5e7a4-f5fd-5c8f-8bf1-ba2c4f5fc6cf",
        "channel": "rotation",
-       "time": 0.64,
+       "time": 0.4695,
        "data_points": [
         {
-         "x": "-46.81",
+         "x": "-56.086",
          "y": "0.0",
          "z": "0.0"
         }
@@ -24573,10 +24573,10 @@
       {
        "uuid": "a6e84d7b-1595-5564-89cf-a467e4f0e7ec",
        "channel": "rotation",
-       "time": 0.68,
+       "time": 0.4989,
        "data_points": [
         {
-         "x": "-43.37",
+         "x": "-50.967",
          "y": "0.0",
          "z": "0.0"
         }
@@ -24586,10 +24586,10 @@
       {
        "uuid": "e3d94487-c1a7-51df-b186-c8fd4d329fd5",
        "channel": "rotation",
-       "time": 0.72,
+       "time": 0.5282,
        "data_points": [
         {
-         "x": "-35.82",
+         "x": "-39.732",
          "y": "0.0",
          "z": "0.0"
         }
@@ -24599,10 +24599,10 @@
       {
        "uuid": "a3174ffe-312f-5ce6-b064-dc67fa2d9200",
        "channel": "rotation",
-       "time": 0.76,
+       "time": 0.5575,
        "data_points": [
         {
-         "x": "-25.4",
+         "x": "-24.226",
          "y": "0.0",
          "z": "0.0"
         }
@@ -24612,10 +24612,10 @@
       {
        "uuid": "e92cdc9d-6bc3-5bc1-8a80-2ff27c429427",
        "channel": "rotation",
-       "time": 0.8,
+       "time": 0.5869,
        "data_points": [
         {
-         "x": "-13.04",
+         "x": "-5.833",
          "y": "0.0",
          "z": "0.0"
         }
@@ -24634,7 +24634,7 @@
        "time": 0.0,
        "data_points": [
         {
-         "x": "-17.74",
+         "x": "-24.749",
          "y": "0.0",
          "z": "0.0"
         }
@@ -24644,10 +24644,10 @@
       {
        "uuid": "8ca5e431-e79b-5537-95cc-ec1d3472842b",
        "channel": "rotation",
-       "time": 0.04,
+       "time": 0.0293,
        "data_points": [
         {
-         "x": "-11.64",
+         "x": "-15.672",
          "y": "0.0",
          "z": "0.0"
         }
@@ -24657,10 +24657,10 @@
       {
        "uuid": "08b3e31d-28ae-5437-939c-ff90a7444dc7",
        "channel": "rotation",
-       "time": 0.08,
+       "time": 0.0587,
        "data_points": [
         {
-         "x": "-6.42",
+         "x": "-7.904",
          "y": "0.0",
          "z": "0.0"
         }
@@ -24670,10 +24670,10 @@
       {
        "uuid": "e12141dd-753f-515f-913a-ea577a913aa9",
        "channel": "rotation",
-       "time": 0.12,
+       "time": 0.088,
        "data_points": [
         {
-         "x": "-2.22",
+         "x": "-1.654",
          "y": "0.0",
          "z": "0.0"
         }
@@ -24683,10 +24683,10 @@
       {
        "uuid": "b7aea043-0527-5416-87e1-84ad1ee0c7c4",
        "channel": "rotation",
-       "time": 0.16,
+       "time": 0.1174,
        "data_points": [
         {
-         "x": "1.28",
+         "x": "3.555",
          "y": "0.0",
          "z": "0.0"
         }
@@ -24696,10 +24696,10 @@
       {
        "uuid": "dc190054-de4a-5888-8a9f-4cc0d44aa335",
        "channel": "rotation",
-       "time": 0.2,
+       "time": 0.1467,
        "data_points": [
         {
-         "x": "4.86",
+         "x": "8.882",
          "y": "0.0",
          "z": "0.0"
         }
@@ -24709,10 +24709,10 @@
       {
        "uuid": "4325e1fb-225f-58d0-b98c-a21ed8bd90a2",
        "channel": "rotation",
-       "time": 0.24,
+       "time": 0.1761,
        "data_points": [
         {
-         "x": "9.01",
+         "x": "15.058",
          "y": "0.0",
          "z": "0.0"
         }
@@ -24722,10 +24722,10 @@
       {
        "uuid": "80ce8e7b-0df6-5ee0-a9be-afa6c84656e8",
        "channel": "rotation",
-       "time": 0.28,
+       "time": 0.2054,
        "data_points": [
         {
-         "x": "13.71",
+         "x": "22.052",
          "y": "0.0",
          "z": "0.0"
         }
@@ -24735,10 +24735,10 @@
       {
        "uuid": "883c5fb2-b8f5-5352-8a8f-745d977f0300",
        "channel": "rotation",
-       "time": 0.32,
+       "time": 0.2348,
        "data_points": [
         {
-         "x": "18.5",
+         "x": "29.18",
          "y": "0.0",
          "z": "0.0"
         }
@@ -24748,10 +24748,10 @@
       {
        "uuid": "a08601ea-4be6-54d4-adb1-79118fdb27ca",
        "channel": "rotation",
-       "time": 0.36,
+       "time": 0.2641,
        "data_points": [
         {
-         "x": "22.7",
+         "x": "35.43",
          "y": "0.0",
          "z": "0.0"
         }
@@ -24761,10 +24761,10 @@
       {
        "uuid": "86554646-ce2b-5975-9581-c917c4271acf",
        "channel": "rotation",
-       "time": 0.4,
+       "time": 0.2934,
        "data_points": [
         {
-         "x": "25.6",
+         "x": "39.745",
          "y": "0.0",
          "z": "0.0"
         }
@@ -24774,10 +24774,10 @@
       {
        "uuid": "f440416b-6ca5-5171-9f16-dd1fc7cc83de",
        "channel": "rotation",
-       "time": 0.44,
+       "time": 0.3228,
        "data_points": [
         {
-         "x": "26.86",
+         "x": "41.62",
          "y": "0.0",
          "z": "0.0"
         }
@@ -24787,10 +24787,10 @@
       {
        "uuid": "cec6efe1-cef0-5781-a1c9-125ac6ad3c24",
        "channel": "rotation",
-       "time": 0.48,
+       "time": 0.3521,
        "data_points": [
         {
-         "x": "24.27",
+         "x": "37.766",
          "y": "0.0",
          "z": "0.0"
         }
@@ -24800,10 +24800,10 @@
       {
        "uuid": "3b727e1f-f145-5363-9825-d8e14da831a6",
        "channel": "rotation",
-       "time": 0.52,
+       "time": 0.3815,
        "data_points": [
         {
-         "x": "15.68",
+         "x": "24.983",
          "y": "0.0",
          "z": "0.0"
         }
@@ -24813,10 +24813,10 @@
       {
        "uuid": "f220577a-de51-5174-a51b-dadde353ffe0",
        "channel": "rotation",
-       "time": 0.56,
+       "time": 0.4108,
        "data_points": [
         {
-         "x": "4.39",
+         "x": "8.182",
          "y": "0.0",
          "z": "0.0"
         }
@@ -24826,10 +24826,10 @@
       {
        "uuid": "3538935d-90c7-5429-9ba6-61d97f5c01f8",
        "channel": "rotation",
-       "time": 0.6,
+       "time": 0.4402,
        "data_points": [
         {
-         "x": "-9.14",
+         "x": "-11.951",
          "y": "0.0",
          "z": "0.0"
         }
@@ -24839,10 +24839,10 @@
       {
        "uuid": "fe652c4b-4690-52b2-8294-58c1646fd6c9",
        "channel": "rotation",
-       "time": 0.64,
+       "time": 0.4695,
        "data_points": [
         {
-         "x": "-22.8",
+         "x": "-32.279",
          "y": "0.0",
          "z": "0.0"
         }
@@ -24852,10 +24852,10 @@
       {
        "uuid": "bc0d242f-5348-5563-b456-1b6b7865c0d4",
        "channel": "rotation",
-       "time": 0.68,
+       "time": 0.4989,
        "data_points": [
         {
-         "x": "-31.99",
+         "x": "-45.954",
          "y": "0.0",
          "z": "0.0"
         }
@@ -24865,10 +24865,10 @@
       {
        "uuid": "55567fc1-a815-55a7-9c6c-b6449b84f2f6",
        "channel": "rotation",
-       "time": 0.72,
+       "time": 0.5282,
        "data_points": [
         {
-         "x": "-33.62",
+         "x": "-48.38",
          "y": "0.0",
          "z": "0.0"
         }
@@ -24878,10 +24878,10 @@
       {
        "uuid": "cf7a56e6-b922-5a82-90fb-75fd2d0b0582",
        "channel": "rotation",
-       "time": 0.76,
+       "time": 0.5575,
        "data_points": [
         {
-         "x": "-28.07",
+         "x": "-40.121",
          "y": "0.0",
          "z": "0.0"
         }
@@ -24891,10 +24891,10 @@
       {
        "uuid": "a0bd2c84-5f5a-543f-bc13-5508aff1236e",
        "channel": "rotation",
-       "time": 0.8,
+       "time": 0.5869,
        "data_points": [
         {
-         "x": "-17.74",
+         "x": "-24.749",
          "y": "0.0",
          "z": "0.0"
         }
@@ -24923,7 +24923,7 @@
       {
        "uuid": "8d2abbfe-e584-50dc-9d76-9453272ec2c3",
        "channel": "rotation",
-       "time": 0.04,
+       "time": 0.0293,
        "data_points": [
         {
          "x": "28.53",
@@ -24936,7 +24936,7 @@
       {
        "uuid": "7e4c4b1c-29cc-5e6f-a7cd-261bd2216779",
        "channel": "rotation",
-       "time": 0.08,
+       "time": 0.0587,
        "data_points": [
         {
          "x": "24.27",
@@ -24949,7 +24949,7 @@
       {
        "uuid": "a5711e40-13f0-5ad1-b1db-31aea872796d",
        "channel": "rotation",
-       "time": 0.12,
+       "time": 0.088,
        "data_points": [
         {
          "x": "17.63",
@@ -24962,7 +24962,7 @@
       {
        "uuid": "0412b952-0a5c-55f3-8f25-65c1ec147ba7",
        "channel": "rotation",
-       "time": 0.16,
+       "time": 0.1174,
        "data_points": [
         {
          "x": "9.27",
@@ -24975,7 +24975,7 @@
       {
        "uuid": "216c3c0b-403b-5695-8b0f-5da8a9ca6d98",
        "channel": "rotation",
-       "time": 0.2,
+       "time": 0.1467,
        "data_points": [
         {
          "x": "0.0",
@@ -24988,7 +24988,7 @@
       {
        "uuid": "893e11d9-a405-5248-aec9-f017b25d431a",
        "channel": "rotation",
-       "time": 0.24,
+       "time": 0.1761,
        "data_points": [
         {
          "x": "-9.27",
@@ -25001,7 +25001,7 @@
       {
        "uuid": "93aef862-cd1f-54ad-bb0a-286d3137f4d1",
        "channel": "rotation",
-       "time": 0.28,
+       "time": 0.2054,
        "data_points": [
         {
          "x": "-17.63",
@@ -25014,7 +25014,7 @@
       {
        "uuid": "efdf34a8-4d2b-5f9f-9117-2938a094e993",
        "channel": "rotation",
-       "time": 0.32,
+       "time": 0.2348,
        "data_points": [
         {
          "x": "-24.27",
@@ -25027,7 +25027,7 @@
       {
        "uuid": "bc28a770-8fb5-5079-ac31-ca2946fef965",
        "channel": "rotation",
-       "time": 0.36,
+       "time": 0.2641,
        "data_points": [
         {
          "x": "-28.53",
@@ -25040,7 +25040,7 @@
       {
        "uuid": "2cf039a4-7d1f-5f8b-a769-1c9584f052a3",
        "channel": "rotation",
-       "time": 0.4,
+       "time": 0.2934,
        "data_points": [
         {
          "x": "-30.0",
@@ -25053,7 +25053,7 @@
       {
        "uuid": "da444a01-62cb-5771-9e5f-a6d4c44efa67",
        "channel": "rotation",
-       "time": 0.44,
+       "time": 0.3228,
        "data_points": [
         {
          "x": "-28.53",
@@ -25066,7 +25066,7 @@
       {
        "uuid": "e2c9b087-0854-599d-a468-ffd486412bc9",
        "channel": "rotation",
-       "time": 0.48,
+       "time": 0.3521,
        "data_points": [
         {
          "x": "-24.27",
@@ -25079,7 +25079,7 @@
       {
        "uuid": "86c77523-b429-580c-bf93-e2b745c15f1b",
        "channel": "rotation",
-       "time": 0.52,
+       "time": 0.3815,
        "data_points": [
         {
          "x": "-17.63",
@@ -25092,7 +25092,7 @@
       {
        "uuid": "9c8b65bf-9fd0-575d-b198-7e9158a831e7",
        "channel": "rotation",
-       "time": 0.56,
+       "time": 0.4108,
        "data_points": [
         {
          "x": "-9.27",
@@ -25105,7 +25105,7 @@
       {
        "uuid": "9a149f1c-e0e2-5cf8-a244-8aacf0183074",
        "channel": "rotation",
-       "time": 0.6,
+       "time": 0.4402,
        "data_points": [
         {
          "x": "0.0",
@@ -25118,7 +25118,7 @@
       {
        "uuid": "b63717cf-1f20-56b9-ac65-4504e8c6a62a",
        "channel": "rotation",
-       "time": 0.64,
+       "time": 0.4695,
        "data_points": [
         {
          "x": "9.27",
@@ -25131,7 +25131,7 @@
       {
        "uuid": "165a7d0d-c590-54c0-8dc8-56fc40a84779",
        "channel": "rotation",
-       "time": 0.68,
+       "time": 0.4989,
        "data_points": [
         {
          "x": "17.63",
@@ -25144,7 +25144,7 @@
       {
        "uuid": "1fdcec69-7d08-5f71-b6d6-75d05d28eb8c",
        "channel": "rotation",
-       "time": 0.72,
+       "time": 0.5282,
        "data_points": [
         {
          "x": "24.27",
@@ -25157,7 +25157,7 @@
       {
        "uuid": "92fe3293-5c99-5034-b58c-b35150a2ea5e",
        "channel": "rotation",
-       "time": 0.76,
+       "time": 0.5575,
        "data_points": [
         {
          "x": "28.53",
@@ -25170,7 +25170,7 @@
       {
        "uuid": "efe56f60-87f5-5a7e-ba2e-738be0ac3644",
        "channel": "rotation",
-       "time": 0.8,
+       "time": 0.5869,
        "data_points": [
         {
          "x": "30.0",
@@ -25202,7 +25202,7 @@
       {
        "uuid": "fe0d41a5-d038-5ce3-bf9f-ce3f62b0b0b9",
        "channel": "rotation",
-       "time": 0.04,
+       "time": 0.0293,
        "data_points": [
         {
          "x": "25.41",
@@ -25215,7 +25215,7 @@
       {
        "uuid": "d65e9f05-a505-5930-9309-7309c36a1540",
        "channel": "rotation",
-       "time": 0.08,
+       "time": 0.0587,
        "data_points": [
         {
          "x": "26.0",
@@ -25228,7 +25228,7 @@
       {
        "uuid": "b4022d6d-2657-50d2-9d65-9f42376d435e",
        "channel": "rotation",
-       "time": 0.12,
+       "time": 0.088,
        "data_points": [
         {
          "x": "25.41",
@@ -25241,7 +25241,7 @@
       {
        "uuid": "5cb08ebd-f60b-5741-a606-c73adf6eb6a3",
        "channel": "rotation",
-       "time": 0.16,
+       "time": 0.1174,
        "data_points": [
         {
          "x": "23.71",
@@ -25254,7 +25254,7 @@
       {
        "uuid": "c515db5a-ae4d-5ec9-8e36-f9b2566ec9e4",
        "channel": "rotation",
-       "time": 0.2,
+       "time": 0.1467,
        "data_points": [
         {
          "x": "21.05",
@@ -25267,7 +25267,7 @@
       {
        "uuid": "415caa41-74bb-5427-b0cd-efd367bf51e3",
        "channel": "rotation",
-       "time": 0.24,
+       "time": 0.1761,
        "data_points": [
         {
          "x": "17.71",
@@ -25280,7 +25280,7 @@
       {
        "uuid": "a4205afe-b5df-55d9-a88a-98006381a40b",
        "channel": "rotation",
-       "time": 0.28,
+       "time": 0.2054,
        "data_points": [
         {
          "x": "14.0",
@@ -25293,7 +25293,7 @@
       {
        "uuid": "773581b1-1d5a-552a-b4a6-c974c5f46303",
        "channel": "rotation",
-       "time": 0.32,
+       "time": 0.2348,
        "data_points": [
         {
          "x": "10.29",
@@ -25306,7 +25306,7 @@
       {
        "uuid": "17a4950a-d91a-52b1-a989-241124bcf7ed",
        "channel": "rotation",
-       "time": 0.36,
+       "time": 0.2641,
        "data_points": [
         {
          "x": "6.95",
@@ -25319,7 +25319,7 @@
       {
        "uuid": "34575593-f0a4-5cf2-92d5-6a6e1a573a44",
        "channel": "rotation",
-       "time": 0.4,
+       "time": 0.2934,
        "data_points": [
         {
          "x": "4.29",
@@ -25332,7 +25332,7 @@
       {
        "uuid": "18dd58eb-cf5a-5993-b5a0-eb123c7acda7",
        "channel": "rotation",
-       "time": 0.44,
+       "time": 0.3228,
        "data_points": [
         {
          "x": "2.59",
@@ -25345,7 +25345,7 @@
       {
        "uuid": "2c063a33-133e-522b-9fb7-091b04089871",
        "channel": "rotation",
-       "time": 0.48,
+       "time": 0.3521,
        "data_points": [
         {
          "x": "2.0",
@@ -25358,7 +25358,7 @@
       {
        "uuid": "a3ae157e-3b6f-5a28-8369-a91eabf5f759",
        "channel": "rotation",
-       "time": 0.52,
+       "time": 0.3815,
        "data_points": [
         {
          "x": "2.59",
@@ -25371,7 +25371,7 @@
       {
        "uuid": "20f14083-9788-5fea-a6fb-a9028155da65",
        "channel": "rotation",
-       "time": 0.56,
+       "time": 0.4108,
        "data_points": [
         {
          "x": "4.29",
@@ -25384,7 +25384,7 @@
       {
        "uuid": "4948ab84-f85b-555f-a882-f6927513adde",
        "channel": "rotation",
-       "time": 0.6,
+       "time": 0.4402,
        "data_points": [
         {
          "x": "6.95",
@@ -25397,7 +25397,7 @@
       {
        "uuid": "457111df-eb0d-5312-a022-3daec2e41c15",
        "channel": "rotation",
-       "time": 0.64,
+       "time": 0.4695,
        "data_points": [
         {
          "x": "10.29",
@@ -25410,7 +25410,7 @@
       {
        "uuid": "7a8df5f2-86f5-50de-b9bd-7bf001e6fc68",
        "channel": "rotation",
-       "time": 0.68,
+       "time": 0.4989,
        "data_points": [
         {
          "x": "14.0",
@@ -25423,7 +25423,7 @@
       {
        "uuid": "30c31724-8afd-5a81-9152-da1105a62ee5",
        "channel": "rotation",
-       "time": 0.72,
+       "time": 0.5282,
        "data_points": [
         {
          "x": "17.71",
@@ -25436,7 +25436,7 @@
       {
        "uuid": "7716c605-76d8-5648-b141-e3da302370aa",
        "channel": "rotation",
-       "time": 0.76,
+       "time": 0.5575,
        "data_points": [
         {
          "x": "21.05",
@@ -25449,7 +25449,7 @@
       {
        "uuid": "2207b30d-e78e-568e-bc7a-40a357524bc4",
        "channel": "rotation",
-       "time": 0.8,
+       "time": 0.5869,
        "data_points": [
         {
          "x": "23.71",
@@ -25481,7 +25481,7 @@
       {
        "uuid": "16fd8946-24c2-5dfd-b52e-f5798a0679fa",
        "channel": "rotation",
-       "time": 0.04,
+       "time": 0.0293,
        "data_points": [
         {
          "x": "8.23",
@@ -25494,7 +25494,7 @@
       {
        "uuid": "3664f5b4-e054-5b10-95a1-4df59ceeef72",
        "channel": "rotation",
-       "time": 0.08,
+       "time": 0.0587,
        "data_points": [
         {
          "x": "11.33",
@@ -25507,7 +25507,7 @@
       {
        "uuid": "03caa6dc-e3d8-5df4-a30d-92391433a701",
        "channel": "rotation",
-       "time": 0.12,
+       "time": 0.088,
        "data_points": [
         {
          "x": "13.31",
@@ -25520,7 +25520,7 @@
       {
        "uuid": "bbf73644-ebee-57ff-85c2-08ccaea6ac65",
        "channel": "rotation",
-       "time": 0.16,
+       "time": 0.1174,
        "data_points": [
         {
          "x": "14.0",
@@ -25533,7 +25533,7 @@
       {
        "uuid": "6d5b9036-d337-5985-be27-cdb058756c11",
        "channel": "rotation",
-       "time": 0.2,
+       "time": 0.1467,
        "data_points": [
         {
          "x": "13.31",
@@ -25546,7 +25546,7 @@
       {
        "uuid": "5c12395e-ed4f-5534-900b-afb2a81ee077",
        "channel": "rotation",
-       "time": 0.24,
+       "time": 0.1761,
        "data_points": [
         {
          "x": "11.33",
@@ -25559,7 +25559,7 @@
       {
        "uuid": "39c12980-eeec-5ebb-8dba-a30e621b1b76",
        "channel": "rotation",
-       "time": 0.28,
+       "time": 0.2054,
        "data_points": [
         {
          "x": "8.23",
@@ -25572,7 +25572,7 @@
       {
        "uuid": "37b329d1-8c77-5ad8-821d-a8b29712d4fd",
        "channel": "rotation",
-       "time": 0.32,
+       "time": 0.2348,
        "data_points": [
         {
          "x": "4.33",
@@ -25585,7 +25585,7 @@
       {
        "uuid": "9c9628f3-9838-5833-a3e9-c166b8cf9b70",
        "channel": "rotation",
-       "time": 0.36,
+       "time": 0.2641,
        "data_points": [
         {
          "x": "0.0",
@@ -25598,7 +25598,7 @@
       {
        "uuid": "fe44522b-9d96-5b46-9590-77e4ac31ca0a",
        "channel": "rotation",
-       "time": 0.4,
+       "time": 0.2934,
        "data_points": [
         {
          "x": "-4.33",
@@ -25611,7 +25611,7 @@
       {
        "uuid": "1a999654-7207-5c5a-a50f-4647d8e286a9",
        "channel": "rotation",
-       "time": 0.44,
+       "time": 0.3228,
        "data_points": [
         {
          "x": "-8.23",
@@ -25624,7 +25624,7 @@
       {
        "uuid": "9fcb2da9-2f10-54e3-8727-56af6ac28e2f",
        "channel": "rotation",
-       "time": 0.48,
+       "time": 0.3521,
        "data_points": [
         {
          "x": "-11.33",
@@ -25637,7 +25637,7 @@
       {
        "uuid": "ad2402e9-9e32-5a5f-a307-63cf5c354299",
        "channel": "rotation",
-       "time": 0.52,
+       "time": 0.3815,
        "data_points": [
         {
          "x": "-13.31",
@@ -25650,7 +25650,7 @@
       {
        "uuid": "af6624fe-b7f8-5a84-8b92-5eadb285f179",
        "channel": "rotation",
-       "time": 0.56,
+       "time": 0.4108,
        "data_points": [
         {
          "x": "-14.0",
@@ -25663,7 +25663,7 @@
       {
        "uuid": "d0b0d2a1-80e3-5f7a-aced-9985c70a18e2",
        "channel": "rotation",
-       "time": 0.6,
+       "time": 0.4402,
        "data_points": [
         {
          "x": "-13.31",
@@ -25676,7 +25676,7 @@
       {
        "uuid": "93c75cf7-0618-5601-b52a-8ca19ffa2c3d",
        "channel": "rotation",
-       "time": 0.64,
+       "time": 0.4695,
        "data_points": [
         {
          "x": "-11.33",
@@ -25689,7 +25689,7 @@
       {
        "uuid": "f04e7f64-3dcd-5346-a175-dded704ca36c",
        "channel": "rotation",
-       "time": 0.68,
+       "time": 0.4989,
        "data_points": [
         {
          "x": "-8.23",
@@ -25702,7 +25702,7 @@
       {
        "uuid": "d19e490d-e267-5e65-a65a-006adebe6eb1",
        "channel": "rotation",
-       "time": 0.72,
+       "time": 0.5282,
        "data_points": [
         {
          "x": "-4.33",
@@ -25715,7 +25715,7 @@
       {
        "uuid": "6359ac64-4214-5f04-93b2-c9146634ef08",
        "channel": "rotation",
-       "time": 0.76,
+       "time": 0.5575,
        "data_points": [
         {
          "x": "0.0",
@@ -25728,7 +25728,7 @@
       {
        "uuid": "56b5d25a-4769-573b-8ece-f494ac8d2290",
        "channel": "rotation",
-       "time": 0.8,
+       "time": 0.5869,
        "data_points": [
         {
          "x": "4.33",
@@ -25750,7 +25750,7 @@
        "time": 0.0,
        "data_points": [
         {
-         "x": "-8.76",
+         "x": "-20.972",
          "y": "0.0",
          "z": "0.0"
         }
@@ -25760,10 +25760,10 @@
       {
        "uuid": "a4e60ade-4d10-57b3-8197-73e5f3cabc8a",
        "channel": "rotation",
-       "time": 0.04,
+       "time": 0.0293,
        "data_points": [
         {
-         "x": "-12.63",
+         "x": "-26.731",
          "y": "0.0",
          "z": "0.0"
         }
@@ -25773,10 +25773,10 @@
       {
        "uuid": "be95df68-4772-5dcf-9cc5-e85baa41ad53",
        "channel": "rotation",
-       "time": 0.08,
+       "time": 0.0587,
        "data_points": [
         {
-         "x": "-13.12",
+         "x": "-27.46",
          "y": "0.0",
          "z": "0.0"
         }
@@ -25786,10 +25786,10 @@
       {
        "uuid": "466cbc1c-a1b8-558d-8e5d-182c3b367669",
        "channel": "rotation",
-       "time": 0.12,
+       "time": 0.088,
        "data_points": [
         {
-         "x": "-5.16",
+         "x": "-15.615",
          "y": "0.0",
          "z": "0.0"
         }
@@ -25799,10 +25799,10 @@
       {
        "uuid": "0bc105d1-3748-509b-a4ed-ff3dc7701168",
        "channel": "rotation",
-       "time": 0.16,
+       "time": 0.1174,
        "data_points": [
         {
-         "x": "6.25",
+         "x": "1.364",
          "y": "0.0",
          "z": "0.0"
         }
@@ -25812,10 +25812,10 @@
       {
        "uuid": "23ce02ab-ea87-5f57-98be-194070250bf0",
        "channel": "rotation",
-       "time": 0.2,
+       "time": 0.1467,
        "data_points": [
         {
-         "x": "20.51",
+         "x": "22.584",
          "y": "0.0",
          "z": "0.0"
         }
@@ -25825,10 +25825,10 @@
       {
        "uuid": "86946479-ba0d-5ef8-bc94-28c858d411c4",
        "channel": "rotation",
-       "time": 0.24,
+       "time": 0.1761,
        "data_points": [
         {
-         "x": "34.71",
+         "x": "43.715",
          "y": "0.0",
          "z": "0.0"
         }
@@ -25838,10 +25838,10 @@
       {
        "uuid": "73eab049-0f97-5da8-affe-e8c42faeb453",
        "channel": "rotation",
-       "time": 0.28,
+       "time": 0.2054,
        "data_points": [
         {
-         "x": "43.83",
+         "x": "57.287",
          "y": "0.0",
          "z": "0.0"
         }
@@ -25851,10 +25851,10 @@
       {
        "uuid": "5e6b77a2-9441-5ff5-b384-1085d1570dbb",
        "channel": "rotation",
-       "time": 0.32,
+       "time": 0.2348,
        "data_points": [
         {
-         "x": "45.64",
+         "x": "59.98",
          "y": "0.0",
          "z": "0.0"
         }
@@ -25864,10 +25864,10 @@
       {
        "uuid": "9ced5b98-f922-5861-942d-c978f2bca43d",
        "channel": "rotation",
-       "time": 0.36,
+       "time": 0.2641,
        "data_points": [
         {
-         "x": "40.69",
+         "x": "52.614",
          "y": "0.0",
          "z": "0.0"
         }
@@ -25877,10 +25877,10 @@
       {
        "uuid": "c8170c20-bc03-5d5e-8169-3f134a2c42a8",
        "channel": "rotation",
-       "time": 0.4,
+       "time": 0.2934,
        "data_points": [
         {
-         "x": "30.78",
+         "x": "37.867",
          "y": "0.0",
          "z": "0.0"
         }
@@ -25890,10 +25890,10 @@
       {
        "uuid": "3ed5459c-d832-582d-ba64-7c0b1fd09b06",
        "channel": "rotation",
-       "time": 0.44,
+       "time": 0.3228,
        "data_points": [
         {
-         "x": "26.7",
+         "x": "31.796",
          "y": "0.0",
          "z": "0.0"
         }
@@ -25903,10 +25903,10 @@
       {
        "uuid": "33b38cbd-fe2f-5489-8495-58d00ed958ed",
        "channel": "rotation",
-       "time": 0.48,
+       "time": 0.3521,
        "data_points": [
         {
-         "x": "20.88",
+         "x": "23.135",
          "y": "0.0",
          "z": "0.0"
         }
@@ -25916,10 +25916,10 @@
       {
        "uuid": "a3a56e0a-f183-5ed7-ba3d-b2a87bb4c273",
        "channel": "rotation",
-       "time": 0.52,
+       "time": 0.3815,
        "data_points": [
         {
-         "x": "14.41",
+         "x": "13.507",
          "y": "0.0",
          "z": "0.0"
         }
@@ -25929,10 +25929,10 @@
       {
        "uuid": "471e8702-2afc-5cd5-9d89-172a53a8a9ef",
        "channel": "rotation",
-       "time": 0.56,
+       "time": 0.4108,
        "data_points": [
         {
-         "x": "8.56",
+         "x": "4.802",
          "y": "0.0",
          "z": "0.0"
         }
@@ -25942,10 +25942,10 @@
       {
        "uuid": "6ee6db57-1baa-5bba-9eb9-ad746fd104f6",
        "channel": "rotation",
-       "time": 0.6,
+       "time": 0.4402,
        "data_points": [
         {
-         "x": "3.94",
+         "x": "-2.073",
          "y": "0.0",
          "z": "0.0"
         }
@@ -25955,10 +25955,10 @@
       {
        "uuid": "7bf8c263-ebf7-5d18-aa32-488ba10b35bf",
        "channel": "rotation",
-       "time": 0.64,
+       "time": 0.4695,
        "data_points": [
         {
-         "x": "0.74",
+         "x": "-6.835",
          "y": "0.0",
          "z": "0.0"
         }
@@ -25968,10 +25968,10 @@
       {
        "uuid": "9644861b-1b99-502b-a9b6-956ba78783be",
        "channel": "rotation",
-       "time": 0.68,
+       "time": 0.4989,
        "data_points": [
         {
-         "x": "-1.42",
+         "x": "-10.05",
          "y": "0.0",
          "z": "0.0"
         }
@@ -25981,10 +25981,10 @@
       {
        "uuid": "2891045d-4f53-5896-a999-d1d47893ab56",
        "channel": "rotation",
-       "time": 0.72,
+       "time": 0.5282,
        "data_points": [
         {
-         "x": "-3.41",
+         "x": "-13.011",
          "y": "0.0",
          "z": "0.0"
         }
@@ -25994,10 +25994,10 @@
       {
        "uuid": "3a036e90-3777-59fc-8975-00ecce2bd4d0",
        "channel": "rotation",
-       "time": 0.76,
+       "time": 0.5575,
        "data_points": [
         {
-         "x": "-5.71",
+         "x": "-16.433",
          "y": "0.0",
          "z": "0.0"
         }
@@ -26007,10 +26007,10 @@
       {
        "uuid": "d2d6d794-62a0-5b65-a16f-957fb089385b",
        "channel": "rotation",
-       "time": 0.8,
+       "time": 0.5869,
        "data_points": [
         {
-         "x": "-8.76",
+         "x": "-20.972",
          "y": "0.0",
          "z": "0.0"
         }
@@ -26029,7 +26029,7 @@
        "time": 0.0,
        "data_points": [
         {
-         "x": "-16.84",
+         "x": "-11.488",
          "y": "0.0",
          "z": "0.0"
         }
@@ -26039,10 +26039,10 @@
       {
        "uuid": "48dda227-cbe1-537a-9431-25f0c29c54a6",
        "channel": "rotation",
-       "time": 0.04,
+       "time": 0.0293,
        "data_points": [
         {
-         "x": "-14.23",
+         "x": "-7.604",
          "y": "0.0",
          "z": "0.0"
         }
@@ -26052,10 +26052,10 @@
       {
        "uuid": "11d1b92b-4656-560f-8265-fb4043d9fc51",
        "channel": "rotation",
-       "time": 0.08,
+       "time": 0.0587,
        "data_points": [
         {
-         "x": "-16.36",
+         "x": "-10.774",
          "y": "0.0",
          "z": "0.0"
         }
@@ -26065,10 +26065,10 @@
       {
        "uuid": "48f7d83b-00d2-5f94-ac71-9b3670a934ee",
        "channel": "rotation",
-       "time": 0.12,
+       "time": 0.088,
        "data_points": [
         {
-         "x": "-28.01",
+         "x": "-28.11",
          "y": "0.0",
          "z": "0.0"
         }
@@ -26078,10 +26078,10 @@
       {
        "uuid": "c8c59172-4c28-50c3-a21e-ec884ad6b3cb",
        "channel": "rotation",
-       "time": 0.16,
+       "time": 0.1174,
        "data_points": [
         {
-         "x": "-38.01",
+         "x": "-42.991",
          "y": "0.0",
          "z": "0.0"
         }
@@ -26091,10 +26091,10 @@
       {
        "uuid": "07d16827-5292-52b7-8b43-0780b3a0185c",
        "channel": "rotation",
-       "time": 0.2,
+       "time": 0.1467,
        "data_points": [
         {
-         "x": "-44.81",
+         "x": "-53.11",
          "y": "0.0",
          "z": "0.0"
         }
@@ -26104,10 +26104,10 @@
       {
        "uuid": "09efe6c2-cf30-5552-9b3f-fc7dc5e93433",
        "channel": "rotation",
-       "time": 0.24,
+       "time": 0.1761,
        "data_points": [
         {
-         "x": "-46.81",
+         "x": "-56.086",
          "y": "0.0",
          "z": "0.0"
         }
@@ -26117,10 +26117,10 @@
       {
        "uuid": "20dd2daf-26c0-5cec-bd2b-6188266d1aa9",
        "channel": "rotation",
-       "time": 0.28,
+       "time": 0.2054,
        "data_points": [
         {
-         "x": "-43.37",
+         "x": "-50.967",
          "y": "0.0",
          "z": "0.0"
         }
@@ -26130,10 +26130,10 @@
       {
        "uuid": "3f9fdb21-4aef-58c8-9ab5-8fdc715cf289",
        "channel": "rotation",
-       "time": 0.32,
+       "time": 0.2348,
        "data_points": [
         {
-         "x": "-35.82",
+         "x": "-39.732",
          "y": "0.0",
          "z": "0.0"
         }
@@ -26143,10 +26143,10 @@
       {
        "uuid": "c4e19724-f45e-5a92-a5c3-d0744d4b3ad7",
        "channel": "rotation",
-       "time": 0.36,
+       "time": 0.2641,
        "data_points": [
         {
-         "x": "-25.4",
+         "x": "-24.226",
          "y": "0.0",
          "z": "0.0"
         }
@@ -26156,10 +26156,10 @@
       {
        "uuid": "6460255d-6f7c-5d98-9e45-c41316c84e8a",
        "channel": "rotation",
-       "time": 0.4,
+       "time": 0.2934,
        "data_points": [
         {
-         "x": "-13.04",
+         "x": "-5.833",
          "y": "0.0",
          "z": "0.0"
         }
@@ -26169,10 +26169,10 @@
       {
        "uuid": "c9072e37-022b-596a-8626-ef7dd5b74fec",
        "channel": "rotation",
-       "time": 0.44,
+       "time": 0.3228,
        "data_points": [
         {
-         "x": "-15.06",
+         "x": "-8.839",
          "y": "0.0",
          "z": "0.0"
         }
@@ -26182,10 +26182,10 @@
       {
        "uuid": "2720bf1d-178e-5a55-afe0-84f09c205b22",
        "channel": "rotation",
-       "time": 0.48,
+       "time": 0.3521,
        "data_points": [
         {
-         "x": "-14.46",
+         "x": "-7.946",
          "y": "0.0",
          "z": "0.0"
         }
@@ -26195,10 +26195,10 @@
       {
        "uuid": "1b40352b-b5a5-545b-ad4c-dd7160e4dbeb",
        "channel": "rotation",
-       "time": 0.52,
+       "time": 0.3815,
        "data_points": [
         {
-         "x": "-12.19",
+         "x": "-4.568",
          "y": "0.0",
          "z": "0.0"
         }
@@ -26208,10 +26208,10 @@
       {
        "uuid": "db0aa3fe-d10b-59f5-92b2-8b6d76123c77",
        "channel": "rotation",
-       "time": 0.56,
+       "time": 0.4108,
        "data_points": [
         {
-         "x": "-9.84",
+         "x": "-1.071",
          "y": "0.0",
          "z": "0.0"
         }
@@ -26221,10 +26221,10 @@
       {
        "uuid": "9a46deea-b227-5cc3-be11-8bcf7dc45720",
        "channel": "rotation",
-       "time": 0.6,
+       "time": 0.4402,
        "data_points": [
         {
-         "x": "-8.8",
+         "x": "0.476",
          "y": "0.0",
          "z": "0.0"
         }
@@ -26234,10 +26234,10 @@
       {
        "uuid": "8d24768e-2ebd-523c-85a2-ec9a8612e09d",
        "channel": "rotation",
-       "time": 0.64,
+       "time": 0.4695,
        "data_points": [
         {
-         "x": "-9.75",
+         "x": "-0.937",
          "y": "0.0",
          "z": "0.0"
         }
@@ -26247,10 +26247,10 @@
       {
        "uuid": "7ca501b6-1716-5edb-b28e-7ce835846f0d",
        "channel": "rotation",
-       "time": 0.68,
+       "time": 0.4989,
        "data_points": [
         {
-         "x": "-12.29",
+         "x": "-4.717",
          "y": "0.0",
          "z": "0.0"
         }
@@ -26260,10 +26260,10 @@
       {
        "uuid": "6cc747d0-bea4-5706-abab-ffdad917da82",
        "channel": "rotation",
-       "time": 0.72,
+       "time": 0.5282,
        "data_points": [
         {
-         "x": "-15.09",
+         "x": "-8.884",
          "y": "0.0",
          "z": "0.0"
         }
@@ -26273,10 +26273,10 @@
       {
        "uuid": "a98a571a-9dd1-598a-8e78-2f8a05934168",
        "channel": "rotation",
-       "time": 0.76,
+       "time": 0.5575,
        "data_points": [
         {
-         "x": "-16.99",
+         "x": "-11.711",
          "y": "0.0",
          "z": "0.0"
         }
@@ -26286,10 +26286,10 @@
       {
        "uuid": "47ba9b5c-6e9e-5281-a910-6a835473d18d",
        "channel": "rotation",
-       "time": 0.8,
+       "time": 0.5869,
        "data_points": [
         {
-         "x": "-16.84",
+         "x": "-11.488",
          "y": "0.0",
          "z": "0.0"
         }
@@ -26308,7 +26308,7 @@
        "time": 0.0,
        "data_points": [
         {
-         "x": "25.6",
+         "x": "39.745",
          "y": "0.0",
          "z": "0.0"
         }
@@ -26318,10 +26318,10 @@
       {
        "uuid": "e35ed724-3e0e-54ab-9511-7b076116de8b",
        "channel": "rotation",
-       "time": 0.04,
+       "time": 0.0293,
        "data_points": [
         {
-         "x": "26.86",
+         "x": "41.62",
          "y": "0.0",
          "z": "0.0"
         }
@@ -26331,10 +26331,10 @@
       {
        "uuid": "85beac57-f216-50bb-add3-b5c7c15a9ada",
        "channel": "rotation",
-       "time": 0.08,
+       "time": 0.0587,
        "data_points": [
         {
-         "x": "24.27",
+         "x": "37.766",
          "y": "0.0",
          "z": "0.0"
         }
@@ -26344,10 +26344,10 @@
       {
        "uuid": "67c39c38-4532-53a4-8e56-e3022753c215",
        "channel": "rotation",
-       "time": 0.12,
+       "time": 0.088,
        "data_points": [
         {
-         "x": "15.68",
+         "x": "24.983",
          "y": "0.0",
          "z": "0.0"
         }
@@ -26357,10 +26357,10 @@
       {
        "uuid": "4bd8837b-06bb-5d78-b788-6ae34d9ef767",
        "channel": "rotation",
-       "time": 0.16,
+       "time": 0.1174,
        "data_points": [
         {
-         "x": "4.39",
+         "x": "8.182",
          "y": "0.0",
          "z": "0.0"
         }
@@ -26370,10 +26370,10 @@
       {
        "uuid": "9fa84e7a-a549-5b8a-8722-6201fe5db96f",
        "channel": "rotation",
-       "time": 0.2,
+       "time": 0.1467,
        "data_points": [
         {
-         "x": "-9.14",
+         "x": "-11.951",
          "y": "0.0",
          "z": "0.0"
         }
@@ -26383,10 +26383,10 @@
       {
        "uuid": "d868cb59-f9a2-515b-ad2f-e1da755796ac",
        "channel": "rotation",
-       "time": 0.24,
+       "time": 0.1761,
        "data_points": [
         {
-         "x": "-22.8",
+         "x": "-32.279",
          "y": "0.0",
          "z": "0.0"
         }
@@ -26396,10 +26396,10 @@
       {
        "uuid": "ebca8865-6d3c-5f41-8419-6903d4d976cc",
        "channel": "rotation",
-       "time": 0.28,
+       "time": 0.2054,
        "data_points": [
         {
-         "x": "-31.99",
+         "x": "-45.954",
          "y": "0.0",
          "z": "0.0"
         }
@@ -26409,10 +26409,10 @@
       {
        "uuid": "2f1c6e83-cf1a-54c0-956d-db3b375f163d",
        "channel": "rotation",
-       "time": 0.32,
+       "time": 0.2348,
        "data_points": [
         {
-         "x": "-33.62",
+         "x": "-48.38",
          "y": "0.0",
          "z": "0.0"
         }
@@ -26422,10 +26422,10 @@
       {
        "uuid": "2787c578-920a-5254-81a1-576ba7bd4ac8",
        "channel": "rotation",
-       "time": 0.36,
+       "time": 0.2641,
        "data_points": [
         {
-         "x": "-28.07",
+         "x": "-40.121",
          "y": "0.0",
          "z": "0.0"
         }
@@ -26435,10 +26435,10 @@
       {
        "uuid": "2bc7bf5c-0118-559a-8325-fdd7cabe6877",
        "channel": "rotation",
-       "time": 0.4,
+       "time": 0.2934,
        "data_points": [
         {
-         "x": "-17.74",
+         "x": "-24.749",
          "y": "0.0",
          "z": "0.0"
         }
@@ -26448,10 +26448,10 @@
       {
        "uuid": "e03cd01d-c703-529a-b1ad-f73e027b1218",
        "channel": "rotation",
-       "time": 0.44,
+       "time": 0.3228,
        "data_points": [
         {
-         "x": "-11.64",
+         "x": "-15.672",
          "y": "0.0",
          "z": "0.0"
         }
@@ -26461,10 +26461,10 @@
       {
        "uuid": "0c5ef250-8b7b-5b6f-a6c3-1cba18a19afc",
        "channel": "rotation",
-       "time": 0.48,
+       "time": 0.3521,
        "data_points": [
         {
-         "x": "-6.42",
+         "x": "-7.904",
          "y": "0.0",
          "z": "0.0"
         }
@@ -26474,10 +26474,10 @@
       {
        "uuid": "c213713e-d176-52e9-8731-9cdab15381c1",
        "channel": "rotation",
-       "time": 0.52,
+       "time": 0.3815,
        "data_points": [
         {
-         "x": "-2.22",
+         "x": "-1.654",
          "y": "0.0",
          "z": "0.0"
         }
@@ -26487,10 +26487,10 @@
       {
        "uuid": "cc36fb23-3810-524b-8492-71899daa210e",
        "channel": "rotation",
-       "time": 0.56,
+       "time": 0.4108,
        "data_points": [
         {
-         "x": "1.28",
+         "x": "3.555",
          "y": "0.0",
          "z": "0.0"
         }
@@ -26500,10 +26500,10 @@
       {
        "uuid": "e0689614-0cfa-569c-b9f0-550329b7ae7d",
        "channel": "rotation",
-       "time": 0.6,
+       "time": 0.4402,
        "data_points": [
         {
-         "x": "4.86",
+         "x": "8.882",
          "y": "0.0",
          "z": "0.0"
         }
@@ -26513,10 +26513,10 @@
       {
        "uuid": "5e82ea85-8171-5bdd-a512-c866dc428215",
        "channel": "rotation",
-       "time": 0.64,
+       "time": 0.4695,
        "data_points": [
         {
-         "x": "9.01",
+         "x": "15.058",
          "y": "0.0",
          "z": "0.0"
         }
@@ -26526,10 +26526,10 @@
       {
        "uuid": "fd9a35d3-4295-55bb-ba42-8854833ab003",
        "channel": "rotation",
-       "time": 0.68,
+       "time": 0.4989,
        "data_points": [
         {
-         "x": "13.71",
+         "x": "22.052",
          "y": "0.0",
          "z": "0.0"
         }
@@ -26539,10 +26539,10 @@
       {
        "uuid": "b13fed3b-6078-5cbe-a1b1-e988d37b7e57",
        "channel": "rotation",
-       "time": 0.72,
+       "time": 0.5282,
        "data_points": [
         {
-         "x": "18.5",
+         "x": "29.18",
          "y": "0.0",
          "z": "0.0"
         }
@@ -26552,10 +26552,10 @@
       {
        "uuid": "345b0537-7b3a-5d6c-bd00-e2c3d9ab1f3a",
        "channel": "rotation",
-       "time": 0.76,
+       "time": 0.5575,
        "data_points": [
         {
-         "x": "22.7",
+         "x": "35.43",
          "y": "0.0",
          "z": "0.0"
         }
@@ -26565,10 +26565,10 @@
       {
        "uuid": "cf539979-20c5-5473-bc2b-720e526c79bd",
        "channel": "rotation",
-       "time": 0.8,
+       "time": 0.5869,
        "data_points": [
         {
-         "x": "25.6",
+         "x": "39.745",
          "y": "0.0",
          "z": "0.0"
         }
@@ -26577,7 +26577,8 @@
       }
      ]
     }
-   }
+   },
+   "fendas_passo": "pernas x1.49, ciclo /1.36"
   },
   {
    "uuid": "7c856550-2b75-5e91-abe2-0a87725bd07f",

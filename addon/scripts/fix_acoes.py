@@ -19,6 +19,7 @@ for f in sorted((RP / "entity").glob("*.json")):
         for k in a if isinstance(a, dict) else [a]:
             if k not in an: erros.append(f"{f.name}: animate usa {k}, não declarado")
     for apelido, c in an.items():
+        if c.endswith(".recovery_curta"): continue  # feito mais abaixo, a partir do recovery
         if c not in ctr: 
             if d["identifier"].startswith("fendas:") and c.startswith("animation.fendas.") and c not in clipes: erros.append(f"{f.name}: clipe {c} não existe")
             continue
@@ -119,6 +120,12 @@ PASSO = {
     "mare_arpoador": 1.25,
     "mare_casco": 0.95,
     "mare_capitao": 1.13,
+    # 0.16.15: os que deslizavam (medidos pela sola; pernas e ciclo ajustados em art/blockbench/passos_1615.py)
+    "alcateia_sombra": 2.31, "bandido_arqueiro": 1.69, "bandido_raso": 1.63, "capitao_bandido": 1.94, "cultista_iniciado": 1.16,
+    "fanatico_adaga": 1.98, "oco_colosso": 1.01, "carcereiro_corrente": 2.07, "carcereiro_diretor": 1.89, "carcereiro_escudo": 1.55,
+    "desbotado_lamina": 2.6, "desbotado_lanceiro": 1.93, "oco_sentinela": 1.37, "quebra_jura_trapaceiro": 3.06,
+    "sem_volta_chifrudo": 1.39, "sem_volta_espreitador": 2.65, "sem_volta_fera": 2.02,
+    "atirador_quartzo": 1.36, "escavador_automato": 1.26, "guardia_favo": 0.77, "sentinela_marmore": 1.08, "matriarca_ninho": 1.54,
 }
 PASSO_MAX = 2.2  # vezes o passo desenhado: acima disso a perna gira depressa demais (o pé desliza um pouco)
 for i, natural in PASSO.items():
@@ -127,5 +134,45 @@ for i, natural in PASSO.items():
     d = load(f)
     d["animations"][f"animation.fendas.{i}.move"]["anim_time_update"] = f"query.anim_time + query.delta_time * math.min(query.ground_speed / {natural}, {PASSO_MAX})"
     f.write_text(json.dumps(d, indent=1))
+# 0.16.15: o segundo golpe dos dissidentes segura a volta por 70% do tempo (world/enemies.ts) e o clipe inteiro era
+# cortado no meio do gesto. Quem não cabe ganha uma volta própria, o mesmo desenho comprimido no tempo do estado, tocada
+# só quando a volta vem do segundo golpe (ac_10). O tempo do estado não muda.
+import re
+dados = (RP.parent / "src" / "world" / "dissidentes_dados.ts").read_text()
+for i in sorted(p_.name.split(".")[0] for p_ in (RP / "animation_controllers").glob("*.ac.json")):
+    m_ = re.search(r'"?\b%s"?\s*:\s*\{' % i, dados)
+    if not m_: continue
+    bloco = dados[m_.end():]
+    fim, n = 0, 1
+    while n and fim < len(bloco):
+        n += {"{": 1, "}": -1}.get(bloco[fim], 0); fim += 1
+    bloco = bloco[:fim]
+    if not re.search(r'"?segundo"?\s*:\s*\{', bloco): continue
+    plano = bloco
+    while True:  # só o "recovery" do nível de cima
+        menor = re.sub(r"\{[^{}]*\}", "null", plano[:-1]) + plano[-1]
+        if menor == plano: break
+        plano = menor
+    estado = round(float(re.search(r'"?recovery"?\s*:\s*([\d.]+)', plano)[1]) * 0.7 * 20) / 20
+    f, fc, fe = RP / "animations" / f"{i}.animation.json", RP / "animation_controllers" / f"{i}.ac.json", RP / "entity" / f"{i}.entity.json"
+    if not f.exists(): continue
+    d = load(f); clipe = d["animations"].get(f"animation.fendas.{i}.recovery")
+    if not clipe or clipe.get("animation_length", 0) <= estado + .026: continue
+    k = estado / clipe["animation_length"]
+    curta = json.loads(json.dumps(clipe)); curta["animation_length"] = round(estado, 4)
+    for chs in curta["bones"].values():
+        for ch, tr in chs.items():
+            if isinstance(tr, dict) and not {"pre", "post"} & set(tr):
+                chs[ch] = {str(round(float(t) * k, 4)): v for t, v in tr.items()}
+    d["animations"][f"animation.fendas.{i}.recovery_curta"] = curta
+    f.write_text(json.dumps(d, indent=1))
+    e = load(fe); e["minecraft:client_entity"]["description"]["animations"]["recovery_curta"] = f"animation.fendas.{i}.recovery_curta"
+    fe.write_text(json.dumps(e, indent=2))
+    c = load(fc); sts = next(iter(c["animation_controllers"].values()))["states"]
+    if "ac_10" in sts and "ac_3" in sts:
+        sts["ac_3_curta"] = dict(json.loads(json.dumps(sts["ac_3"])), animations=["recovery_curta"])
+        sts["ac_10"]["transitions"] = [{"ac_3_curta" if d_ == "ac_3" else d_: q for d_, q in t.items()} for t in sts["ac_10"]["transitions"]]
+        fc.write_text(json.dumps(c, indent=2))
+        print("volta curta:", i, round(estado * 20), "ticks")
 if erros: sys.exit("ANIMAÇÕES QUEBRADAS:\n" + "\n".join(erros))
 print("ações ok:", sum(map(len, segura.values())), "clipes")

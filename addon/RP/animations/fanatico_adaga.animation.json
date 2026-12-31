@@ -6676,7 +6676,8 @@
       ]
      }
     }
-   }
+   },
+   "anim_time_update": "query.anim_time + query.delta_time * math.min(query.ground_speed / 1.98, 2.2)"
   },
   "animation.fendas.fanatico_adaga.windup": {
    "animation_length": 0.5,
