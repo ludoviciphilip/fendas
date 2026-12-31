@@ -7753,7 +7753,7 @@
       "uuid": "d6f927f8-710e-4185-a61f-1f8caf4b9cbd",
       "name": "recovery",
       "loop": "once",
-      "length": 0.8,
+      "length": 0.7,
       "snapping": 20,
       "override": false,
       "selected": false,
@@ -7823,9 +7823,9 @@
               "color": -1
             },
             {
-              "uuid": "013b8246-c4ae-562a-9b20-ac45e2bdaac4",
+              "uuid": "54c69417-7a2c-5491-bce3-42a7d717741e",
               "channel": "rotation",
-              "time": 0.8,
+              "time": 0.7,
               "data_points": [
                 {
                   "x": "0",
@@ -7899,9 +7899,9 @@
               "color": -1
             },
             {
-              "uuid": "6612ff21-6d05-5cd4-a9d1-0afdfa5a4dc9",
+              "uuid": "4e9c45d6-f50d-5dca-aec3-952f1730a56c",
               "channel": "rotation",
-              "time": 0.8,
+              "time": 0.7,
               "data_points": [
                 {
                   "x": "0",
@@ -7966,7 +7966,21 @@
               "time": 0.3,
               "data_points": [
                 {
-                  "x": "-16.3",
+                  "x": "-15.61",
+                  "y": "0",
+                  "z": "0"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            },
+            {
+              "uuid": "0ce9acc1-6076-5965-9382-310d5b14dbb5",
+              "channel": "rotation",
+              "time": 0.45,
+              "data_points": [
+                {
+                  "x": "2.61",
                   "y": "0",
                   "z": "0"
                 }
@@ -7980,7 +7994,7 @@
               "time": 0.5,
               "data_points": [
                 {
-                  "x": "3.3",
+                  "x": "5.0",
                   "y": "0",
                   "z": "0"
                 }
@@ -7989,23 +8003,9 @@
               "color": -1
             },
             {
-              "uuid": "d2b0c624-4ef2-5495-9e24-0a30e37512d8",
+              "uuid": "8c58af31-1129-5f78-bfc7-4e0d326c8bca",
               "channel": "rotation",
-              "time": 0.6,
-              "data_points": [
-                {
-                  "x": "4.48",
-                  "y": "0",
-                  "z": "0"
-                }
-              ],
-              "interpolation": "linear",
-              "color": -1
-            },
-            {
-              "uuid": "9d33fc2b-9607-5a31-b093-e2f65a8f41e3",
-              "channel": "rotation",
-              "time": 0.8,
+              "time": 0.7,
               "data_points": [
                 {
                   "x": "0",
@@ -8079,9 +8079,9 @@
               "color": -1
             },
             {
-              "uuid": "27eedf2b-2e12-5ac4-a749-f0da04ad98bc",
+              "uuid": "69abddde-55b5-5a61-979f-12ee614608e5",
               "channel": "rotation",
-              "time": 0.8,
+              "time": 0.7,
               "data_points": [
                 {
                   "x": "0",
@@ -8155,9 +8155,9 @@
               "color": -1
             },
             {
-              "uuid": "63577689-d779-5257-8bcd-af949cda9b7a",
+              "uuid": "1f2e264d-05bf-50f2-901e-7c7e6f5378f5",
               "channel": "rotation",
-              "time": 0.8,
+              "time": 0.7,
               "data_points": [
                 {
                   "x": "0",
@@ -8231,9 +8231,9 @@
               "color": -1
             },
             {
-              "uuid": "90f73e3f-5579-5cd7-97ae-b2a04c91286a",
+              "uuid": "14081e80-2bc3-5248-97df-d948c341bc12",
               "channel": "rotation",
-              "time": 0.8,
+              "time": 0.7,
               "data_points": [
                 {
                   "x": "0",
@@ -8293,28 +8293,28 @@
               "color": -1
             },
             {
-              "uuid": "65844d84-272f-5263-a372-353a033cacf0",
+              "uuid": "a85f80bf-8473-5b78-b72f-a96b7be0af4f",
               "channel": "rotation",
-              "time": 0.3,
+              "time": 0.25,
               "data_points": [
                 {
-                  "x": "36.44",
+                  "x": "40.0",
                   "y": "0",
-                  "z": "-3.7"
+                  "z": "-4.0"
                 }
               ],
               "interpolation": "linear",
               "color": -1
             },
             {
-              "uuid": "55d1f5a7-b2f6-542b-adab-a213ca625b71",
+              "uuid": "65844d84-272f-5263-a372-353a033cacf0",
               "channel": "rotation",
-              "time": 0.35,
+              "time": 0.3,
               "data_points": [
                 {
-                  "x": "27.56",
+                  "x": "35.01",
                   "y": "0",
-                  "z": "-2.96"
+                  "z": "-3.58"
                 }
               ],
               "interpolation": "linear",
@@ -8326,9 +8326,9 @@
               "time": 0.45,
               "data_points": [
                 {
-                  "x": "4.44",
+                  "x": "-3.01",
                   "y": "0",
-                  "z": "-1.04"
+                  "z": "-0.42"
                 }
               ],
               "interpolation": "linear",
@@ -8340,20 +8340,6 @@
               "time": 0.5,
               "data_points": [
                 {
-                  "x": "-4.44",
-                  "y": "0",
-                  "z": "-0.3"
-                }
-              ],
-              "interpolation": "linear",
-              "color": -1
-            },
-            {
-              "uuid": "993a274c-69d6-57e3-9fb7-16230e7526da",
-              "channel": "rotation",
-              "time": 0.55,
-              "data_points": [
-                {
                   "x": "-8.0",
                   "y": "0",
                   "z": "0"
@@ -8363,9 +8349,9 @@
               "color": -1
             },
             {
-              "uuid": "c55c90e1-d677-583e-b072-be129b9ef643",
+              "uuid": "4006da8b-90a6-5e99-9934-99d0940b11ee",
               "channel": "rotation",
-              "time": 0.8,
+              "time": 0.7,
               "data_points": [
                 {
                   "x": "0",
@@ -8411,9 +8397,9 @@
               "color": -1
             },
             {
-              "uuid": "3c46d00e-af6d-5511-b864-e977fb178612",
+              "uuid": "e9fa34cb-bd24-56d0-8514-ed4e4718b30f",
               "channel": "rotation",
-              "time": 0.8,
+              "time": 0.7,
               "data_points": [
                 {
                   "x": "0",
@@ -8478,7 +8464,7 @@
               "time": 0.3,
               "data_points": [
                 {
-                  "x": "40.23",
+                  "x": "38.66",
                   "y": "0",
                   "z": "0"
                 }
@@ -8492,7 +8478,21 @@
               "time": 0.35,
               "data_points": [
                 {
-                  "x": "30.46",
+                  "x": "25.53",
+                  "y": "0",
+                  "z": "0"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            },
+            {
+              "uuid": "006f4ddd-4cd9-5f84-b2de-574b99d642e0",
+              "channel": "rotation",
+              "time": 0.4,
+              "data_points": [
+                {
+                  "x": "9.89",
                   "y": "0",
                   "z": "0"
                 }
@@ -8506,7 +8506,7 @@
               "time": 0.45,
               "data_points": [
                 {
-                  "x": "5.1",
+                  "x": "-2.74",
                   "y": "0",
                   "z": "0"
                 }
@@ -8520,20 +8520,6 @@
               "time": 0.5,
               "data_points": [
                 {
-                  "x": "-4.22",
-                  "y": "0",
-                  "z": "0"
-                }
-              ],
-              "interpolation": "linear",
-              "color": -1
-            },
-            {
-              "uuid": "d2816c38-0737-5de3-a70d-58cb64913ee5",
-              "channel": "rotation",
-              "time": 0.55,
-              "data_points": [
-                {
                   "x": "-7.83",
                   "y": "0",
                   "z": "0"
@@ -8543,9 +8529,9 @@
               "color": -1
             },
             {
-              "uuid": "40ed5fef-096c-5fb9-98b1-e61658f71fd1",
+              "uuid": "ea069131-0684-5d96-b714-937f4777d8e6",
               "channel": "rotation",
-              "time": 0.8,
+              "time": 0.7,
               "data_points": [
                 {
                   "x": "0",
@@ -8577,7 +8563,7 @@
               "data_points": [
                 {
                   "x": "0",
-                  "y": "0.01",
+                  "y": "0",
                   "z": "0"
                 }
               ],
@@ -8585,9 +8571,9 @@
               "color": -1
             },
             {
-              "uuid": "ba0404e2-b29d-56e9-842d-474540773be1",
+              "uuid": "a737ddf4-ecca-57db-87a1-eabd84e7152b",
               "channel": "position",
-              "time": 0.5,
+              "time": 0.45,
               "data_points": [
                 {
                   "x": "0",
@@ -8599,23 +8585,23 @@
               "color": -1
             },
             {
-              "uuid": "eabe914b-fb14-5482-97f6-727cf9f79a97",
+              "uuid": "8145eedc-ef4c-50fa-81c4-7d45332bd708",
               "channel": "position",
-              "time": 0.65,
+              "time": 0.6,
               "data_points": [
                 {
                   "x": "0",
-                  "y": "-0.53",
-                  "z": "0.03"
+                  "y": "-0.41",
+                  "z": "0.02"
                 }
               ],
               "interpolation": "linear",
               "color": -1
             },
             {
-              "uuid": "769d86f5-d717-5bbc-87ed-d5e514513392",
+              "uuid": "8ed0ce87-d101-5c8b-b7cc-21fcb2775db6",
               "channel": "position",
-              "time": 0.8,
+              "time": 0.7,
               "data_points": [
                 {
                   "x": "0",
@@ -8675,28 +8661,28 @@
               "color": -1
             },
             {
-              "uuid": "94b39ec0-6e8a-55d3-ae58-6359bbd0a822",
+              "uuid": "7473385d-1d11-5580-83b2-d2ac7d28ad9a",
               "channel": "rotation",
-              "time": 0.3,
+              "time": 0.25,
               "data_points": [
                 {
-                  "x": "36.44",
+                  "x": "40.0",
                   "y": "0",
-                  "z": "3.7"
+                  "z": "4.0"
                 }
               ],
               "interpolation": "linear",
               "color": -1
             },
             {
-              "uuid": "9353c354-25bf-5a59-af0b-c84eb5786bae",
+              "uuid": "94b39ec0-6e8a-55d3-ae58-6359bbd0a822",
               "channel": "rotation",
-              "time": 0.35,
+              "time": 0.3,
               "data_points": [
                 {
-                  "x": "27.56",
+                  "x": "35.01",
                   "y": "0",
-                  "z": "2.96"
+                  "z": "3.58"
                 }
               ],
               "interpolation": "linear",
@@ -8708,9 +8694,9 @@
               "time": 0.45,
               "data_points": [
                 {
-                  "x": "4.44",
+                  "x": "-3.01",
                   "y": "0",
-                  "z": "1.04"
+                  "z": "0.42"
                 }
               ],
               "interpolation": "linear",
@@ -8722,20 +8708,6 @@
               "time": 0.5,
               "data_points": [
                 {
-                  "x": "-4.44",
-                  "y": "0",
-                  "z": "0.3"
-                }
-              ],
-              "interpolation": "linear",
-              "color": -1
-            },
-            {
-              "uuid": "df715bfb-0ecd-5cf3-adc5-bc4079009ad5",
-              "channel": "rotation",
-              "time": 0.55,
-              "data_points": [
-                {
                   "x": "-8.0",
                   "y": "0",
                   "z": "0"
@@ -8745,9 +8717,9 @@
               "color": -1
             },
             {
-              "uuid": "3adb2974-ee0a-51c6-ad29-757742a3496c",
+              "uuid": "d52237cc-319b-52ef-ad49-a97b39e92960",
               "channel": "rotation",
-              "time": 0.8,
+              "time": 0.7,
               "data_points": [
                 {
                   "x": "0",
@@ -8793,9 +8765,9 @@
               "color": -1
             },
             {
-              "uuid": "6c61fceb-2c6e-59e2-b1ef-574f5567e919",
+              "uuid": "4b0f2e4e-0754-5117-a31c-b85cdeb71039",
               "channel": "rotation",
-              "time": 0.8,
+              "time": 0.7,
               "data_points": [
                 {
                   "x": "0",
@@ -8827,12 +8799,26 @@
               "color": -1
             },
             {
-              "uuid": "13f169c2-c340-5104-8f82-b5344d1aef2b",
+              "uuid": "0dff401e-ad32-52de-bfb3-c72fd531f1f9",
               "channel": "rotation",
-              "time": 0.35,
+              "time": 0.3,
               "data_points": [
                 {
-                  "x": "-10.73",
+                  "x": "-8.78",
+                  "y": "0",
+                  "z": "0"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            },
+            {
+              "uuid": "fd8ea703-f423-5e5a-b3bd-93fcc8572c6c",
+              "channel": "rotation",
+              "time": 0.45,
+              "data_points": [
+                {
+                  "x": "-19.03",
                   "y": "0",
                   "z": "0"
                 }
@@ -8846,7 +8832,7 @@
               "time": 0.5,
               "data_points": [
                 {
-                  "x": "-19.43",
+                  "x": "-20.44",
                   "y": "0",
                   "z": "0"
                 }
@@ -8860,7 +8846,7 @@
               "time": 0.55,
               "data_points": [
                 {
-                  "x": "-20.44",
+                  "x": "-17.53",
                   "y": "0",
                   "z": "0"
                 }
@@ -8869,12 +8855,12 @@
               "color": -1
             },
             {
-              "uuid": "914f87b9-5ee3-5605-9512-c91bf45ab890",
+              "uuid": "f8f74799-8133-5087-b394-cd75ab39ca5f",
               "channel": "rotation",
-              "time": 0.6,
+              "time": 0.65,
               "data_points": [
                 {
-                  "x": "-18.51",
+                  "x": "-3.46",
                   "y": "0",
                   "z": "0"
                 }
@@ -8883,23 +8869,9 @@
               "color": -1
             },
             {
-              "uuid": "3ab22d18-46d5-52fc-a6b7-29a99b3946a1",
+              "uuid": "26d5d914-b88c-5982-9d0c-ef2b0d3450fd",
               "channel": "rotation",
-              "time": 0.75,
-              "data_points": [
-                {
-                  "x": "-2.32",
-                  "y": "0",
-                  "z": "0"
-                }
-              ],
-              "interpolation": "linear",
-              "color": -1
-            },
-            {
-              "uuid": "f97528dc-17f2-53ca-b77c-3a918d496c85",
-              "channel": "rotation",
-              "time": 0.8,
+              "time": 0.7,
               "data_points": [
                 {
                   "x": "0",
@@ -8931,45 +8903,45 @@
               "data_points": [
                 {
                   "x": "0",
-                  "y": "-0.2",
-                  "z": "-0.04"
+                  "y": "-0.28",
+                  "z": "-0.05"
                 }
               ],
               "interpolation": "linear",
               "color": -1
             },
             {
-              "uuid": "cf048234-a5ca-5aaa-a342-0ca74fa86740",
+              "uuid": "6678e77e-6ebf-5c54-bdae-ab13988f99d8",
               "channel": "position",
-              "time": 0.5,
+              "time": 0.4,
               "data_points": [
                 {
                   "x": "0",
                   "y": "-0.6",
-                  "z": "0.03"
+                  "z": "-0.03"
                 }
               ],
               "interpolation": "linear",
               "color": -1
             },
             {
-              "uuid": "ec6791f5-399d-5152-83cb-7bdf9cde3740",
+              "uuid": "393efb9e-26b9-5d5e-878a-ca95a8c164a7",
               "channel": "position",
-              "time": 0.65,
+              "time": 0.6,
               "data_points": [
                 {
                   "x": "0",
-                  "y": "-0.6",
-                  "z": "0.03"
+                  "y": "-0.49",
+                  "z": "0.02"
                 }
               ],
               "interpolation": "linear",
               "color": -1
             },
             {
-              "uuid": "91023213-f0c1-5249-9ae9-abb72a78264b",
+              "uuid": "d9a60cc5-aa53-5d41-94b3-9f1fd6e9ae3d",
               "channel": "position",
-              "time": 0.8,
+              "time": 0.7,
               "data_points": [
                 {
                   "x": "0",
@@ -9035,8 +9007,22 @@
               "data_points": [
                 {
                   "x": "0",
-                  "y": "-0.87",
-                  "z": "-5.7"
+                  "y": "-0.81",
+                  "z": "-5.58"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            },
+            {
+              "uuid": "cca0f8b9-390e-5818-9d37-edb4ad0a1c4b",
+              "channel": "position",
+              "time": 0.45,
+              "data_points": [
+                {
+                  "x": "0",
+                  "y": "0.61",
+                  "z": "-2.42"
                 }
               ],
               "interpolation": "linear",
@@ -9049,45 +9035,45 @@
               "data_points": [
                 {
                   "x": "0",
-                  "y": "0.67",
-                  "z": "-2.3"
+                  "y": "0.8",
+                  "z": "-2.0"
                 }
               ],
               "interpolation": "linear",
               "color": -1
             },
             {
-              "uuid": "7277ebf4-2723-5d5c-a401-409f3c4829bf",
+              "uuid": "79c7616a-6d3a-5b56-ad51-0e351240cd2e",
               "channel": "position",
-              "time": 0.6,
+              "time": 0.55,
               "data_points": [
                 {
                   "x": "0",
-                  "y": "0.72",
-                  "z": "-1.79"
+                  "y": "0.68",
+                  "z": "-1.69"
                 }
               ],
               "interpolation": "linear",
               "color": -1
             },
             {
-              "uuid": "2954b25c-5d18-58be-acb3-59cd628d77eb",
+              "uuid": "1fe1ee7a-fb1d-5535-b922-e424d24cdf2f",
               "channel": "position",
-              "time": 0.75,
+              "time": 0.65,
               "data_points": [
                 {
                   "x": "0",
-                  "y": "0.08",
-                  "z": "-0.21"
+                  "y": "0.12",
+                  "z": "-0.31"
                 }
               ],
               "interpolation": "linear",
               "color": -1
             },
             {
-              "uuid": "ad99c37e-ea27-5037-8c87-4984187a72b8",
+              "uuid": "c4930869-a05d-5161-8be2-76d70dc37ea1",
               "channel": "position",
-              "time": 0.8,
+              "time": 0.7,
               "data_points": [
                 {
                   "x": "0",
@@ -9106,8 +9092,8 @@
       "uuid": "7a343d0d-5eab-4be6-98f8-51ad201baabb",
       "name": "windup_charge",
       "loop": "once",
-      "length": 0.55,
-      "snapping": 24,
+      "length": 0.5,
+      "snapping": 20,
       "override": false,
       "selected": false,
       "anim_time_update": "",
@@ -9120,56 +9106,1096 @@
           "type": "bone",
           "keyframes": [
             {
-              "uuid": "aa622741-8d4a-4d7f-a5a9-1e196bfbeee5",
+              "uuid": "48e96d52-6bb3-5a90-b1c6-485959556b09",
               "channel": "rotation",
               "time": 0.0,
               "data_points": [
                 {
-                  "x": "0.0",
-                  "y": "0.0",
-                  "z": "0.0"
+                  "x": "0",
+                  "y": "0",
+                  "z": "0"
                 }
               ],
               "interpolation": "linear",
               "color": -1
             },
             {
-              "uuid": "a77c0ff3-3796-4615-b8bb-d043e6145a65",
+              "uuid": "040f1c64-9678-5f8f-9aa2-beee5e085c27",
               "channel": "rotation",
-              "time": 0.14,
+              "time": 0.05,
               "data_points": [
                 {
-                  "x": "-1.92",
-                  "y": "0.0",
-                  "z": "0.0"
+                  "x": "-0.66",
+                  "y": "1.88",
+                  "z": "0"
                 }
               ],
-              "interpolation": "catmullrom",
+              "interpolation": "linear",
               "color": -1
             },
             {
-              "uuid": "a896863c-f026-4808-921e-04f8127a1970",
+              "uuid": "0c23114a-8988-51fd-9793-894637eeb45e",
+              "channel": "rotation",
+              "time": 0.15,
+              "data_points": [
+                {
+                  "x": "-4.72",
+                  "y": "13.38",
+                  "z": "0"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            },
+            {
+              "uuid": "e891a073-1b24-5431-a568-ba92eaf7c8a4",
+              "channel": "rotation",
+              "time": 0.25,
+              "data_points": [
+                {
+                  "x": "-9.62",
+                  "y": "27.26",
+                  "z": "0"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            },
+            {
+              "uuid": "9edb7b8a-4de7-5af3-a52c-860e9ad718fa",
+              "channel": "rotation",
+              "time": 0.3,
+              "data_points": [
+                {
+                  "x": "-11.34",
+                  "y": "32.12",
+                  "z": "0"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            },
+            {
+              "uuid": "1799b65a-4e0d-5257-8e53-5c373863d1ed",
+              "channel": "rotation",
+              "time": 0.4,
+              "data_points": [
+                {
+                  "x": "-12.0",
+                  "y": "34.0",
+                  "z": "0"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            },
+            {
+              "uuid": "f53059e2-89ff-5f55-82b2-907cae5b9903",
               "channel": "rotation",
               "time": 0.5,
               "data_points": [
                 {
-                  "x": "12.0",
-                  "y": "0.0",
-                  "z": "0.0"
+                  "x": "-12.0",
+                  "y": "34.0",
+                  "z": "0"
                 }
               ],
-              "interpolation": "catmullrom",
+              "interpolation": "linear",
+              "color": -1
+            }
+          ]
+        },
+        "455e2709-332f-4cec-9415-d304d5cee0db": {
+          "name": "decoWing0",
+          "type": "bone",
+          "keyframes": [
+            {
+              "uuid": "42164bb8-2ba7-51a4-aa22-566fcf3430e7",
+              "channel": "rotation",
+              "time": 0.0,
+              "data_points": [
+                {
+                  "x": "0",
+                  "y": "0",
+                  "z": "0"
+                }
+              ],
+              "interpolation": "linear",
               "color": -1
             },
             {
-              "uuid": "563347db-f634-4c45-aab1-f6e179442a72",
+              "uuid": "329e075b-e600-5328-af88-90d918e219de",
               "channel": "rotation",
-              "time": 0.55,
+              "time": 0.1,
               "data_points": [
                 {
-                  "x": "0.0",
-                  "y": "0.0",
-                  "z": "0.0"
+                  "x": "0",
+                  "y": "3.17",
+                  "z": "-2.78"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            },
+            {
+              "uuid": "4945b3a3-1076-58f6-8745-eccd438d8935",
+              "channel": "rotation",
+              "time": 0.3,
+              "data_points": [
+                {
+                  "x": "0",
+                  "y": "15.11",
+                  "z": "-13.22"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            },
+            {
+              "uuid": "2bd016c8-f9e8-5382-8253-efddb2e1f24b",
+              "channel": "rotation",
+              "time": 0.5,
+              "data_points": [
+                {
+                  "x": "0",
+                  "y": "16.0",
+                  "z": "-14.0"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            }
+          ]
+        },
+        "95a4215e-c451-4b77-9891-91c8f90cc7b9": {
+          "name": "decoWing1",
+          "type": "bone",
+          "keyframes": [
+            {
+              "uuid": "5d9918e4-5980-58e3-8a0d-0b8343bf10f7",
+              "channel": "rotation",
+              "time": 0.0,
+              "data_points": [
+                {
+                  "x": "0",
+                  "y": "0",
+                  "z": "0"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            },
+            {
+              "uuid": "baf60c14-d9fe-57aa-9f4c-5c0c7dbf219a",
+              "channel": "rotation",
+              "time": 0.1,
+              "data_points": [
+                {
+                  "x": "0",
+                  "y": "-3.17",
+                  "z": "2.78"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            },
+            {
+              "uuid": "a88e6d05-7fd5-53c9-9efe-3d2eb2c3eee2",
+              "channel": "rotation",
+              "time": 0.3,
+              "data_points": [
+                {
+                  "x": "0",
+                  "y": "-15.11",
+                  "z": "13.22"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            },
+            {
+              "uuid": "77812abd-4ef6-5fc5-9fa4-085816861c07",
+              "channel": "rotation",
+              "time": 0.5,
+              "data_points": [
+                {
+                  "x": "0",
+                  "y": "-16.0",
+                  "z": "14.0"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            }
+          ]
+        },
+        "1e180456-3c5d-4e12-a95b-01d550591927": {
+          "name": "head",
+          "type": "bone",
+          "keyframes": [
+            {
+              "uuid": "2738e237-5c49-50e1-9583-eb20bbafdd7a",
+              "channel": "rotation",
+              "time": 0.0,
+              "data_points": [
+                {
+                  "x": "0",
+                  "y": "0",
+                  "z": "0"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            },
+            {
+              "uuid": "64fcbe1f-edef-5d58-b6bf-25ec2c0ac881",
+              "channel": "rotation",
+              "time": 0.1,
+              "data_points": [
+                {
+                  "x": "0.79",
+                  "y": "-5.15",
+                  "z": "0"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            },
+            {
+              "uuid": "ade96552-c4b9-563e-b983-0f3790ce7b6f",
+              "channel": "rotation",
+              "time": 0.3,
+              "data_points": [
+                {
+                  "x": "3.78",
+                  "y": "-24.56",
+                  "z": "0"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            },
+            {
+              "uuid": "9a8e3d94-a64e-55f2-967a-92b54d5b9925",
+              "channel": "rotation",
+              "time": 0.5,
+              "data_points": [
+                {
+                  "x": "4.0",
+                  "y": "-26.0",
+                  "z": "0"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            }
+          ]
+        },
+        "8ec1fd70-5946-40b3-acb5-9638f574a64f": {
+          "name": "leftArm",
+          "type": "bone",
+          "keyframes": [
+            {
+              "uuid": "ee00b082-dac3-56c8-9397-8ccc61fb7954",
+              "channel": "rotation",
+              "time": 0.0,
+              "data_points": [
+                {
+                  "x": "0",
+                  "y": "0",
+                  "z": "0"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            },
+            {
+              "uuid": "73eb162d-6c48-5e1c-a99f-94bb34146279",
+              "channel": "rotation",
+              "time": 0.05,
+              "data_points": [
+                {
+                  "x": "3.99",
+                  "y": "0",
+                  "z": "-0.78"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            },
+            {
+              "uuid": "e9581341-e6c2-5df1-8b8a-07176caa3ba9",
+              "channel": "rotation",
+              "time": 0.1,
+              "data_points": [
+                {
+                  "x": "14.27",
+                  "y": "0",
+                  "z": "-2.78"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            },
+            {
+              "uuid": "14df2450-a5d1-5d01-8fa7-be668a81ddb0",
+              "channel": "rotation",
+              "time": 0.25,
+              "data_points": [
+                {
+                  "x": "57.73",
+                  "y": "0",
+                  "z": "-11.22"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            },
+            {
+              "uuid": "467fbf38-0559-5a1f-93c6-541f418be844",
+              "channel": "rotation",
+              "time": 0.3,
+              "data_points": [
+                {
+                  "x": "68.01",
+                  "y": "0",
+                  "z": "-13.22"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            },
+            {
+              "uuid": "a159214f-12a7-5070-b8f9-981c3e743966",
+              "channel": "rotation",
+              "time": 0.35,
+              "data_points": [
+                {
+                  "x": "72.0",
+                  "y": "0",
+                  "z": "-14.0"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            },
+            {
+              "uuid": "0d2387e9-a9cb-5d8a-917f-021ac4db3892",
+              "channel": "rotation",
+              "time": 0.5,
+              "data_points": [
+                {
+                  "x": "72.0",
+                  "y": "0",
+                  "z": "-14.0"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            }
+          ]
+        },
+        "8c8e5222-73f5-4d8c-8695-1b0af0ec101b": {
+          "name": "leftFore",
+          "type": "bone",
+          "keyframes": [
+            {
+              "uuid": "a9b43134-ad56-57cd-a79d-25912265aea8",
+              "channel": "rotation",
+              "time": 0.0,
+              "data_points": [
+                {
+                  "x": "0",
+                  "y": "0",
+                  "z": "0"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            },
+            {
+              "uuid": "4a3db9c3-f589-59dc-9101-7aaffadb8085",
+              "channel": "rotation",
+              "time": 0.05,
+              "data_points": [
+                {
+                  "x": "3.88",
+                  "y": "0",
+                  "z": "0"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            },
+            {
+              "uuid": "fb2288d5-51ce-5cbb-9a80-a616b80568ad",
+              "channel": "rotation",
+              "time": 0.1,
+              "data_points": [
+                {
+                  "x": "13.88",
+                  "y": "0",
+                  "z": "0"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            },
+            {
+              "uuid": "03205088-b3fc-5112-97cc-3717a8aa8115",
+              "channel": "rotation",
+              "time": 0.25,
+              "data_points": [
+                {
+                  "x": "56.12",
+                  "y": "0",
+                  "z": "0"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            },
+            {
+              "uuid": "343ebf84-92ba-55f7-b91f-f4236a5e2607",
+              "channel": "rotation",
+              "time": 0.3,
+              "data_points": [
+                {
+                  "x": "66.12",
+                  "y": "0",
+                  "z": "0"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            },
+            {
+              "uuid": "35e7ecb5-6b9d-5deb-9c77-67fa0c480895",
+              "channel": "rotation",
+              "time": 0.35,
+              "data_points": [
+                {
+                  "x": "70.0",
+                  "y": "0",
+                  "z": "0"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            },
+            {
+              "uuid": "80b0ca13-6783-5f13-aa0c-27e2fce68408",
+              "channel": "rotation",
+              "time": 0.5,
+              "data_points": [
+                {
+                  "x": "70.0",
+                  "y": "0",
+                  "z": "0"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            }
+          ]
+        },
+        "e2ea0261-995d-4dd6-9816-8734d3d90c0f": {
+          "name": "leftLeg",
+          "type": "bone",
+          "keyframes": [
+            {
+              "uuid": "b35186a6-a321-5c1f-acea-df22129655d2",
+              "channel": "rotation",
+              "time": 0.0,
+              "data_points": [
+                {
+                  "x": "0",
+                  "y": "0",
+                  "z": "0"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            },
+            {
+              "uuid": "e7151b32-41cb-5085-8d08-e813fd8d411f",
+              "channel": "rotation",
+              "time": 0.05,
+              "data_points": [
+                {
+                  "x": "3.8",
+                  "y": "-1.88",
+                  "z": "-0.02"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            },
+            {
+              "uuid": "b9193a25-2c8d-5207-b832-5db14e9aee3c",
+              "channel": "rotation",
+              "time": 0.1,
+              "data_points": [
+                {
+                  "x": "13.88",
+                  "y": "-6.73",
+                  "z": "-0.28"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            },
+            {
+              "uuid": "7c40eb3b-0ef5-5671-846e-fa74a199cc6d",
+              "channel": "rotation",
+              "time": 0.2,
+              "data_points": [
+                {
+                  "x": "42.34",
+                  "y": "-20.44",
+                  "z": "-2.73"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            },
+            {
+              "uuid": "84ea2e84-cc2e-5a48-a0a7-6633efc70f91",
+              "channel": "rotation",
+              "time": 0.25,
+              "data_points": [
+                {
+                  "x": "54.57",
+                  "y": "-26.85",
+                  "z": "-4.92"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            },
+            {
+              "uuid": "1fea5b7b-9b8a-5284-a1dd-e92faf8abea5",
+              "channel": "rotation",
+              "time": 0.3,
+              "data_points": [
+                {
+                  "x": "62.83",
+                  "y": "-31.42",
+                  "z": "-7.03"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            },
+            {
+              "uuid": "2b954b4d-2246-5466-9af1-792f65939b72",
+              "channel": "rotation",
+              "time": 0.35,
+              "data_points": [
+                {
+                  "x": "65.91",
+                  "y": "-33.16",
+                  "z": "-7.98"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            },
+            {
+              "uuid": "76c9a8cb-bc4d-5865-b964-8dc3d320d504",
+              "channel": "rotation",
+              "time": 0.5,
+              "data_points": [
+                {
+                  "x": "65.91",
+                  "y": "-33.16",
+                  "z": "-7.98"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            },
+            {
+              "uuid": "12e70567-6e06-5985-b5f4-138b62ac26d8",
+              "channel": "position",
+              "time": 0.0,
+              "data_points": [
+                {
+                  "x": "0",
+                  "y": "0",
+                  "z": "0"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            },
+            {
+              "uuid": "72fe5396-291f-5e51-8315-66820afe16b6",
+              "channel": "position",
+              "time": 0.15,
+              "data_points": [
+                {
+                  "x": "0",
+                  "y": "0.14",
+                  "z": "0.01"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            },
+            {
+              "uuid": "84556ba4-1710-5f80-a27a-b74da13552d0",
+              "channel": "position",
+              "time": 0.25,
+              "data_points": [
+                {
+                  "x": "0",
+                  "y": "-0.59",
+                  "z": "-0.1"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            },
+            {
+              "uuid": "1f7f6ff4-3b99-5943-aa08-76a73cc7033f",
+              "channel": "position",
+              "time": 0.5,
+              "data_points": [
+                {
+                  "x": "0",
+                  "y": "-0.59",
+                  "z": "-0.12"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            }
+          ]
+        },
+        "71e09afe-30c7-42ea-b858-f70ef4822968": {
+          "name": "rightArm",
+          "type": "bone",
+          "keyframes": [
+            {
+              "uuid": "e01f1cb7-f6d9-55a7-adae-97cad19f7e96",
+              "channel": "rotation",
+              "time": 0.0,
+              "data_points": [
+                {
+                  "x": "0",
+                  "y": "0",
+                  "z": "0"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            },
+            {
+              "uuid": "f193078c-2584-5d2e-8914-466c89798bcf",
+              "channel": "rotation",
+              "time": 0.05,
+              "data_points": [
+                {
+                  "x": "-2.66",
+                  "y": "0",
+                  "z": "-0.55"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            },
+            {
+              "uuid": "603f8940-0177-50d6-8475-445e8be3de06",
+              "channel": "rotation",
+              "time": 0.1,
+              "data_points": [
+                {
+                  "x": "-9.52",
+                  "y": "0",
+                  "z": "-1.98"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            },
+            {
+              "uuid": "6968375c-0a17-5d9d-8802-661886fff322",
+              "channel": "rotation",
+              "time": 0.25,
+              "data_points": [
+                {
+                  "x": "-38.48",
+                  "y": "0",
+                  "z": "-8.02"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            },
+            {
+              "uuid": "3bd5d4e5-c66a-5252-ada2-317024489e54",
+              "channel": "rotation",
+              "time": 0.3,
+              "data_points": [
+                {
+                  "x": "-45.34",
+                  "y": "0",
+                  "z": "-9.45"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            },
+            {
+              "uuid": "2f251b01-7edc-5412-8e7b-f009a87ab0ea",
+              "channel": "rotation",
+              "time": 0.35,
+              "data_points": [
+                {
+                  "x": "-48.0",
+                  "y": "0",
+                  "z": "-10.0"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            },
+            {
+              "uuid": "16c3a646-4548-545e-9428-26245ee86d92",
+              "channel": "rotation",
+              "time": 0.5,
+              "data_points": [
+                {
+                  "x": "-48.0",
+                  "y": "0",
+                  "z": "-10.0"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            }
+          ]
+        },
+        "5201c43d-1984-412c-a16a-5c7b2282d1f7": {
+          "name": "rightFore",
+          "type": "bone",
+          "keyframes": [
+            {
+              "uuid": "9733aa70-24ab-50a0-817c-b3a07138520b",
+              "channel": "rotation",
+              "time": 0.0,
+              "data_points": [
+                {
+                  "x": "0",
+                  "y": "0",
+                  "z": "0"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            },
+            {
+              "uuid": "bc33c50b-0abc-5164-9764-7dcc960ac2a1",
+              "channel": "rotation",
+              "time": 0.05,
+              "data_points": [
+                {
+                  "x": "5.98",
+                  "y": "0",
+                  "z": "0"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            },
+            {
+              "uuid": "6b0df563-b8be-5a36-8076-00f78f52907e",
+              "channel": "rotation",
+              "time": 0.1,
+              "data_points": [
+                {
+                  "x": "21.41",
+                  "y": "0",
+                  "z": "0"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            },
+            {
+              "uuid": "f860f354-76d9-52eb-9027-e7a94bd1ecee",
+              "channel": "rotation",
+              "time": 0.25,
+              "data_points": [
+                {
+                  "x": "86.59",
+                  "y": "0",
+                  "z": "0"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            },
+            {
+              "uuid": "8acc2a1d-5dfe-5b15-b3bf-86fe49791bab",
+              "channel": "rotation",
+              "time": 0.3,
+              "data_points": [
+                {
+                  "x": "102.02",
+                  "y": "0",
+                  "z": "0"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            },
+            {
+              "uuid": "ebec9e9f-59ca-5a24-a339-1a407c9c5667",
+              "channel": "rotation",
+              "time": 0.35,
+              "data_points": [
+                {
+                  "x": "108.0",
+                  "y": "0",
+                  "z": "0"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            },
+            {
+              "uuid": "380a7ba3-c146-5348-a499-e80432c6f900",
+              "channel": "rotation",
+              "time": 0.5,
+              "data_points": [
+                {
+                  "x": "108.0",
+                  "y": "0",
+                  "z": "0"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            }
+          ]
+        },
+        "228cf33b-3663-488d-84ea-a4153e49e05c": {
+          "name": "rightLeg",
+          "type": "bone",
+          "keyframes": [
+            {
+              "uuid": "258a561d-4138-53c9-99ca-f156b241af8e",
+              "channel": "rotation",
+              "time": 0.0,
+              "data_points": [
+                {
+                  "x": "0",
+                  "y": "0",
+                  "z": "0"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            },
+            {
+              "uuid": "9be2b01e-6877-5bbe-9445-eb79a5a5d941",
+              "channel": "rotation",
+              "time": 0.05,
+              "data_points": [
+                {
+                  "x": "-0.02",
+                  "y": "-1.88",
+                  "z": "-0.02"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            },
+            {
+              "uuid": "60ecabcb-0762-5bfb-a813-58ea6eebfd0f",
+              "channel": "rotation",
+              "time": 0.15,
+              "data_points": [
+                {
+                  "x": "-0.58",
+                  "y": "-13.34",
+                  "z": "-1.12"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            },
+            {
+              "uuid": "c320812f-ce10-5320-b16a-a321cab325c8",
+              "channel": "rotation",
+              "time": 0.25,
+              "data_points": [
+                {
+                  "x": "-2.28",
+                  "y": "-26.85",
+                  "z": "-4.92"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            },
+            {
+              "uuid": "5f912437-ff13-58c7-8504-d0ffeb315580",
+              "channel": "rotation",
+              "time": 0.3,
+              "data_points": [
+                {
+                  "x": "-3.1",
+                  "y": "-31.42",
+                  "z": "-7.03"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            },
+            {
+              "uuid": "e2f76bc7-1f1f-59db-9793-0f1d8b9092c0",
+              "channel": "rotation",
+              "time": 0.45,
+              "data_points": [
+                {
+                  "x": "-3.44",
+                  "y": "-33.16",
+                  "z": "-7.98"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            },
+            {
+              "uuid": "6db6ac11-3acd-5bd8-8ea0-1bf29470cc43",
+              "channel": "rotation",
+              "time": 0.5,
+              "data_points": [
+                {
+                  "x": "-3.44",
+                  "y": "-33.16",
+                  "z": "-7.98"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            },
+            {
+              "uuid": "7ff37fa5-5055-52d3-8235-51e4279f6b03",
+              "channel": "position",
+              "time": 0.0,
+              "data_points": [
+                {
+                  "x": "0",
+                  "y": "0",
+                  "z": "0"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            },
+            {
+              "uuid": "d3d6b59e-216c-5bbf-9f37-8fd0c862639b",
+              "channel": "position",
+              "time": 0.15,
+              "data_points": [
+                {
+                  "x": "0",
+                  "y": "0.73",
+                  "z": "0.06"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            },
+            {
+              "uuid": "47c553f4-2da0-5430-92e9-7a6eb0c8eea7",
+              "channel": "position",
+              "time": 0.3,
+              "data_points": [
+                {
+                  "x": "0",
+                  "y": "1.44",
+                  "z": "0.29"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            },
+            {
+              "uuid": "0b159a05-c1c1-5e98-875b-616246210d3b",
+              "channel": "position",
+              "time": 0.5,
+              "data_points": [
+                {
+                  "x": "0",
+                  "y": "1.47",
+                  "z": "0.31"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            }
+          ]
+        },
+        "f0be1fc2-b1c0-471d-a5e5-b43235a16775": {
+          "name": "root",
+          "type": "bone",
+          "keyframes": [
+            {
+              "uuid": "ab344a05-706c-5db9-8c99-e568ff208369",
+              "channel": "position",
+              "time": 0.0,
+              "data_points": [
+                {
+                  "x": "0",
+                  "y": "0",
+                  "z": "0"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            },
+            {
+              "uuid": "0bf72ea6-a3fd-52be-bc51-d6ba10f1200c",
+              "channel": "position",
+              "time": 0.1,
+              "data_points": [
+                {
+                  "x": "0",
+                  "y": "-0.4",
+                  "z": "0.59"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            },
+            {
+              "uuid": "7be76e9f-ce27-5d63-82a4-6b78f73f6f70",
+              "channel": "position",
+              "time": 0.3,
+              "data_points": [
+                {
+                  "x": "0",
+                  "y": "-1.89",
+                  "z": "2.83"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            },
+            {
+              "uuid": "765b1e77-31b7-5e67-8640-2408f888ed50",
+              "channel": "position",
+              "time": 0.5,
+              "data_points": [
+                {
+                  "x": "0",
+                  "y": "-2.0",
+                  "z": "3.0"
                 }
               ],
               "interpolation": "linear",
@@ -9183,8 +10209,8 @@
       "uuid": "57bfde51-0c1d-4aa2-a90c-180a1dbd3279",
       "name": "attack_charge",
       "loop": "once",
-      "length": 0.25,
-      "snapping": 24,
+      "length": 1.0,
+      "snapping": 20,
       "override": false,
       "selected": false,
       "anim_time_update": "",
@@ -9197,154 +10223,1768 @@
           "type": "bone",
           "keyframes": [
             {
-              "uuid": "51335655-5e22-4a8f-9076-8bb8d1645a00",
-              "channel": "position",
+              "uuid": "24ae1e83-3ead-54f5-b220-5d124dee6418",
+              "channel": "rotation",
               "time": 0.0,
               "data_points": [
                 {
-                  "x": "0.0",
-                  "y": "0.0",
-                  "z": "0.0"
+                  "x": "-12.0",
+                  "y": "34.0",
+                  "z": "0"
                 }
               ],
               "interpolation": "linear",
               "color": -1
             },
             {
-              "uuid": "9f9f7f20-c115-4b6e-a765-de68062f9b3e",
-              "channel": "position",
-              "time": 0.028,
+              "uuid": "049d4554-dbda-5253-9f89-9d88c983b415",
+              "channel": "rotation",
+              "time": 0.05,
               "data_points": [
                 {
-                  "x": "0.0",
-                  "y": "0.0",
-                  "z": "0.48"
+                  "x": "-14.5",
+                  "y": "18.0",
+                  "z": "0"
                 }
               ],
-              "interpolation": "catmullrom",
+              "interpolation": "linear",
               "color": -1
             },
             {
-              "uuid": "befac3fb-48cc-458f-97f4-d419993fb7b1",
+              "uuid": "c044a39a-c4ce-5782-a7de-9f31bf8db885",
+              "channel": "rotation",
+              "time": 0.1,
+              "data_points": [
+                {
+                  "x": "-22.0",
+                  "y": "-30.0",
+                  "z": "0"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            },
+            {
+              "uuid": "0add03a4-df3d-5528-a482-6074472c617c",
+              "channel": "rotation",
+              "time": 0.4,
+              "data_points": [
+                {
+                  "x": "-22.0",
+                  "y": "-30.0",
+                  "z": "0"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            },
+            {
+              "uuid": "7af54f87-013c-571f-92e6-504fc943e6e2",
+              "channel": "rotation",
+              "time": 0.45,
+              "data_points": [
+                {
+                  "x": "-20.54",
+                  "y": "-27.92",
+                  "z": "0"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            },
+            {
+              "uuid": "2b0a996f-47c2-56bf-963b-30f1be3d9092",
+              "channel": "rotation",
+              "time": 0.6,
+              "data_points": [
+                {
+                  "x": "-9.46",
+                  "y": "-12.08",
+                  "z": "0"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            },
+            {
+              "uuid": "758edefa-766d-51bc-9f9d-4476e4ae6ff7",
+              "channel": "rotation",
+              "time": 1.0,
+              "data_points": [
+                {
+                  "x": "0",
+                  "y": "0",
+                  "z": "0"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            }
+          ]
+        },
+        "455e2709-332f-4cec-9415-d304d5cee0db": {
+          "name": "decoWing0",
+          "type": "bone",
+          "keyframes": [
+            {
+              "uuid": "0fdbd57e-dd30-5e93-9fb4-035588d9315a",
+              "channel": "rotation",
+              "time": 0.0,
+              "data_points": [
+                {
+                  "x": "0",
+                  "y": "16.0",
+                  "z": "-14.0"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            },
+            {
+              "uuid": "0212f75c-a8ae-551b-9d7f-cdf71849669f",
+              "channel": "rotation",
+              "time": 0.05,
+              "data_points": [
+                {
+                  "x": "0",
+                  "y": "5.5",
+                  "z": "-5.5"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            },
+            {
+              "uuid": "fed3491f-8972-589c-9c62-f19c3687de01",
+              "channel": "rotation",
+              "time": 0.1,
+              "data_points": [
+                {
+                  "x": "0",
+                  "y": "-26.0",
+                  "z": "20.0"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            },
+            {
+              "uuid": "8f8d1d11-56be-56fb-9529-a9e72b32eebd",
+              "channel": "rotation",
+              "time": 0.4,
+              "data_points": [
+                {
+                  "x": "0",
+                  "y": "-26.0",
+                  "z": "20.0"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            },
+            {
+              "uuid": "937c7d3f-9703-54a1-800c-92a238c7d77e",
+              "channel": "rotation",
+              "time": 0.45,
+              "data_points": [
+                {
+                  "x": "0",
+                  "y": "-23.3",
+                  "z": "17.92"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            },
+            {
+              "uuid": "b6de59da-6608-5b19-b5f7-31bb5e567943",
+              "channel": "rotation",
+              "time": 0.6,
+              "data_points": [
+                {
+                  "x": "0",
+                  "y": "-2.7",
+                  "z": "2.08"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            },
+            {
+              "uuid": "91300243-c4ed-5b8b-8b18-dff7d53646dd",
+              "channel": "rotation",
+              "time": 0.65,
+              "data_points": [
+                {
+                  "x": "0",
+                  "y": "0",
+                  "z": "0"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            },
+            {
+              "uuid": "5d2fd878-575c-5f85-8153-fceeeb9b3870",
+              "channel": "rotation",
+              "time": 1.0,
+              "data_points": [
+                {
+                  "x": "0",
+                  "y": "0",
+                  "z": "0"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            }
+          ]
+        },
+        "95a4215e-c451-4b77-9891-91c8f90cc7b9": {
+          "name": "decoWing1",
+          "type": "bone",
+          "keyframes": [
+            {
+              "uuid": "57f52ccb-1e73-52fd-9328-221a08003422",
+              "channel": "rotation",
+              "time": 0.0,
+              "data_points": [
+                {
+                  "x": "0",
+                  "y": "-16.0",
+                  "z": "14.0"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            },
+            {
+              "uuid": "4782bda1-ea96-513e-a581-bc1ae74255e2",
+              "channel": "rotation",
+              "time": 0.05,
+              "data_points": [
+                {
+                  "x": "0",
+                  "y": "-5.5",
+                  "z": "5.5"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            },
+            {
+              "uuid": "533c3b04-b634-5b9f-9e26-258154f2598e",
+              "channel": "rotation",
+              "time": 0.1,
+              "data_points": [
+                {
+                  "x": "0",
+                  "y": "26.0",
+                  "z": "-20.0"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            },
+            {
+              "uuid": "8b18b55b-52c7-50b4-b32a-c44e1c497c57",
+              "channel": "rotation",
+              "time": 0.4,
+              "data_points": [
+                {
+                  "x": "0",
+                  "y": "26.0",
+                  "z": "-20.0"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            },
+            {
+              "uuid": "bfb036f6-8f82-566f-9c7d-cc120fa59a4a",
+              "channel": "rotation",
+              "time": 0.45,
+              "data_points": [
+                {
+                  "x": "0",
+                  "y": "23.3",
+                  "z": "-17.92"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            },
+            {
+              "uuid": "c9fbe9b7-7982-5ea5-984d-9495544215cd",
+              "channel": "rotation",
+              "time": 0.6,
+              "data_points": [
+                {
+                  "x": "0",
+                  "y": "2.7",
+                  "z": "-2.08"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            },
+            {
+              "uuid": "e19810e8-b3fd-55dd-a477-28a591c8ee22",
+              "channel": "rotation",
+              "time": 0.65,
+              "data_points": [
+                {
+                  "x": "0",
+                  "y": "0",
+                  "z": "0"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            },
+            {
+              "uuid": "f2e23bca-61b2-58a7-b172-237aca5fc25e",
+              "channel": "rotation",
+              "time": 1.0,
+              "data_points": [
+                {
+                  "x": "0",
+                  "y": "0",
+                  "z": "0"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            }
+          ]
+        },
+        "1e180456-3c5d-4e12-a95b-01d550591927": {
+          "name": "head",
+          "type": "bone",
+          "keyframes": [
+            {
+              "uuid": "10d474f8-63e9-5b7a-a061-c7f9f7ecbb9e",
+              "channel": "rotation",
+              "time": 0.0,
+              "data_points": [
+                {
+                  "x": "4.0",
+                  "y": "-26.0",
+                  "z": "0"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            },
+            {
+              "uuid": "1c93eb58-35d3-5612-8473-b8dfcf720201",
+              "channel": "rotation",
+              "time": 0.05,
+              "data_points": [
+                {
+                  "x": "7.0",
+                  "y": "-13.5",
+                  "z": "0"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            },
+            {
+              "uuid": "2b38040e-60bb-5b01-8906-ac2687f8f17e",
+              "channel": "rotation",
+              "time": 0.1,
+              "data_points": [
+                {
+                  "x": "16.0",
+                  "y": "24.0",
+                  "z": "0"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            },
+            {
+              "uuid": "792b3987-c8e5-5f5f-895b-4f0d68ddf93b",
+              "channel": "rotation",
+              "time": 0.4,
+              "data_points": [
+                {
+                  "x": "16.0",
+                  "y": "24.0",
+                  "z": "0"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            },
+            {
+              "uuid": "3b443bdf-b571-5c86-a855-bde08247b53b",
+              "channel": "rotation",
+              "time": 0.45,
+              "data_points": [
+                {
+                  "x": "14.34",
+                  "y": "21.5",
+                  "z": "0"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            },
+            {
+              "uuid": "a68fef1a-0031-5385-a0bf-358c9fdc2ef0",
+              "channel": "rotation",
+              "time": 0.6,
+              "data_points": [
+                {
+                  "x": "1.66",
+                  "y": "2.5",
+                  "z": "0"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            },
+            {
+              "uuid": "04621790-20c9-5dd5-a150-535f400daca7",
+              "channel": "rotation",
+              "time": 0.65,
+              "data_points": [
+                {
+                  "x": "0",
+                  "y": "0",
+                  "z": "0"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            },
+            {
+              "uuid": "077a4651-3b2f-5f8f-b472-f29a947a00e6",
+              "channel": "rotation",
+              "time": 1.0,
+              "data_points": [
+                {
+                  "x": "0",
+                  "y": "0",
+                  "z": "0"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            }
+          ]
+        },
+        "8ec1fd70-5946-40b3-acb5-9638f574a64f": {
+          "name": "leftArm",
+          "type": "bone",
+          "keyframes": [
+            {
+              "uuid": "796f49cb-74db-579f-a9e9-961e006dc882",
+              "channel": "rotation",
+              "time": 0.0,
+              "data_points": [
+                {
+                  "x": "72.0",
+                  "y": "0",
+                  "z": "-14.0"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            },
+            {
+              "uuid": "f30a54d3-8dcc-5ec0-8ceb-4d4ad67e8163",
+              "channel": "rotation",
+              "time": 0.05,
+              "data_points": [
+                {
+                  "x": "43.0",
+                  "y": "0",
+                  "z": "-5.0"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            },
+            {
+              "uuid": "cac2eba5-09f0-51cc-92fc-47034bdbcf9c",
+              "channel": "rotation",
+              "time": 0.1,
+              "data_points": [
+                {
+                  "x": "-44.0",
+                  "y": "0",
+                  "z": "22.0"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            },
+            {
+              "uuid": "f6514d50-4798-5032-9f26-18fd71b5a8f2",
+              "channel": "rotation",
+              "time": 0.4,
+              "data_points": [
+                {
+                  "x": "-44.0",
+                  "y": "0",
+                  "z": "22.0"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            },
+            {
+              "uuid": "63a9d954-5ebb-5913-83ab-0c13c1149175",
+              "channel": "rotation",
+              "time": 0.45,
+              "data_points": [
+                {
+                  "x": "-39.42",
+                  "y": "0",
+                  "z": "19.71"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            },
+            {
+              "uuid": "ad8d28f6-068e-5b1e-857d-e91dd391afdc",
+              "channel": "rotation",
+              "time": 0.6,
+              "data_points": [
+                {
+                  "x": "-4.58",
+                  "y": "0",
+                  "z": "2.29"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            },
+            {
+              "uuid": "0d74255f-79bc-54a8-9412-484474a2ae19",
+              "channel": "rotation",
+              "time": 0.65,
+              "data_points": [
+                {
+                  "x": "0",
+                  "y": "0",
+                  "z": "0"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            },
+            {
+              "uuid": "c99aeae6-b903-5577-b294-471e6a06a8f4",
+              "channel": "rotation",
+              "time": 1.0,
+              "data_points": [
+                {
+                  "x": "0",
+                  "y": "0",
+                  "z": "0"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            }
+          ]
+        },
+        "8c8e5222-73f5-4d8c-8695-1b0af0ec101b": {
+          "name": "leftFore",
+          "type": "bone",
+          "keyframes": [
+            {
+              "uuid": "bc3f02fb-d011-5d2e-9871-08f8d4fed366",
+              "channel": "rotation",
+              "time": 0.0,
+              "data_points": [
+                {
+                  "x": "70.0",
+                  "y": "0",
+                  "z": "0"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            },
+            {
+              "uuid": "cee491d6-5949-5d46-9e44-81f28f400d13",
+              "channel": "rotation",
+              "time": 0.05,
+              "data_points": [
+                {
+                  "x": "76.5",
+                  "y": "0",
+                  "z": "0"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            },
+            {
+              "uuid": "69d9fd0d-1cbf-503a-a874-ced2d5712e7e",
+              "channel": "rotation",
+              "time": 0.1,
+              "data_points": [
+                {
+                  "x": "96.0",
+                  "y": "0",
+                  "z": "0"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            },
+            {
+              "uuid": "d334ecbc-f188-5d3d-b388-05e59e4ef602",
+              "channel": "rotation",
+              "time": 0.4,
+              "data_points": [
+                {
+                  "x": "96.0",
+                  "y": "0",
+                  "z": "0"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            },
+            {
+              "uuid": "59f56c5e-a8dc-52b6-80e1-d4ea0a0d3a58",
+              "channel": "rotation",
+              "time": 0.45,
+              "data_points": [
+                {
+                  "x": "86.02",
+                  "y": "0",
+                  "z": "0"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            },
+            {
+              "uuid": "2b9f35e8-e1d4-5073-8786-b651224cc708",
+              "channel": "rotation",
+              "time": 0.5,
+              "data_points": [
+                {
+                  "x": "62.21",
+                  "y": "0",
+                  "z": "0"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            },
+            {
+              "uuid": "f2ebcbed-64e4-57d3-b744-09b6de729d44",
+              "channel": "rotation",
+              "time": 0.55,
+              "data_points": [
+                {
+                  "x": "33.79",
+                  "y": "0",
+                  "z": "0"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            },
+            {
+              "uuid": "34f970b3-0dc1-506b-a2a4-2f970b5eed97",
+              "channel": "rotation",
+              "time": 0.6,
+              "data_points": [
+                {
+                  "x": "9.98",
+                  "y": "0",
+                  "z": "0"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            },
+            {
+              "uuid": "6c7e8a66-7fba-5eff-904e-6b97dd106033",
+              "channel": "rotation",
+              "time": 0.65,
+              "data_points": [
+                {
+                  "x": "0",
+                  "y": "0",
+                  "z": "0"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            },
+            {
+              "uuid": "c53ec09b-cdcc-55a1-b784-815ad5e7c64f",
+              "channel": "rotation",
+              "time": 1.0,
+              "data_points": [
+                {
+                  "x": "0",
+                  "y": "0",
+                  "z": "0"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            }
+          ]
+        },
+        "e2ea0261-995d-4dd6-9816-8734d3d90c0f": {
+          "name": "leftLeg",
+          "type": "bone",
+          "keyframes": [
+            {
+              "uuid": "c5fa098e-26bb-55cb-89ae-4fc1f90bde5a",
+              "channel": "rotation",
+              "time": 0.0,
+              "data_points": [
+                {
+                  "x": "65.91",
+                  "y": "-33.16",
+                  "z": "-7.98"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            },
+            {
+              "uuid": "b8e2f3db-cdfc-5e04-8a5f-ac244eccdaa8",
+              "channel": "rotation",
+              "time": 0.05,
+              "data_points": [
+                {
+                  "x": "67.21",
+                  "y": "-17.41",
+                  "z": "-4.65"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            },
+            {
+              "uuid": "008e1712-62db-57cf-aa1b-fbff502a3c5c",
+              "channel": "rotation",
+              "time": 0.1,
+              "data_points": [
+                {
+                  "x": "76.65",
+                  "y": "27.62",
+                  "z": "12.2"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            },
+            {
+              "uuid": "8431074d-5ff6-5b59-8c01-4193af99949e",
+              "channel": "rotation",
+              "time": 0.4,
+              "data_points": [
+                {
+                  "x": "71.36",
+                  "y": "27.62",
+                  "z": "12.2"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            },
+            {
+              "uuid": "ffba2964-1d64-57d7-8666-cedce7f0af0a",
+              "channel": "rotation",
+              "time": 0.45,
+              "data_points": [
+                {
+                  "x": "66.64",
+                  "y": "26.01",
+                  "z": "10.53"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            },
+            {
+              "uuid": "cb84454b-dd19-53da-b125-537e01da4fe9",
+              "channel": "rotation",
+              "time": 0.6,
+              "data_points": [
+                {
+                  "x": "31.18",
+                  "y": "11.91",
+                  "z": "2.01"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            },
+            {
+              "uuid": "caa77088-eef8-5cdf-9377-c921a0e73edc",
+              "channel": "rotation",
+              "time": 0.65,
+              "data_points": [
+                {
+                  "x": "26.75",
+                  "y": "9.9",
+                  "z": "1.41"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            },
+            {
+              "uuid": "8b22812b-661a-5e95-8e26-02b783fd505b",
+              "channel": "rotation",
+              "time": 0.75,
+              "data_points": [
+                {
+                  "x": "21.98",
+                  "y": "7.97",
+                  "z": "0.9"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            },
+            {
+              "uuid": "54bfe0c4-baf1-5d1a-8600-c5d122b2e824",
+              "channel": "rotation",
+              "time": 0.95,
+              "data_points": [
+                {
+                  "x": "1.65",
+                  "y": "0.55",
+                  "z": "0"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            },
+            {
+              "uuid": "ea51b961-d405-585e-bff6-cdeb9cfc63cc",
+              "channel": "rotation",
+              "time": 1.0,
+              "data_points": [
+                {
+                  "x": "0",
+                  "y": "0",
+                  "z": "0"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            },
+            {
+              "uuid": "4acc7609-a74e-5738-ab58-4b31f6024190",
+              "channel": "position",
+              "time": 0.0,
+              "data_points": [
+                {
+                  "x": "0",
+                  "y": "-0.59",
+                  "z": "-0.12"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            },
+            {
+              "uuid": "1fb28c96-a830-58c7-9c6b-6aee2fe108ab",
+              "channel": "position",
+              "time": 0.85,
+              "data_points": [
+                {
+                  "x": "0",
+                  "y": "-0.48",
+                  "z": "-0.03"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            },
+            {
+              "uuid": "cb808aa5-7319-5280-a0e6-6edfc63d5052",
+              "channel": "position",
+              "time": 1.0,
+              "data_points": [
+                {
+                  "x": "0",
+                  "y": "0",
+                  "z": "0"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            }
+          ]
+        },
+        "71e09afe-30c7-42ea-b858-f70ef4822968": {
+          "name": "rightArm",
+          "type": "bone",
+          "keyframes": [
+            {
+              "uuid": "79400c43-6373-5453-8da5-5268995f066b",
+              "channel": "rotation",
+              "time": 0.0,
+              "data_points": [
+                {
+                  "x": "-48.0",
+                  "y": "0",
+                  "z": "-10.0"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            },
+            {
+              "uuid": "d306725a-29c5-5c98-b6ca-ddca125b8f36",
+              "channel": "rotation",
+              "time": 0.05,
+              "data_points": [
+                {
+                  "x": "-12.0",
+                  "y": "0",
+                  "z": "-6.0"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            },
+            {
+              "uuid": "0dde91c5-da3d-5698-8b74-08c85ab669a9",
+              "channel": "rotation",
+              "time": 0.1,
+              "data_points": [
+                {
+                  "x": "96.0",
+                  "y": "0",
+                  "z": "6.0"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            },
+            {
+              "uuid": "4079469e-eae5-5ea7-a04b-f2c9c21fb9c5",
+              "channel": "rotation",
+              "time": 0.4,
+              "data_points": [
+                {
+                  "x": "96.0",
+                  "y": "0",
+                  "z": "6.0"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            },
+            {
+              "uuid": "4320121f-7aa3-51cf-bed7-5cabbc437f3a",
+              "channel": "rotation",
+              "time": 0.45,
+              "data_points": [
+                {
+                  "x": "90.18",
+                  "y": "0",
+                  "z": "5.38"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            },
+            {
+              "uuid": "d964b484-780a-5898-8cc1-9c5e61b6472f",
+              "channel": "rotation",
+              "time": 0.5,
+              "data_points": [
+                {
+                  "x": "76.29",
+                  "y": "0",
+                  "z": "3.89"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            },
+            {
+              "uuid": "f366885b-acf7-5b88-9771-5d64fbc786ee",
+              "channel": "rotation",
+              "time": 0.55,
+              "data_points": [
+                {
+                  "x": "59.71",
+                  "y": "0",
+                  "z": "2.11"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            },
+            {
+              "uuid": "d4169539-8825-5d84-bbf5-d76d063fb06f",
+              "channel": "rotation",
+              "time": 0.6,
+              "data_points": [
+                {
+                  "x": "45.82",
+                  "y": "0",
+                  "z": "0.62"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            },
+            {
+              "uuid": "dbf19cd3-8e6b-5433-b463-6db1c8113a93",
+              "channel": "rotation",
+              "time": 0.65,
+              "data_points": [
+                {
+                  "x": "40.0",
+                  "y": "0",
+                  "z": "0"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            },
+            {
+              "uuid": "18c76138-eaea-5c6c-ad4d-39f17db41666",
+              "channel": "rotation",
+              "time": 0.7,
+              "data_points": [
+                {
+                  "x": "37.78",
+                  "y": "0",
+                  "z": "0"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            },
+            {
+              "uuid": "90aa7792-ef6b-5211-bad7-30a7446dd948",
+              "channel": "rotation",
+              "time": 0.8,
+              "data_points": [
+                {
+                  "x": "24.26",
+                  "y": "0",
+                  "z": "0"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            },
+            {
+              "uuid": "3feae06f-6f0d-5660-ad7b-0d1c0179f5a3",
+              "channel": "rotation",
+              "time": 0.9,
+              "data_points": [
+                {
+                  "x": "7.93",
+                  "y": "0",
+                  "z": "0"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            },
+            {
+              "uuid": "e29a618b-db53-5e92-ac61-9376e995c289",
+              "channel": "rotation",
+              "time": 0.95,
+              "data_points": [
+                {
+                  "x": "2.22",
+                  "y": "0",
+                  "z": "0"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            },
+            {
+              "uuid": "fea2923c-b84b-5a0d-9da5-4a465a45875f",
+              "channel": "rotation",
+              "time": 1.0,
+              "data_points": [
+                {
+                  "x": "0",
+                  "y": "0",
+                  "z": "0"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            }
+          ]
+        },
+        "5201c43d-1984-412c-a16a-5c7b2282d1f7": {
+          "name": "rightFore",
+          "type": "bone",
+          "keyframes": [
+            {
+              "uuid": "1a04be19-2bfd-5717-9802-9547795ff9b3",
+              "channel": "rotation",
+              "time": 0.0,
+              "data_points": [
+                {
+                  "x": "108.0",
+                  "y": "0",
+                  "z": "0"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            },
+            {
+              "uuid": "7c4a119c-29f9-56fc-b568-bc7540e50218",
+              "channel": "rotation",
+              "time": 0.05,
+              "data_points": [
+                {
+                  "x": "80.5",
+                  "y": "0",
+                  "z": "0"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            },
+            {
+              "uuid": "4595ec1f-195f-5fe9-b035-7a9887c818e4",
+              "channel": "rotation",
+              "time": 0.1,
+              "data_points": [
+                {
+                  "x": "-2.0",
+                  "y": "0",
+                  "z": "0"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            },
+            {
+              "uuid": "17632809-22d0-53ef-b546-fc2bdbf6cc9d",
+              "channel": "rotation",
+              "time": 0.4,
+              "data_points": [
+                {
+                  "x": "-2.0",
+                  "y": "0",
+                  "z": "0"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            },
+            {
+              "uuid": "5106619f-cb18-5670-82da-d50cf078ea08",
+              "channel": "rotation",
+              "time": 0.45,
+              "data_points": [
+                {
+                  "x": "1.33",
+                  "y": "0",
+                  "z": "0"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            },
+            {
+              "uuid": "a5f1612c-3bf8-5bc0-9e78-d61e5200de43",
+              "channel": "rotation",
+              "time": 0.6,
+              "data_points": [
+                {
+                  "x": "26.67",
+                  "y": "0",
+                  "z": "0"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            },
+            {
+              "uuid": "12bcce02-0237-59f3-b673-350838d9dfd2",
+              "channel": "rotation",
+              "time": 0.65,
+              "data_points": [
+                {
+                  "x": "30.0",
+                  "y": "0",
+                  "z": "0"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            },
+            {
+              "uuid": "59a95993-5cf1-51f6-9478-cc8786c5f261",
+              "channel": "rotation",
+              "time": 0.7,
+              "data_points": [
+                {
+                  "x": "28.34",
+                  "y": "0",
+                  "z": "0"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            },
+            {
+              "uuid": "a3df4497-0621-5732-b73d-ebe4080a30a0",
+              "channel": "rotation",
+              "time": 0.8,
+              "data_points": [
+                {
+                  "x": "18.19",
+                  "y": "0",
+                  "z": "0"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            },
+            {
+              "uuid": "0952bef8-bdce-561d-bb5d-d433dab6bbdf",
+              "channel": "rotation",
+              "time": 0.9,
+              "data_points": [
+                {
+                  "x": "5.95",
+                  "y": "0",
+                  "z": "0"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            },
+            {
+              "uuid": "ab8c9241-7910-5b13-8086-c37b53086fbc",
+              "channel": "rotation",
+              "time": 0.95,
+              "data_points": [
+                {
+                  "x": "1.66",
+                  "y": "0",
+                  "z": "0"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            },
+            {
+              "uuid": "acd06b7c-e5e4-590b-914e-e98cfc959c0d",
+              "channel": "rotation",
+              "time": 1.0,
+              "data_points": [
+                {
+                  "x": "0",
+                  "y": "0",
+                  "z": "0"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            }
+          ]
+        },
+        "228cf33b-3663-488d-84ea-a4153e49e05c": {
+          "name": "rightLeg",
+          "type": "bone",
+          "keyframes": [
+            {
+              "uuid": "9902c38d-d9b6-55cf-b0ec-cb618a941f28",
+              "channel": "rotation",
+              "time": 0.0,
+              "data_points": [
+                {
+                  "x": "-3.44",
+                  "y": "-33.16",
+                  "z": "-7.98"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            },
+            {
+              "uuid": "6c9032d9-209e-56b1-b285-49e913033170",
+              "channel": "rotation",
+              "time": 0.05,
+              "data_points": [
+                {
+                  "x": "-18.29",
+                  "y": "-17.41",
+                  "z": "-4.65"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            },
+            {
+              "uuid": "53ecbd59-681d-505f-a79a-961271da6227",
+              "channel": "rotation",
+              "time": 0.1,
+              "data_points": [
+                {
+                  "x": "-34.0",
+                  "y": "27.62",
+                  "z": "12.2"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            },
+            {
+              "uuid": "d31a2641-28b0-5ce2-8768-ab748b512d23",
+              "channel": "rotation",
+              "time": 0.25,
+              "data_points": [
+                {
+                  "x": "-36.99",
+                  "y": "27.62",
+                  "z": "12.2"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            },
+            {
+              "uuid": "78b98148-b3c1-552f-bdb1-fff625aaaecc",
+              "channel": "rotation",
+              "time": 0.4,
+              "data_points": [
+                {
+                  "x": "-36.99",
+                  "y": "27.62",
+                  "z": "12.2"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            },
+            {
+              "uuid": "c8e2d97f-d5f1-5111-9499-3a14cefa9475",
+              "channel": "rotation",
+              "time": 0.45,
+              "data_points": [
+                {
+                  "x": "-39.02",
+                  "y": "26.01",
+                  "z": "10.53"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            },
+            {
+              "uuid": "f43dd715-ff5f-5012-864a-9c3693a858e5",
+              "channel": "rotation",
+              "time": 0.5,
+              "data_points": [
+                {
+                  "x": "-42.84",
+                  "y": "21.89",
+                  "z": "7.09"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            },
+            {
+              "uuid": "3097adb7-771b-521e-96e6-28612ae8e7c6",
+              "channel": "rotation",
+              "time": 0.6,
+              "data_points": [
+                {
+                  "x": "-44.03",
+                  "y": "11.91",
+                  "z": "2.01"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            },
+            {
+              "uuid": "4c5febdb-694b-534b-814a-746d6ad8a4c2",
+              "channel": "rotation",
+              "time": 0.7,
+              "data_points": [
+                {
+                  "x": "-42.03",
+                  "y": "9.36",
+                  "z": "1.25"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            },
+            {
+              "uuid": "f5875043-1cd6-5f73-9ec1-b67e17b586e9",
+              "channel": "rotation",
+              "time": 0.75,
+              "data_points": [
+                {
+                  "x": "-37.28",
+                  "y": "7.97",
+                  "z": "0.9"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            },
+            {
+              "uuid": "b4b85a27-ca5c-57ea-82ca-623a0955be86",
+              "channel": "rotation",
+              "time": 0.85,
+              "data_points": [
+                {
+                  "x": "-19.53",
+                  "y": "3.93",
+                  "z": "0.22"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            },
+            {
+              "uuid": "17248bb0-9a76-5564-a4e9-9229a6799e6b",
+              "channel": "rotation",
+              "time": 0.9,
+              "data_points": [
+                {
+                  "x": "-9.72",
+                  "y": "1.98",
+                  "z": "0.05"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            },
+            {
+              "uuid": "4197555b-7c91-513b-85bb-39bd51d426e4",
+              "channel": "rotation",
+              "time": 0.95,
+              "data_points": [
+                {
+                  "x": "-2.64",
+                  "y": "0.55",
+                  "z": "0"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            },
+            {
+              "uuid": "a7c19131-eb2e-5f0e-acca-a16d7fbe1a25",
+              "channel": "rotation",
+              "time": 1.0,
+              "data_points": [
+                {
+                  "x": "0",
+                  "y": "0",
+                  "z": "0"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            },
+            {
+              "uuid": "38ac1f24-341d-591d-9eeb-73598392d468",
+              "channel": "position",
+              "time": 0.0,
+              "data_points": [
+                {
+                  "x": "0",
+                  "y": "1.47",
+                  "z": "0.31"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            },
+            {
+              "uuid": "5630892f-39c8-5d61-a35c-c8df6e10f718",
               "channel": "position",
               "time": 0.1,
               "data_points": [
                 {
-                  "x": "0.0",
-                  "y": "0.0",
-                  "z": "-3.42"
+                  "x": "0",
+                  "y": "-0.56",
+                  "z": "-0.22"
                 }
               ],
-              "interpolation": "catmullrom",
+              "interpolation": "linear",
               "color": -1
             },
             {
-              "uuid": "9ed3136a-5e64-4a9f-98fa-fc9aa916b05e",
+              "uuid": "df3137c7-d446-53bc-991d-596c8816732d",
               "channel": "position",
-              "time": 0.113,
+              "time": 0.75,
               "data_points": [
                 {
-                  "x": "0.0",
-                  "y": "0.0",
-                  "z": "-3.0"
+                  "x": "0",
+                  "y": "-0.6",
+                  "z": "-0.07"
                 }
               ],
-              "interpolation": "catmullrom",
+              "interpolation": "linear",
               "color": -1
             },
             {
-              "uuid": "4a7af7ec-646f-4e49-bc77-c90de28b79b9",
+              "uuid": "3c7260bd-a963-511b-b0c5-c357577e2c23",
               "channel": "position",
-              "time": 0.15,
+              "time": 0.85,
               "data_points": [
                 {
-                  "x": "0.0",
-                  "y": "0.0",
-                  "z": "-3.0"
+                  "x": "0",
+                  "y": "0.16",
+                  "z": "0.01"
                 }
               ],
-              "interpolation": "catmullrom",
+              "interpolation": "linear",
               "color": -1
             },
             {
-              "uuid": "0ff00c71-e362-453b-a0f0-6feb1d59ea92",
+              "uuid": "e4ffbc11-5506-5860-8f8e-f2cd7c32e522",
               "channel": "position",
-              "time": 0.1667,
+              "time": 1.0,
               "data_points": [
                 {
-                  "x": "0.0",
-                  "y": "0.0",
-                  "z": "-2.7763"
+                  "x": "0",
+                  "y": "0",
+                  "z": "0"
                 }
               ],
-              "interpolation": "catmullrom",
+              "interpolation": "linear",
               "color": -1
-            },
+            }
+          ]
+        },
+        "f0be1fc2-b1c0-471d-a5e5-b43235a16775": {
+          "name": "root",
+          "type": "bone",
+          "keyframes": [
             {
-              "uuid": "d6bb55a6-c620-426c-bc14-033458de1c3b",
+              "uuid": "a2d47d8a-90d0-56ca-ba2e-820f1bb89df8",
               "channel": "position",
-              "time": 0.1833,
+              "time": 0.0,
               "data_points": [
                 {
-                  "x": "0.0",
-                  "y": "0.0",
-                  "z": "-1.7907"
+                  "x": "0",
+                  "y": "-2.0",
+                  "z": "3.0"
                 }
               ],
-              "interpolation": "catmullrom",
+              "interpolation": "linear",
               "color": -1
             },
             {
-              "uuid": "65a5f754-be46-4e88-ae29-fb1d0ba52893",
+              "uuid": "e4d68bef-bef4-5799-a5dc-e28a51e74214",
               "channel": "position",
-              "time": 0.2,
+              "time": 0.05,
               "data_points": [
                 {
-                  "x": "0.0",
-                  "y": "0.0",
-                  "z": "-1.5709"
+                  "x": "0",
+                  "y": "-1.88",
+                  "z": "-5.25"
                 }
               ],
-              "interpolation": "catmullrom",
+              "interpolation": "linear",
               "color": -1
             },
             {
-              "uuid": "b7150b58-cc63-4bf2-bd52-0d61e09a2ad5",
+              "uuid": "f4400410-3291-5ba5-a9ea-361fa6f2a5b3",
               "channel": "position",
-              "time": 0.2167,
+              "time": 0.1,
               "data_points": [
                 {
-                  "x": "0.0",
-                  "y": "0.0",
-                  "z": "-1.0131"
+                  "x": "0",
+                  "y": "-1.5",
+                  "z": "-30.0"
                 }
               ],
-              "interpolation": "catmullrom",
+              "interpolation": "linear",
               "color": -1
             },
             {
-              "uuid": "0d9dba52-435c-4fdc-887f-3d2096738b70",
-              "channel": "position",
-              "time": 0.2333,
-              "data_points": [
-                {
-                  "x": "0.0",
-                  "y": "0.0",
-                  "z": "-0.4675"
-                }
-              ],
-              "interpolation": "catmullrom",
-              "color": -1
-            },
-            {
-              "uuid": "dfa28dad-3093-4621-a665-0523c66c7640",
+              "uuid": "c86538a5-84d1-5e74-a45e-0a05619d4ec0",
               "channel": "position",
               "time": 0.25,
               "data_points": [
                 {
-                  "x": "0.0",
-                  "y": "0.0",
-                  "z": "0.0"
+                  "x": "0",
+                  "y": "-1.88",
+                  "z": "-31.5"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            },
+            {
+              "uuid": "0c5f5e86-02f2-56ec-ba62-f8be2b186ba0",
+              "channel": "position",
+              "time": 0.4,
+              "data_points": [
+                {
+                  "x": "0",
+                  "y": "-2.0",
+                  "z": "-32.0"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            },
+            {
+              "uuid": "f318a46a-33ff-59da-88c5-f108483b4702",
+              "channel": "position",
+              "time": 0.45,
+              "data_points": [
+                {
+                  "x": "0",
+                  "y": "-1.69",
+                  "z": "-30.13"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            },
+            {
+              "uuid": "f2c4a905-f36c-533f-98c9-098f136116e8",
+              "channel": "position",
+              "time": 0.5,
+              "data_points": [
+                {
+                  "x": "0",
+                  "y": "-0.94",
+                  "z": "-25.66"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            },
+            {
+              "uuid": "2bc09436-6d03-5db2-aa77-fa08b193c1ba",
+              "channel": "position",
+              "time": 0.55,
+              "data_points": [
+                {
+                  "x": "0",
+                  "y": "-0.06",
+                  "z": "-20.34"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            },
+            {
+              "uuid": "aea71711-1bc0-56ec-9060-c9ea21d84211",
+              "channel": "position",
+              "time": 0.6,
+              "data_points": [
+                {
+                  "x": "0",
+                  "y": "0.69",
+                  "z": "-15.87"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            },
+            {
+              "uuid": "2b20bb1d-1042-5019-89fa-d8e7d4e2cee0",
+              "channel": "position",
+              "time": 0.65,
+              "data_points": [
+                {
+                  "x": "0",
+                  "y": "1.0",
+                  "z": "-14.0"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            },
+            {
+              "uuid": "0717e1da-23af-5bbe-8426-d669e5bbb214",
+              "channel": "position",
+              "time": 0.7,
+              "data_points": [
+                {
+                  "x": "0",
+                  "y": "0.94",
+                  "z": "-13.22"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            },
+            {
+              "uuid": "aaae027b-efea-5370-8b58-ff39cd9310e3",
+              "channel": "position",
+              "time": 0.75,
+              "data_points": [
+                {
+                  "x": "0",
+                  "y": "0.8",
+                  "z": "-11.22"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            },
+            {
+              "uuid": "28658444-ec08-54ce-8366-f815f8f1d1cd",
+              "channel": "position",
+              "time": 0.9,
+              "data_points": [
+                {
+                  "x": "0",
+                  "y": "0.2",
+                  "z": "-2.78"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            },
+            {
+              "uuid": "2e2cbfa8-fae2-526a-ac28-499b5014f56c",
+              "channel": "position",
+              "time": 0.95,
+              "data_points": [
+                {
+                  "x": "0",
+                  "y": "0.06",
+                  "z": "-0.78"
+                }
+              ],
+              "interpolation": "linear",
+              "color": -1
+            },
+            {
+              "uuid": "bdd428f7-2628-5767-9a1d-233628fabfe3",
+              "channel": "position",
+              "time": 1.0,
+              "data_points": [
+                {
+                  "x": "0",
+                  "y": "0",
+                  "z": "0"
                 }
               ],
               "interpolation": "linear",

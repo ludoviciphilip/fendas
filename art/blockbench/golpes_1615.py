@@ -50,8 +50,8 @@ _g_direto = {"root": V(p=(0, -1.5, -30)), "body": V((22, 30, 0)), "head": V((-16
 CLIPES["guardia_favo"] = {
     "windup": clip(14, (0, {}), (4, {"root": V(p=(0, -2, 0)), "body": V((12, 0, 0)), "rightArm": V((20, 0, -8)), "leftArm": V((20, 0, 8))}), (11, _g_alto), (14, _g_alto)),
     "attack": clip(8, (0, _g_alto), (2, _g_bate, "in"), (8, dict(_g_bate, body=V((30, 0, 0))), "out")),
-    "recovery": clip(16, (0, dict(_g_bate, body=V((30, 0, 0)))), (5, {"root": V(p=(0, -1, -6)), "body": V((18, 0, 0)), "rightArm": V((-40, 0, 4)), "leftArm": V((-40, 0, -4)), **pes(rz=-1, lz=-8)}),
-                     (11, {"root": V(p=(0, .8, -2)), "body": V((-5, 0, 0)), "rightArm": V((8, 0, 0)), "leftArm": V((8, 0, 0)), **pes(lz=-2)}), (16, {})),
+    "recovery": clip(14, (0, dict(_g_bate, body=V((30, 0, 0)))), (5, {"root": V(p=(0, -1, -6)), "body": V((18, 0, 0)), "rightArm": V((-40, 0, 4)), "leftArm": V((-40, 0, -4)), **pes(rz=-1, lz=-8)}),
+                     (10, {"root": V(p=(0, .8, -2)), "body": V((-5, 0, 0)), "rightArm": V((8, 0, 0)), "leftArm": V((8, 0, 0)), **pes(lz=-2)}), (14, {})),
     "windup_charge": clip(10, (0, {}), (7, _g_guarda), (10, _g_guarda)),
     "attack_charge": clip(20, (0, _g_guarda), (2, _g_direto, "in"), (8, dict(_g_direto, root=V(p=(0, -2, -32))), "out"),
                           (13, {"root": V(p=(0, 1, -14)), "body": V((8, 10, 0)), "rightArm": V((-40, 0, 0)), "rightFore": V((-30, 0, 0)), **pes(rz=-6, ry=3, lz=-16)}), (20, {})),
