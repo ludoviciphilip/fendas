@@ -24,6 +24,17 @@ async function run() {
     const ids = world.structureManager.getPackStructureIds();
     const semPeca = VILA_LAYOUTS.abadia.places.filter((q) => !ids.includes("fendas:" + q.id)).map((q) => q.id);
     check("peças da Abadia carregadas", !semPeca.length, semPeca.join());
+    // Forte do Capitão: o miolo sem braseiro nem fogo de bandido, a mesma claridade e as construções no lugar
+    const forte = VILA_LAYOUTS.forte.places;
+    const noMiolo = forte.filter((q) => /braseiro|pouso/.test(q.id) && q.dx >= -15 && q.dx <= 3 && q.dz >= -15 && q.dz <= 4).map((q) => `${q.id}@${q.dx},${q.dz}`);
+    check("forte: nada solto no miolo", !noMiolo.length, noMiolo.join());
+    const obras = forte.filter((q) => /tenda|torre|jaulas|suprimentos/.test(q.id)).map((q) => `${q.id.slice(6)}@${q.dx},${q.dz}`).sort().join(" ");
+    check("forte: construções onde estavam", obras === "jaulas@8,-5 suprimentos@12,-12 tenda_capitao@-9,8 torre_vigia1@11,4 torre_vigia2@1,11", obras);
+    const lz = { x: o.x + 76, y: o.y, z: o.z };
+    placeBuilding(dim, "forte_luz_patio", lz, 0);
+    await wait(5);
+    const em = (y: number) => dim.getBlock({ x: lz.x, y: lz.y + y, z: lz.z });
+    check("forte: a luz do pátio não põe nada no caminho", !!em(1)?.isAir && /light_block/.test(em(2)?.typeId ?? ""), `${em(1)?.typeId} ${em(2)?.typeId}`);
     const S = 11; // tenda 11x11; fogueira em (9,1,0), baú em (8,1,8)
     const rot = (x: number, z: number, f: number) => (f === 0 ? [x, z] : f === 1 ? [z, S - 1 - x] : f === 2 ? [S - 1 - x, S - 1 - z] : [S - 1 - z, x]);
     for (const f of [0, 1, 2, 3] as const) {

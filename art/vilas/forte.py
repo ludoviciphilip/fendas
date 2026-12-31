@@ -409,6 +409,14 @@ def braseiro():
     return b
 
 
+def luz_do_patio():
+    """a claridade que os braseiros do miolo davam, sem nada no caminho de quem luta"""
+    b = nova(P + "luz_patio", 1, 4, 1)
+    b.set(0, 2, 0, "light_block_15")
+    b.soltos.add((0, 2, 0))  # luz invisível: não tem em que se apoiar
+    return b
+
+
 def suprimentos():
     r = random.Random(83)
     b = nova(P + "suprimentos", 6, 5, 5)
@@ -454,7 +462,7 @@ def arvore_seca(name, seed, h):
 TUDO = [lambda: parede("parede_a", 101, 10), lambda: parede("parede_b", 102, 11, (5, 5, 6, 4)), lambda: parede("parede_c", 103, 10, (6, 5, 4, 5)),
         lambda: parede("parede_d", 104, 14, (4, 5, 4, 5)), lambda: parede("parede_e", 105, 6, (4, 5)),
         lambda: canto("canto1", 111), lambda: canto("canto2", 112), portao, torre_alta, torre_fundo, jaulas, tenda_capitao,
-        braseiro, suprimentos, pouso, lambda: arvore_seca("arvore_seca1", 121, 8), lambda: arvore_seca("arvore_seca2", 122, 6)]
+        braseiro, luz_do_patio, suprimentos, pouso, lambda: arvore_seca("arvore_seca1", 121, 8), lambda: arvore_seca("arvore_seca2", 122, 6)]
 
 
 # ------------------------------------------------------------------ layout (paliçada em |x|,|z| = 17)
@@ -473,10 +481,11 @@ def layout():
         "footprint": 26,
         "landmark": P + "tenda_capitao",
         "buildings": [q("tenda_capitao", -9, 8), q("torre_vigia1", 11, 4), q("torre_vigia2", 1, 11), q("jaulas", 8, -5)],
-        "props": muro + [q("suprimentos", 12, -12, 3), q("pouso", 3, 2), q("pouso", 12, 12), q("braseiro", -3, -20), q("braseiro", 11, -20),
-                         q("braseiro", -1, -15), q("braseiro", 9, -15), q("braseiro", -15, 1), q("braseiro", 14, -8),
-                         q("braseiro", -15, 15), q("braseiro", -12, 1), q("braseiro", -6, 1), q("braseiro", -15, -13),
-                         q("braseiro", 0, -6), q("braseiro", 15, -2), q("braseiro", 15, 15), q("braseiro", 5, -13), q("braseiro", -2, 15)],
+        # o miolo do pátio fica limpo para a luta do Capitão: sem braseiro nem fogo de bandido no meio
+        "props": muro + [q("suprimentos", 12, -12, 3), q("pouso", 12, 12), q("braseiro", -3, -20), q("braseiro", 11, -20),
+                         q("braseiro", 9, -15), q("braseiro", 14, -8), q("braseiro", -15, 15),
+                         q("braseiro", 15, -2), q("braseiro", 15, 15), q("braseiro", 5, -13), q("braseiro", -2, 15)]
+        + [q("luz_patio", x, z) for x, z in ((-1, -15), (-15, 1), (-12, 1), (-6, 1), (-15, -13), (0, -6), (3, 2))],
         "ground": [{"block": "minecraft:coarse_dirt", "weight": 34}, {"block": "minecraft:grass_block", "weight": 26},
                    {"block": "minecraft:dirt", "weight": 16}, {"block": "minecraft:podzol", "weight": 12},
                    {"block": "minecraft:cobblestone", "weight": 6}, {"block": "minecraft:packed_mud", "weight": 6}],

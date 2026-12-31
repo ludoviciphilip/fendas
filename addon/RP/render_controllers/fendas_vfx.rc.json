@@ -19697,6 +19697,75 @@
     "Texture.luz"
    ],
    "ignore_lighting": true
+  },
+  "controller.render.fendas_vfx_vm_jorro": {
+   "geometry": "Geometry.default",
+   "materials": [
+    {
+     "*": "Material.default"
+    }
+   ],
+   "textures": [
+    "Texture.default"
+   ]
+  },
+  "controller.render.fendas_vfx_vm_jorro_luz": {
+   "geometry": "Geometry.default",
+   "materials": [
+    {
+     "*": "Material.luz"
+    }
+   ],
+   "textures": [
+    "Texture.luz"
+   ],
+   "ignore_lighting": true
+  },
+  "controller.render.fendas_vfx_vm_sopro": {
+   "geometry": "Geometry.default",
+   "materials": [
+    {
+     "*": "Material.default"
+    }
+   ],
+   "textures": [
+    "Texture.default"
+   ]
+  },
+  "controller.render.fendas_vfx_vm_sopro_luz": {
+   "geometry": "Geometry.default",
+   "materials": [
+    {
+     "*": "Material.luz"
+    }
+   ],
+   "textures": [
+    "Texture.luz"
+   ],
+   "ignore_lighting": true
+  },
+  "controller.render.fendas_vfx_vm_estouro": {
+   "geometry": "Geometry.default",
+   "materials": [
+    {
+     "*": "Material.default"
+    }
+   ],
+   "textures": [
+    "Texture.default"
+   ]
+  },
+  "controller.render.fendas_vfx_vm_estouro_luz": {
+   "geometry": "Geometry.default",
+   "materials": [
+    {
+     "*": "Material.luz"
+    }
+   ],
+   "textures": [
+    "Texture.luz"
+   ],
+   "ignore_lighting": true
   }
  }
 }

@@ -366,6 +366,21 @@ async function run(parte?: "golpes" | "ritual") {
       await poe(2);
       await espera();
       check("some: no mínimo 12 s entre dois", recarga >= 240, `${recarga} ticks`);
+      // o salão é de 25 x 25: com alguém a 10 do centro ela chega além de 9, e nunca passa de 11
+      const marcada = e.hasTag("fendas_boss_arena");
+      e.addTag("fendas_boss_arena");
+      let longe = 0;
+      await poe(10);
+      for (let i = 0; i < 20; i++) {
+        p.teleport({ x: X + 0.5, y: Y, z: Z - 9.5 });
+        F.length = 0;
+        comeca(e, L, "some", p);
+        for (let k = 0; k < 40 && !conta("brecha"); k++) (await wait(2), cura());
+        longe = Math.max(longe, distXZ(e.location, C));
+        await espera();
+      }
+      if (!marcada) e.removeTag("fendas_boss_arena");
+      check("some: usa o salão de 25 x 25 sem encostar na parede", longe > 9 && longe <= 11.2, `mais longe do centro ${longe.toFixed(1)}`);
       caixa(-6, 0, -6, 6, 3, 6, "minecraft:air");
 
       // ---- postura quebrada cancela ----

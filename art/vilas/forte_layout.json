@@ -148,12 +148,6 @@
   },
   {
    "id": "forte_pouso",
-   "dx": 3,
-   "dz": 2,
-   "facing": 0
-  },
-  {
-   "id": "forte_pouso",
    "dx": 12,
    "dz": 12,
    "facing": 0
@@ -172,20 +166,8 @@
   },
   {
    "id": "forte_braseiro",
-   "dx": -1,
-   "dz": -15,
-   "facing": 0
-  },
-  {
-   "id": "forte_braseiro",
    "dx": 9,
    "dz": -15,
-   "facing": 0
-  },
-  {
-   "id": "forte_braseiro",
-   "dx": -15,
-   "dz": 1,
    "facing": 0
   },
   {
@@ -198,30 +180,6 @@
    "id": "forte_braseiro",
    "dx": -15,
    "dz": 15,
-   "facing": 0
-  },
-  {
-   "id": "forte_braseiro",
-   "dx": -12,
-   "dz": 1,
-   "facing": 0
-  },
-  {
-   "id": "forte_braseiro",
-   "dx": -6,
-   "dz": 1,
-   "facing": 0
-  },
-  {
-   "id": "forte_braseiro",
-   "dx": -15,
-   "dz": -13,
-   "facing": 0
-  },
-  {
-   "id": "forte_braseiro",
-   "dx": 0,
-   "dz": -6,
    "facing": 0
   },
   {
@@ -246,6 +204,48 @@
    "id": "forte_braseiro",
    "dx": -2,
    "dz": 15,
+   "facing": 0
+  },
+  {
+   "id": "forte_luz_patio",
+   "dx": -1,
+   "dz": -15,
+   "facing": 0
+  },
+  {
+   "id": "forte_luz_patio",
+   "dx": -15,
+   "dz": 1,
+   "facing": 0
+  },
+  {
+   "id": "forte_luz_patio",
+   "dx": -12,
+   "dz": 1,
+   "facing": 0
+  },
+  {
+   "id": "forte_luz_patio",
+   "dx": -6,
+   "dz": 1,
+   "facing": 0
+  },
+  {
+   "id": "forte_luz_patio",
+   "dx": -15,
+   "dz": -13,
+   "facing": 0
+  },
+  {
+   "id": "forte_luz_patio",
+   "dx": 0,
+   "dz": -6,
+   "facing": 0
+  },
+  {
+   "id": "forte_luz_patio",
+   "dx": 3,
+   "dz": 2,
    "facing": 0
   }
  ],

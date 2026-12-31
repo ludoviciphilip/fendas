@@ -3,7 +3,7 @@
  *  e os desenhos com teto. scriptevent fendas:simatorgolpes (SÓ no mundo de teste) */
 import { Player, system, world } from "@minecraft/server";
 import { Luta, atorTeste } from "../boss/ator";
-import { GOLPES, REPERTORIO, TETO_VIVOS, Zona, contagem, registro } from "../boss/ator_golpes";
+import { GOLPES, POCA, REPERTORIO, TETO_VIVOS, Zona, contagem, faixaDaPoca, registro } from "../boss/ator_golpes";
 import { getMarks } from "../combat/combat";
 import { ACAO } from "../boss/ator_pontas";
 import { setClass } from "../combat/state";
@@ -269,6 +269,29 @@ async function run() {
       await prepara(7);
       const chao = () => [-6, -2, 2, 6].map((k) => `${world.getDimension("overworld").getBlock({ x: c.x + k, y: c.y - 1, z: c.z })?.typeId}${world.getDimension("overworld").getBlock({ x: c.x + k, y: c.y, z: c.z })?.typeId}`).join();
       const antes = chao();
+      // de qualquer ponto molhado há seco dentro do palco a uma caminhada: 16 passos a 0,215 antes da água e 19 lentos até o primeiro dano
+      {
+        const R = 15, k = R / 14, da = 16 * 0.215 + 19 * 0.183;
+        let pior = 0, pares = 0;
+        for (let quer = 0; quer < POCA.periodo; quer += 0.25) {
+          const s0 = POCA.variantes[faixaDaPoca(quer)];
+          const molhado = (l: number) => (((l / k - s0 + POCA.meia) % POCA.periodo) + POCA.periodo) % POCA.periodo < POCA.meia * 2;
+          if (Math.min((((quer - s0) % 14) + 14) % 14, (((s0 - quer) % 14) + 14) % 14) < POCA.meia) pares++;
+          for (let f = -R; f <= R; f += 0.5)
+            for (let l = -R; l <= R; l += 0.25) {
+              if (f * f + l * l > R * R || !molhado(l)) continue;
+              let melhor = 1e9;
+              for (let q = -R; q <= R; q += 0.25) {
+                if (molhado(q)) continue;
+                const h = Math.sqrt(R * R - q * q);
+                melhor = Math.min(melhor, Math.hypot(Math.max(-h, Math.min(h, f)) - f, q - l));
+              }
+              pior = Math.max(pior, melhor);
+            }
+        }
+        check("poça: caminho seco sempre alcançável", pior <= da, `pior ${pior.toFixed(2)} de ${da.toFixed(2)}`);
+        check("poça: a faixa continua caindo onde a pessoa está", pares === POCA.periodo * 4, `${pares} de ${POCA.periodo * 4}`);
+      }
       atorTeste.usa(L, "poca", p);
       await wait(2);
       const folha = L.marcas[0];

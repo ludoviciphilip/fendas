@@ -1,6 +1,6 @@
 /** Resposta dos chefes a quem voa: aviso, saída, peso sem queda e nada para quem está no chão. scriptevent fendas:simantiaereo */
 import { Vector3, system } from "@minecraft/server";
-import { AR, Chefe, antiaereo, arTeste, pesa, voadores, voando } from "../boss/antiaereo";
+import { AR, Chefe, GOLPES, antiaereo, arTeste, pesa, saidaDe, voadores, voando } from "../boss/antiaereo";
 import { capTeste } from "../boss/capitao";
 import { cleTeste } from "../boss/cleriga";
 import { devTeste } from "../boss/devorador";
@@ -11,6 +11,7 @@ import { getData } from "../core/data";
 import { health, living, log } from "../core/util";
 import { encerraForma, formaDe } from "../races/formas";
 import { spawnMob } from "../realm/mobs";
+import { ENEMY_AI, vermeArTeste } from "../world/enemies";
 import { palco, wait } from "./sim_poderes_shadar";
 
 const CHEFES: [Chefe, string, { pausa: boolean }][] = [
@@ -19,6 +20,7 @@ const CHEFES: [Chefe, string, { pausa: boolean }][] = [
   ["cleriga", "cleriga_corrompida", cleTeste],
   ["guardiao", "guardiao_gelo", guaTeste],
   ["devorador", "devorador_selva", devTeste],
+  ["verme", "verme_dunas", vermeArTeste],
 ];
 
 async function run() {
@@ -54,6 +56,13 @@ async function run() {
       const e = spawnMob(dim, kind, T.em(0, 0), { tag: "fendas_teste", hpmul: 10 })!;
       await wait(20);
       check(`${chefe}: no chão nada muda`, !voando(p) && !voadores(e).length && antiaereo(e, chefe, { vez: 0 }) === 0);
+
+      if (chefe === "verme") {
+        const de = saidaDe(e, GOLPES.verme, T.em(0, 9));
+        const d = Math.hypot(de.x - e.location.x, de.z - e.location.z);
+        check("verme: a areia sai da boca", Math.abs(d - 1) < 0.01 && Math.abs(de.y - e.location.y - 1.85) < 0.01, `${d.toFixed(2)} à frente, ${(de.y - e.location.y).toFixed(2)} acima`);
+        check("verme: o vizinho não muda (mordida)", ENEMY_AI.verme_dunas.moves.length === 1 && ENEMY_AI.verme_dunas.moves[0].dmg === 7 && ENEMY_AI.verme_dunas.moves[0].range === 2.8, JSON.stringify(ENEMY_AI.verme_dunas.moves.map((m) => [m.dmg, m.range])));
+      }
 
       // parado no ar, apanha e desce
       await voa(0, 9);

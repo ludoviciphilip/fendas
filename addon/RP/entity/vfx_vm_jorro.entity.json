@@ -1,0 +1,32 @@
+{
+ "format_version": "1.10.0",
+ "minecraft:client_entity": {
+  "description": {
+   "identifier": "fendas:vfx_vm_jorro",
+   "materials": {
+    "default": "entity_alphatest",
+    "luz": "entity_emissive_alpha"
+   },
+   "textures": {
+    "default": "textures/entity/vfx/vm_jorro",
+    "luz": "textures/entity/vfx/vm_jorro_luz"
+   },
+   "geometry": {
+    "default": "geometry.fendas.vfx_vm_jorro"
+   },
+   "animations": {
+    "vive": "animation.fendas.vfx_vm_jorro"
+   },
+   "scripts": {
+    "scale": "query.property('fendas:tam')",
+    "animate": [
+     "vive"
+    ]
+   },
+   "render_controllers": [
+    "controller.render.fendas_vfx_vm_jorro",
+    "controller.render.fendas_vfx_vm_jorro_luz"
+   ]
+  }
+ }
+}

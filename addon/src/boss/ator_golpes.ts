@@ -23,7 +23,13 @@ export const DANO = {
 /** `avanco`: quanto do caminho até "onde vai estar" a marca adianta; com 1, quem segue andando reto não tem saída */
 export const LAGRIMAS = { n: 4, entre: 10, queda: 20, acertos: 2, avanco: 0.5 };
 /** `variantes`: onde o meio de uma faixa pode cair, ao lado do centro; são as folhas de AT_POCA_S0 no gen_vfx.py */
-export const POCA = { periodo: 14, meia: 3.5, dura: 100, aviso: 22, dano: 20, variantes: [1.75, 3.5, 5.25, 7, 8.75, 10.5, 12.25] };
+export const POCA = { periodo: 14, meia: 3.5, dura: 100, aviso: 22, dano: 20, variantes: [1.75, 3.5, 5.25, 7, 8.75, 10.5, 12.25], fora: [3.5] };
+/** a folha que põe a faixa mais perto de `quer`. `fora`: com o meio ali, a beira do palco fica a 7,5 do seco; nas outras, a 6,2 */
+export function faixaDaPoca(quer: number): number {
+  const volta = (x: number) => ((x % POCA.periodo) + POCA.periodo) % POCA.periodo;
+  const falta = (v: number) => (POCA.fora.includes(v) ? Infinity : Math.min(volta(v - quer), volta(quer - v)));
+  return POCA.variantes.reduce((m, v, j) => (falta(v) < falta(POCA.variantes[m]) ? j : m), 0);
+}
 /** o aviso da resposta: passos até o dano; o clipe começa em (isto - impacto) */
 export const RESPOSTA_AVISO = 12;
 /** passos até o fogo: andando (0,215 por passo) e reagindo em 6, sai-se de qualquer ponto do leque; o clipe começa em (isto - impacto) */
@@ -564,8 +570,7 @@ export const GOLPES: Record<string, Golpe> = {
         k = R / 14;
       const quer = naLinha(C.centro, d, alvo.location)[1] / k + rand.int(-10, 10) / 10;
       const volta = (x: number) => ((x % POCA.periodo) + POCA.periodo) % POCA.periodo;
-      const falta = (v: number) => Math.min(volta(v - quer), volta(quer - v));
-      const i = POCA.variantes.reduce((m, v, j) => (falta(v) < falta(POCA.variantes[m]) ? j : m), 0);
+      const i = faixaDaPoca(quer);
       const s0 = POCA.variantes[i];
       const dentro: Zona["dentro"] = (p) => distXZ(p, C.centro) <= R && volta(naLinha(C.centro, d, p)[1] / k - s0 + POCA.meia) < POCA.meia * 2;
       /** uma folha só, do tamanho da arena */

@@ -4,7 +4,8 @@ import { BlockVolume, Dimension, GameMode, Player, Vector3, system, world } from
 import { spawnSimulatedPlayer } from "@minecraft/server-gametest";
 import { worldGet } from "../core/data";
 import { living, log, rng } from "../core/util";
-import { awaitJob, withArea } from "../realm/arquipelago";
+import { ARRASTA, noDisco } from "../boss/zefira";
+import { TRONO, awaitJob, withArea } from "../realm/arquipelago";
 import { CAPA, CELL, H, MEIO, PAREDE, SALAO_RAIO, TEMAS_SALAO, arenaDe, montaAndar, planejaSalao, portaDe, volumes, type Salao } from "../world/arenas";
 import {
   THEMES, bossSiteOf, buildDRoom, buildDungeon, clearStaleSitesNear, limitesDaArena, marcaSalao, plantas, portaDaArena, registraSalaAntiga,
@@ -12,7 +13,7 @@ import {
 import { TEST_ZONE_X, TEST_ZONE_Z } from "./testzone";
 
 const wait = (t: number) => new Promise<void>((r) => system.runTimeout(() => r(), t));
-const PASSA = /:air$|candle|^minecraft:vine$|carpet|hanging_roots|pressure_plate|:web$/;
+const PASSA = /:air$|candle|^minecraft:vine$|carpet|hanging_roots|pressure_plate|snow_layer|:web$/;
 const LUZ: Record<string, number> = { "minecraft:sea_lantern": 15, "minecraft:shroomlight": 15, "minecraft:ochre_froglight": 15, "minecraft:verdant_froglight": 15 };
 const VIZ = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]];
 const igual = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
@@ -74,6 +75,19 @@ function checaSalao(d: Dimension, nome: string, siteId: string, S: Salao, altura
   check(`${nome}: ${2 * MEIO + 1}×${2 * MEIO + 1}, teto a ${altura}, casca fechada`, !teto && !parede, `furos no teto ${teto}, na casca ${parede}`);
   check(`${nome}: miolo livre num raio de ${MEIO - 1}`, obst === 0, String(obst));
   check(`${nome}: chão contínuo`, buraco === 0, String(buraco));
+  const alto = maisAlto(d, S, altura);
+  check(`${nome}: pulando não se passa de 2 blocos do chão`, alto.h <= 2, `${alto.h} em ${alto.onde}`);
+  let lado = 0;
+  const q = new Map<string, number>();
+  for (let u = -MEIO; u <= MEIO; u++)
+    for (let v = -MEIO; v <= MEIO; v++) {
+      const x = S.cx + u, z = S.cz + v;
+      if (!passa(d, x, S.y + 1, z) && !id(d, x, S.y + 1, z).endsWith("_slab")) continue;
+      const n = 1 + Math.min(q.get(`${u - 1},${v}`) ?? 0, q.get(`${u},${v - 1}`) ?? 0, q.get(`${u - 1},${v - 1}`) ?? 0);
+      q.set(`${u},${v}`, n);
+      lado = Math.max(lado, n);
+    }
+  check(`${nome}: quadrado de 21 ou mais sem nada acima de meia laje`, lado >= 21, `${lado}`);
 
   const porta = portaDaArena(siteId), abertas = entradas(d, S, altura);
   const bate = !!porta && abertas.length === 12 && abertas.every((p) =>
@@ -107,6 +121,38 @@ function checaSalao(d: Dimension, nome: string, siteId: string, S: Salao, altura
   for (let u = -MEIO; u <= MEIO; u++)
     for (let v = -MEIO; v <= MEIO; v++) if (passa(d, S.cx + u, S.y + 1, S.cz + v)) min = Math.min(min, luz.get(`${S.cx + u},${S.y + 1},${S.cz + v}`) ?? 0);
   check(`${nome}: luz mínima no chão`, min >= 7, String(min));
+}
+
+/** o lugar mais alto a que se chega só pulando (1,25) a partir do chão do salão, e onde fica */
+function maisAlto(d: Dimension, S: Salao, altura: number): { h: number; onde: string } {
+  const topo = (x: number, y: number, z: number) => {
+    const t = id(d, x, y, z);
+    return PASSA.test(t) ? 0 : t.endsWith("_slab") ? 0.5 : 1;
+  };
+  const apoios = new Map<string, number[]>();
+  for (let u = -MEIO; u <= MEIO; u++)
+    for (let v = -MEIO; v <= MEIO; v++) {
+      const lista: number[] = [];
+      for (let y = S.y; y <= S.y + altura; y++) {
+        const h = topo(S.cx + u, y, S.cz + v);
+        if (h && !topo(S.cx + u, y + 1, S.cz + v) && !topo(S.cx + u, y + 2, S.cz + v)) lista.push(y - S.y - 1 + h);
+      }
+      apoios.set(`${u},${v}`, lista);
+    }
+  const fila: [number, number, number][] = [], visto = new Set<string>();
+  const entra = (u: number, v: number, h: number) => {
+    const k = `${u},${v},${h}`;
+    if (!visto.has(k)) visto.add(k), fila.push([u, v, h]);
+  };
+  for (const [k, l] of apoios) if (l.includes(0)) entra(...(k.split(",").map(Number) as [number, number]), 0);
+  let max = 0, onde = "";
+  for (let i = 0; i < fila.length; i++) {
+    const [u, v, h] = fila[i];
+    if (h > max) (max = h), (onde = `u ${u} v ${v}`);
+    for (let a = -1; a <= 1; a++)
+      for (let b = -1; b <= 1; b++) for (const t of apoios.get(`${u + a},${v + b}`) ?? []) if (t - h <= 1.25) entra(u + a, v + b, t);
+  }
+  return { h: max, onde };
 }
 
 /** a pé e sem pular, no mesmo nível */
@@ -224,11 +270,31 @@ async function antiga(d: Dimension, k: number, cercada: boolean) {
   clearStaleSitesNear({ x: c.x, y: c.y, z: c.z }, 120);
 }
 
+/** Zéfira: nenhum empurrão termina fora do disco; no meio dele nada muda */
+function checaEmpurrao() {
+  let fora = 0, pior = 0;
+  for (let r = 0; r <= 21.5; r += 0.5)
+    for (let a = 0; a < 16; a++)
+      for (let d = 0; d < 16; d++)
+        for (const f of [0.45, 1.4, 1.6]) {
+          const pos = { x: TRONO.c.x + r * Math.cos(a * 0.3927), y: TRONO.c.y + 1, z: TRONO.c.z + r * Math.sin(a * 0.3927) };
+          const v = noDisco(pos, f * Math.cos(d * 0.3927), f * Math.sin(d * 0.3927));
+          const fim = Math.hypot(pos.x + v.x * ARRASTA - TRONO.c.x, pos.z + v.z * ARRASTA - TRONO.c.z);
+          // quem já estava na beira é puxado para dentro
+          if (fim > Math.max(21, r) + 0.01) fora++;
+          pior = Math.max(pior, fim);
+        }
+  check("Zéfira: empurrão não leva para fora do disco", fora === 0, `${fora} casos, pior fim a ${pior.toFixed(1)} do centro`);
+  const meio = noDisco({ x: TRONO.c.x + 3, y: TRONO.c.y + 1, z: TRONO.c.z }, 1.6, 0);
+  check("Zéfira: no meio o empurrão é o mesmo", meio.x === 1.6 && meio.z === 0, JSON.stringify(meio));
+}
+
 async function run() {
   fails = 0;
   log("===== SIM (arenas) =====");
   const d = world.getDimension("overworld");
   checaPlantas();
+  checaEmpurrao();
   await novas(d);
   await antiga(d, 0, false);
   await antiga(d, 1, true);
