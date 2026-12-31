@@ -1,4 +1,5 @@
 """Efeitos em entidade das técnicas de tiro, equipe vapor (classes/tiro_vapor.ts). Chamado pelo gen_vfx.py.
+Os desenhos do que sai da arma (boca, jato, giro, cabos) são usados pelo art/armas/tiro_fp_vapor.py, que os prende aos ossos.
 Todo nome começa com `tv_`. Steampunk sóbrio: latão, cobre, vapor em tiras finas, faísca âmbar; azul só na bobina.
 16 px = 1 bloco; a frente da entidade é -Z, e nos `longo` o osso `deita` faz o +y apontar para a frente."""
 import math
@@ -233,7 +234,7 @@ def giro():
 
 def varre():
     """a varrida no chão, vista de cima (frente para o alto): o gancho corre o cone da direita para a esquerda"""
-    qs, T, c = [], 128, 64
+    qs, T, c = [], 192, 96
     for k in range(9):
         rng = np.random.default_rng(990 + k)
         im, d = tela(T, T)
@@ -241,23 +242,23 @@ def varre():
         some = max(0.0, (k - 4) / 4)
         # PIL: 0 grau = direita, 270 = frente; o cone vai de 322 (direita) a 218 (esquerda)
         fim, ini = 322 - 104 * frente, 322 - 104 * max(0.0, some)
-        for r, col, w, falha in ((60, ACO[0], 2, 0), (55, LATAO[2], 1, .25), (47, ACO[2], 1, .5), (38, VAPOR[2], 1, .65)):
+        for r, col, w, falha in ((92, ACO[1], 1, .08), (86, LATAO[2], 1, .45), (72, ACO[2], 1, .7)):
             a = fim
             while a < ini:
                 if rng.random() > falha + some * .5:
-                    d.arc((c - r, c - r, c + r, c + r), a, min(ini, a + 6), fill=col, width=w)
-                a += 6
+                    d.arc((c - r, c - r, c + r, c + r), a, min(ini, a + 4), fill=col, width=w)
+                a += 4
         a = math.radians(fim)
-        x, y = c + math.cos(a) * 59, c + math.sin(a) * 59
+        x, y = c + math.cos(a) * 91, c + math.sin(a) * 91
         if k < 6:
-            d.line((c + math.cos(a) * 10, c + math.sin(a) * 10, x, y), fill=ACO[1])
-            ponto(d, x, y, LATAO[1], 2)
+            d.line((c + math.cos(a) * 16, c + math.sin(a) * 16, x, y), fill=ACO[2])
+            ponto(d, x, y, LATAO[1], 1)
             for s in (-.6, .6):
                 d.line((x, y, x + math.cos(a - 1.57 + s) * 7, y + math.sin(a - 1.57 + s) * 7), fill=ACO[0])
-        for i in range(int(18 * (1 - some))):
+        for i in range(int(14 * (1 - some))):
             b = math.radians(rng.uniform(fim, max(fim + 1, ini)))
-            r = rng.uniform(50, 63)
-            d.line((c + math.cos(b) * r, c + math.sin(b) * r, c + math.cos(b) * (r - 4), c + math.sin(b) * (r - 4)), fill=FAISCA[1 + i % 3])
+            r = rng.uniform(80, 95)
+            d.line((c + math.cos(b) * r, c + math.sin(b) * r, c + math.cos(b) * (r - 3), c + math.sin(b) * (r - 3)), fill=FAISCA[1 + i % 3])
         qs.append(im)
     return qs + [tela(T, T)[0]]
 
@@ -301,12 +302,12 @@ def estouro():
         if k < 7:
             d.arc((48 - r * .7, 48 - r * .7, 48 + r * .7, 48 + r * .7), k * 30, k * 30 + 200 - k * 20, fill=COBRE[2])
         # em pé: a base é o meio de baixo do quadro 48x48 em (96, 0)
-        for i in range(12):
+        for i in range(18):
             a, v = base.uniform(-1.35, 1.35), base.uniform(.55, 1)
             l = 40 * v * min(1.0, t * 2.2)
             x, y = 120 + math.sin(a) * l * .55, 46 - math.cos(a) * l + 26 * t * t
             if k < 8:
-                if i < 5:  # lascas de latão
+                if i < 8:  # lascas de latão
                     d.rectangle((x - 1, y - 1, x + (k + i) % 2, y + 1 - (k + i) % 2), fill=LATAO[1 + (i + k) % 3])
                 else:
                     d.line((x, y, x - math.sin(a) * 5, y + math.cos(a) * 5), fill=FAISCA[min(4, k // 2 + i % 2)])
@@ -315,9 +316,14 @@ def estouro():
             sobe = 14 + 30 * t
             pts = [(x0 + math.sin(i * .9 + fase + k * .6) * 2.5 + (x0 - 120) * t * .4, 46 - i * sobe / 8) for i in range(9)]
             if k > 1:
-                fiapo(d, pts[int(max(0, t - .45) * 9):], VAPOR[2 + j % 2], rng, .15 + .6 * t * t)
-        if k < 3:
-            estrela(d, 120, 42, 9 - 2 * k, rng, pontas=9)
+                fiapo(d, pts[int(max(0, t - .45) * 9):], VAPOR[2 + j % 2], rng, .15 + .6 * t * t, 2 if k < 7 else 1)
+        if k < 4:
+            for raio, c in ((13 - 2 * k, FAISCA[3]), (9 - 2 * k, FAISCA[2]), (5 - k, FAISCA[1])):
+                for i in range(10):
+                    a = i * .7 + k + raio
+                    if raio > 0:
+                        ponto(d, 120 + math.cos(a) * raio * .8, 40 + math.sin(a) * raio * .5, c, 1 + (i % 2))
+            estrela(d, 120, 40, 15 - 3 * k, rng, pontas=11)
         qs.append(im)
     return qs + [tela(144, 96)[0]]
 
@@ -347,14 +353,6 @@ def registra(V):
         return {"name": nome, "parent": pai, "pivot": [0, 0, 0],
                 "cubes": [{"origin": list(de), "size": list(tam), "uv": {f: face(*uv) for f in ("north", "south", "east", "west", "up", "down")}}]}
 
-    for nome, rubra in (("tv_boca", 0), ("tv_boca_rubra", 1)):
-        EFEITOS[nome] = dict(quadros=boca(rubra), tam=(48, 64), dura=5, longo=True,
-                             bones=[RAIZ, DEITA, placa("a", 8, 15, (0, 0, 32, 64), 0, (0, -1.5, 0), pai="deita"), placa("b", 8, 15, (0, 0, 32, 64), 90, (0, -1.5, 0), pai="deita"),
-                                    chao("e", 5 + rubra, (32, 0, 16, 16), 0.5, "deita")],
-                             anim=INCLINA)
-    EFEITOS["tv_jato"] = dict(quadros=jato(), tam=(48, 128), dura=14, longo=True,
-                              bones=[RAIZ, DEITA] + [placa(f"j{i}", 26, 80, (0, 0, 48, 128), i * 60 + 10, (0, 0, 0), pai="deita") for i in range(3)],
-                              anim=INCLINA)
     EFEITOS["tv_carretel"] = dict(quadros=carretel(), laco=20, tam=(16, 16), dura=30, longo=True,
                                   bones=[RAIZ, DEITA, {"name": "gira", "parent": "deita", "pivot": [0, 0, 0]},
                                          placa("a", 8, 8, (0, 0, 16, 16), 0, (0, -4, 0), pai="gira"), placa("b", 8, 8, (0, 0, 16, 16), 90, (0, -4, 0), pai="gira")],
@@ -386,16 +384,13 @@ def registra(V):
         return bones, anim
     b, a = corrente(9, (0, 0, 16, 16))
     EFEITOS["tv_raio"] = dict(quadros=raios(), tam=(32, 16), dura=7, longo=True, bones=b, anim=a)
-    b, a = corrente(8, (0, 0, 8, 16))
+    b, a = corrente(5, (0, 0, 8, 16))
     ate = "math.min(8.0, query.property('fendas:longe')) * 16.0"
     b += [placa(f"g{l}", 9, 9, (16, 0, 16, 16), g, (0, -5, 0), pai="deita") for l, g in (("a", 0), ("b", 90))]
     a.update({f"g{l}": {"position": [0, ate, 0]} for l in "ab"})
     EFEITOS["tv_cabo"] = dict(quadros=cabos(), laco=14, tam=(32, 16), dura=26, longo=True, bones=b, anim=a)
 
-    EFEITOS["tv_giro"] = dict(quadros=giro(), laco=20, tam=(64, 64), dura=12,
-                              bones=[RAIZ, {"name": "tomba", "parent": "raiz", "pivot": [0, 0, 0], "rotation": [-24, 0, 14]}, chao("a", 22, (0, 0, 64, 64), 0, "tomba")],
-                              anim={"a": {"rotation": [0, "query.life_time * -1500", 0]}, "raiz": {"scale": "math.min(1.0, 0.4 + query.life_time * 3.0)"}})
-    EFEITOS["tv_varre"] = dict(quadros=varre(), tam=(128, 128), dura=10, bones=[RAIZ, chao("a", 228, (0, 0, 128, 128), 0), chao("b", 200, (0, 0, 128, 128), 3)], anim={"raiz": {"scale": 1.0}})
+    EFEITOS["tv_varre"] = dict(quadros=varre(), tam=(192, 192), dura=10, bones=[RAIZ, chao("a", 228, (0, 0, 192, 192), 0)], anim={"raiz": {"scale": 1.0}})
 
     EFEITOS["tv_granada"] = dict(quadros=granada(), laco=16, tam=(32, 16), dura=34,
                                  bones=[RAIZ, {"name": "gira", "parent": "raiz", "pivot": [0, 0, 0]},
@@ -403,8 +398,9 @@ def registra(V):
                                         caixa("cinta", (-2.9, -.7, -2.9), (5.8, 1.4, 5.8), (8, 0, 8, 2), "gira"),
                                         caixa("bico", (-.8, 2.5, -.8), (1.6, 1.6, 1.6), (8, 0, 4, 4), "gira"),
                                         placa("f0", 6, 6, (16, 0, 16, 16), 0, (0, 2.5, 0), pai="gira"), placa("f1", 6, 6, (16, 0, 16, 16), 90, (0, 2.5, 0), pai="gira")],
-                                 anim={"gira": {"rotation": ["query.life_time * 520", "query.life_time * 260", 0]}})
-    em_pe = [placa(f"p{i}", 34, 34, (96, 0, 48, 48), i * 45, (0, 0, 0)) for i in range(4)]
+                                 anim={"gira": {"rotation": ["query.life_time * 520", "query.life_time * 260", 0]},
+                                       "raiz": {"scale": "math.min(0.85, 0.2 + query.life_time * 2.0)"}})
+    em_pe = [placa(f"p{i}", 44, 40, (96, 0, 48, 48), i * 45, (0, 0, 0)) for i in range(4)]
     EFEITOS["tv_estouro"] = dict(quadros=estouro(), tam=(144, 96), dura=15,
                                  bones=[RAIZ, chao("anel", 96, (0, 0, 96, 96), 2)] + em_pe, anim={"raiz": {"rotation": [0, "query.life_time * 25", 0]}})
 

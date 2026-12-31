@@ -15,7 +15,7 @@ import { raioBloco } from "../core/raio";
 import { add, dealDamage, fx, living, mul, norm, now, semEmpurrao, sound, sub, up } from "../core/util";
 import { Vfx, apaga, vfx } from "../core/vfx";
 import { estica, leva, porte } from "../magia/vfx_segue";
-import { Uso, arrastavel, chao, comeca, empurra, enemiesAlong, ferir, inimigos, mira, olho, ponta, posturaTiro, rayReach, registra, sequencia, visivel } from "./tiro_util";
+import { Uso, arrastavel, chao, comeca, empurra, enemiesAlong, ferir, inimigos, mira, olho, posturaTiro, rayReach, registra, sequencia, visivel } from "./tiro_util";
 
 const RIFLE = "fendas:rifle_bobina";
 const efeito = (nome: string) => nome as Vfx;
@@ -36,36 +36,29 @@ const inclina = (e: Entity | undefined, d: Vector3) => {
   } catch {}
 };
 
-/** efeitos presos à ponta da arma */
-const presos: { u: Uso; e: Entity; dir: () => Vector3; fim: number }[] = [];
-/** efeito na ponta da arma, que anda junto com ela por `ticks` (e some junto com o uso) */
-function naPonta(u: Uso, nome: string, ticks: number, dir: () => Vector3 = () => aimDir(u.p), tam = 1): Entity | undefined {
-  const d = dir();
-  const e = u.efeito(vfx(u.p.dimension, efeito(nome), ponta(u.p, d), d, { tam }));
-  if (!e) return e;
-  inclina(e, d);
-  presos.push({ u, e, dir, fim: u.k + ticks });
-  return e;
+/**
+ * De onde sai o que VOA (laço, bala, granada, cabo de cada puxado): à frente e abaixo do olho, perto da boca desenhada.
+ * O que é da própria arma (clarão, jato, laço da varrida) fica preso aos ossos dela, no attachable (art/armas/tiro_fp_vapor.py).
+ */
+const BOCA: Record<string, [frente: number, baixo: number]> = { [RIFLE]: [1.35, 0.45], "fendas:repetidor": [1.1, 0.52], "fendas:arpao_vapor": [1.1, 0.5], "fendas:morteiro_mao": [1.05, 0.45] };
+export function boca(p: Player, dir: Vector3): Vector3 {
+  const [f, b] = BOCA[p.getComponent("minecraft:equippable")?.getEquipment(EquipmentSlot.Mainhand)?.typeId ?? ""] ?? [1.2, 0.45];
+  const o = p.getHeadLocation();
+  return { x: o.x + dir.x * f - dir.z * 0.25, y: o.y + dir.y * f - b, z: o.z + dir.z * f + dir.x * 0.25 };
 }
-system.runInterval(() => {
-  for (let i = presos.length - 1; i >= 0; i--) {
-    const x = presos[i];
-    try {
-      if (!x.u.vivo() || !x.e.isValid || x.u.k >= x.fim) {
-        presos.splice(i, 1);
-        apaga(x.e);
-        continue;
-      }
-      const d = x.dir();
-      // um passo à frente: o cliente desenha o que foi teleportado com um pouco de atraso em relação ao jogador
-      leva(x.e, add(ponta(x.u.p, d), x.u.p.getVelocity()), d);
-      inclina(x.e, d);
-    } catch {
-      presos.splice(i, 1);
-    }
-  }
-}, 1);
-
+/**
+ * A ponta do Arpão a Vapor na câmera de quem atira, a cada tick da varrida em diante (direita, cima, frente em blocos):
+ * medida no desenho de 1ª pessoa do gesto, para o cabo de cada puxado sair dela.
+ */
+const PONTA_CABO: [number, number, number][] = [[0.247, -0.406, 1.2], [0.185, -0.396, 1.2], [0.192, -0.397, 1.2], [0.212, -0.4, 1.2], [0.212, -0.399, 1.2], [0.215, -0.355, 1.2], [0.23, -0.305, 1.2], [0.205, -0.298, 1.2], [0.177, -0.325, 1.2], [0.159, -0.345, 1.2], [0.147, -0.359, 1.2]];
+function pontaCabo(p: Player, i: number): Vector3 {
+  const [direita, cima, frente] = PONTA_CABO[Math.max(0, Math.min(PONTA_CABO.length - 1, i))];
+  const d = aimDir(p);
+  const l = Math.hypot(d.x, d.z) || 1;
+  const r = { x: -d.z / l, y: 0, z: d.x / l };
+  const c = { x: -r.z * d.y, y: r.z * d.x - r.x * d.z, z: r.x * d.y };
+  return add(p.getHeadLocation(), add(mul(d, frente), add(mul(r, direita), mul(c, cima))));
+}
 /** primeiro inimigo na linha da mira, sem atravessar parede */
 function naLinha(p: Player, de: Vector3, dir: Vector3, alcance: number): { alvo?: Entity; fim: number } {
   const L = rayReach(p, de, dir, alcance);
@@ -201,21 +194,20 @@ function lancaBobina(u: Uso) {
   const m = mira(p, BOBINA.mira);
   const o = olho(p);
   const alvo = m.alvo ? (visivel(p.dimension, o, m.ponto) ? m.alvo : undefined) : naLinha(p, o, m.dir, BOBINA.mira).alvo;
-  const boca = ponta(p, m.dir);
+  const saida = boca(p, m.dir);
   const fim = alvo ? meio(alvo) : add(o, mul(m.dir, rayReach(p, o, m.dir, BOBINA.mira)));
-  const v = sub(fim, boca);
+  const v = sub(fim, saida);
   const n = Math.max(1, Math.ceil(Math.hypot(v.x, v.y, v.z) / BOBINA.passo));
-  const carretel = u.efeito(vfx(p.dimension, efeito("tv_carretel"), boca, v));
+  const carretel = u.efeito(vfx(p.dimension, efeito("tv_carretel"), saida, v));
   inclina(carretel, v);
-  naPonta(u, "tv_boca", 5, () => m.dir);
-  sound(p.dimension, "crossbow.shoot", boca, 0.9, 0.7);
-  sound(p.dimension, "item.trident.throw", boca, 0.6, 1.4);
+  sound(p.dimension, "crossbow.shoot", saida, 0.9, 0.7);
+  sound(p.dimension, "item.trident.throw", saida, 0.6, 1.4);
   let i = 0;
   u.sempre(() => {
     if (i >= n) return;
     i++;
     const destino = alvo && living(alvo) ? meio(alvo) : fim;
-    const q = add(boca, mul(sub(destino, boca), i / n));
+    const q = add(saida, mul(sub(destino, saida), i / n));
     leva(carretel, q, v);
     fx(p.dimension, "fendas:grao", q, { color: [0.45, 0.72, 1, 1], size: 0.05, life: 0.2 });
     if (i < n) return;
@@ -275,13 +267,12 @@ registra(
         const m = mira(p, CALDEIRA.alcance);
         const o = olho(p);
         const { alvo, fim } = naLinha(p, o, m.dir, CALDEIRA.alcance);
-        const boca = ponta(p, m.dir);
-        M.projetil(p.dimension, "bala", boca, add(o, mul(m.dir, fim)), 0.8);
-        naPonta(u, i < 8 ? "tv_boca" : "tv_boca_rubra", 4);
+        const saida = boca(p, m.dir);
+        M.projetil(p.dimension, "bala", saida, add(o, mul(m.dir, fim)), 0.8);
         // o passo acelera no som também: cada tiro um pouco mais agudo, e a caldeira chiando junto
-        sound(p.dimension, "firework.blast", boca, 0.55, 1.2 + i * 0.05);
-        if (i % 3 === 0) sound(p.dimension, "random.fizz", boca, 0.25, 0.8 + i * 0.08);
-        if (i % 2 === 0) flash(p.dimension, boca, 10, 2);
+        sound(p.dimension, "firework.blast", saida, 0.55, 1.2 + i * 0.05);
+        if (i % 3 === 0) sound(p.dimension, "random.fizz", saida, 0.25, 0.8 + i * 0.08);
+        if (i % 2 === 0) flash(p.dimension, saida, 10, 2);
         const faisca = { color: [1, 0.66, 0.25, 1] as [number, number, number, number], speed: 4, size: 0.05 };
         if (alvo) {
           seq(alvo, parte, posturaTiro(alvo, 1.5));
@@ -291,11 +282,10 @@ registra(
     );
     u.passo(CALDEIRA.jato, () => {
       const dir = mira(p, CALDEIRA.cone).dir;
-      const boca = ponta(p, dir);
-      naPonta(u, "tv_jato", 12);
-      sound(p.dimension, "random.fizz", boca, 1, 0.5);
-      sound(p.dimension, "random.explode", boca, 0.45, 1.5);
-      sound(p.dimension, "tile.piston.out", boca, 0.9, 0.6);
+      const saida = boca(p, dir);
+      sound(p.dimension, "random.fizz", saida, 1, 0.5);
+      sound(p.dimension, "random.explode", saida, 0.45, 1.5);
+      sound(p.dimension, "tile.piston.out", saida, 0.9, 0.6);
       const resto = u.dano * (1 - CALDEIRA.tiro * CALDEIRA.tiros.length);
       for (const e of noCone(p, dir, CALDEIRA.cone, CALDEIRA.cosseno)) {
         seq(e, resto, posturaTiro(e, 10), true);
@@ -304,7 +294,7 @@ registra(
         // depois do dano, que zera o empurrão no tick seguinte
         system.runTimeout(() => living(e) && empurra(e, rumo, 1.3, 0.3), 3);
       }
-      flash(p.dimension, boca, 9, 3);
+      flash(p.dimension, saida, 9, 3);
     });
     return true;
   }
@@ -320,7 +310,6 @@ registra(
     const u = comeca(p, "arrastao", { dura: ARRASTAO.dura, preparo: ARRASTAO.golpe });
     if (!u) return false;
     u.gesto();
-    u.passo(2, () => void naPonta(u, "tv_giro", ARRASTAO.golpe - 1, () => plano(mira(p, ARRASTAO.alcance).dir)));
     for (const [em, tom] of [[3, 0.7], [7, 0.9], [10, 1.2]]) u.passo(em, () => sound(p.dimension, "item.trident.riptide_1", p.location, 0.35, tom));
     u.passo(ARRASTAO.golpe, () => {
       const dir = plano(mira(p, ARRASTAO.alcance).dir);
@@ -337,17 +326,18 @@ registra(
         else semEmpurrao(e);
       }
       // o clarão é um bloco de luz: só depois das conferências de visada
-      flash(p.dimension, ponta(p, dir), 8, 3);
-      const cabos = pegos.filter(living).map((e) => ({ e, c: u.efeito(vfx(p.dimension, efeito("tv_cabo"), ponta(p, dir), sub(meio(e), ponta(p, dir)))) }));
-      const liga = () => {
+      flash(p.dimension, boca(p, dir), 8, 3);
+      const de = pontaCabo(p, 0);
+      const cabos = pegos.filter(living).map((e) => ({ e, c: u.efeito(vfx(p.dimension, efeito("tv_cabo"), de, sub(meio(e), de))) }));
+      const liga = (i = 0) => {
         for (const x of cabos) {
           if (!living(x.e)) apaga(x.c);
-          else estica(x.c, ponta(p, plano(sub(x.e.location, p.location))), meio(x.e));
+          else estica(x.c, pontaCabo(p, i), meio(x.e));
         }
       };
       liga();
       u.sempre((k) => {
-        if (k < ARRASTAO.golpe + 10) liga();
+        if (k < ARRASTAO.golpe + 10) liga(k - ARRASTAO.golpe);
         else if (k === ARRASTAO.golpe + 10) cabos.forEach((x) => apaga(x.c));
         // o dano do jogo empurra no tick seguinte: o puxão começa depois dele
         if (k !== ARRASTAO.golpe + 2) return;
@@ -368,7 +358,7 @@ registra(
  * `lanca`/`cai`: tick em que cada granada sai e em que estoura no fim do arco. Sem alvo, a 5, 9 e 13 blocos; com alvo
  * travado, nele e além em passos curtos, para as três o alcançarem (a 4 blocos, só a primeira chegaria nele).
  */
-export const PASSOS = { lanca: [6, 11, 16], cai: [20, 31, 42], dist: [5, 9, 13], alem: 1.4, raio: 3, corpo: 0.3, dura: 46, postura: 14, maximo: 22 };
+export const PASSOS = { lanca: [6, 11, 16], cai: [20, 31, 42], dist: [5, 9, 13], alem: 1.4, raio: 3, corpo: 0.3, dura: 46, postura: 14, maximo: 22, sobe: 25 };
 export const passosTeste = { estouros: [] as Vector3[] };
 
 /** quanto falta de `c` até o corpo (dos pés à cabeça, com a largura) */
@@ -422,15 +412,17 @@ registra(
         const { dir, dist, base, alvo } = plan;
         const quer = { x: base.x + dir.x * dist[i], y: alvo?.y ?? base.y, z: base.z + dir.z * dist[i] };
         const fim = up(i === 0 && alvo ? alvo : chao(p.dimension, quer, 5), 0.2);
-        const cano = norm({ x: dir.x, y: 0.5, z: dir.z });
-        const boca = ponta(p, cano);
+        // o cano do morteiro sobe PASSOS.sobe graus no disparo, e o arco sai nessa mesma inclinação
+        const sobe = Math.tan((PASSOS.sobe * Math.PI) / 180);
+        const cano = norm({ x: dir.x, y: sobe, z: dir.z });
+        const saida = boca(p, cano);
         const voo = PASSOS.cai[i] - em;
-        const alto = 1.3 + dist[i] * 0.13;
-        const onde = (s: number): Vector3 => up(add(boca, mul(sub(fim, boca), s)), 4 * alto * s * (1 - s));
-        const g = u.efeito(vfx(p.dimension, efeito("tv_granada"), boca, dir));
-        naPonta(u, "tv_boca", 6, () => cano, 1.3);
-        sound(p.dimension, "firework.large_blast", boca, 0.8, 0.6 + i * 0.12);
-        sound(p.dimension, "tile.piston.out", boca, 0.6, 0.8);
+        // parábola cuja saída faz PASSOS.sobe graus: 4·alto = subida do começo menos o desnível
+        const alto = Math.max(0.15, (Math.hypot(fim.x - saida.x, fim.z - saida.z) * sobe - (fim.y - saida.y)) / 4);
+        const onde = (s: number): Vector3 => up(add(saida, mul(sub(fim, saida), s)), 4 * alto * s * (1 - s));
+        const g = u.efeito(vfx(p.dimension, efeito("tv_granada"), saida, dir));
+        sound(p.dimension, "firework.large_blast", saida, 0.8, 0.6 + i * 0.12);
+        sound(p.dimension, "tile.piston.out", saida, 0.6, 0.8);
         // o primeiro trecho sai do olho: encostado na parede, a granada estoura do lado de cá
         let antes = olho(p);
         let t = 0;
