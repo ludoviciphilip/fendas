@@ -2,12 +2,12 @@
  * Magias contínuas de elemento: saem enquanto houver mana, seguem a mira e param ao usar de novo, com golpe ou esquiva.
  * O dano vem a cada 12 ticks: até o décimo o jogo descarta um golpe igual ao anterior.
  */
-import { Entity, Player, Vector3, system, world } from "@minecraft/server";
+import { Entity, EquipmentSlot, Player, Vector3, system, world } from "@minecraft/server";
 import { SKILLS } from "../build/memory";
 import { ABILITIES, Ability, afterSpell, enemiesAlong, eyeRay, overchargeMult, potencia, rayReach } from "../classes/abilities";
 import { aimDir, lockTarget } from "../combat/lockon";
 import { JORRO, camada } from "../core/camadas";
-import { getCameraMode } from "../core/camera";
+import { relToWorld } from "../combat/weaponfx";
 import { flash, lightAt } from "../core/light";
 import type { Vfx } from "../core/vfx";
 import { add, alive, dealDamage, enemiesNear, living, mul, norm, now, playersNear, sound, sub, up } from "../core/util";
@@ -17,11 +17,12 @@ import { getData } from "../core/data";
 import { ajusteDe } from "./ajustes";
 import { conjurandoQual, encerraSustentada, sustenta, sustentando, type Motivo } from "./conjuracao";
 import { Feixe, marca, solta } from "./duelo";
-import { aponta, inclina, liga, move, solto, tira, yawDe } from "./efeitos";
+import { inclina, liga, solto, tira, yawDe } from "./efeitos";
 import { congela, retira } from "./estados";
 import { EL, condutor, onda } from "./elementais";
 import { alcanca, toca } from "./formas";
 import { larga } from "./favores";
+import { JORRO_PONTA } from "./jorro_ponta";
 
 const def = (a: Ability) => ABILITIES.set(a.id, a);
 export const PASSO_DANO = 12;
@@ -69,24 +70,36 @@ interface Continua {
   ponta?: (p: Player, boca: Vector3) => Vector3 | undefined;
 }
 
-/** onde o jorro nasce: abaixo dos olhos e à frente, para não tapar a mira em primeira pessoa */
+/** de onde sai a CONTA de quem é atingido (e o raio contra a parede): do olho, um pouco abaixo e à frente. O desenho nasce na ponta */
 const bocaDe = (p: Player, dir: Vector3) => add(p.getHeadLocation(), add(mul(dir, 0.9), { x: 0, y: -0.55, z: 0 }));
 
 /** ordem de JORROS em scripts/gen_aura.py */
 const JORROS: Vfx[] = ["mg_rajada", "mg_jato_gelo", "mg_feixe_raio", "mg_mare"];
+/** a ponta do cajado ou da varinha que lança, em 3ª pessoa (a mesma conta da camada do cliente: scripts/jorro_camada.py) */
+export function pontaDoJorro(p: Player, arte: Vfx, dir: Vector3): Vector3 {
+  const eq = p.getComponent("minecraft:equippable");
+  const maos = [EquipmentSlot.Mainhand, EquipmentSlot.Offhand];
+  for (let lado = 0; lado < 2; lado++) {
+    const t = JORRO_PONTA[eq?.getEquipment(maos[lado])?.typeId ?? ""];
+    if (t) return relToWorld(p, [...t[lado][JORROS.indexOf(arte)]], 0);
+  }
+  return bocaDe(p, dir);
+}
 /**
- * Um efeito levado pelo servidor chega sempre depois do corpo, e com o servidor pesado ficava parado para trás.
- * Com as câmeras do Fendas o jorro é desenhado no próprio jogador. Na câmera padrão ele pode estar em primeira pessoa,
- * onde o corpo não aparece: ali continua o efeito em entidade.
+ * O jorro é sempre desenhado no cliente, preso à ponta: camada no jogador para quem olha de fora e placas no attachable
+ * para o dono em 1ª pessoa (um efeito levado pelo servidor chegava atrasado e nascia no meio da tela).
+ * `ate`: com alvo preso, travado ou disputado, o desenho vai da ponta até esse ponto.
  */
-export const noCorpo = (p: Player) => getCameraMode(p) !== "vanilla";
-function veste(p: Player, arte: Vfx, dir: Vector3, longe: number, ditada: boolean) {
-  camada(p, "fendas:jorro_longe", Math.round(Math.min(20, longe) * 4) / 4);
-  if (ditada) {
+function veste(p: Player, arte: Vfx, dir: Vector3, longe: number, ate: Vector3 | undefined) {
+  if (ate) {
+    const v = sub(ate, pontaDoJorro(p, arte, dir));
+    longe = Math.max(0.5, Math.hypot(v.x, v.y, v.z));
+    dir = norm(v);
     camada(p, "fendas:jorro_x", Math.round(Math.max(-90, Math.min(90, inclina(dir)))));
     camada(p, "fendas:jorro_y", Math.round(Math.max(-180, Math.min(180, yawDe(dir)))));
   }
-  camada(p, JORRO, 1 + JORROS.indexOf(arte) + (ditada ? 4 : 0));
+  camada(p, "fendas:jorro_longe", Math.round(Math.min(20, longe) * 4) / 4);
+  camada(p, JORRO, 1 + JORROS.indexOf(arte) + (ate ? 4 : 0));
 }
 
 /** duelo: maestria e mana que resta. De mana cheia vence o Guardião; quase sem mana, perde */
@@ -111,7 +124,6 @@ function fimDoDuelo(p: Player, venceu: boolean, rival: Feixe) {
 function jorra(p: Player, id: string, c: Continua): boolean {
   const dano = SKILLS[id].base * potencia() * overchargeMult(p).mult;
   const dim = p.dimension;
-  let e: Entity | undefined;
   let ultimo = { boca: bocaDe(p, aimDir(p)), dir: aimDir(p) };
   let durou = 0;
   const ok = sustenta(p, id, {
@@ -141,15 +153,7 @@ function jorra(p: Player, id: string, c: Continua): boolean {
         dir = norm(v);
       }
       ultimo = { boca, dir };
-      if (noCorpo(q)) {
-        tira(e);
-        e = undefined;
-        veste(q, c.arte, dir, longe, !!preso || !!choque || !!lockTarget(q));
-      } else if (!e?.isValid) {
-        camada(q, JORRO, 0);
-        e = aponta(dim, c.arte, boca, dir, longe);
-      }
-      else move(e, boca, dir, longe);
+      veste(q, c.arte, dir, longe, preso || choque || lockTarget(q) ? add(boca, mul(dir, longe)) : undefined);
       if (t % 4 === 0) lightAt(dim, add(boca, mul(dir, Math.min(longe, 3))), 13, 6);
       if (t % 20 === 0) {
         sound(dim, c.som[0], q.location, 0.6, c.som[1]);
@@ -160,16 +164,14 @@ function jorra(p: Player, id: string, c: Continua): boolean {
     },
     aoTerminar: (q, motivo) => {
       c.fim?.(q, ultimo.dir, dano, durou, motivo);
-      tira(e);
       camada(q, JORRO, 0);
       solta(q.id);
       presos.delete(q.id);
       frio.delete(q.id);
-      if (q.isValid && q.dimension.id === dim.id) solto(dim, `${c.arte}_fim` as Vfx, add(ultimo.boca, mul(ultimo.dir, 1.2)), 1.4);
+      if (q.isValid && q.dimension.id === dim.id) solto(dim, `${c.arte}_fim` as Vfx, add(pontaDoJorro(q, c.arte, ultimo.dir), mul(ultimo.dir, 0.8)), 1.4);
     },
   });
   if (!ok) return false;
-  solto(dim, `${c.arte}_ini` as Vfx, add(ultimo.boca, mul(ultimo.dir, 0.4)), 1.3);
   flash(dim, ultimo.boca, 15, 5);
   afterSpell(p);
   return true;

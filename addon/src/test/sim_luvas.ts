@@ -8,6 +8,7 @@ import { castSelected } from "../classes/abilities";
 import { luvasTeste } from "../classes/luvas";
 import { engrave } from "../build/memory";
 import { lastAct } from "../combat/anim";
+import { punhoDaLuva } from "../combat/assinatura";
 import { getMarks } from "../combat/combat";
 import { getRT, maxSt, setClass } from "../combat/state";
 import { getData } from "../core/data";
@@ -62,6 +63,12 @@ async function run() {
         } catch {}
       });
       parar = () => (system.clearRun(varre), world.afterEvents.entitySpawn.unsubscribe(olho));
+      // o vapor da Luva de Pistão nasce no punho que bate, junto do corpo
+      for (const act of ["gl_c1", "gl_fin", "gl_heavy", "gl_pistao"]) {
+        const t = punhoDaLuva(p, act);
+        const d = t ? Math.hypot(t.x - p.location.x, t.z - p.location.z) : 0;
+        check(`${act}: vapor no punho`, d > 0.7 && d < 2.2 && t!.y - p.location.y > 0.4 && t!.y - p.location.y < 1.8, `${d.toFixed(2)} à frente`);
+      }
       const mul = (e: Entity) => Number(e.getDynamicProperty("fendas:hpmul") ?? 1);
       const vida = (e: Entity) => (e.isValid ? (health(e)?.currentValue ?? 0) : 0);
       /** jogador em (0, pz), olhando para +z, alvos em posições relativas a ele; vida de sobra para o dano não saturar */

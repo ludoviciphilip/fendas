@@ -4,6 +4,7 @@ import { spawnSimulatedPlayer } from "@minecraft/server-gametest";
 import { SKILLS, weaponArt, PROPRIAS, engrave, canUse, semRequisito } from "../build/memory";
 import { abilitiesFor, castSelected, cycleAbility, selectedFor } from "../classes/abilities";
 import { lastAct } from "../combat/anim";
+import { pontaDaLanca } from "../combat/assinatura";
 import { getRT, maxSt, setClass } from "../combat/state";
 import { getData } from "../core/data";
 import { cinzasTeste } from "../classes/cinzas2";
@@ -325,6 +326,12 @@ async function run() {
       const a1 = selectedFor(q)?.id;
       cycleAbility(q);
       check("com Cinza gravada, as duas convivem", lista[0] === "queda_estrela" && lista[1] === "giro_lamina" && selectedFor(q)?.id !== a1, `${lista.join()} | ${a1} > ${selectedFor(q)?.id}`);
+      // os jatos da Espinha do Dragão saem da ponta da lança, mais de 2 blocos à frente dos pés
+      for (const act of ["sp_c1", "sp_fin", "sp_heavy", "sp_dragao"]) {
+        const t = pontaDaLanca(q, act);
+        const d = t ? Math.hypot(t.x - q.location.x, t.z - q.location.z) : 0;
+        check(`${act}: jato nasce na ponta da lança`, d > 2 && d < 3.2 && t!.y - q.location.y > 0.4 && t!.y - q.location.y < 1.9, `${d.toFixed(2)} à frente`);
+      }
       eq.setEquipment(EquipmentSlot.Mainhand, new ItemStack("minecraft:iron_sword", 1));
       await wait(3);
       check("espada comum não tem técnica própria", !abilitiesFor(q).some((a) => PROPRIAS[a.id]));

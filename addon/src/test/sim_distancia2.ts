@@ -7,7 +7,7 @@ import { abilitiesFor } from "../classes/abilities";
 import { lastAct } from "../combat/anim";
 import { cabecaDe, cabecaNaLinha } from "../combat/cabeca";
 import { cliqueHooks } from "../combat/combat";
-import { pesadoParaArpao, clicaGatilho, descarrega, dispara, distanciaTeste, flechaDaVez, soltaCorda, soltaFlecha, tiroTeste } from "../combat/distancia";
+import { bocaVista, pesadoParaArpao, clicaGatilho, descarrega, dispara, distanciaTeste, flechaDaVez, soltaCorda, soltaFlecha, tiroTeste } from "../combat/distancia";
 import { guardaTeste, estadoDe } from "../combat/guarda";
 import { lockTarget, toggleLock } from "../combat/lockon";
 import { definePvp } from "../combat/pvp";
@@ -566,6 +566,17 @@ async function run() {
         bonecos.splice(bonecos.indexOf(q), 1);
         await wait(10);
         check("sair no meio não deixa nada", !distanciaTeste.puxando.has(id2) && !distanciaTeste.semQueda.has(id2) && !distanciaTeste.granadas.some((g) => g.dono.id === id2) && ![...tiroTeste.carga.keys()].some((k) => k.startsWith(id2 + "|")));
+      }
+      // o tiro é visto saindo da arma: quem atira (câmera padrão) na linha de visada; os outros, no cano junto do corpo
+      for (const id of ["fendas:mosquete", "fendas:revolver_engrenagens", "fendas:besta_manivela"]) {
+        const v = bocaVista(p, id);
+        const l = p.location;
+        const doCorpo = Math.hypot(v.outros.x - l.x, v.outros.z - l.z);
+        const olho = p.getHeadLocation();
+        const olha = p.getViewDirection();
+        const w = sub(v.dono, olho);
+        const frente = w.x * olha.x + w.y * olha.y + w.z * olha.z;
+        check(`${id}: o clarão nasce na arma e à frente`, doCorpo < 2.6 && v.outros.y - l.y > 0.4 && v.outros.y - l.y < 2.4 && frente > 0.6 && frente < 3.2, `outros a ${doCorpo.toFixed(2)}, dono à frente ${frente.toFixed(2)}`);
       }
       await wait(110);
       const t = distanciaTeste;

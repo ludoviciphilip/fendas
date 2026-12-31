@@ -3,6 +3,8 @@
  * O tema é corpo a corpo: emendar, erguer, rachar o chão, agarrar, aguentar.
  * Clipes em art/blockbench/build_player_luvas.py; efeitos luv_* no fim de scripts/gen_vfx.py.
  */
+import { noCorpoDe, punhoDaLuva } from "../combat/assinatura";
+import { PISTAO_ENG } from "../combat/punho";
 import { Entity, EntityDamageCause, Player, Vector3, system, world } from "@minecraft/server";
 import { ABILITIES, Ability, potencia } from "./abilities";
 import { TAU, chao, depois, em, empurra, fere, ocupa, roda, rumo } from "./golpe_util";
@@ -489,24 +491,27 @@ ABILITIES.set("soco_vapor", {
     const dim = p.dimension;
     playAct(p, "gl_pistao");
     ocupa(p, 36);
-    /** onde está o antebraço puxado: do lado direito, um pouco atrás */
-    const braco = () => {
+    /** onde está a engrenagem do antebraço no tick `k` da carga (punho.ts) */
+    const braco = (k: number) => {
       const v = p.getViewDirection();
-      const dir = norm({ x: v.x, y: 0, z: v.z }), s = direita(dir);
-      return { dir, q: em(p.location, s.x * 0.65 - dir.x * 0.15, 1.15, s.z * 0.65 - dir.z * 0.15) };
+      return { dir: norm({ x: v.x, y: 0, z: v.z }), q: noCorpoDe(p, PISTAO_ENG[Math.min(k, PISTAO_ENG.length - 1)]) };
     };
     let engrenagem: Entity | undefined;
     depois(p, 1, () => {
-      const { q, dir } = braco();
+      const { q, dir } = braco(1);
       engrenagem = vfx(dim, "luv_engrenagem", q, dir, { tam: 1 });
       sound(dim, "tile.piston.in", p.location, 1, 0.6);
     });
+    // a engrenagem acompanha o braço a cada tick
+    for (let k = 2; k <= 21; k++)
+      depois(p, k, () => {
+        try {
+          if (engrenagem?.isValid) engrenagem.teleport(braco(k).q);
+        } catch {}
+      });
     for (let k = 2; k <= 20; k += 2)
       depois(p, k, () => {
-        const { q, dir } = braco();
-        try {
-          if (engrenagem?.isValid) engrenagem.teleport(q);
-        } catch {}
+        const { q, dir } = braco(k);
         if (k % 6 === 2 && k < 18) vfx(dim, "luv_vapor", em(q, -dir.x * 0.5, 0.1, -dir.z * 0.5), dir, { tam: 0.5 + k * 0.02 });
         fx(dim, "fendas:smoke", q, { color: VAPOR, count: 2 + (k >> 2), radius: 0.25, size: 0.3, speed: 0.8 });
         fx(dim, "fendas:mote", q, { color: CIANO, count: 1 + (k >> 2), radius: 0.3, size: 0.06 + k * 0.004, speed: 0.3 });
@@ -515,7 +520,7 @@ ABILITIES.set("soco_vapor", {
       });
     depois(p, 22, () => {
       const { dir, alvo } = rumo(p);
-      const boca = em(p.location, dir.x * 1.2, 1.2, dir.z * 1.2);
+      const boca = punhoDaLuva(p, "gl_pistao")!;
       const L = frente(p, dir, 7.2, 0.78, alvo);
       try {
         if (engrenagem?.isValid) engrenagem.remove();

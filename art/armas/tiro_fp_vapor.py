@@ -355,7 +355,7 @@ def rifle(G, t):
 def repetidor(G, t):
     canos(G)
     firma = trecho(t, 0, .34, 3.45, 3.78)
-    partes = [(firma, (-2.0, 1.3, .9), None)]
+    partes = [(firma, (-.8, -.5, .4), None)]
     soma = []
     for i, t0 in enumerate(TIROS):
         k = i / (len(TIROS) - 1)
@@ -368,7 +368,7 @@ def repetidor(G, t):
     sobe = coice(t, JATO + .17, .08, .40)
     partes += [(bala, (.25, -.25, -1.3), None), (treme, (.28, .22, 0), (f"math.sin({t} * 2900.0)", f"math.sin({t} * 3700.0)", "0.0")),
                (recua, (.4, -.9, -2.0), None), (jato, (.3, -.4, -2.0), None)]
-    osso, delta = mirar(G, "repetidor", abaixo=1.0)
+    osso, delta = mirar(G, "repetidor", abaixo=3.5)
     bones = {"mao": {"position": G["na_mao"](partes)}, "arma": {"rotation": [f"{sobe} * -18.0", 0, 0]}}
     soma_rot(bones, osso, trecho(t, .10, .36, 3.40, 3.70), delta)
     # em 1ª pessoa o jato é mais fino e mais curto, para se ver o alvo
@@ -378,7 +378,7 @@ def repetidor(G, t):
     total = 2.8 * 130 + 2.8 * 2.8 * 265 + .4 * 900
     giro = f"(({anda} * 130.0 + {anda} * {anda} * 265.0 + math.clamp(v.tt_t - 3.1, 0.0, 0.4) * 900.0) * {round(2820 / total, 6)})"
     calor = "(math.clamp((v.tt_t - .5) * .5, 0.0, 1.0) * math.clamp((3.75 - v.tt_t) * 3.0, 0.0, 1.0))"
-    pulsa = f"(1.0 + {calor} * 2.75 + {calor} * math.sin(v.tt_t * 1500.0) * .15)"
+    pulsa = f"(1.0 + {calor} * 1.6 + {calor} * math.sin(v.tt_t * 1500.0) * .12)"
     b = ponta(G, "repetidor")
     jatos = [placa(f"tv_j{i}", "tv_jato", b, 22, 80, (0, 0, 48, 128), i * 90 + 25) for i in range(2)]
     for o in jatos:

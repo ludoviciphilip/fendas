@@ -11,7 +11,7 @@ import { enemiesAlong, rayReach } from "../classes/abilities";
 import { maoEsquerda, weaponKind, weaponMult } from "../build/scaling";
 import { altura } from "../core/altura";
 import { getData } from "../core/data";
-import { semHabilidade, add, dealDamage, enemiesNear, isTarget, living, log, mul, norm, now, sub, up } from "../core/util";
+import { basisFromYaw, semHabilidade, add, dealDamage, enemiesNear, isTarget, living, log, mul, norm, now, sub, up } from "../core/util";
 import { atinge, forte } from "../magia/estados";
 import { freios } from "../magia/freios";
 import { playAct } from "./anim";
@@ -24,6 +24,8 @@ import { aimDir, lockTarget, passoDoAlvo, pontoVisivel } from "./lockon";
 import { leveza, puxaAte } from "./puxao";
 import { exhausted, getRT, spendSt, naVassoura } from "./state";
 import { ARPAO, CABECA_MULT, CANSA_CHEIO, FLECHAS, FLECHA_DANO, FUMACA, Flecha, MORTEIRO, PONTO, POSTURA_TIRO_CHEFE, RITMO_RECARGA, TAMBOR, TETO_BONUS, TIROS, Tiro, danoFlecha, ehFogo, maoQuente, mirando, posturaFlecha } from "./tiro_dados";
+import { TIRO_BOCA } from "./tiro_boca";
+import { getCameraMode } from "../core/camera";
 
 const nivel = (it: ItemStack | undefined, id: string) => {
   try {
@@ -476,6 +478,29 @@ function acerta(p: Player, e: Entity, d: number, T: Tiro, dir: Vector3, empurrao
 const quando = (t: number, f: () => void) => void (t > 0 ? system.runTimeout(f, t) : f());
 /** a boca do cano fica à direita e abaixo do olho */
 export const bocaDe = (olho: Vector3, dir: Vector3) => add(olho, { x: dir.x * 1.3 - dir.z * 0.25, y: dir.y * 1.3 - 0.22, z: dir.z * 1.3 + dir.x * 0.25 });
+/**
+ * De onde se VÊ o tiro sair (a conta de quem é atingido continua em `bocaDe` e no olho). `dono`: para quem atira; na câmera
+ * padrão é o ponto da linha de visada em que a boca desenhada em 1ª pessoa aparece, o mais perto da boca do corpo.
+ * `outros`: a boca do cano no corpo, como os outros jogadores a veem. A pistola já saía a menos de 3% da tela: fica.
+ */
+export function bocaVista(p: Player, id: string): { dono: Vector3; outros: Vector3 } {
+  const olho = p.getHeadLocation();
+  const v = p.getViewDirection();
+  const t = TIRO_BOCA[id];
+  if (!t) return { dono: bocaDe(olho, v), outros: bocaDe(olho, v) };
+  const { fwd, right } = basisFromYaw(p.getRotation().y);
+  const [x, y, z] = t.corpo;
+  const l = p.location;
+  const corpo = { x: l.x + right.x * x + fwd.x * z, y: l.y + y - (p.isSneaking ? 0.28 : 0), z: l.z + right.z * x + fwd.z * z };
+  if (getCameraMode(p) !== "vanilla") return { dono: corpo, outros: corpo };
+  if (id === "fendas:pistola") return { dono: bocaDe(olho, v), outros: corpo };
+  const r = norm({ x: -v.z, y: 0, z: v.x });
+  const u = { x: r.y * v.z - r.z * v.y, y: r.z * v.x - r.x * v.z, z: r.x * v.y - r.y * v.x };
+  const raio = add(v, add(mul(r, t.mira[0]), mul(u, t.mira[1])));
+  const c = sub(corpo, olho);
+  const k = Math.max(0.9, Math.min(3, (c.x * raio.x + c.y * raio.y + c.z * raio.z) / (raio.x ** 2 + raio.y ** 2 + raio.z ** 2)));
+  return { dono: add(olho, mul(raio, k)), outros: corpo };
+}
 /** quanto vale uma bala desta arma nas mãos de `p` agora */
 const forcaDoTiro = (p: Player, T: Tiro) => T.dano * weaponMult(p, mao(p)) * (1 + 0.1 * nivel(mao(p), "power")) * (now() < (maoQuente.get(p.id) ?? 0) ? 1.3 : 1);
 /** inimigos que a linha do tiro pega, do mais perto ao mais longe, e até onde o projétil vai */
@@ -521,9 +546,10 @@ export function dispara(p: Player, id: string): boolean {
   const olho = p.getHeadLocation();
   const d = forcaDoTiro(p, T);
   const boca = bocaDe(olho, dir);
+  const vista = bocaVista(p, id);
   const travada = !!lockTarget(p);
-  if (T.modo === "morteiro") lancaGranada(p, T, d, boca, dir);
-  else if (T.modo === "arpao") lancaArpao(p, id, T, d, boca, olho, dir);
+  if (T.modo === "morteiro") lancaGranada(p, T, d, boca, dir, sub(vista.dono, boca));
+  else if (T.modo === "arpao") lancaArpao(p, id, T, d, vista.dono, olho, dir);
   else if (T.cone) {
     for (const e of enemiesNear(dim, p.location, T.alcance!, p)) {
       const v = sub(meio(e), olho);
@@ -536,13 +562,13 @@ export function dispara(p: Player, id: string): boolean {
     for (let i = 0; i < 9; i++) {
       const r = () => (Math.random() - 0.5) * 0.75;
       const q = norm({ x: dir.x + r(), y: dir.y + r() * 0.6, z: dir.z + r() });
-      M.projetil(dim, "estilha", boca, add(boca, mul(q, rayReach(p, olho, q, T.alcance!))));
+      M.projetil(dim, "estilha", vista.dono, add(boca, mul(q, rayReach(p, olho, q, T.alcance!))));
     }
-    M.leque(dim, boca, dir);
+    M.leque(dim, vista.dono, dir);
   } else {
     const { alvos, fim, dist } = naLinha(p, olho, dir, T.alcance!, !!T.atravessa);
     const ponta = add(olho, mul(dir, fim));
-    const chega = M.projetil(dim, M.projetilDe(T), boca, ponta, T.auto ? 0.8 : 1);
+    const chega = M.projetil(dim, M.projetilDe(T), vista.dono, ponta, T.auto ? 0.8 : 1);
     // o dano sai quando o projétil passa pelo inimigo; o virote do Órgão é o único lento o bastante para se notar
     for (const e of alvos) {
       const cabeca = !travada && cabecaNaLinha(e, olho, dir);
@@ -553,10 +579,10 @@ export function dispara(p: Player, id: string): boolean {
         M.acertouTiro(dim, meio(e), T, dir, cabeca);
       });
     }
-    if (T.tipo === "sagrado") for (let t = 1; t <= chega; t++) quando(t, () => M.rastroSagrado(dim, add(boca, mul(sub(ponta, boca), t / chega))));
+    if (T.tipo === "sagrado") for (let t = 1; t <= chega; t++) quando(t, () => M.rastroSagrado(dim, add(vista.dono, mul(sub(ponta, vista.dono), t / chega))));
     if (!alvos.length && fim < T.alcance! - 0.5) quando(chega, () => M.bateuNaParede(dim, ponta, T));
   }
-  M.estampido(p, T, boca, dir, n);
+  M.estampido(p, T, vista.dono, dir, n, vista.outros);
   if (T.cone)
     try {
       p.applyKnockback({ x: -dir.x * 0.6, z: -dir.z * 0.6 }, 0.1); // coice
@@ -594,14 +620,14 @@ export function descarrega(p: Player, id: string): boolean {
   const dir = aimDir(p);
   const olho = p.getHeadLocation();
   const d = forcaDoTiro(p, T);
-  const boca = bocaDe(olho, dir);
+  const vista = bocaVista(p, id);
   // as balas no mesmo inimigo saem num golpe só: separadas, o jogo engoliria todas menos uma
   const soma = new Map<string, { e: Entity; dano: number; postura: number; chega: number }>();
   for (let i = 0; i < n; i++) {
     const [lado, alto] = TAMBOR.desvio[i % TAMBOR.desvio.length];
     const q = gira(dir, lado, alto);
     const { alvos, fim } = naLinha(p, olho, q, T.alcance!, false);
-    const chega = M.projetil(dim, "bala", boca, add(olho, mul(q, fim)));
+    const chega = M.projetil(dim, "bala", vista.dono, add(olho, mul(q, fim)));
     const e = alvos[0];
     if (!e) continue;
     const s = soma.get(e.id) ?? { e, dano: 0, postura: 0, chega };
@@ -615,7 +641,7 @@ export function descarrega(p: Player, id: string): boolean {
       acerta(p, s.e, s.dano, T, dir, 0.8, s.postura);
       M.acertouTiro(dim, meio(s.e), T, dir, false);
     });
-  M.descarga(p, T, boca, dir);
+  M.descarga(p, T, vista.dono, dir, vista.outros);
   gastaUso(p);
   pontos(p, id, T);
   return true;
@@ -666,7 +692,7 @@ function lancaArpao(p: Player, id: string, T: Tiro, d: number, boca: Vector3, ol
   const x: Arpoando = { p, id, dim: dim.id, ate: now() + chega + ARPAO.dura };
   arpoando.set(p.id, x);
   M.gesto(p, T, "arpao_sai");
-  for (let t = 1; t <= chega; t++) quando(t, () => arpoando.get(p.id) === x && M.corrente(dim, up(p.location, 1.2), add(boca, mul(sub(ponta, boca), t / chega))));
+  for (let t = 1; t <= chega; t++) quando(t, () => arpoando.get(p.id) === x && M.corrente(dim, bocaVista(p, id).dono, add(boca, mul(sub(ponta, boca), t / chega))));
   quando(chega, () => {
     if (arpoando.get(p.id) !== x) return;
     if (!e || !living(e) || !isTarget(e, p)) {
@@ -682,7 +708,7 @@ function lancaArpao(p: Player, id: string, T: Tiro, d: number, boca: Vector3, ol
     } else if (!pesadoParaArpao(e)) {
       // o dano do jogo empurra no tick seguinte: o puxão começa depois dele
       system.runTimeout(() => living(e) && p.isValid && puxaAte(p, e, T.alcance!), 2);
-      for (let t = 2; t <= 16; t += 2) quando(t, () => arpoando.get(p.id) === x && living(e) && M.corrente(dim, up(p.location, 1.2), meio(e)));
+      for (let t = 2; t <= 16; t += 2) quando(t, () => arpoando.get(p.id) === x && living(e) && M.corrente(dim, bocaVista(p, id).dono, meio(e)));
       x.ate = now() + 16;
     } else {
       x.alvo = e;
@@ -743,6 +769,8 @@ interface Granada {
   dano: number;
   postura: number;
   nasceu: number;
+  /** do ponto da física até a boca desenhada */
+  desvio: Vector3;
   /** tick da explosão, depois que caiu */
   explode?: number;
 }
@@ -757,7 +785,7 @@ function solido(dim: Dimension, q: Vector3): boolean {
     return true;
   }
 }
-function lancaGranada(p: Player, T: Tiro, d: number, boca: Vector3, dir: Vector3) {
+function lancaGranada(p: Player, T: Tiro, d: number, boca: Vector3, dir: Vector3, desvio: Vector3) {
   const M_ = MORTEIRO;
   let vel = add(mul(dir, M_.vel), { x: 0, y: M_.sobe, z: 0 });
   const alvo = lockTarget(p);
@@ -770,7 +798,7 @@ function lancaGranada(p: Player, T: Tiro, d: number, boca: Vector3, dir: Vector3
     vel = { x: (q.x * k_) / passos, y: q.y / passos + (M_.gravidade * (passos - 1)) / 2, z: (q.z * k_) / passos };
   }
   if (granadas.length >= 12) granadas.shift();
-  granadas.push({ dono: p, dim: p.dimension, pos: { ...boca }, vel, dano: d, postura: T.postura, nasceu: now() });
+  granadas.push({ dono: p, dim: p.dimension, pos: { ...boca }, vel, dano: d, postura: T.postura, nasceu: now(), desvio });
 }
 /** explosão só de dano: nenhum bloco muda, aliado e quem atirou não se ferem, parede protege */
 function explode(g: Granada) {
@@ -812,7 +840,7 @@ function passoGranadas(t: number) {
         if (bateu || corpo || t - g.nasceu > MORTEIRO.vida) g.explode = t + MORTEIRO.pavio;
       }
       g.vel.y -= MORTEIRO.gravidade;
-      M.granadaNoAr(g.dim, g.pos);
+      M.granadaNoAr(g.dim, add(g.pos, mul(g.desvio, Math.max(0, 1 - (t - g.nasceu) / 6))));
       if (g.explode !== undefined) {
         while (!solido(g.dim, { ...g.pos, y: g.pos.y - 0.5 }) && g.pos.y > g.dim.heightRange.min) g.pos = { ...g.pos, y: g.pos.y - 0.5 };
         M.granadaAviso(g.dim, g.pos, MORTEIRO.raio);

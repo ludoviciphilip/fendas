@@ -65,7 +65,9 @@ def molang(e, v):
     s = re.sub(r"(?<![\w.])(v|c|q)\.", lambda m: {"v": "variable.", "c": "context.", "q": "query."}[m[1]], s)
     s = re.sub(r"\b(variable|context|query)\.(\w+)", lambda m: repr(v.get(f"{m[1]}.{m[2]}", 0.0)), s)
     try: return float(eval(s, {"math": type("M", (), {"sin": staticmethod(lambda x: math.sin(math.radians(x))), "cos": staticmethod(lambda x: math.cos(math.radians(x))),
-                                                     "abs": abs, "min": min, "max": max, "clamp": staticmethod(lambda x, a, b: max(a, min(b, x)))})}))
+                                                     "abs": abs, "min": min, "max": max, "clamp": staticmethod(lambda x, a, b: max(a, min(b, x))),
+                                                     "pow": staticmethod(math.pow), "floor": staticmethod(math.floor), "ceil": staticmethod(math.ceil),
+                                                     "sqrt": staticmethod(math.sqrt), "mod": staticmethod(math.fmod)})}))
     except Exception: return 0.0
 
 

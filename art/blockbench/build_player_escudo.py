@@ -42,16 +42,17 @@ def pose(braco, tronco, punho, olha=(0, 0, 0), cabeca=None, perna=None, passo=0.
 CHAVES = [("leftArm", "rotation"), ("leftItem", "rotation"), ("leftItem", "position"), ("body", "rotation"), ("head", "rotation"), ("rightLeg", "rotation"), ("root", "position")]
 NEUTRO = {k: [0.0, 0.0, 0.0] for k in CHAVES}
 # (braço efetivo, tronco, punho no mundo, para onde a frente olha)
-GUARDA = pose((-55, 22, 0), (2, 13, 0), (2.5, 16.5, -6.0))
+# o braço estica pouco (47°) e o escudo fica 2,5 px à frente: assim a manopla e as placas da armadura param nas costas dele
+GUARDA = pose((-47, 22, 0), (2, 13, 0), (2.5, 16.5, -8.5))
 
 
 def poses():
     G = GUARDA
     respira = {**G, ("leftArm", "rotation"): [G[("leftArm", "rotation")][0] + 1.2, *G[("leftArm", "rotation")][1:]]}
-    passa = pose((-66, 25, 0), (-1, 17, 0), (2.0, 17.6, -6.8))
-    pancada = pose((-46, 26, 0), (-5, 7, 0), (2.6, 16.2, -5.2), (-5, 0, 0), (8, -4, 0), 8, .8)
-    arma_ = pose((-48, 34, 0), (4, 24, 0), (.8, 16.0, -4.6), (0, 18, 0))
-    bate = pose((-82, -20, 0), (-3, -16, 0), (7.5, 18.0, -9.0), (-6, -42, -10), (0, 12, 0), None, -.8)
+    passa = pose((-58, 25, 0), (-1, 17, 0), (2.0, 17.6, -9.3))
+    pancada = pose((-38, 26, 0), (-5, 7, 0), (2.6, 16.2, -8.5), (-5, 0, 0), (8, -4, 0), 8, .8)
+    arma_ = pose((-40, 34, 0), (4, 24, 0), (.8, 16.0, -7.1), (0, 18, 0))
+    bate = pose((-74, -20, 0), (-3, -16, 0), (7.5, 18.0, -11.5), (-6, -42, -10), (0, 12, 0), None, -.8)
     voa = pose((-112, -48, -14), (-15, -22, 0), (11.5, 21.0, -3.5), (-34, -62, 24), (-16, 16, 0), 20, 1.8)
     voa2 = pose((-102, -52, -18), (-11, -19, 0), (12.0, 19.5, -2.5), (-30, -68, 30), (-6, 14, 6), 18, 1.6)
     cai = pose((-28, -24, -8), (11, -8, 0), (10.5, 12.0, -2.5), (20, -40, 16), (18, 4, 0), 8, .7)

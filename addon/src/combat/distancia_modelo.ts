@@ -6,7 +6,7 @@
  */
 import { Dimension, Entity, Player, Vector3, system } from "@minecraft/server";
 import { flash } from "../core/light";
-import { RGBA, add, fx, line, mul, norm, sound, sub, up } from "../core/util";
+import { RGBA, add, fx, fxFor, line, mul, norm, sound, sub, up } from "../core/util";
 import { Vfx, apaga, vfx, voa } from "../core/vfx";
 import { ActName, playAct, sinalDoGesto } from "./anim";
 import type { Flecha, Tiro } from "./tiro_dados";
@@ -218,12 +218,17 @@ export function leque(dim: Dimension, boca: Vector3, dir: Vector3) {
   vfx(dim, "onda_aco", boca, dir, { tam: 0.3 });
 }
 /** vapor do disparo: jato fino que sai do cano para a frente e para o lado da arma, longe da mira, e some em menos de 0,4 s */
-function jatoDoCano(dim: Dimension, boca: Vector3, dir: Vector3, count: number) {
+function jatoDoCano(quem: Player[], boca: Vector3, dir: Vector3, count: number) {
   const lado = { x: -dir.z, y: 0, z: dir.x };
-  fx(dim, "fendas:jato_cano", add(boca, mul(lado, 0.08)), { color: FUMO, count, dir: norm(add(add(dir, mul(lado, 1.1)), { x: 0, y: 0.1, z: 0 })) });
+  fxFor(quem, "fendas:jato_cano", add(boca, mul(lado, 0.08)), { color: FUMO, count, dir: norm(add(add(dir, mul(lado, 1.1)), { x: 0, y: 0.1, z: 0 })) });
+}
+/** quem atira vê na boca da arma dele; os outros, na boca do cano no corpo */
+function cadaUm(p: Player, boca: Vector3, outros: Vector3, f: (quem: Player[], onde: Vector3) => void) {
+  f([p], boca);
+  f(p.dimension.getPlayers().filter((q) => q.id !== p.id), outros);
 }
 /** clarão, fumaça e estampido na boca do cano. `resta`: tiros que havia na carga antes deste */
-export function estampido(p: Player, T: Tiro, boca: Vector3, dir: Vector3, resta: number) {
+export function estampido(p: Player, T: Tiro, boca: Vector3, dir: Vector3, resta: number, outros = boca) {
   const dim = p.dimension;
   const leve = T.auto && resta % 3 !== 0;
   if (T.virote) {
@@ -231,8 +236,10 @@ export function estampido(p: Player, T: Tiro, boca: Vector3, dir: Vector3, resta
     gesto(p, T, "atirar"); // a manivela anda um passo a CADA virote
     return;
   }
-  fx(dim, "fendas:burst", boca, { color: corDe(T), count: T.auto ? 4 : 14, speed: 5, size: 0.09 });
-  if (!T.tipo && !leve) jatoDoCano(dim, boca, dir, T.auto ? 3 : 7);
+  cadaUm(p, boca, outros, (quem, onde) => {
+    fxFor(quem, "fendas:burst", onde, { color: corDe(T), count: T.auto ? 4 : 14, speed: 5, size: 0.09 });
+    if (!T.tipo && !leve) jatoDoCano(quem, onde, dir, T.auto ? 3 : 7);
+  });
   if (!leve) flash(dim, boca, 13, 2);
   if (T.tipo === "sagrado") {
     // cada tubo tem a sua nota: a carga inteira sobe a escala
@@ -244,11 +251,13 @@ export function estampido(p: Player, T: Tiro, boca: Vector3, dir: Vector3, resta
   if (T.tipo === "sagrado") vfx(dim, "onda_ouro", boca, dir, { tam: 0.25 });
   if (!leve && T.modo !== "arpao") gesto(p, T, "atirar");
 }
-export function descarga(p: Player, T: Tiro, boca: Vector3, dir: Vector3) {
+export function descarga(p: Player, T: Tiro, boca: Vector3, dir: Vector3, outros = boca) {
   gesto(p, T, "descarregar");
   const dim = p.dimension;
-  fx(dim, "fendas:burst", boca, { color: FOGO, count: 30, speed: 7, size: 0.1 });
-  jatoDoCano(dim, boca, dir, 12);
+  cadaUm(p, boca, outros, (quem, onde) => {
+    fxFor(quem, "fendas:burst", onde, { color: FOGO, count: 30, speed: 7, size: 0.1 });
+    jatoDoCano(quem, onde, dir, 12);
+  });
   flash(dim, boca, 15, 3);
   sound(dim, "firework.large_blast", boca, 1, 1.1);
   sound(dim, "random.explode", boca, 0.8, 1.4);

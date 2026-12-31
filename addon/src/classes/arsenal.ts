@@ -14,6 +14,7 @@ import { mirando } from "../combat/tiro_dados";
 import { relToWorld } from "../combat/weaponfx";
 import { actNow } from "../combat/anim";
 import { GOELA_BOCA } from "../combat/goela_boca";
+import { pontaDaLanca } from "../combat/assinatura";
 import { JORRO, camada } from "../core/camadas";
 import { speedTrail } from "../combat/trails";
 import { flash } from "../core/light";
@@ -337,10 +338,13 @@ def("folego_dragao", "Fôlego do Último Dragão", "O crânio se solta da lança
   depois(p, 10, () => {
     const { dir } = rumo(p);
     let pos = em(p.location, dir.x * 1.8, 1.3, dir.z * 1.8);
-    const v = vfx(dim, "cranio", pos, dir, { tam: 0.95 });
+    // o crânio e os jatos saem da ponta da lança; a mordida continua medida em `pos`, e o desenho a alcança em 5 ticks
+    const saida = pontaDaLanca(p, "sp_dragao")!;
+    const fora = sub(saida, pos);
+    const v = vfx(dim, "cranio", saida, dir, { tam: 0.95 });
     const boca = new Map<string, Entity>();
-    vfx(dim, "broca_sangue", em(p.location, dir.x * 1.4, 1.15, dir.z * 1.4), dir, { tam: 0.8 });
-    vfx(dim, "onda_sangue", pos, dir, { tam: 0.6 });
+    vfx(dim, "broca_sangue", saida, dir, { tam: 0.8 });
+    vfx(dim, "onda_sangue", saida, dir, { tam: 0.6 });
     sound(dim, "mob.ghast.fireball", pos, 1, 0.6);
     const voa = (k: number) => {
       let bateu = true;
@@ -348,7 +352,8 @@ def("folego_dragao", "Fôlego do Último Dragão", "O crânio se solta da lança
         bateu = !!raioBloco(dim, pos, dir, 1.6, { includePassableBlocks: false, includeLiquidBlocks: false });
       } catch {}
       if (!bateu) pos = em(pos, dir.x * 1.05, 0, dir.z * 1.05);
-      leva(v, pos);
+      const q = Math.max(0, 1 - k / 5);
+      leva(v, em(pos, fora.x * q, fora.y * q, fora.z * q));
       fx(dim, "fendas:embers", pos, { color: SANGUE, count: 5, radius: 1, size: 0.1 });
       if (k % 2) fx(dim, "fendas:flame", pos, { color: BRASA, size: 0.5, life: 0.4, speed: 0.4, radius: 0.7 });
       if (k % 3 === 0) flash(dim, pos, 12, 3);
