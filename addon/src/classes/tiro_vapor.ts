@@ -379,7 +379,7 @@ registra(
  * `lanca`/`cai`: tick em que cada granada sai e em que estoura no fim do arco. Sem alvo, a 5, 9 e 13 blocos; com alvo
  * travado, nele e além em passos curtos, para as três o alcançarem (a 4 blocos, só a primeira chegaria nele).
  */
-export const PASSOS = { lanca: [6, 11, 16], cai: [20, 31, 42], dist: [5, 9, 13], alem: 1.4, raio: 3, corpo: 0.3, dura: 46, postura: 14, maximo: 22, sobe: 25 };
+export const PASSOS = { lanca: [6, 11, 16], cai: [20, 31, 42], dist: [5, 9, 13], alem: 0.8, raio: 3, corpo: 0.3, dura: 46, postura: 14, maximo: 22, sobe: 25 };
 export const passosTeste = { estouros: [] as Vector3[] };
 
 /** quanto falta de `c` até o corpo (dos pés à cabeça, com a largura) */

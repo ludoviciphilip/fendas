@@ -394,11 +394,12 @@ simTecnicas("tecvapor", 1220, ["bobina_presa", "caldeira", "arrastao", "tres_pas
   const m3 = morador();
   m3.teleport(em(-1.5, 0, -1.5));
   const travou3 = await trava(a);
+  passosTeste.estouros.length = 0;
   check("três passos: a mira trava", travou3, `alvo ${pos(a)}, travado em ${lockTarget(p)?.typeId ?? "nada"}`);
   i0 = danos.length;
   previsto = solta("tres_passos");
   await wait(60);
-  check("três passos: no alvo travado as três somam o contrato", perto(soma(a, i0), previsto), `${n1(soma(a, i0))} de ${n1(previsto)} em ${de(a, i0).length} golpes`);
+  check("três passos: no alvo travado as três somam o contrato", perto(soma(a, i0), previsto), `${n1(soma(a, i0))} de ${n1(previsto)} em ${de(a, i0).length} golpes; alvo ${pos(a)}; estouros ${passosTeste.estouros.map((q) => n1(q.z - p.location.z)).join()}`);
   check("três passos: aliado não apanha", meu(amigo, i0) === 0, `do jogador ${n1(meu(amigo, i0))}; golpes ${golpes(amigo, i0)}; ${pos(amigo)}`);
   check("três passos: morador não apanha", meu(m3, i0) === 0, `do jogador ${n1(meu(m3, i0))}; golpes ${golpes(m3, i0)}; ${pos(m3)}`);
   const chaoAgora = [0, 1, 2, 3, 4].map((k) => dim.getBlock(em(0, -1, -1.5 + k))?.typeId.replace("minecraft:", ""));
