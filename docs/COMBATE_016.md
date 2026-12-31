@@ -221,3 +221,7 @@ Medidor: `addon/scripts/mede_dobra.py <RP>`.
 reta: na diagonal ele para antes e responde "livre" com pedra na frente. Na 0.16.11 a mira travada e as flechas passam a usar `tapado()` de
 `combat/lockon.ts`, que confere a distância. Na 0.16.12, todo raio de direção livre passa por `raioBloco()`
 de `core/raio.ts` (bateria `fendas:simraios`); não chamar `getBlockFromRay` direto com direção oblíqua. Raios retos para cima ou para baixo estão certos.
+
+**Vida dos chefes, 0.16.12 (Luis, 30/12: só a vida; dano, avisos e postura ficam).** Capitão 170 → 340, Clériga 170 → 280, Guardião de Gelo 210 → 360,
+Devorador 200 → 360, Rei Sitiado 460 → 750, Três Irmãs 120/80/130 → 170/110/180. Ator, Reitor e Experimento não mudam. "o restante dos bosses eu sinto que os
+danos estão bons, especialmente porque os níveis estão liberados agora". Não voltar a propor menos dano no Rei, avisos mais longos nem teto nos anéis.
