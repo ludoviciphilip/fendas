@@ -3,7 +3,7 @@
  * ferem quem está em cima e atrasam um pouco. Não prende ninguém (isso é das Raízes Vivas e do Laço de Espinhos).
  * Efeito dr_espinhos (scripts/vfx_sarca.py), sim fendas:simespinhos.
  */
-import { Dimension, Entity, Player, Vector3, system } from "@minecraft/server";
+import { Dimension, Entity, Player, Vector3, system, world } from "@minecraft/server";
 import { ABILITIES, Ability, afterSpell, enemiesAlong, overchargeMult, potencia } from "../classes/abilities";
 import { SKILLS } from "../build/memory";
 import { aimDir } from "../combat/lockon";
@@ -11,7 +11,7 @@ import { alturaVista, altura } from "../core/altura";
 import { lightAt } from "../core/light";
 import { raioBloco } from "../core/raio";
 import { efeitoHostil } from "../combat/pvp";
-import { add, alive, dealDamage, living, morador, mul, semEmpurrao, sound, up } from "../core/util";
+import { JANELA_GOLPE, add, alive, dealDamage, golpeEm, janelaGuardada, living, marcaGolpe, morador, mul, now, semEmpurrao, sound, up } from "../core/util";
 import { vfx } from "../core/vfx";
 import { defineConjuracao } from "./conjuracao";
 import { forte } from "./estados";
@@ -27,7 +27,11 @@ export const SARCA = {
   largura: 0.7,
   lento: 30,
   dura: 24,
+  /** o máximo que o dano espera a janela de outro golpe abrir */
+  espera: 30,
 };
+// golpe de fora do mod (braço, bicho) também fecha a janela
+world.afterEvents.entityHurt.subscribe((ev) => marcaGolpe(ev.hurtEntity));
 
 /** topo do chão na coluna de `q`, no máximo um degrau acima ou abaixo de `y`; undefined = muro ou buraco */
 export function degrau(dim: Dimension, q: Vector3, y: number): number | undefined {
@@ -80,8 +84,15 @@ export function caminho(p: Player, dir: Vector3, alcance: number): Vector3[] {
   return out;
 }
 
-function fere(p: Player, e: Entity, dano: number) {
-  if (!alive(e) || !living(e) || !dealDamage(e, dano, p, "magic", "fisico")) return;
+/** o espinho vale inteiro: entra quando o alvo não está no meio segundo de outro golpe (o tiro da Centelha) e
+ * guarda o seu, para o próximo tiro esperar em vez de sumir */
+function entrega(p: Player, e: Entity, dano: number, desde: number) {
+  if (!p.isValid || !alive(e) || !living(e)) return;
+  const falta = (golpeEm.get(e.id) ?? -99) + JANELA_GOLPE - now();
+  if (falta > 0 && now() - desde < SARCA.espera) return void system.runTimeout(() => entrega(p, e, dano, desde), falta);
+  if (!dealDamage(e, dano, p, "magic", "fisico")) return;
+  if (janelaGuardada.size > 300) janelaGuardada.clear();
+  janelaGuardada.set(e.id, now() + JANELA_GOLPE);
   semEmpurrao(e);
   efeitoHostil(e, "slowness", SARCA.lento, { amplifier: forte(e) ? 0 : 1, showParticles: false });
 }
@@ -116,7 +127,7 @@ function solta(p: Player, dano: number): boolean {
         // morador e golem não são alvo daqui: a linha pega o que estiver em cima dela, sem escolher
         if (pegos.has(e.id) || morador(e) || Math.abs(e.location.y - q.y) > 1.3) continue;
         pegos.add(e.id);
-        fere(p, e, dano);
+        entrega(p, e, dano, now());
       }
       if (i % 2 === 0) sound(dim, "dig.grass", q, 0.9, 0.55);
       sound(dim, "block.sweet_berry_bush.hurt", q, 0.6, 0.6 + i * 0.05);

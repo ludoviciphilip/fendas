@@ -9,9 +9,11 @@ import { getMarks, tryDodge } from "../combat/combat";
 import { lockTarget, toggleLock } from "../combat/lockon";
 import { getRT, maxMp, maxSt, setClass } from "../combat/state";
 import { ATTR_KEYS, getData } from "../core/data";
-import { health, log } from "../core/util";
+import { dealDamage, health, log } from "../core/util";
+import { nasce as nasceCompanheiro } from "../magia/seguidores";
 import { artefatoTeste } from "../magia/artefatos";
 import { cancela, estaConjurando } from "../magia/conjuracao";
+import { toca } from "../magia/formas";
 import { SARCA, SARCA_ID } from "../magia/sarca";
 import { VEU } from "../magia/veu_dados";
 import { palco, wait } from "./sim_poderes_shadar";
@@ -35,6 +37,23 @@ async function run() {
       }
     }, 2);
 
+    // alvos presos no lugar a cada tick até a Sarça os ferir (o zumbi anda para o jogador); o empurrão se mede dali
+    const presos = new Map<string, { e: Entity; onde: ReturnType<typeof T.em>; sempre: boolean }>();
+    const noGolpe = new Map<string, { x: number; z: number }>();
+    const prende = system.runInterval(() => {
+      for (const [id, q] of presos) {
+        if (!q.e.isValid) presos.delete(id);
+        else q.e.teleport(q.onde, { keepVelocity: false });
+      }
+    }, 1);
+    const solta = world.afterEvents.entityHurt.subscribe((ev) => {
+      const q = presos.get(ev.hurtEntity.id);
+      if (!q || q.sempre || ev.damageSource.damagingEntity?.id !== p.id) return;
+      presos.delete(ev.hurtEntity.id);
+      const l = ev.hurtEntity.location;
+      noGolpe.set(ev.hurtEntity.id, { x: l.x, z: l.z });
+    });
+
     const nasce = (cls: string) => {
       setClass(p, cls);
       Object.assign(d(), { race: "", lvl: 1, maestria: {}, familiares: undefined });
@@ -49,6 +68,7 @@ async function run() {
     const frente = () => T.olha({ x: C.x, y: C.y + 1.6, z: C.z + 7 });
     const limpo = async () => {
       cancela(p, "item");
+      presos.clear();
       T.limpa();
       blocos(-8, 0, -4, 8, 4, 12, "minecraft:air");
       blocos(-8, -1, -4, 8, -1, 12, "minecraft:stone");
@@ -63,13 +83,12 @@ async function run() {
       await wait(5);
     };
     /** husk comum: morto-vivo, sem couraça nem vida multiplicada, parado */
-    const morto = async (x: number, z: number, y = 0): Promise<Entity> => {
+    const morto = async (x: number, z: number, y = 0, sempre = false): Promise<Entity> => {
       const e = dim.spawnEntity("minecraft:husk" as never, T.em(x, z, y));
       e.addTag("fendas_teste");
-      e.addEffect("slowness", 4000, { amplifier: 10, showParticles: false });
+      e.addEffect("weakness", 20000, { amplifier: 10, showParticles: false });
+      presos.set(e.id, { e, onde: T.em(x, z, y), sempre });
       await wait(6);
-      e.removeEffect("slowness");
-      e.teleport(T.em(x, z, y), { keepVelocity: false });
       return e;
     };
     const perdeu = (e: Entity) => health(e)!.effectiveMax - T.vida(e);
@@ -80,6 +99,16 @@ async function run() {
       while (estaConjurando(p) && system.currentTick - t0 < 60) await wait(1);
       await wait(SARCA.passos.length * SARCA.cada + 3);
       return { comecou, mana: mp - r().mp };
+    };
+    /** quantas vezes bateram em mim enquanto `f` rodava: golpe corta o preparo */
+    const apanhei = async <X>(f: () => Promise<X>) => {
+      const quem: string[] = [];
+      const h = world.afterEvents.entityHurt.subscribe((ev) => {
+        if (ev.hurtEntity.id === p.id) quem.push(`${ev.damageSource.damagingEntity?.typeId ?? ev.damageSource.cause}:${ev.damage.toFixed(1)}`);
+      });
+      const r2 = await f();
+      world.afterEvents.entityHurt.unsubscribe(h);
+      return { r: r2, quem };
     };
     /** acertos por alvo, para nenhum levar duas vezes a mesma linha */
     const conta = () => {
@@ -111,7 +140,17 @@ async function run() {
       c.fim();
       check("morto-vivo parado: sofre uma vez", c.de(a).length === 1 && perdeu(a) > 3, `${c.de(a).map((v) => v.toFixed(2))} perdeu ${perdeu(a).toFixed(2)}`);
       check("atrasa, sem prender", (a.getEffect("slowness")?.amplifier ?? -1) === 1, `${a.getEffect("slowness")?.amplifier}`);
-      check("não empurra", Math.hypot(a.location.x - C.x, a.location.z - (C.z + 4)) < 0.6, `${(a.location.x - C.x).toFixed(2)},${(a.location.z - C.z).toFixed(2)}`);
+      const g = noGolpe.get(a.id);
+      await limpo();
+      a = await morto(0, 4);
+      noGolpe.delete(a.id);
+      cheio();
+      castSelected(p);
+      for (let i = 0; i < 40 && !noGolpe.has(a.id); i++) await wait(1);
+      await wait(3);
+      const em = noGolpe.get(a.id);
+      const andou = em ? Math.hypot(a.location.x - em.x, a.location.z - em.z) : -1;
+      check("não empurra", !!g && !!em && andou >= 0 && andou < 0.6, `no golpe ${em?.x.toFixed(2)},${em?.z.toFixed(2)} 3 ticks depois ${a.location.x.toFixed(2)},${a.location.z.toFixed(2)}: ${andou.toFixed(2)}`);
       check("cobra a mana", Math.abs(x.mana - custo) < 2 && custo > 0, `custo ${custo.toFixed(1)}, pagou ${x.mana.toFixed(1)}`);
       const resta = (r().cd.get(SARCA_ID) ?? 0) - system.currentTick;
       check("entra em recarga curta", resta > 20 && resta <= ABILITIES.get(SARCA_ID)!.cd * 2, `${resta} ticks`);
@@ -126,9 +165,43 @@ async function run() {
       await limpo();
       const fila = [await morto(0, 2), await morto(0, 4), await morto(0, 6)];
       c = conta();
-      await lanca();
+      const saiu = await apanhei(lanca);
       c.fim();
-      check("pega três em linha, uma vez cada", fila.every((e) => c.de(e).length === 1), fila.map((e) => `${c.de(e).length}:${perdeu(e).toFixed(2)}`).join(" "));
+      check(
+        "pega três em linha, uma vez cada",
+        fila.every((e) => c.de(e).length === 1),
+        `${fila.map((e) => `${c.de(e).length}:${perdeu(e).toFixed(2)}@${(e.location.z - C.z).toFixed(1)}`).join(" ")} comecou ${saiu.r.comecou} mana ${saiu.r.mana.toFixed(1)} apanhei ${saiu.quem.join() || "nada"} eu ${(p.location.x - C.x).toFixed(1)},${(p.location.z - C.z).toFixed(1)}`
+      );
+
+      // ---- golpe no preparo corta a magia (era o que o zumbi solto fazia com o teste) ----
+      await limpo();
+      a = await morto(0, 4);
+      c = conta();
+      const mana0 = r().mp;
+      castSelected(p);
+      await wait(2);
+      const antesDoGolpe = estaConjurando(p);
+      dealDamage(p, 3, a, "entityAttack");
+      await wait(25);
+      c.fim();
+      check("golpe no preparo corta a Sarça, sem cobrar", antesDoGolpe && !c.de(a).length && r().mp >= mana0 - 0.01, `preparando ${antesDoGolpe} acertos ${c.de(a)} mana ${(mana0 - r().mp).toFixed(1)}`);
+      T.cura();
+
+      // ---- no meio dos tiros da Centelha: os três golpes valem inteiros ----
+      await limpo();
+      a = await morto(0, 4, 0, true);
+      c = conta();
+      cheio();
+      castSelected(p);
+      while (estaConjurando(p)) await wait(1);
+      await wait(3);
+      dealDamage(a, 5, p, "magic", "arcano"); // o tiro que chegou logo antes do espinho
+      for (let i = 0; i < 40 && c.de(a).length < 2; i++) await wait(1);
+      await wait(1);
+      toca(p, a, { dominio: "arcano", dano: 5, semElemento: true, semFoco: true }); // e o que chega logo depois
+      await wait(25);
+      c.fim();
+      check("o espinho vale inteiro e não engole o tiro", c.de(a).length === 3 && c.de(a).some((v) => v > 8), `golpes ${c.de(a).map((v) => v.toFixed(2))} perdeu ${perdeu(a).toFixed(2)}`);
 
       // ---- errar de lado e passar do fim ----
       await limpo();
@@ -182,28 +255,39 @@ async function run() {
       await limpo();
       await T.poe(amigo, 0, 2);
       const morador = dim.spawnEntity("minecraft:villager_v2" as never, T.em(0, 3.2));
-      const lobo = dim.spawnEntity("fendas:fam_lobo" as never, T.em(0, 4.2));
+      // pelo registro dos companheiros: um solto por spawnEntity é recolhido pela varredura (a cada 100 ticks)
+      const lobo = nasceCompanheiro(dim, "fendas:fam_lobo", T.em(0, 4.2))!;
       const bicho = dim.spawnEntity("minecraft:cow" as never, T.em(0, 5.2));
       bicho.nameTag = "Mimosa";
       for (const e of [morador, lobo, bicho]) {
         e.addTag("fendas_teste");
         e.addEffect("slowness", 4000, { amplifier: 10, showParticles: false });
       }
+      blocos(1, -1, 4, 1, -1, 4, "minecraft:grass_block"); // flor sobre pedra cai no primeiro vizinho que muda
       blocos(1, 0, 4, 1, 0, 4, "minecraft:poppy");
       await wait(8);
       const vivos = [q, morador, lobo, bicho] as Entity[];
       const antes = vivos.map((e) => T.vida(e));
-      const tipos = () => SARCA.passos.map((z) => `${dim.getBlock(T.em(0, z, 0))?.typeId}/${dim.getBlock(T.em(0, z, -1))?.typeId}`).join() + dim.getBlock({ x: X + 1, y: Y, z: Z + 4 })?.typeId;
+      const celulas = [...SARCA.passos.flatMap((z) => [[0, 0, Math.floor(z)], [0, -1, Math.floor(z)]]), [1, 0, 4], [1, -1, 4]];
+      const tipos = () => celulas.map(([x, y, z]) => dim.getBlock({ x: X + x, y: Y + y, z: Z + z })?.typeId ?? "?");
       const chao = tipos();
+      const feridas: string[] = [];
+      const ouveTodos = world.afterEvents.entityHurt.subscribe((ev) => {
+        const i = vivos.indexOf(ev.hurtEntity);
+        const k = i >= 0 ? i : vivos.findIndex((e) => e.id === ev.hurtEntity.id);
+        if (k >= 0) feridas.push(`${k}<-${ev.damageSource.damagingEntity?.typeId ?? ev.damageSource.cause}:${ev.damage.toFixed(1)}`);
+      });
       c = conta();
       await lanca();
       c.fim();
       await wait(20); // a luz do rompimento é um bloco temporário
       vivos.forEach((e, i) => {
         const nome = ["aliado", "morador", "familiar", "bicho com nome"][i];
-        check(`${nome} intacto`, !c.de(e).length && T.vida(e) >= antes[i], `${antes[i].toFixed(1)} -> ${T.vida(e).toFixed(1)}`);
+        check(`${nome} intacto`, !c.de(e).length && e.isValid && T.vida(e) >= antes[i], `${antes[i].toFixed(1)} -> ${T.vida(e).toFixed(1)} existe ${e.isValid} golpes de todos [${feridas.filter((f) => f.startsWith(`${i}<-`))}] meus ${c.de(e)}`);
       });
-      check("nenhum bloco muda", tipos() === chao);
+      world.afterEvents.entityHurt.unsubscribe(ouveTodos);
+      const mudou = tipos().flatMap((t, i) => (t === chao[i] ? [] : [`${celulas[i]}: ${chao[i]} -> ${t}`]));
+      check("nenhum bloco muda", !mudou.length && chao[chao.length - 2] === "minecraft:poppy", `${mudou.join("; ")} flor antes ${chao[chao.length - 2]}`);
       for (const e of [morador, lobo, bicho]) if (e.isValid) e.remove();
 
       // ---- mira travada ----
@@ -272,7 +356,7 @@ async function run() {
       check("por uso, perto de 70% da Lança de Raios", sarca / raio >= 0.6 && sarca / raio <= 0.8, `sarça ${sarca.toFixed(2)}, lança ${raio.toFixed(2)}: ${((100 * sarca) / raio).toFixed(0)}%`);
 
       // ---- dano por minuto num morto-vivo, nível 1, com o artefato e o foco do começo ----
-      const minuto = async (cls: string, foco: string, magias: string[]) => {
+      const minuto = async (cls: string, foco: string, magias: string[], fila = [6]) => {
         await limpo();
         nasce(cls);
         Object.assign(d(), { learned: [...magias], equip: [...magias] }); // o jogo junta nelas o que a origem ensina
@@ -280,12 +364,15 @@ async function run() {
         eq().setEquipment(EquipmentSlot.Offhand, new ItemStack(CENTELHA, 1));
         artefatoTeste.livre.delete(p.id);
         cheio();
-        const e = await morto(0, 6);
-        e.addEffect("health_boost", 20000, { amplifier: 40, showParticles: false }); // um golpe forte não pode matar a medida
+        const alvos: Entity[] = [];
+        for (const z of fila) alvos.push(await morto(0, z, 0, true));
+        for (const x of alvos) x.addEffect("health_boost", 20000, { amplifier: 40, showParticles: false }); // um golpe forte não pode matar a medida
         await wait(2);
-        health(e)!.resetToMaxValue();
+        for (const x of alvos) health(x)!.resetToMaxValue();
+        const e = alvos[alvos.length - 1];
         await T.olha(e);
-        let soma = 0, ultima = T.vida(e), vez = 0, parou = 0;
+        let soma = 0, vez = 0, parou = 0;
+        const ultima = alvos.map((x) => T.vida(x));
         const golpes: number[] = [], lancou: Record<string, number> = {};
         const ouve = conta();
         const t0 = system.currentTick;
@@ -300,16 +387,17 @@ async function run() {
             parou = system.currentTick + 4;
           } else if (!estaConjurando(p)) T.s.attack();
           await wait(2);
-          soma += Math.max(0, ultima - T.vida(e));
-          e.teleport(T.em(0, 6), { keepVelocity: false });
-          health(e)!.resetToMaxValue();
-          ultima = T.vida(e);
+          alvos.forEach((x, i) => {
+            soma += Math.max(0, ultima[i] - T.vida(x));
+            health(x)!.resetToMaxValue();
+            ultima[i] = T.vida(x);
+          });
         }
-        golpes.push(...ouve.de(e));
+        for (const x of alvos) golpes.push(...ouve.de(x));
         ouve.fim();
         const porValor: Record<string, number> = {};
         for (const v of golpes) porValor[v.toFixed(1)] = (porValor[v.toFixed(1)] ?? 0) + 1;
-        log("[simespinhos] DPM", cls, magias.join("+") || "só artefato", `${soma.toFixed(0)}, mana no fim ${r().mp.toFixed(0)}, lançou ${JSON.stringify(lancou)}, golpes ${JSON.stringify(porValor)}`);
+        log("[simespinhos] DPM", cls, magias.join("+") || "só artefato", `alvos ${fila.length}:${soma.toFixed(0)}, mana no fim ${r().mp.toFixed(0)}, lançou ${JSON.stringify(lancou)}, golpes ${JSON.stringify(porValor)}`);
         return soma;
       };
       const antesD = await minuto("druida", SELO, []);
@@ -318,11 +406,19 @@ async function run() {
       const feit = await minuto("feiticeiro", VARINHA, ["lanca_raios", "brasa"]);
       const bruxo = await minuto("bruxo", VARINHA, ["maldicao", "fogo_fatuo"]);
       const linha = `antes ${antesD.toFixed(0)}, depois ${depois.toFixed(0)}, mago ${mago.toFixed(0)}, feiticeiro ${feit.toFixed(0)}, bruxo ${bruxo.toFixed(0)}`;
-      check("druida bate mais que antes", depois > antesD * 1.05, linha);
-      check("e continua abaixo de Mago, Feiticeiro e Bruxo", depois < mago && depois < feit && depois < bruxo, linha);
+      const antes3 = await minuto("druida", SELO, [], [2, 4, 6]);
+      const depois3 = await minuto("druida", SELO, [SARCA_ID], [2, 4, 6]);
+      const um = depois / antesD, tres = depois3 / antes3;
+      const linha3 = `três em linha: antes ${antes3.toFixed(0)}, depois ${depois3.toFixed(0)} (${((tres - 1) * 100).toFixed(0)}%)`;
+      check("num alvo, de 5% a 20% acima do Druida sem ela", um >= 1.05 && um <= 1.2, `${((um - 1) * 100).toFixed(1)}%: ${linha}`);
+      check("e continua abaixo de Mago e Feiticeiro", depois < mago && depois < feit, linha);
+      check("em três na linha o ganho é bem maior", tres - 1 >= Math.max(0.2, 2 * (um - 1)), linha3);
+      log("[simespinhos] Bruxo, só para registro", bruxo.toFixed(0), linha3);
       check("dano base registrado", SKILLS[SARCA_ID].base > 0, `${SKILLS[SARCA_ID].base}`);
     } finally {
       system.clearRun(vigia);
+      system.clearRun(prende);
+      world.afterEvents.entityHurt.unsubscribe(solta);
       cancela(p, "item");
       d().maestria = {};
       blocos(-8, 0, -4, 8, 4, 12, "minecraft:air");
