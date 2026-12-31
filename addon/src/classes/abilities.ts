@@ -143,6 +143,8 @@ const fateMarks = new Map<string, number>();
 /** tira o desenho da marca quando ela é consumida */
 const agulhas = new Map<string, () => void>();
 /** hook de teste: alvo tem a Marca do Destino ativa agora? (fendas:sim novas) */
+/** para o sim: marca sem passar pelo lançamento */
+export const marcaTeste = (e: Entity) => void fateMarks.set(e.id, now() + 200);
 export function isFated(e: Entity): boolean {
   const until = fateMarks.get(e.id);
   return until !== undefined && now() < until;

@@ -5,7 +5,7 @@
  * Regras: soltar no ponto, recarga com ritmo, tiro na cabeça (combat/cabeca.ts) e flechas especiais. Armas novas: tambor,
  * arpão e morteiro. Números em tiro_dados.ts; tudo que aparece passa por distancia_modelo.ts.
  */
-import { armaGasta, avisaGasta, eUnica } from "../core/desgaste";
+import { armaGasta, avisaGasta, estaGasta } from "../core/desgaste";
 import { Dimension, Entity, EntityDamageCause, EquipmentSlot, GameMode, ItemStack, Player, Vector3, system, world } from "@minecraft/server";
 import { enemiesAlong, rayReach } from "../classes/abilities";
 import { maoEsquerda, weaponKind, weaponMult } from "../build/scaling";
@@ -90,12 +90,12 @@ function gastaDoSlot(p: Player, slot: number) {
     inv.setItem(slot, it);
   } else inv.setItem(slot, undefined);
 }
-function gastaUso(p: Player) {
+export function gastaUso(p: Player) {
   const it = mao(p);
   const dur = it?.getComponent("minecraft:durability");
   if (!it || !dur || criativo(p) || Math.random() >= 1 / (1 + nivel(it, "unbreaking"))) return;
+  if (estaGasta(it)) return;
   const quebrou = dur.damage + 1 >= dur.maxDurability;
-  if (quebrou && eUnica(it)) return;
   if (!quebrou) dur.damage += 1;
   p.getComponent("minecraft:equippable")?.setEquipment(EquipmentSlot.Mainhand, quebrou ? undefined : it);
   if (quebrou) p.dimension.playSound("random.break", p.location);
