@@ -50,6 +50,7 @@ def bala():
     z0 = -2.0
     for t in ((4.6, 2.8, 2.8), (2.8, 4.6, 2.8), (2.8, 2.8, 4.6), (3.7, 3.7, 3.7)):
         m.cx(n, (0, 0, z0), t, chumbo)
+    m.cx(n, (0, 0, z0 - 2.4), (2.0, 2.0, 1.0), luz("ffd848"))     # a ponta em brasa, que se vê contra chão claro
     # uma rachadura quebrada em cada face da bolinha: três riscos em zigue-zague, miolo mais claro
     for eixo in range(3):
         for s in (1, -1):
@@ -65,7 +66,7 @@ def bala():
     _graos(m, r, [(.4, .3, 1.8, 1.7, luz("ffb43c")), (-.7, -.5, 4.6, 1.4, luz("ff7a1c")), (.8, -.4, 7.6, 1.2, luz("e8481a")),
                   (-.4, .8, 10.8, 1.0, luz("c83214")), (.2, -.8, 14.4, .8, luz("9a2c14")),
                   (.9, .9, 6.2, 1.3, _fumo(0)), (-1.0, .1, 12.6, 1.7, _fumo(1)), (.5, -.3, 17.6, 2.0, _fumo(0)), (-.6, .7, 22.0, 1.5, _fumo(1))])
-    return _fim(m, B, r, 150)
+    return _fim(m, B, r, 55)
 
 
 def estilha():
@@ -82,7 +83,7 @@ def estilha():
     B[n] = {"rotation": [0, 0, "query.anim_time * 1400"]}
     r = m.osso("rasto")
     _graos(m, r, [(.3, .2, 1.4, 1.1, luz("ffb43c")), (-.4, -.3, 3.8, .9, luz("e8601c")), (.4, -.4, 6.6, .7, luz("9a2c14")), (-.3, .5, 9.4, 1.1, _fumo(0))])
-    return _fim(m, B, r, 90)
+    return _fim(m, B, r, 50)
 
 
 def raio():
@@ -104,18 +105,18 @@ def raio():
     b = zigue("faisca1", [(-1.8, 0, -5), (-2.6, -1.2, 1), (.8, .6, 7), (-1.2, -1.0, 14), (1.0, .8, 21), (-.3, -.3, 30)], .42, "fff4a0")
     B[a] = {"scale": ["math.sin(query.anim_time * 2900) > 0 ? 1.0 : -1.0", 1, 1]}
     B[b] = {"scale": [1, "math.sin(query.anim_time * 2300) > 0 ? 1.0 : -1.0", 1]}
-    return _fim(m, B, r, 170)
+    return _fim(m, B, r, 65)
 
 
 def virote_besta():
     """virote curto de ferro e madeira, penas de pergaminho e um risco claro discreto"""
     m, B = Modelo(), {}
     n = m.osso("nucleo")
-    m.cx(n, (0, 0, -3.0), (.9, .9, 9.0), fosco("6e4a2c", "8a6038", "4a301c"))
-    m.cx(n, (0, 0, -8.4), (1.7, 1.7, 2.0), fosco("70767c", "a0a8ae", "44484e"), giro=(0, 0, 45))
-    m.cx(n, (0, 0, -10.0), (.8, .8, 1.4), fosco("a0a8ae", "c8ced2", "70767c"), giro=(0, 0, 45))
-    m.cx(n, (0, 0, .3), (3.0, .3, 2.8), fosco("d8d0bc", "eee8d8", "b0a890"))
-    m.cx(n, (0, 0, .5), (.3, 3.0, 2.6), fosco("c4bca8"))
+    m.cx(n, (0, 0, -3.0), (1.5, 1.5, 9.0), fosco("6e4a2c", "8a6038", "4a301c"))
+    m.cx(n, (0, 0, -8.4), (2.8, 2.8, 2.0), fosco("70767c", "a0a8ae", "44484e"), giro=(0, 0, 45))
+    m.cx(n, (0, 0, -10.0), (1.3, 1.3, 1.4), fosco("a0a8ae", "c8ced2", "70767c"), giro=(0, 0, 45))
+    m.cx(n, (0, 0, .3), (4.6, .5, 2.8), fosco("d8d0bc", "eee8d8", "b0a890"))
+    m.cx(n, (0, 0, .5), (.5, 4.6, 2.6), fosco("c4bca8"))
     B[n] = {"rotation": [0, 0, "query.anim_time * 600"]}
     r = m.osso("rasto")
     _traco(m, r, [(2, 9, .55, luz("d8d4cc")), (10, 17, .35, luz("aaa6a0")), (19, 24, .25, luz("85817c"))])
@@ -241,7 +242,8 @@ def flecha_dourada():
     return _flecha(p, ("e8c860", "f8e8a0", "b89030"), (_PONTOS, lambda i: luz(("fff0a0", "ffd848", "e8b830", "c49420", "94701a")[i]), [(9.5, 19, .55, luz("ffd848")), (19.5, 29, .3, luz("c49420"))]), "7a5c20")
 
 
-VOAM = {"bala": (bala, 150), "estilha": (estilha, 90), "raio": (raio, 170), "virote_besta": (virote_besta, 35), "arpao": (arpao, 50)}
+# blocos/s do DESENHO; o tick do dano das balas está em src/core/vfx.ts (VOO_DO_GOLPE) e não mudou
+VOAM = {"bala": (bala, 55), "estilha": (estilha, 50), "raio": (raio, 65), "virote_besta": (virote_besta, 35), "arpao": (arpao, 50)}
 SEGUEM = {"granada": granada, "flecha_comum": flecha_comum, "flecha_fogo": flecha_fogo, "flecha_gelo": flecha_gelo,
           "flecha_fumaca": flecha_fumaca, "flecha_dourada": flecha_dourada}
 

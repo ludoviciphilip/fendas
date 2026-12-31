@@ -1,5 +1,5 @@
 import { sabido } from "../realm/afinidades";
-import { AimAssistCategorySettings, AimAssistPresetSettings, AimAssistTargetMode, Entity, MolangVariableMap, Player, Vector3, system, world } from "@minecraft/server";
+import { AimAssistCategorySettings, AimAssistPresetSettings, AimAssistTargetMode, Dimension, Entity, MolangVariableMap, Player, Vector3, system, world } from "@minecraft/server";
 import { getData } from "../core/data";
 import { isEnemy, isTarget, morador, living, log, msg } from "../core/util";
 import { podeFerir } from "./pvp";
@@ -34,7 +34,7 @@ export function aimDir(p: Player): Vector3 {
   const t = lockTarget(p);
   if (t && living(t)) {
     const eye = p.getHeadLocation();
-    const a = aimPoint(t);
+    const a = pontoVisivel(p.dimension, eye, t);
     const d = { x: a.x - eye.x, y: a.y - eye.y, z: a.z - eye.z };
     const l = Math.hypot(d.x, d.y, d.z) || 1;
     return { x: d.x / l, y: d.y / l, z: d.z / l };
@@ -49,6 +49,72 @@ function aimPoint(e: Entity): Vector3 {
   } catch {
     return { ...e.location, y: e.location.y + 1 };
   }
+}
+
+/**
+ * Há bloco entre `de` e `ate`? O maxDistance do jogo conta blocos atravessados, não distância reta: na diagonal ele desiste
+ * antes e diz "livre" com pedra na frente (medido no servidor, simsondamira). Por isso o limite é folgado e a distância até
+ * a pedra é conferida aqui.
+ */
+export function tapado(dim: Dimension, de: Vector3, ate: Vector3): boolean {
+  const d = { x: ate.x - de.x, y: ate.y - de.y, z: ate.z - de.z };
+  const l = Math.hypot(d.x, d.y, d.z);
+  if (l < 0.5) return false;
+  try {
+    const h = dim.getBlockFromRay(de, { x: d.x / l, y: d.y / l, z: d.z / l }, { maxDistance: Math.ceil(Math.abs(d.x) + Math.abs(d.y) + Math.abs(d.z)) + 3, includePassableBlocks: false });
+    if (!h) return false;
+    const b = h.block.location, f = h.faceLocation;
+    return Math.hypot(b.x + f.x - de.x, b.y + f.y - de.y, b.z + f.z - de.z) < l;
+  } catch {
+    return false;
+  }
+}
+/** quanto cada alvo travado andou no último tick (a velocidade do motor é zero em quem é movido por script) */
+const passos = new Map<string, { em: Vector3; passo: Vector3; t: number }>();
+function medePasso(e: Entity) {
+  const x = passos.get(e.id), em = e.location, t = system.currentTick;
+  if (x?.t === t) return;
+  const q = x && x.t === t - 1 ? { x: em.x - x.em.x, y: em.y - x.em.y, z: em.z - x.em.z } : { x: 0, y: 0, z: 0 };
+  // salto de lugar não é andar
+  passos.set(e.id, { em, t, passo: Math.hypot(q.x, q.z) > 1.2 ? { x: 0, y: 0, z: 0 } : q });
+}
+export function passoDoAlvo(e: Entity): Vector3 {
+  const x = passos.get(e.id);
+  if (x && system.currentTick - x.t <= 1) return x.passo;
+  try {
+    return e.getVelocity();
+  } catch {
+    return { x: 0, y: 0, z: 0 };
+  }
+}
+/**
+ * Onde mirar em `e` visto de `de`: o meio do corpo; se a beirada em que ele está tapa o meio (alvo mais alto), a parte de
+ * cima que aparece. Sem nada à vista, o meio.
+ */
+export function pontoVisivel(dim: Dimension, de: Vector3, e: Entity): Vector3 {
+  const meio = aimPoint(e);
+  if (!tapado(dim, de, meio)) return meio;
+  let topo = meio.y + 0.5;
+  let meiaLargura = 0.3;
+  try {
+    const c = e.getAABB();
+    topo = c.center.y + c.extent.y;
+    meiaLargura = Math.min(c.extent.x, c.extent.z);
+  } catch {}
+  // a face virada para quem atira aparece antes do eixo do corpo
+  const dx = de.x - meio.x,
+    dz = de.z - meio.z,
+    plano = Math.hypot(dx, dz) || 1;
+  const perto = { x: meio.x + (dx / plano) * meiaLargura * 0.8, z: meio.z + (dz / plano) * meiaLargura * 0.8 };
+  let justo: Vector3 | undefined;
+  for (const y of [(meio.y + topo) / 2, topo - 0.3, topo - 0.12])
+    for (const q of [{ x: meio.x, y, z: meio.z }, { x: perto.x, y, z: perto.z }]) {
+      if (tapado(dim, de, q)) continue;
+      // com folga por baixo a flecha não raspa a beirada
+      if (!tapado(dim, de, { x: q.x, y: q.y - 0.2, z: q.z })) return q;
+      justo ??= q;
+    }
+  return justo ?? meio;
 }
 
 function anglesTo(p: Player, to: Vector3) {
@@ -131,9 +197,8 @@ export function toggleLock(p: Player) {
 
 function aVista(p: Player, e: Entity): boolean {
   try {
-    const o = p.getHeadLocation(), a = aimPoint(e);
-    const d = { x: a.x - o.x, y: a.y - o.y, z: a.z - o.z };
-    return !p.dimension.getBlockFromRay(o, d, { maxDistance: Math.hypot(d.x, d.y, d.z), includePassableBlocks: false });
+    const o = p.getHeadLocation();
+    return !tapado(p.dimension, o, pontoVisivel(p.dimension, o, e));
   } catch {
     return true;
   }
@@ -491,6 +556,7 @@ export function startLockOn() {
   void registerAssist;
   ouveBotao();
   system.runInterval(() => {
+    if (passos.size > 60) passos.clear();
     for (const [id, L] of locks) {
       const p = world.getEntity(id) as Player | undefined;
       if (!p || !p.isValid) {
@@ -516,11 +582,8 @@ export function startLockOn() {
       let visible = true;
       try {
         const eye = p.getHeadLocation();
-        const a = aimPoint(e);
-        const dir = { x: a.x - eye.x, y: a.y - eye.y, z: a.z - eye.z };
-        const len = Math.hypot(dir.x, dir.y, dir.z);
-        const hit = p.dimension.getBlockFromRay(eye, { x: dir.x / len, y: dir.y / len, z: dir.z / len }, { maxDistance: len, includePassableBlocks: false });
-        if (hit) visible = false;
+        medePasso(e);
+        visible = !tapado(p.dimension, eye, pontoVisivel(p.dimension, eye, e));
       } catch {}
       L.lostTicks = visible ? 0 : L.lostTicks + 1;
       if (L.lostTicks > LOCK_CFG.losGrace) {

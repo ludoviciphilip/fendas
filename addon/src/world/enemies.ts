@@ -41,7 +41,7 @@ import { allVillages } from "./villages";
 import { DISSIDENTES } from "./dissidentes_dados";
 import { MANTO, freios } from "../magia/freios";
 import { chamarizes, ganchosInimigo, iscas, provocados } from "../magia/seguidores";
-import { Marca, ancora, atira, desisteMarca, giroAncora, lancaBrasa, limpaDe, linhaLivre, marcaVez, ondaSino, prepara, startFamilias, temVez, varre, vooDe } from "./familias";
+import { Marca, ancora, atira, desisteMarca, giroAncora, lancaBrasa, limpaDe, linhaLivre, marcaVez, ondaSino, prepara, startFamilias, temVez, varre, vooDe, bateaPorta } from "./familias";
 import { baixaGuarda, esqueceGuarda, passoGuarda, startGuardaInimigos, tentaGuarda } from "./guarda_inimigos";
 
 const T = (s: number) => Math.round(s * 20); // segundos -> ticks
@@ -664,7 +664,9 @@ function applyHit(e: Entity, move: Move, alvoId?: string, marca?: Marca) {
     }
     if (move.kind === "melee") {
       const t = mira();
-      if (t && dealDamage(t, move.dmg, e, "entityAttack")) {
+      const porta = e.typeId === "fendas:procissao_carregador"; // a porta racha o chão, acertando ou não; sem a faísca comum
+      if (porta) bateaPorta(e);
+      if (t && dealDamage(t, move.dmg, e, "entityAttack") && !porta) {
         fx(dim, "fendas:burst", { ...t.location, y: t.location.y + 1 }, { color: move.color, count: 14, speed: 4 });
       }
     } else if (move.kind === "aoe") {

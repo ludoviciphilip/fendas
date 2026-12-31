@@ -167,6 +167,9 @@ def besta_manivela():
         o = m.osso(nome, (s * BESTA_PONTA, BESTA_Y, BESTA_Z))
         x = (0, BESTA_PONTA) if s > 0 else (-BESTA_PONTA, 0)
         m.b("corrente", x, (BESTA_Y - .45, BESTA_Y + .45), (BESTA_Z - .35, BESTA_Z + .35), o)
+    # a noz: dois dentes no fim da canaleta, onde o vértice da corda armada se prende
+    for x in ((-1.3, -.55), (.55, 1.3)):
+        m.b("latao", x, (BESTA_Y - BESTA_PUXA - 1.0, BESTA_Y - BESTA_PUXA - .45), (1.7, 3.6))
     # virote no trilho
     v = m.osso("vd_virote", (0, 10, 3))
     m.s("teixo", .4, (BESTA_Y - BESTA_PUXA + .3, 23.5), (2.5, 3.3), v)
@@ -315,8 +318,7 @@ def arpao_vapor():
     # vapor (só na recarga)
     for i, (y, z) in enumerate(((-1.5, 11.4), (-2.6, 13.4), (-3.2, 15.6))):
         o = m.osso(f"vd_vapor{i}", (0, y, z))
-        e = 1.0 + i * .35
-        m.s("pena", e * .7, (y - e * .7, y + e * .7), (z - e * .7, z + e * .7), o)
+        m.s("pena", .9 + i * .3, (y - .2, y + .2), (z - .2, z + .2), o)
     # corpo de madeira, guarda-mato e gatilho
     m.s("noz", 1.7, (-2.6, 10), (1.2, 2.8))
     m.s("noz", 1.3, (6, 10.6), (.2, 1.4))

@@ -16,8 +16,9 @@ A ordem é proposta; o Luis pode trocar.
 | 0.16.8 | Consertos: escudos na mão, Guardião da Tormenta de lado, marca da mira dobrada | no servidor de teste desde 30/12, 01:59 |
 | 0.16.9 | Armas à distância, em estilo steampunk | no servidor de teste desde 30/12, 03:17 |
 | 0.16.10 | Famílias de inimigos | no servidor de teste desde 30/12, 17:20 |
-| 0.16.11 | Chefe novo que muda de rosto a cada fase (o último ator, num teatro em ruínas); ajuste geral dos outros chefes | desenho do chefe escolhido em 30/12 |
-| 0.16.12 | Propósito e equilíbrio de todas as origens (depois dos escudos) | |
+| 0.16.11 | Consertos do teste de 30/12: coice em 1ª pessoa, projéteis visíveis, arcos que saíam da tela, corda da besta, mira em alvo mais alto, Manto, Besteiro, efeito da porta do Carregador; bênçãos no Grimório | em andamento |
+| 0.16.12 | Chefe novo que muda de rosto a cada fase (o último ator, num teatro em ruínas); ajuste geral dos outros chefes | desenho do chefe escolhido em 30/12 |
+| 0.16.13 | Propósito e equilíbrio de todas as origens (depois dos escudos) | |
 
 **Fora da 0.16 (Luis, 29/12):** o portal do Arquipélago e os serviços do Santuário no Overworld vão para a versão do próprio
 Arquipélago. "nem faz sentido mexermos no arquipélago agora, já que ele vai ganhar um update próprio".
@@ -210,3 +211,12 @@ Desenhos em `docs/concept/familias/escolhido_*.png`. Primeiro os cinco que compl
 cracas, para não lembrar o Afogado do jogo): marujo, arpoador, casco e capitão.
 
 **Corrigido junto:** os sete inimigos voadores levavam dano de queda ao pousar, e o golpe do jogador dado logo depois era ignorado pelo jogo.
+
+**Pose parada somada ao golpe (medido em 30/12).** O jogo soma o idle por baixo do clipe de ação; clipe com a pose inteira dobra o ângulo. Corrigido no
+Desbotado do Manto e no Carcereiro Besteiro. Ainda têm, em peças menores e sem queixa do Luis: Desbotado Lanceiro (estandarte), Oco Rastejante
+(cabos), Carcereiro Diretor (antebraço direito) e Carcereiro do Escudo (braço esquerdo). Medidor: `addon/scripts/mede_dobra.py <RP>`.
+
+**Distância máxima do raio de bloco (medido no servidor em 30/12, `simsondamira`).** O `maxDistance` de `getBlockFromRay` conta blocos atravessados, não distância
+reta: na diagonal ele para antes e responde "livre" com pedra na frente. Na 0.16.11 a mira travada e as flechas passam a usar `tapado()` de
+`combat/lockon.ts`, que confere a distância. Falta revisar os outros usos com direção livre (magias, chefes, familiares, Cinzas, `rayReach`):
+hoje alguns golpes na diagonal podem atravessar parede. Fazer junto e com bateria própria, na 0.16.12. Raios retos para cima ou para baixo estão certos.

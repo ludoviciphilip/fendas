@@ -124,7 +124,7 @@ const rumo = (de: Vector3, ate: Vector3): Vector3 => {
  */
 const ORIGEM: Record<string, { frente: number; altura: number; lado?: number }> = {
   sem_volta_abutre: { frente: 1.63, altura: 1.52 }, // ponta do bico
-  carcereiro_besteiro: { frente: 1.04, altura: 1.2 },
+  carcereiro_besteiro: { frente: 1.02, altura: 1.32, lado: 0.19 },
   oco_catapulta: { frente: 0.1, altura: 2.48 },
   procissao_lanterneiro: { frente: 1.38, altura: 1.07, lado: -0.47 },
   mare_arpoador: { frente: 1.25, altura: 0.93, lado: -0.18 }, // meio do arpão
@@ -425,6 +425,20 @@ export function varre(e: Entity, move: Golpe, m: Marca) {
     if (Math.hypot(x, z) > move.range || x * d.x + z * d.z < -0.2 || Math.abs(p.location.y - e.location.y) > 2.5) continue;
     golpe("inimigo:varre", () => dealDamage(p, move.dmg, e, "entityAttack"));
   }
+}
+
+// ---------------- porta do Carregador ----------------
+/** meio da borda da frente da porta caída, em blocos à frente do corpo (medido no modelo, clipe attack aos .18 s) */
+export const PORTA_FRENTE = 1.89;
+/** a porta bate no chão: gelo rachando da borda para a frente, lascas e neve. Só desenho e som: o dano é o do golpe. */
+export function bateaPorta(e: Entity) {
+  const dim = e.dimension;
+  const giro = (e.getRotation().y * Math.PI) / 180;
+  const d = { x: -Math.sin(giro), y: 0, z: Math.cos(giro) };
+  const borda = chao(dim, aoLado(e.location, d, PORTA_FRENTE, 0, 0));
+  desenha(e, "fm_porta", borda, { dir: d });
+  sound(dim, "mob.zombie.woodbreak", borda, 1, 0.55);
+  sound(dim, "random.glass", borda, 0.8, 0.6);
 }
 
 // ---------------- limpeza ----------------

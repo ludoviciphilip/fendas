@@ -333,6 +333,28 @@ effect("fendas:smoke", "particles_blend", {
     "minecraft:particle_appearance_billboard": {"size": ["(variable.size ?? 0.45) * (0.6 + variable.particle_age)", "(variable.size ?? 0.45) * (0.6 + variable.particle_age)"], "facing_camera_mode": "rotate_xyz", "uv": uv_cell(6)},
     "minecraft:particle_appearance_tinting": {"color": [f"{C}.r ?? 0.2", f"{C}.g ?? 0.1", f"{C}.b ?? 0.25", f"({C}.a ?? 0.85) * (1 - variable.particle_age / variable.particle_lifetime)"]},
 })
+# 9b. vapor do disparo (0.16.11): tiras finas que saem do cano na direção de variable.d*, freiam logo e somem
+effect("fendas:jato_cano", "particles_blend", {
+    **instant(6), **once,
+    "minecraft:emitter_shape_point": {"offset": ["math.random(-0.04, 0.04)", "math.random(-0.04, 0.04)", "math.random(-0.04, 0.04)"],
+                                      "direction": ["(variable.dx ?? 0) + math.random(-0.22, 0.22)", "(variable.dy ?? 0) + math.random(-0.18, 0.22)", "(variable.dz ?? 1) + math.random(-0.22, 0.22)"]},
+    "minecraft:particle_initial_speed": "math.random(3.0, 6.0)",
+    "minecraft:particle_lifetime_expression": {"max_lifetime": "math.random(0.2, 0.38)"},
+    "minecraft:particle_motion_dynamic": {"linear_acceleration": [0, 0.8, 0], "linear_drag_coefficient": 7},
+    "minecraft:particle_appearance_billboard": {"size": ["0.09 + variable.particle_age * 0.2", 0.022], "facing_camera_mode": "lookat_direction",
+                                                "direction": {"mode": "derive_from_velocity", "min_speed_threshold": 0.01}, "uv": uv_cell(6)},
+    "minecraft:particle_appearance_tinting": {"color": [f"{C}.r ?? 0.8", f"{C}.g ?? 0.8", f"{C}.b ?? 0.8", "0.55 * (1 - variable.particle_age / variable.particle_lifetime)"]},
+})
+# 9c. quadradinho de rastro de bala: parado, um pixel cheio do atlas
+effect("fendas:grao", "particles_add", {
+    **instant(1), **once,
+    "minecraft:emitter_shape_point": {},
+    "minecraft:particle_initial_speed": 0,
+    "minecraft:particle_lifetime_expression": {"max_lifetime": "variable.life ?? 0.15"},
+    "minecraft:particle_appearance_billboard": {"size": ["variable.size ?? 0.045", "variable.size ?? 0.045"], "facing_camera_mode": "rotate_xyz",
+                                                "uv": {"texture_width": AW, "texture_height": AH, "uv": [cell(12)[0] + 7, cell(12)[1] + 7], "uv_size": [2, 2]}},
+    "minecraft:particle_appearance_tinting": {"color": [f"{C}.r ?? 1", f"{C}.g ?? 0.7", f"{C}.b ?? 0.3", "1 - 0.6 * variable.particle_age / variable.particle_lifetime"]},
+})
 # 10. brasas (aura de fogo, Forma Bestial)
 effect("fendas:embers", "particles_add", {
     **instant(3), **once,

@@ -75,16 +75,25 @@ async function run() {
           olha(e);
           await wait(4);
           let dano = 0;
+          let como = ""; // raro e ainda sem causa: um tiro que não fere (1 em 30/12; 720 iguais no simsondatiro acertaram)
           if (T.puxa) {
             inv.addItem(new ItemStack("minecraft:arrow", 4));
             dano = await mede(e, () => soltaFlecha(p, id, 1), 14);
           } else {
             tiroTeste.carga.set(tiroTeste.k(p, id), T.pente!);
             // o virote da besta é mais lento que a bala
-            dano = await mede(e, () => dispara(p, id), T.virote ? 8 : 3);
+            const o = p.getHeadLocation(), v = p.getViewDirection();
+            const alvo = { x: e.location.x - o.x, y: e.location.y + 1.2 - o.y, z: e.location.z - o.z };
+            const torta = (Math.acos(Math.min(1, (alvo.x * v.x + alvo.y * v.y + alvo.z * v.z) / Math.hypot(alvo.x, alvo.y, alvo.z))) * 180) / Math.PI;
+            const perto = dim.getEntities({ location: p.location, maxDistance: 14 }).filter((a) => a.id !== p.id && a.id !== e.id && a.getComponent("minecraft:health")).map((a) => a.typeId);
+            let saiu = false;
+            dano = await mede(e, () => void (saiu = dispara(p, id)), T.virote ? 8 : 3);
+            const logo = dano;
+            if (dano <= T.dano * 0.4) await wait(6);
+            como = `saiu ${saiu}, mira torta ${torta.toFixed(1)}, perto [${perto.join()}], logo ${logo.toFixed(1)}, vida 6 ticks depois ${e.isValid ? health(e)?.currentValue.toFixed(1) : "-"}, etiquetas ${e.isValid ? e.getTags().join() : "-"}`;
           }
           out.push(`${T.nome} ${dano.toFixed(1)}`);
-          if (at === 3) check(`${T.nome}: acerta`, dano > T.dano * 0.4, dano.toFixed(1));
+          if (at === 3) check(`${T.nome}: acerta`, dano > T.dano * 0.4, dano > T.dano * 0.4 ? dano.toFixed(1) : `${dano.toFixed(1)} | ${como}`);
           e.remove();
           await wait(6);
         }
