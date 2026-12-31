@@ -581,7 +581,7 @@ Aprovado: "um sapo enorme puxa um inimigo com a língua, engole e cospe em cima 
 | Por lançamento | Mana | Recarga | Um inimigo | Três juntos |
 |---|---|---|---|---|
 | Fogos-Fátuos | 24 | 3 s | 15 | 30 |
-| Maldição Definhante (8 s, até 6 alvos) | 25 | 2,5 s | 14 | 43 (86 com seis) |
+| Maldição Definhante (8 s, até 6 alvos) | 25 | 2,5 s | 24 | 72 (144 com seis) |
 | Sapo, 2 abocanhadas | 35 | 14 s | 22 | 53 |
 | Sapo, 3 (maestria 3) | 35 | 14 s | ~33 | 76 |
 | Sapo, Gula / Lodo | 35 | 14 s | — | 99 / 117 |
@@ -859,6 +859,9 @@ varinha 0,8x no dano e no intervalo.
 | Feiticeiro | 20 | 180 | 104 | 5 | Lança de Raios | 16,3 | 11 | 17 | 2,8 s |
 | Bardo | 1 | 80 | 80 | 4 | Estrondo | 15 | 5 | 6 | 11,2 s |
 | Bardo | 20 | 140 | 80 | 5 | Estrondo | 15 | 9 | 6 | 11,2 s |
+
+As linhas de Maldição Definhante destas quatro tabelas são de antes da 0.16.15, quando a base dela passou de 1,8 para 3:
+multiplique por 1,67.
 
 ### Dano por minuto num alvo, nível 1 — antes (maestria 1 → 5)
 

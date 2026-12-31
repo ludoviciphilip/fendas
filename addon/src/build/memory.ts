@@ -56,7 +56,7 @@ export const SKILLS: Record<string, SkillMeta> = {
   bosque: { school: "milagre", req: { fe: 8 }, base: 0 },
   palma: { school: "tecnica", req: { des: 7 }, weapon: "fists", base: 8 },
   sarca: { school: "milagre", req: { fe: 8 }, base: 9 },
-  maldicao: { school: "encantamento", req: { fe: 5, pre: 6 }, base: 1.8 },
+  maldicao: { school: "encantamento", req: { fe: 5, pre: 6 }, base: 3 },
   fogo_fatuo: { school: "encantamento", req: { fe: 5, pre: 6 }, base: 5 },
   lanca_raios: { school: "encantamento", req: { int: 9 }, base: 12 },
   sapo_brejo: { school: "encantamento", req: { fe: 12, int: 6 }, base: 7 },
