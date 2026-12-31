@@ -7,6 +7,7 @@ import { BOBINA, CALDEIRA, PASSOS, passosTeste, vaporTeste } from "../classes/ti
 import { emUso } from "../classes/tiro_util";
 import { tryDodge } from "../combat/combat";
 import { dispara, tiroTeste } from "../combat/distancia";
+import { dealDamage } from "../core/util";
 import { lockTarget, toggleLock } from "../combat/lockon";
 import { getRT } from "../combat/state";
 import { getData } from "../core/data";
@@ -18,15 +19,23 @@ simTecnicas("tecvapor", 1220, ["bobina_presa", "caldeira", "arrastao", "tres_pas
   const s = p as unknown as { lookAtLocation(q: Vector3): void; respawn(): boolean };
   const dim = p.dimension;
   const r = getRT(p);
-  const danos: { id: string; d: number; t: number }[] = [];
+  const danos: { id: string; d: number; t: number; de: string; como: string }[] = [];
   const ouve = world.afterEvents.entityHurt.subscribe((ev) => {
     const e = ev.hurtEntity;
-    danos.push({ id: e.id, d: ev.damage * Number((e.isValid && e.getDynamicProperty("fendas:hpmul")) || 1), t: system.currentTick });
+    const f = ev.damageSource.damagingEntity;
+    const de = !f ? "ninguém" : f.id === p.id ? "jogador" : f.typeId.replace(/^.*:/, "");
+    danos.push({ id: e.id, d: ev.damage * Number((e.isValid && e.getDynamicProperty("fendas:hpmul")) || 1), t: system.currentTick, de, como: ev.damageSource.cause });
   });
   const de = (e: Entity, desde = 0) => danos.slice(desde).filter((x) => x.id === e.id);
   const soma = (e: Entity, desde = 0) => de(e, desde).reduce((a, x) => a + x.d, 0);
   const perto = (a: number, b: number) => Math.abs(a - b) <= b * 0.1;
   const n1 = (v: number) => v.toFixed(1);
+  const n2 = (v: number) => v.toFixed(2);
+  /** dano que veio do jogador da prova: o husk dos bonecos também bate em quem está perto */
+  const meu = (e: Entity, desde = 0) => de(e, desde).filter((x) => x.de === "jogador").reduce((a, x) => a + x.d, 0);
+  const golpes = (e: Entity, desde = 0) => de(e, desde).map((x) => `${n1(x.d)}@${x.t}:${x.de}/${x.como}`).join(" ") || "nenhum";
+  const plano = (e: Entity) => Math.hypot(e.location.x - p.location.x, e.location.z - p.location.z);
+  const pos = (e: Entity) => (e.isValid ? `(${n1(e.location.x - base.x - 0.5)},${n1(e.location.z - base.z)}) a ${n1(plano(e))}` : "sumiu");
 
   // o meio da plataforma: o jogador fica sempre em z = -9,5 dele
   await poe(RIFLE);
@@ -75,6 +84,60 @@ simTecnicas("tecvapor", 1220, ["bobina_presa", "caldeira", "arrastao", "tres_pas
     return foi;
   };
 
+  /**
+   * Segue um inimigo tick a tick, pela distância até o jogador (+ = afastando, - = vindo): o total, o maior afastamento e o
+   * quanto ele andou nos 3 ticks depois de cada golpe.
+   */
+  const rastreia = (e: Entity) => {
+    const t0 = system.currentTick;
+    const i = danos.length;
+    const d: number[] = [plano(e)];
+    const run = system.runInterval(() => void (e.isValid && (d[system.currentTick - t0] = plano(e))), 1);
+    return () => {
+      system.clearRun(run);
+      const vai = d.filter((v) => v !== undefined);
+      const porGolpe = de(e, i).map((x) => {
+        const k = x.t - t0;
+        const antes = d[Math.max(0, k - 1)] ?? d[0];
+        return (d[Math.min(d.length - 1, k + 3)] ?? antes) - antes;
+      });
+      const total = vai[vai.length - 1] - vai[0];
+      const maximo = Math.max(...vai) - vai[0];
+      const maiorGolpe = Math.max(0, ...porGolpe);
+      return { total, maximo, maiorGolpe, texto: `total ${n2(total)}, máximo ${n2(maximo)}, por golpe [${porGolpe.map(n2).join(" ")}], tick a tick [${vai.filter((_, k) => k % 4 === 0).map(n1).join(" ")}]` };
+    };
+  };
+  type Rastro = ReturnType<ReturnType<typeof rastreia>>;
+  /**
+   * Os termos de comparação de um chefe igual, no mesmo lugar: sem apanhar (só a IA), com um tiro comum da arma e com o
+   * dano da técnica inteiro num dealDamage só.
+   */
+  const compara = async (arma: string, z: number, previsto: number) => {
+    const mede = async (faz: (e: Entity) => void) => {
+      await limpa();
+      await prepara(arma);
+      const e = await boneco(0, z, true);
+      await trava(e);
+      const fim = rastreia(e);
+      faz(e);
+      await wait(40);
+      return fim();
+    };
+    const parado = await mede(() => {});
+    const tiro = await mede(() => {
+      tiroTeste.carga.set(tiroTeste.k(p, arma), 1);
+      r.livreEm = 0;
+      dispara(p, arma);
+    });
+    const cru = await mede((e) => void dealDamage(e, previsto, p));
+    return { parado, tiro, cru };
+  };
+  /** a regra: a técnica não empurra o chefe mais que um tiro comum (e nunca passa de 0,6 bloco) */
+  const chefeFica = (nome: string, t: Rastro, c: { parado: Rastro; tiro: Rastro; cru: Rastro }) => {
+    check(`${nome}: chefe que não apanha fica parado`, Math.abs(c.parado.total) < 0.3, c.parado.texto);
+    check(`${nome}: chefe não sai do lugar`, t.maximo < 0.6 && t.maiorGolpe <= c.tiro.maiorGolpe + 0.15, `TÉCNICA ${t.texto} | TIRO COMUM ${c.tiro.texto} | DANO CRU ${c.cru.texto} | SEM APANHAR ${n2(c.parado.total)}`);
+  };
+
   // um aliado (outro jogador sem PvP) e um morador no meio de tudo
   const amigo = spawnSimulatedPlayer({ dimension: dim, ...em(9, 0, -9) }, "Amigo" + (system.currentTick % 1000), GameMode.Survival) as unknown as Player;
   await wait(20);
@@ -90,7 +153,8 @@ simTecnicas("tecvapor", 1220, ["bobina_presa", "caldeira", "arrastao", "tres_pas
   await limpa();
   await prepara(RIFLE);
   let a = await boneco(0, -2);
-  check("bobina: a mira trava no alvo", await trava(a));
+  const travou = await trava(a);
+  check("bobina: a mira trava no alvo", travou, `alvo ${pos(a)}, travado em ${lockTarget(p)?.typeId ?? "nada"}`);
   let i0 = danos.length;
   await atira();
   const tiro = soma(a, i0);
@@ -101,7 +165,7 @@ simTecnicas("tecvapor", 1220, ["bobina_presa", "caldeira", "arrastao", "tres_pas
   let previsto = solta("bobina_presa");
   await wait(30);
   let x = vaporTeste.presas.get(p.id);
-  check("bobina: prende no alvo travado", x?.alvo.id === a.id && !!x.aro?.isValid);
+  check("bobina: prende no alvo travado", x?.alvo.id === a.id && !!x.aro?.isValid, `presa ${x ? (x.alvo.id === a.id ? "no alvo" : "noutro") : "em ninguém"}, golpes ${golpes(a, i0)}, alvo ${pos(a)}`);
   check("bobina: o laço dá o dano do contrato", perto(soma(a, i0), previsto), `${n1(soma(a, i0))} de ${n1(previsto)}`);
   a.teleport(em(1.5, 0, -2));
   await wait(2);
@@ -129,10 +193,11 @@ simTecnicas("tecvapor", 1220, ["bobina_presa", "caldeira", "arrastao", "tres_pas
   check("bobina: cada raio tira 40% do tiro", levou.every((e) => perto(soma(e, i0), tiro * BOBINA.fracao)), levou.map((e) => n1(soma(e, i0))).join() + ` de ${n1(tiro * BOBINA.fracao)}`);
   check("bobina: com vizinhos o preso não ganha bônus", perto(soma(a, i0), tiro), `${n1(soma(a, i0))}`);
   check("bobina: raio não gera outro raio", vaporTeste.raios.length === BOBINA.raios && vaporTeste.raios.every((q) => q.de === a.id), `${vaporTeste.raios.length}`);
-  check("bobina: aliado e morador fora do raio", soma(amigo, i0) === 0 && soma(v, i0) === 0);
+  check("bobina: aliado fora do raio", meu(amigo, i0) === 0, `do jogador ${n1(meu(amigo, i0))}; golpes ${golpes(amigo, i0)}; ${pos(amigo)}`);
+  check("bobina: morador fora do raio", meu(v, i0) === 0, `do jogador ${n1(meu(v, i0))}; golpes ${golpes(v, i0)}; ${pos(v)}`);
   a.kill();
   await wait(6);
-  check("bobina: some quando o alvo morre", !vaporTeste.presas.has(p.id) && !efeitos().some((e) => e.typeId === "fendas:vfx_tv_bobina"));
+  check("bobina: some quando o alvo morre", !vaporTeste.presas.has(p.id) && !efeitos().some((e) => e.typeId === "fendas:vfx_tv_bobina"), `presa ${vaporTeste.presas.has(p.id)}, efeitos ${efeitos().map((e) => e.typeId.slice(11)).join() || "nenhum"}`);
   poeAmigo(9, -9);
   await limpa();
   await prepara(RIFLE);
@@ -142,25 +207,30 @@ simTecnicas("tecvapor", 1220, ["bobina_presa", "caldeira", "arrastao", "tres_pas
   await wait(30);
   p.getComponent("minecraft:equippable")!.setEquipment(EquipmentSlot.Mainhand, new ItemStack("minecraft:stick", 1));
   await wait(3);
-  check("bobina: trocar de arma tira a bobina", !vaporTeste.presas.has(p.id) && !efeitos().some((e) => e.typeId === "fendas:vfx_tv_bobina"));
+  check("bobina: trocar de arma tira a bobina", !vaporTeste.presas.has(p.id) && !efeitos().some((e) => e.typeId === "fendas:vfx_tv_bobina"), `presa ${vaporTeste.presas.has(p.id)}, efeitos ${efeitos().map((e) => e.typeId.slice(11)).join() || "nenhum"}`);
   await prepara(RIFLE);
   await trava(a);
   solta("bobina_presa");
   await wait(BOBINA.dura - 20);
   const antesDoFim = vaporTeste.presas.has(p.id);
   await wait(60);
-  check("bobina: dura 8 s e some sozinha", antesDoFim && !vaporTeste.presas.has(p.id));
+  check("bobina: dura 8 s e some sozinha", antesDoFim && !vaporTeste.presas.has(p.id), `antes do fim ${antesDoFim}, depois ${vaporTeste.presas.has(p.id)}`);
   await limpa();
   await prepara(RIFLE);
   a = await boneco(0, -2, true);
   await trava(a);
-  const lugar = { ...a.location };
   i0 = danos.length;
+  let segue = rastreia(a);
   previsto = solta("bobina_presa");
   await wait(30);
+  const doLaco = segue();
+  segue = rastreia(a);
   await atira();
-  check("bobina: chefe recebe a bobina e o dano", vaporTeste.presas.get(p.id)?.alvo.id === a.id && soma(a, i0) > previsto);
-  check("bobina: chefe não sai do lugar", Math.hypot(a.location.x - lugar.x, a.location.z - lugar.z) < 0.6);
+  const doTiro = segue();
+  check("bobina: chefe recebe a bobina e o dano", vaporTeste.presas.get(p.id)?.alvo.id === a.id && soma(a, i0) > previsto, `${golpes(a, i0)} (contrato ${n1(previsto)})`);
+  const cb = await compara(RIFLE, -2, previsto);
+  chefeFica("bobina", doLaco, cb);
+  check("bobina: o tiro no chefe preso empurra como um tiro comum", doTiro.maximo <= cb.tiro.maximo + 0.3, `preso ${doTiro.texto} | comum ${cb.tiro.texto}`);
   await limpa();
   await prepara(RIFLE);
   parede("minecraft:stone");
@@ -181,7 +251,7 @@ simTecnicas("tecvapor", 1220, ["bobina_presa", "caldeira", "arrastao", "tres_pas
   await wait(3);
   tryDodge(p);
   await wait(30);
-  check("bobina: esquiva no preparo cancela de graça", !emUso(p) && soma(a, i0) === 0 && !vaporTeste.presas.has(p.id) && !r.cd.has("bobina_presa"));
+  check("bobina: esquiva no preparo cancela de graça", !emUso(p) && soma(a, i0) === 0 && !vaporTeste.presas.has(p.id) && !r.cd.has("bobina_presa"), `em uso ${!!emUso(p)}, dano ${n1(soma(a, i0))}, presa ${vaporTeste.presas.has(p.id)}, recarga ${r.cd.has("bobina_presa")}`);
 
   // ======================= Caldeira no Vermelho =======================
   const passos = CALDEIRA.tiros.slice(1).map((t, i) => t - CALDEIRA.tiros[i]);
@@ -194,11 +264,14 @@ simTecnicas("tecvapor", 1220, ["bobina_presa", "caldeira", "arrastao", "tres_pas
   i0 = danos.length;
   previsto = solta("caldeira");
   await wait(30);
-  check("caldeira: anda devagar enquanto atira", !!p.getEffect("slowness"));
-  await wait(80);
-  check("caldeira: o dano total é o do contrato", perto(soma(a, i0), previsto), `${n1(soma(a, i0))} de ${n1(previsto)} em ${de(a, i0).length} golpes`);
-  check("caldeira: o jato empurra o leve", a.location.z - dist0 > 0.4, `${(a.location.z - dist0).toFixed(1)} bloco`);
-  check("caldeira: não sobra lentidão", !p.getEffect("slowness"));
+  check("caldeira: anda devagar enquanto atira", !!p.getEffect("slowness"), `lentidão ${p.getEffect("slowness")?.duration ?? "nenhuma"}`);
+  await wait(32);
+  const antesJato = a.location.z - dist0; // tick 62: o jato sai no 64
+  await wait(48);
+  check("caldeira: o dano total é o do contrato", perto(soma(a, i0), previsto), `${n1(soma(a, i0))} de ${n1(previsto)} em ${de(a, i0).length} golpes: ${golpes(a, i0)}; alvo ${pos(a)}`);
+  check("caldeira: os tiros não tiram o alvo do alcance do jato", Math.abs(antesJato) < 0.6, `${n2(antesJato)} bloco antes do jato`);
+  check("caldeira: o jato empurra o leve", a.location.z - dist0 - antesJato > 0.4, `${n2(a.location.z - dist0 - antesJato)} bloco só do jato`);
+  check("caldeira: não sobra lentidão", !p.getEffect("slowness"), `lentidão ${p.getEffect("slowness")?.duration ?? "nenhuma"}`);
   await limpa();
   await prepara("fendas:repetidor");
   a = await boneco(0, -5.5, true);
@@ -206,13 +279,16 @@ simTecnicas("tecvapor", 1220, ["bobina_presa", "caldeira", "arrastao", "tres_pas
   const w = morador();
   w.teleport(em(-1.5, 0, -6.5));
   await trava(a);
-  const lugarC = { ...a.location };
   i0 = danos.length;
+  segue = rastreia(a);
   previsto = solta("caldeira");
   await wait(110);
-  check("caldeira: chefe leva o dano todo", perto(soma(a, i0), previsto), `${n1(soma(a, i0))} de ${n1(previsto)}`);
-  check("caldeira: chefe não é empurrado", Math.hypot(a.location.x - lugarC.x, a.location.z - lugarC.z) < 0.6);
-  check("caldeira: aliado e morador não apanham", soma(amigo, i0) === 0 && soma(w, i0) === 0);
+  const daCaldeira = segue();
+  check("caldeira: chefe leva o dano todo", perto(soma(a, i0), previsto), `${n1(soma(a, i0))} de ${n1(previsto)}: ${golpes(a, i0)}; ${pos(a)}`);
+  check("caldeira: aliado não apanha", meu(amigo, i0) === 0, `do jogador ${n1(meu(amigo, i0))}; golpes ${golpes(amigo, i0)}; ${pos(amigo)}`);
+  check("caldeira: morador não apanha", meu(w, i0) === 0, `do jogador ${n1(meu(w, i0))}; golpes ${golpes(w, i0)}; ${pos(w)}`);
+  poeAmigo(9, -9);
+  chefeFica("caldeira", daCaldeira, await compara("fendas:repetidor", -5.5, previsto));
   poeAmigo(9, -9);
   await limpa();
   await prepara("fendas:repetidor");
@@ -234,7 +310,7 @@ simTecnicas("tecvapor", 1220, ["bobina_presa", "caldeira", "arrastao", "tres_pas
   await wait(30);
   tryDodge(p);
   await wait(3);
-  check("caldeira: esquiva interrompe e tira a lentidão", !emUso(p) && !p.getEffect("slowness"));
+  check("caldeira: esquiva interrompe e tira a lentidão", !emUso(p) && !p.getEffect("slowness"), `em uso ${!!emUso(p)}, lentidão ${p.getEffect("slowness")?.duration ?? "nenhuma"}`);
   await wait(90);
   check("caldeira: depois da esquiva não há mais tiro", soma(a, i0) < previsto * 0.5, `${n1(soma(a, i0))}`);
 
@@ -252,16 +328,24 @@ simTecnicas("tecvapor", 1220, ["bobina_presa", "caldeira", "arrastao", "tres_pas
   await wait(6);
   const lc = { ...chefao.location };
   i0 = danos.length;
+  const segueC = rastreia(chefao);
   previsto = solta("arrastao");
-  await wait(16);
+  await wait(12);
+  // o instante do golpe
+  const noGolpe = [fora, amigo as unknown as Entity, m2].map((e) => `${pos(e)}`);
+  await wait(4);
   const cabos = efeitos().filter((e) => e.typeId === "fendas:vfx_tv_cabo").length;
   check("arrastão: um cabo visível em cada um", cabos === 4, `${cabos}`);
   await wait(30);
   const d = (e: Entity) => Math.hypot(e.location.x - p.location.x, e.location.z - p.location.z);
   check("arrastão: dano do contrato em todos do cone", [...leves, chefao].every((e) => perto(soma(e, i0), previsto)), [...leves, chefao].map((e) => n1(soma(e, i0))).join() + ` de ${n1(previsto)}`);
   check("arrastão: os leves param a uns 2,5 blocos", leves.every((e) => d(e) > 1.9 && d(e) < 3.1), leves.map((e) => d(e).toFixed(2)).join());
-  check("arrastão: chefe só leva o dano", Math.hypot(chefao.location.x - lc.x, chefao.location.z - lc.z) < 0.6);
-  check("arrastão: fora do alcance, aliado e morador intactos", soma(fora, i0) === 0 && soma(amigo, i0) === 0 && soma(m2, i0) === 0);
+  const doArrasto = segueC();
+  check("arrastão: chefe só leva o dano", Math.hypot(chefao.location.x - lc.x, chefao.location.z - lc.z) < 0.6, `andou ${n2(Math.hypot(chefao.location.x - lc.x, chefao.location.z - lc.z))}; ${doArrasto.texto}`);
+  (["fora do alcance", "aliado", "morador"] as const).forEach((quem, k) => {
+    const e = [fora, amigo as unknown as Entity, m2][k];
+    check(`arrastão: ${quem} intacto`, meu(e, i0) === 0, `do jogador ${n1(meu(e, i0))}; no golpe ${noGolpe[k]}; agora ${pos(e)}; golpes ${golpes(e, i0)}`);
+  });
   poeAmigo(9, -9);
   await limpa();
   await prepara("fendas:arpao_vapor");
@@ -273,7 +357,7 @@ simTecnicas("tecvapor", 1220, ["bobina_presa", "caldeira", "arrastao", "tres_pas
   i0 = danos.length;
   solta("arrastao");
   await wait(50);
-  check("arrastão: parede na diagonal barra o dano e o puxão", soma(a, i0) === 0 && Math.hypot(a.location.x - lp.x, a.location.z - lp.z) < 0.6, n1(soma(a, i0)));
+  check("arrastão: parede na diagonal barra o dano e o puxão", soma(a, i0) === 0 && Math.hypot(a.location.x - lp.x, a.location.z - lp.z) < 0.6, `dano ${n1(soma(a, i0))}, andou ${n2(Math.hypot(a.location.x - lp.x, a.location.z - lp.z))}`);
   parede("minecraft:air");
   await limpa();
   await prepara("fendas:arpao_vapor");
@@ -285,7 +369,7 @@ simTecnicas("tecvapor", 1220, ["bobina_presa", "caldeira", "arrastao", "tres_pas
   await wait(5);
   tryDodge(p);
   await wait(30);
-  check("arrastão: esquiva no preparo cancela de graça", !emUso(p) && soma(a, i0) === 0 && !r.cd.has("arrastao"));
+  check("arrastão: esquiva no preparo cancela de graça", !emUso(p) && soma(a, i0) === 0 && !r.cd.has("arrastao"), `em uso ${!!emUso(p)}, dano ${n1(soma(a, i0))}, recarga ${r.cd.has("arrastao")}`);
 
   // ======================= Três Passos =======================
   const MORTEIRO = "fendas:morteiro_mao";
@@ -309,23 +393,28 @@ simTecnicas("tecvapor", 1220, ["bobina_presa", "caldeira", "arrastao", "tres_pas
   poeAmigo(1.5, -1.5);
   const m3 = morador();
   m3.teleport(em(-1.5, 0, -1.5));
-  check("três passos: a mira trava", await trava(a));
+  const travou3 = await trava(a);
+  check("três passos: a mira trava", travou3, `alvo ${pos(a)}, travado em ${lockTarget(p)?.typeId ?? "nada"}`);
   i0 = danos.length;
   previsto = solta("tres_passos");
   await wait(60);
   check("três passos: no alvo travado as três somam o contrato", perto(soma(a, i0), previsto), `${n1(soma(a, i0))} de ${n1(previsto)} em ${de(a, i0).length} golpes`);
-  check("três passos: aliado e morador não apanham", soma(amigo, i0) === 0 && soma(m3, i0) === 0);
-  check("três passos: o chão fica inteiro", [0, 1, 2, 3, 4].every((k) => dim.getBlock(em(0, -1, -1.5 + k))?.typeId === "minecraft:stone"));
+  check("três passos: aliado não apanha", meu(amigo, i0) === 0, `do jogador ${n1(meu(amigo, i0))}; golpes ${golpes(amigo, i0)}; ${pos(amigo)}`);
+  check("três passos: morador não apanha", meu(m3, i0) === 0, `do jogador ${n1(meu(m3, i0))}; golpes ${golpes(m3, i0)}; ${pos(m3)}`);
+  const chaoAgora = [0, 1, 2, 3, 4].map((k) => dim.getBlock(em(0, -1, -1.5 + k))?.typeId.replace("minecraft:", ""));
+  check("três passos: o chão fica inteiro", chaoAgora.every((b) => b === "stone"), chaoAgora.join());
   poeAmigo(9, -9);
   await limpa();
   await prepara(MORTEIRO);
   a = await boneco(0, -1.5, true);
   await trava(a);
-  const lt = { ...a.location };
   i0 = danos.length;
+  segue = rastreia(a);
   previsto = solta("tres_passos");
   await wait(60);
-  check("três passos: chefe leva o dano e não é lançado", perto(soma(a, i0), previsto) && Math.hypot(a.location.x - lt.x, a.location.z - lt.z) < 0.6, n1(soma(a, i0)));
+  const dosPassos = segue();
+  check("três passos: chefe leva o dano", perto(soma(a, i0), previsto), `${n1(soma(a, i0))} de ${n1(previsto)}: ${golpes(a, i0)}`);
+  chefeFica("três passos", dosPassos, await compara(MORTEIRO, -1.5, previsto));
   await limpa();
   await prepara(MORTEIRO);
   parede("minecraft:stone");
@@ -351,7 +440,7 @@ simTecnicas("tecvapor", 1220, ["bobina_presa", "caldeira", "arrastao", "tres_pas
   await wait(60);
   const q = passosTeste.estouros;
   check("três passos: em corredor baixo estoura onde bate", q.length === 3 && q.every((e) => e.y < base.y + 2 && e.z < base.z - 3), q.map((e) => `${n1(e.y - base.y)}/${n1(e.z - base.z)}`).join());
-  check("três passos: nada atravessa a parede do fundo", soma(a, i0) === 0);
+  check("três passos: nada atravessa a parede do fundo", soma(a, i0) === 0, golpes(a, i0));
   for (let qx = -2; qx <= 2; qx++) for (let qz = -9; qz <= -3; qz++) for (let qy = 0; qy <= 2; qy++) bloco(qx, qy, qz, "minecraft:air");
   await limpa();
   await prepara(MORTEIRO);
@@ -360,7 +449,7 @@ simTecnicas("tecvapor", 1220, ["bobina_presa", "caldeira", "arrastao", "tres_pas
   await wait(3);
   tryDodge(p);
   await wait(60);
-  check("três passos: esquiva no preparo cancela de graça", !emUso(p) && passosTeste.estouros.length === 0 && !r.cd.has("tres_passos"));
+  check("três passos: esquiva no preparo cancela de graça", !emUso(p) && passosTeste.estouros.length === 0 && !r.cd.has("tres_passos"), `em uso ${!!emUso(p)}, estouros ${passosTeste.estouros.length}, recarga ${r.cd.has("tres_passos")}`);
 
   // ======================= saída e morte =======================
   await limpa();
@@ -395,10 +484,10 @@ simTecnicas("tecvapor", 1220, ["bobina_presa", "caldeira", "arrastao", "tres_pas
   passosTeste.estouros.length = 0;
   p.kill();
   await wait(60);
-  check("morte: limpa a bobina e as granadas", !emUso(p) && !vaporTeste.presas.has(p.id) && passosTeste.estouros.length === 0 && soma(a, i0) === 0);
+  check("morte: limpa a bobina e as granadas", !emUso(p) && !vaporTeste.presas.has(p.id) && passosTeste.estouros.length === 0 && soma(a, i0) === 0, `em uso ${!!emUso(p)}, presa ${vaporTeste.presas.has(p.id)}, estouros ${passosTeste.estouros.length}, golpes ${golpes(a, i0)}`);
   s.respawn?.();
   await wait(200);
-  check("não sobra efeito no mundo", efeitos().length === 0, efeitos().map((e) => e.typeId).join());
+  check("não sobra efeito no mundo", efeitos().length === 0, `${efeitos().length} ${efeitos().map((e) => e.typeId).join()}`);
   world.afterEvents.entityHurt.unsubscribe(ouve);
   semRequisito.delete(amigo.id);
   (amigo as unknown as { disconnect(): void }).disconnect();

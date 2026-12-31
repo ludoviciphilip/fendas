@@ -61,6 +61,16 @@ function pontaCabo(p: Player, i: number): Vector3 {
   return add(p.getHeadLocation(), add(mul(d, frente), add(mul(r, direita), mul(c, cima))));
 }
 /** primeiro inimigo na linha da mira, sem atravessar parede */
+/**
+ * Golpe de uma sequência sem o tranco que o jogo dá em todo dano (uns 0,4 bloco por golpe, visto no servidor): só o
+ * clearVelocity no mesmo tick o segura, e a sequencia() comum limpa no seguinte. Sem isto o alvo saía do alcance do jato
+ * antes do fim e o chefe andava empurrado.
+ */
+const golpeParado = (seq: ReturnType<typeof sequencia>): ReturnType<typeof sequencia> => (e, d, postura, ja) => {
+  const foi = seq(e, d, postura, ja);
+  semEmpurrao(e);
+  return foi;
+};
 function naLinha(p: Player, de: Vector3, dir: Vector3, alcance: number): { alvo?: Entity; fim: number } {
   const L = rayReach(p, de, dir, alcance);
   const dist = (e: Entity) => Math.hypot(e.location.x - de.x, e.location.z - de.z);
@@ -249,7 +259,7 @@ registra(
     const u = comeca(p, "caldeira", { dura: CALDEIRA.dura, preparo: CALDEIRA.tiros[0], esquivaEncerra: true });
     if (!u) return false;
     u.gesto();
-    const seq = sequencia(p, "distancia", CALDEIRA.jato);
+    const seq = golpeParado(sequencia(p, "distancia", CALDEIRA.jato));
     const parte = u.dano * CALDEIRA.tiro;
     const devagar = () => {
       try {
@@ -406,7 +416,7 @@ registra(
     const u = comeca(p, "tres_passos", { dura: PASSOS.dura, preparo: PASSOS.lanca[0] });
     if (!u) return false;
     u.gesto();
-    const seq = sequencia(p, "distancia");
+    const seq = golpeParado(sequencia(p, "distancia"));
     sound(p.dimension, "crossbow.loading.end", p.location, 0.9, 0.7);
     // o rumo e as distâncias são os da primeira: as outras seguem na mesma direção
     let plan: { dir: Vector3; dist: number[]; base: Vector3; alvo?: Vector3 } | undefined;
