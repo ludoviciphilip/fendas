@@ -3,6 +3,15 @@
 Lista única do que só o Luis consegue confirmar jogando (visual, controle, som, ritmo). Sem spoilers.
 Servidor de teste: `192.168.100.197`, porta `19142` (o IP pode mudar; conferir antes). Marcar com [x] e anotar o que ele disse.
 
+## 0.16.13: técnicas das armas à distância
+No servidor de teste desde 31/12, 07:31. `/fendas:tecnicas` dá as doze armas com as técnicas liberadas. Agachar + usar solta a técnica.
+- [ ] As doze em 1ª pessoa: a mira fica livre e o efeito sai da arma? Já sabido e em conserto: o anel de vapor do Repetidor passa sobre a mira, e o Arco de Roldanas a cruza por um instante.
+- [ ] Recuo da Andorinha: o salto para trás é confortável, também perto de parede e buraco?
+- [ ] Arrastão: os cabos encurtam junto com os inimigos?
+- [ ] Vigia de Corda: a besta no tripé aponta para o alvo.
+- [ ] Trocar entre a técnica e a Cinza (tocar de novo durante a recarga), no teclado e no controle.
+- [ ] Alguma técnica parece forte ou fraca demais?
+
 ## 0.16.12: O Último Ator, chefes e consertos
 No servidor de teste desde 31/12, 05:06. Atalhos: `/fendas:irpara anfiteatro`, `/fendas:nivel 20`.
 - [ ] Anfiteatro: máscaras de pedra, luz e fumaça, de dia e à noite.
