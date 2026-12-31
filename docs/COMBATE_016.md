@@ -218,5 +218,5 @@ Desbotado do Manto e no Carcereiro Besteiro. Ainda têm, em peças menores e sem
 
 **Distância máxima do raio de bloco (medido no servidor em 30/12, `simsondamira`).** O `maxDistance` de `getBlockFromRay` conta blocos atravessados, não distância
 reta: na diagonal ele para antes e responde "livre" com pedra na frente. Na 0.16.11 a mira travada e as flechas passam a usar `tapado()` de
-`combat/lockon.ts`, que confere a distância. Falta revisar os outros usos com direção livre (magias, chefes, familiares, Cinzas, `rayReach`):
-hoje alguns golpes na diagonal podem atravessar parede. Fazer junto e com bateria própria, na 0.16.12. Raios retos para cima ou para baixo estão certos.
+`combat/lockon.ts`, que confere a distância. Na 0.16.12, todo raio de direção livre passa por `raioBloco()`
+de `core/raio.ts` (bateria `fendas:simraios`); não chamar `getBlockFromRay` direto com direção oblíqua. Raios retos para cima ou para baixo estão certos.
