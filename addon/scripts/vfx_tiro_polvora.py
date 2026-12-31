@@ -60,8 +60,8 @@ def boca(W, H, raios, abre, seed, forca):
                 lanceta(d, x0, y0, a * (1 + .5 * t), de, ate, l * forca * (1 - .6 * t), FAISCA, t * 3.2)
         if t < .3:                                   # miolo: uma cunha curta junto do cano, que some depressa
             v = 1 - t / .3
-            d.polygon([(x0, y0 - H * .42 * v - 4), (x0 + W * .16 * v + 1, y0 - 3), (x0, y0 + 1), (x0 - W * .16 * v - 1, y0 - 3)], fill=cor(FAISCA, 1))
-            d.polygon([(x0, y0 - H * .24 * v - 2), (x0 + W * .07 * v, y0 - 2), (x0 - W * .07 * v, y0 - 2)], fill=cor(FAISCA, 0))
+            d.polygon([(x0, y0 - H * .34 * v - 3), (x0 + W * .09 * v + 1, y0 - 3), (x0, y0 + 1), (x0 - W * .09 * v - 1, y0 - 3)], fill=cor(FAISCA, 1))
+            d.polygon([(x0, y0 - H * .2 * v - 2), (x0 + W * .04 * v, y0 - 2), (x0 - W * .04 * v, y0 - 2)], fill=cor(FAISCA, 0))
         if .25 < t:                                  # dois fiapos de pólvora saindo de lado
             for s in (-1, 1):
                 pts = [(x0 + s * (2 + u * W * .34 * t + math.sin(u * 7 + t * 5) * 1.6), y0 - u * H * .55 * (.5 + t)) for u in np.linspace(.15, 1, 9)]
@@ -124,7 +124,7 @@ def anel_chao(T=128):
 # ------------------------------------------------------------------ riscos de quem sobe
 def subida(W=24, H=48):
     base = np.random.default_rng(11)
-    fios = [(base.uniform(2, W - 3), base.uniform(0, .35), base.uniform(.4, .8)) for _ in range(7)]
+    fios = [(base.uniform(2, W - 3), base.uniform(0, .35), base.uniform(.14, .3)) for _ in range(5)]
 
     def f(d, t, rng):
         for x, atraso, comp in fios:
@@ -133,7 +133,7 @@ def subida(W=24, H=48):
                 continue
             topo = H - 2 - H * min(1, u * 1.1)
             fim = H - 2 - H * max(0, u - comp)
-            if fim - topo > 2 and t < .95:
+            if fim - topo > 2 and t < .7:
                 d.line([(x, max(0, topo)), (x, fim)], fill=cor(FAISCA, 1 + t * 3.5), width=1)
                 d.point((x, max(0, topo)), fill=cor(FAISCA, t * 2))
                 d.line([(x + 1, fim - 3), (x + 1, fim)], fill=cor(FIAPO, 2 + t * 2))
@@ -189,11 +189,11 @@ def furo(T=24):
         c = T / 2
         for i in range(6):
             a = math.radians(i * 60 + 17)
-            de, ate = 1 + t * 9, 4 + 7 * min(1, t * 2)
+            de, ate = 1 + t * 9, (4 + 7 * min(1, t * 2)) * (1 if i % 2 == 0 else .6)
             if ate > de and t < .9:
-                lanceta(d, c, c, a, de, ate, 3 * (1 - t), FAISCA, t * 3)
-        if t < .4:
-            d.rectangle([c - 2, c - 2, c + 1, c + 1], fill=cor(FAISCA, 1 + t * 4))
+                lanceta(d, c, c, a, de, ate, 2 * (1 - t) + .4, FAISCA, t * 3)
+        if t < .3:
+            d.line([(c - 1, c), (c + 1, c)], fill=cor(FAISCA, 0))
     return quadros(T, T, f, 7)
 
 
@@ -248,7 +248,7 @@ def registra(V):
         V.RAIZ, {"name": "mira", "parent": "raiz", "pivot": [0, 0, 0]}, V.pe("p0", 6, 6, 20, 20, 0, (0, -3, 0), pai="mira")],
         anim={"mira": {"rotation": ["query.property('fendas:inclina')", 0, 0]}})
     EFEITOS["tp_chao"] = dict(quadros=anel_chao(), tam=(128, 128), dura=15, bones=[V.RAIZ, V.plano("a", 120, 128, pai="raiz")], anim={"raiz": {"scale": 1.0}})
-    EFEITOS["tp_subida"] = dict(quadros=subida(), tam=(24, 48), dura=12, bones=[V.RAIZ] + [V.pe(f"p{i}", 16, 32, 24, 48, i * 60, (0, -20, 0)) for i in range(3)], anim={"raiz": {"scale": 1.0}})
+    EFEITOS["tp_subida"] = dict(quadros=subida(), tam=(24, 48), dura=12, bones=[V.RAIZ] + [V.pe(f"p{i}", 14, 22, 24, 48, i * 60, (0, -16, 0)) for i in range(2)], anim={"raiz": {"scale": 1.0}})
     # a marca é partícula (só quem usa vê): gravada uma vez, na montagem de verdade, não na folha de revisão
     if V.__name__ == "__main__" and len(sys.argv) == 1:
         particula(V)

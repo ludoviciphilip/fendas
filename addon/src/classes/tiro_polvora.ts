@@ -14,7 +14,7 @@ import { add, living, mul, norm, now, sound, sub, up } from "../core/util";
 import { Vfx, vfx } from "../core/vfx";
 import { ganchos } from "../magia/ganchos_adivinha";
 import { freios } from "../magia/freios";
-import { Uso, arrastavel, chao, chefe, comeca, empurra, enemiesAlong, ferir, forte, inimigos, mira, olho, ponta, posturaTiro, rayReach, registra, semQueda, sequencia, visivel } from "./tiro_util";
+import { Uso, arrastavel, chao, chefe, comeca, empurra, enemiesAlong, ferir, forte, inimigos, mira, olho, posturaTiro, rayReach, registra, semQueda, sequencia, visivel } from "./tiro_util";
 
 /** números de cada técnica: os testes leem daqui */
 export const POLVORA = {
@@ -47,6 +47,18 @@ const deitado = (d: Vector3): Vector3 => {
 const distPlana = (a: Vector3, b: Vector3) => Math.hypot(a.x - b.x, a.z - b.z);
 const pertoDe = (p: Player, o: Vector3) => (a: Entity, b: Entity) => distPlana(a.location, o) - distPlana(b.location, o);
 
+/** a boca do cano como a mão a mostra nas duas câmeras: [para o lado, para baixo] do olho, por arma (medido nas folhas) */
+const BOCA: Record<string, [number, number]> = {
+  "fendas:mosquete": [0.22, 0.4],
+  "fendas:bacamarte": [0.22, 0.4],
+  "fendas:pistola": [0.2, 0.32],
+  "fendas:revolver_engrenagens": [0.15, 0.25],
+};
+const boca_da = (p: Player, arma: string, d: Vector3): Vector3 => {
+  const o = p.getHeadLocation();
+  const [lado, baixo] = BOCA[arma];
+  return { x: o.x + d.x * 1.25 - d.z * lado, y: o.y + d.y * 1.25 - baixo, z: o.z + d.z * 1.25 + d.x * lado };
+};
 /** efeito na ponta da arma: nasce em `onde()` virado para `dir` e a acompanha enquanto durar */
 function naPonta(u: Uso, qual: Vfx, onde: () => Vector3, dir: Vector3, ticks: number, tam = 1) {
   anota_efeito(qual);
@@ -139,7 +151,7 @@ function baioneta(p: Player): boolean {
   };
   u.aoFim(para);
   /** ponta da lâmina: adiante da boca do cano */
-  const lamina = () => add(ponta(p, dir), mul(dir, 0.35));
+  const lamina = () => add(boca_da(p, "fendas:mosquete", dir), mul(dir, 0.45));
   u.passo(2, () => sound(p.dimension, "armor.equip_iron", p.location, 0.9, 1.3));
   u.passo(C.investe, () => sound(p.dimension, "item.trident.throw", p.location, 0.8, 0.8));
   u.sempre((k) => {
@@ -186,8 +198,8 @@ function baioneta(p: Player): boolean {
             .sort(pertoDe(p, p.location))[0];
     if (!e) return sound(p.dimension, "random.click", p.location, 0.7, 0.8);
     const d = norm(sub(meio(e), o));
-    const boca = () => ponta(p, d);
-    naPonta(u, "tp_estouro", boca, d, 9);
+    const boca = () => boca_da(p, "fendas:mosquete", d);
+    naPonta(u, "tp_estouro", boca, d, 9, 0.8);
     estampido(p, boca(), 0.9);
     solto(u, "tp_furo", add(meio(e), mul(d, -0.4)), d, 1.6);
     seq(e, u.dano * (1 - C.parte), posturaTiro(e, 20), true);
@@ -294,7 +306,7 @@ function palavraFinal(p: Player): boolean {
       .filter((x) => perto.includes(x) && visivel(dim, o, meio(x)))
       .sort(pertoDe(p, o))[0];
     const fim = e ? meio(e) : add(o, mul(m.dir, L));
-    const boca = () => ponta(p, m.dir);
+    const boca = () => boca_da(p, "fendas:pistola", m.dir);
     naPonta(u, "tp_boca", boca, m.dir, 6);
     M.projetil(dim, "bala", boca(), fim, 1.2);
     estampido(p, boca(), 1.7);
@@ -384,11 +396,11 @@ function seisNomes(p: Player): boolean {
       const o = olho(p);
       const q = meio(e);
       const d = norm(sub(q, o));
-      const boca = () => ponta(p, d);
+      const boca = () => boca_da(p, "fendas:revolver_engrenagens", d);
       const de = boca();
       const perdeu = !visivel(dim, o, q) || !visivel(dim, de, q);
-      naPonta(u, "tp_engrenagem", boca, d, 4);
-      naPonta(u, "tp_boca", boca, d, 3, 0.8);
+      naPonta(u, "tp_engrenagem", boca, d, 4, 0.65);
+      naPonta(u, "tp_boca", boca, d, 3, 0.65);
       const L = Math.hypot(q.x - de.x, q.y - de.y, q.z - de.z);
       const fim = perdeu ? add(de, mul(d, rayReach(p, de, d, L))) : q;
       M.projetil(dim, "bala", de, fim);
