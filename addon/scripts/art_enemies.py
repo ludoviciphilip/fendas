@@ -1261,7 +1261,16 @@ def build_verme_dunas():
         "minecraft:loot": {"table": LOOT_EMPTY_PATH},
         "minecraft:type_family": {"family": ["monster", "fendas_inimigo", "verme_dunas"]},
     }
-    write_bp("verme_dunas", comps, {"properties": {"fendas:acao": {"type": "int", "range": [0, 7], "default": 0, "client_sync": True}}})
+    # o que os outros chefes de sala têm de nascença; o Verme só ganha quando guarda a sala (world/dungeons.ts)
+    sala = {
+        "component_groups": {"fendas:da_sala": {
+            "minecraft:type_family": {"family": ["monster", "fendas_inimigo", "verme_dunas", "fendas_miniboss"]},
+            "minecraft:knockback_resistance": {"value": 0.6},
+            "minecraft:pushable": {"is_pushable": False, "is_pushable_by_piston": True},
+        }},
+        "events": {"fendas:sala": {"add": {"component_groups": ["fendas:da_sala"]}}},
+    }
+    write_bp("verme_dunas", comps, {"properties": {"fendas:acao": {"type": "int", "range": [0, 7], "default": 0, "client_sync": True}}}, sala)
     print(f"verme_dunas: {geo.cube_count} cubos")
     return geo.cube_count
 

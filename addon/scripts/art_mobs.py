@@ -398,13 +398,13 @@ def write_rp(name, geo: Geo, atlas: Atlas, animations: dict, extra_anim_names: l
     })
     return tw, th
 
-def write_bp(name, components: dict, extra_desc: dict = None):
+def write_bp(name, components: dict, extra_desc: dict = None, extra_entity: dict = None):
     desc = {"identifier": f"fendas:{name}", "is_spawnable": True, "is_summonable": True, "is_experimental": False}
     if extra_desc:
         desc.update(extra_desc)
     w(BP / "entities" / f"{name}.json", {
         "format_version": "1.26.0",
-        "minecraft:entity": {"description": desc, "components": components},
+        "minecraft:entity": {"description": desc, **(extra_entity or {}), "components": components},
     })
 
 def base_targeting(radius=24, max_dist=24):

@@ -21,6 +21,7 @@ import { morreCleriga } from "../boss/cleriga";
 import { morreGuardiao } from "../boss/guardiao";
 import { morreDevorador } from "../boss/devorador";
 import { ajustaGrupo } from "../boss/coop";
+import { FAIXA_PROPRIA } from "../realm/faixas";
 import { abreNevoa, esqueceArena, vigiaArena } from "../boss/nevoa";
 import { ABILITIES } from "../classes/abilities";
 import { makeAsh, makeScroll, propriaDe, SKILLS } from "../build/memory";
@@ -56,6 +57,8 @@ export interface BossSite {
   arena: Vector3;
   radius: number;
   hpBoost?: number;
+  /** quem não é chefe fora daqui e vira um nesta sala: faixa de elite, a barra de postura e o evento `fendas:sala` */
+  elite?: { postura: number };
 }
 const bossSites = new Map<string, BossSite>();
 export function registerBossSite(site: BossSite) {
@@ -222,8 +225,13 @@ function bossTick() {
     }
     if (!playersNear(d, site.arena, site.radius).some(living)) continue;
     const grupo = Math.max(1, playersNear(d, site.arena, 32).length);
-    const e = spawnMob(d, site.kind, site.arena, { tag: bossTag(site.siteId), hpmul: site.hpBoost ?? 1, couraca: site.hpBoost ? 3 : undefined });
+    const e = spawnMob(d, site.kind, site.arena, { tag: bossTag(site.siteId), hpmul: site.hpBoost ?? 1, couraca: site.hpBoost ? 3 : undefined, evento: site.elite ? "fendas:sala" : undefined });
     if (e) {
+      if (site.elite) {
+        // as proteções de chefe (não executa, não congela inteiro, não é puxado nem pregado): a faixa aqui, a família no evento
+        e.setDynamicProperty(FAIXA_PROPRIA, "elite");
+        e.setDynamicProperty("fendas:postmax", site.elite.postura); // antes do grupo, que multiplica
+      }
       e.setDynamicProperty("fendas:grupo", 1);
       ajustaGrupo(e, grupo);
       e.addTag("fendas_boss_arena");
@@ -519,7 +527,7 @@ export function saloesFeitos(): { tema: string; salao: Salao }[] {
 }
 
 function registraChefe(siteId: string, theme: DungeonTheme, arena: Vector3, radius: number) {
-  registerBossSite({ siteId, kind: theme.miniboss, label: theme.displayName, arena, radius, hpBoost: theme.hpBoost });
+  registerBossSite({ siteId, kind: theme.miniboss, label: theme.displayName, arena, radius, hpBoost: theme.hpBoost, elite: theme.elite });
   worldSet("dungeon_arena:" + siteId, arena); // para o chefe continuar existindo depois de reiniciar o servidor
 }
 
@@ -672,6 +680,7 @@ export interface DungeonTheme {
   palette: Palette;
   miniboss: string; // chave em MOBS
   hpBoost?: number;
+  elite?: { postura: number };
   mobPool: string[]; // roster de inimigos.ts + vanilla (MOBS) para as salas de combate
   trapBlock: string; // bloco de perigo usado nas salas de armadilha
   /** vegetação rasteira em volta da entrada (a entrada em si é desenhada em art/vilas/<tema>.py) */
@@ -708,7 +717,8 @@ export const THEMES: DungeonTheme[] = [
     biomeAvoid: ["jungle", "snow", "frozen", "ice", "swamp"],
     palette: { wall: "minecraft:sandstone", floor: "minecraft:smooth_sandstone", accent: "minecraft:chiseled_sandstone", light: "minecraft:ochre_froglight" },
     miniboss: "verme_dunas",
-    hpBoost: 6, // verme_dunas não é miniboss "oficial" em enemies.ts — reforçado para servir de guardião da sala final
+    hpBoost: 11, // verme_dunas não é miniboss "oficial" em enemies.ts — reforçado para guardar a sala final: 370 de vida
+    elite: { postura: 340 }, // barra 680, como o Guardião de Gelo; o Verme do deserto segue comum
     mobPool: ["esqueleto_ruina", "morto_ruina"],
     trapBlock: "minecraft:suspicious_sand",
     plants: [["minecraft:deadbush", 1]],

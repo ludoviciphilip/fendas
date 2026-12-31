@@ -55,7 +55,11 @@ export const ALVOS: Record<string, [Faixa, number]> = {
 /** 0.16.10: os líderes das famílias; só entram com o modelo (sem ele o bicho não nasce). Vida do contrato x 1,25, como os vizinhos */
 for (const [k, v] of Object.entries({ procissao_guia: ["perigoso", 105], mare_capitao: ["perigoso", 110] } as Record<string, [Faixa, number]>)) if (k in DISSIDENTES) ALVOS[k] = v;
 export const faixaDoTipo = (kind: string): Faixa => ALVOS[kind]?.[0] ?? "comum";
+/** propriedade de quem nasceu numa faixa acima da do seu tipo (o Verme que guarda a sala, world/dungeons.ts) */
+export const FAIXA_PROPRIA = "fendas:faixa";
 export function faixaDe(e: Entity): Faixa {
+  const propria = e.getDynamicProperty(FAIXA_PROPRIA);
+  if (typeof propria === "string" && propria in FAIXAS) return propria as Faixa;
   const k = e.getDynamicProperty("fendas:kind");
   return faixaDoTipo(typeof k === "string" ? k : e.typeId.replace("fendas:", ""));
 }

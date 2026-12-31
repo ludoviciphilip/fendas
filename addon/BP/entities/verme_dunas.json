@@ -18,6 +18,34 @@
         }
       }
     },
+    "component_groups": {
+      "fendas:da_sala": {
+        "minecraft:type_family": {
+          "family": [
+            "monster",
+            "fendas_inimigo",
+            "verme_dunas",
+            "fendas_miniboss"
+          ]
+        },
+        "minecraft:knockback_resistance": {
+          "value": 0.6
+        },
+        "minecraft:pushable": {
+          "is_pushable": false,
+          "is_pushable_by_piston": true
+        }
+      }
+    },
+    "events": {
+      "fendas:sala": {
+        "add": {
+          "component_groups": [
+            "fendas:da_sala"
+          ]
+        }
+      }
+    },
     "components": {
       "minecraft:behavior.nearest_attackable_target": {
         "priority": 2,
