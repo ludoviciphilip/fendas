@@ -33,8 +33,8 @@ export const CERA = "fendas:cera_do_reitor";
 export const REGRAS = {
   abandono: 200, // 10 s sem ninguém de pé na arena
   parada: 3600, // 3 min sem ninguém ferir ninguém
-  vidaPorPessoa: 0.7,
-  posturaPorPessoa: 0.5,
+  vidaPorPessoa: 0.85,
+  posturaPorPessoa: 0.6,
   /** blocos por passo do jogo, por fase: perto ele anda; a mais de `longe` blocos ele corre (o jogador anda a 0,216) */
   passo: [0, 0.07, 0.08, 0.1],
   corre: [0, 0.17, 0.19, 0.24],

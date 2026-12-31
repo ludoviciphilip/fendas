@@ -39,8 +39,8 @@ export const REGRAS = {
   folga: 16,
   /** em volta de uma investida (e entre dois golpes grandes), nada marcado de outra irmã por 2 s */
   folgaInvestida: 44,
-  vidaPorPessoa: 0.7,
-  posturaPorPessoa: 0.5,
+  vidaPorPessoa: 0.85,
+  posturaPorPessoa: 0.6,
   brejoEm: 0.5,
   ritualEm: 0.25,
   ultimaNoMaximo: 0.6,

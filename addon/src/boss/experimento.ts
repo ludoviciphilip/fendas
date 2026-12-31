@@ -23,8 +23,8 @@ export const CACO = "fendas:caco_cambiante";
 export const REGRAS = {
   abandono: 200, // 10 s sem ninguém de pé na arena
   parada: 3600, // 3 min sem ninguém ferir ninguém
-  vidaPorPessoa: 0.7,
-  posturaPorPessoa: 0.5,
+  vidaPorPessoa: 0.85,
+  posturaPorPessoa: 0.6,
   /** quanto um elemento dura: tempo ou pedaço da vida, o que vier primeiro */
   trocaTempo: 700,
   trocaVida: 0.18,

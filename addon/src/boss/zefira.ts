@@ -1,3 +1,4 @@
+import { ajustaGrupo } from "./coop";
 import { flash } from "../core/light";
 import { SKILLS, makeAsh } from "../build/memory";
 import { ABILITIES } from "../classes/abilities";
@@ -110,8 +111,9 @@ export function summonZefira(p?: Player): boolean {
     log("falha ao invocar Zéfira", String(err));
     return false;
   }
-  vesteFaixa(e, "zefira", 1 + 0.6 * (n - 1), 1);
+  vesteFaixa(e, "zefira", 1, 1);
   e.setDynamicProperty("fendas:postmax", 400);
+  ajustaGrupo(e, n);
   e.addTag("fendas_inimigo");
   try {
     e.nameTag = "§bZéfira, a Rainha da Tempestade";

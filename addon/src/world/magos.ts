@@ -4,6 +4,7 @@
 // aceso, lanças e muro são só partículas e contas, guardadas em memória, que somem com o mago, com a área e no reinício.
 // Guardado na entidade (vale depois de reiniciar): barreira, quando ela volta e quanto os jogadores já fizeram nele.
 // Testes: fendas:simmagosluta. O encontro pacífico (Andarilho) está em quests/andarilho.ts.
+import { ajustaGrupo } from "../boss/coop";
 import { Dimension, Entity, ItemStack, Player, Vector3, system, world } from "@minecraft/server";
 import { CONQUISTA } from "../build/fontes";
 import { getMarks, hurtHooks } from "../combat/combat";
@@ -799,6 +800,7 @@ export function varreMagos() {
   const ps = world.getAllPlayers().filter((p) => isOverworld(p.dimension));
   for (const tipo of MAGOS)
     for (const e of dim.getEntities({ type: `fendas:${tipo}`, tags: [TAG_NATURAL] })) {
+      if (living(e)) ajustaGrupo(e, ps.filter((p) => living(p) && distXZ(p.location, e.location) <= 32).length);
       const n = ps.some((p) => distXZ(p.location, e.location) <= 96) ? 0 : (longe.get(e.id) ?? 0) + 1;
       longe.set(e.id, n);
       if (n < 2) continue;

@@ -1,3 +1,4 @@
+import { ajustaGrupo } from "../boss/coop";
 import { BlockVolume, Dimension, EquipmentSlot, ItemStack, Player, Vector3, system, world } from "@minecraft/server";
 import { getData, markDirty, worldGet, worldSet } from "../core/data";
 import { withArea } from "../core/area";
@@ -666,7 +667,10 @@ export function lairTick() {
     if (!dim.isChunkLoaded(lair.pos)) continue;
     let already = false;
     try {
-      already = dim.getEntities({ tags: [lairTag(lair.id)] }).some(living);
+      const vivos = dim.getEntities({ tags: [lairTag(lair.id)] }).filter(living);
+      already = vivos.length > 0;
+      const n = already ? playersNear(dim, lair.pos, lair.radius).filter(living).length : 0;
+      for (const e of vivos) ajustaGrupo(e, n); // amigo que chega depois também conta
     } catch {}
     if (already) continue;
     if (!hasPlayersNear) continue;
