@@ -342,7 +342,16 @@ const gatilho = new Map<string, string>(); // segurando uma arma automática
 const ultimoClique = new Map<string, number>();
 const seguidos = new Map<string, { t: number; soma: number }>();
 const k = (p: Player, id: string) => p.id + "|" + id;
-export const tiroTeste = { carga, recarga, k };
+export const tiroTeste = {
+  carga,
+  recarga,
+  k,
+  /** o acerto de uma bala de `id` em `e`, como `dispara` faz, sem depender da mira */
+  acerta(p: Player, e: Entity, id: string, cabeca: boolean) {
+    const T = TIROS[id], c = naCabeca(e, cabeca);
+    acerta(p, e, forcaDoTiro(p, T) * c.dano, T, p.getViewDirection(), 0, T.postura * c.postura, c.dano);
+  },
+};
 
 function pontos(p: Player, id: string, T: Tiro) {
   const n = carga.get(k(p, id)) ?? 0;

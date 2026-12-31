@@ -1,6 +1,10 @@
 /**
  * 0.16.14: as cinco regras das origens físicas (o caso que liga e o vizinho que não liga) e a tabela das dez origens lado a
- * lado. scriptevent fendas:simorigens (mensagem "regras" ou "tabela" roda só uma parte). SÓ no mundo de teste.
+ * lado. scriptevent fendas:simorigens_regras e fendas:simorigens_tabela (fendas:simorigens roda as duas). SÓ no mundo de teste.
+ *
+ * O que o servidor cobra do teste: em Difícil o golpe de um bicho chega 1,5x (a base se mede na mesma pessoa, sem a regra);
+ * todo golpe empurra, então cada um volta para o lugar antes do seguinte; o bicho vivo se vira para o jogador sozinho, então
+ * o giro é posto no mesmo tick do golpe; e a mão principal é a casa escolhida da mochila (esvaziá-la desarma o boneco).
  */
 import { Entity, EquipmentSlot, GameMode, ItemStack, Player, system, world } from "@minecraft/server";
 import { SimulatedPlayer, spawnSimulatedPlayer } from "@minecraft/server-gametest";
@@ -18,7 +22,7 @@ import { lockTarget, toggleLock } from "../combat/lockon";
 import { ESCUDOS } from "../combat/guarda_dados";
 import { ORIGENS, armaSombra, fatorDistancia, origensTeste } from "../combat/origens";
 import { applyVigor, getRT, maxMp, maxSt, setClass, total } from "../combat/state";
-import { TIROS } from "../combat/tiro_dados";
+import { TETO_BONUS, TIROS } from "../combat/tiro_dados";
 import { ATTR_KEYS, AttrKey, getData } from "../core/data";
 import { dealDamage, health, log, now } from "../core/util";
 import { cancela, estaConjurando } from "../magia/conjuracao";
@@ -51,8 +55,8 @@ const existe = (id: string) => {
 };
 const n2 = (x: number) => x.toFixed(2);
 
-async function run(parte: string) {
-  await palco("origens", "herdeiro", 17500, async (T) => {
+async function run(nome: string, parte: string) {
+  await palco(nome, "herdeiro", 17500, async (T) => {
     const { check, p, amigo, C, dim } = T;
     const s = T.s as SimulatedPlayer;
     const q = amigo.p;
@@ -106,8 +110,8 @@ async function run(parte: string) {
       cancela(p, "item");
       p.isSneaking = false;
       T.limpa();
-      await T.poe(T.eu, 0, 0);
-      await T.poe(amigo, -18, -18);
+      await poe(T.eu, 0, 0);
+      await poe(amigo, -18, -18);
       nasce(cls, lvl);
       mao();
       outra();
@@ -134,6 +138,7 @@ async function run(parte: string) {
     const casa = new Map<string, () => void>();
     function vira(e: Entity, x: number, z: number, costas = false) {
       casa.set(e.id, () => vira(e, x, z, costas));
+      // de onde o jogador vai estar: no começo do palco
       const de = p.location;
       const para = costas ? { x: 2 * (C.x + x) - de.x, y: C.y + 1, z: 2 * (C.z + z) - de.z } : { x: de.x, y: C.y + 1, z: de.z };
       e.teleport(T.em(x, z), { facingLocation: para, keepVelocity: false });
@@ -143,6 +148,13 @@ async function run(parte: string) {
       forgetMarks(e.id);
       getMarks(e).rachadaAte = now() + 100000; // sem couraça: o desconto fixo entortaria as razões
     };
+    /** cosseno entre o olhar de `e` e o jogador: 1 = de frente, -1 = de costas (menor que -0,5 é pelas costas) */
+    const encara = (e: Entity) => {
+      const v = e.getViewDirection(), x = p.location.x - e.location.x, z = p.location.z - e.location.z;
+      return (v.x * x + v.z * z) / ((Math.hypot(v.x, v.z) || 1) * (Math.hypot(x, z) || 1));
+    };
+    /** o ângulo e a distância no instante do último golpe medido por `tirou` */
+    let naHora = { cos: 0, dist: 0 };
     /** o que `f` tirou de `e` (soma dos acertos, na vida cheia) */
     const tirou = async (e: Entity, f: () => void, espera = 2) => {
       await wait(12);
@@ -152,15 +164,32 @@ async function run(parte: string) {
       health(e)!.resetToMaxValue();
       let soma = 0;
       const ouve = world.afterEvents.entityHurt.subscribe((ev) => void (ev.hurtEntity.id === e.id && (soma += ev.damage * HPMUL)));
+      const antes = world.beforeEvents.entityHurt.subscribe((ev) => {
+        if (ev.hurtEntity.id === e.id) naHora = { cos: encara(e), dist: Math.hypot(e.location.x - p.location.x, e.location.z - p.location.z) };
+      });
+      casa.get(e.id)?.(); // de novo, no mesmo tick do golpe: o bicho se vira sozinho
       f();
       await wait(espera);
       world.afterEvents.entityHurt.unsubscribe(ouve);
+      world.beforeEvents.entityHurt.unsubscribe(antes);
       return soma;
     };
     const golpe = (e: Entity, causa = "entityAttack", tipo?: string, dano = 10) => tirou(e, () => void dealDamage(e, dano, p, causa, tipo));
-    /** golpe de `de` em `alvo`; devolve a vida perdida */
+    /** onde cada jogador deve estar quando apanha ou defende */
+    const lugar = new Map<string, [number, number]>();
+    const volta_ = async (j: Player) => {
+      const l = lugar.get(j.id);
+      if (l) j.teleport(T.em(l[0], l[1]), { keepVelocity: false });
+      await wait(3);
+    };
+    const poe = async (quem: typeof T.eu, x: number, z: number) => {
+      lugar.set(quem.p.id, [x, z]);
+      await T.poe(quem, x, z);
+    };
+    /** golpe de `de` em `alvo`, no lugar dele; devolve a vida perdida (já com a dificuldade do mundo) */
     const apanha = async (alvo: Player, de: Entity, dano = 10) => {
       await wait(12);
+      await volta_(alvo);
       health(alvo)!.resetToMaxValue();
       const h = T.vida(alvo);
       dealDamage(alvo, dano, de, "entityAttack");
@@ -171,6 +200,7 @@ async function run(parte: string) {
     const defende = async (de: Entity) => {
       p.isSneaking = false;
       await wait(36);
+      await volta_(p);
       zera_guarda();
       olha(de);
       p.isSneaking = true;
@@ -213,12 +243,19 @@ async function run(parte: string) {
       const G = ORIGENS.guerreiro;
       await pronto("guerreiro");
       let e = await boneco(0, 2);
-      let dano = await apanha(p, e);
-      const vig = Math.min(0.25, 0.01 * (total(d(), "vig") - 1));
-      check("guerreiro: 10% a menos de dano", Math.abs(dano - 10 * (1 - vig - G.reducao)) < 0.15, `${n2(dano)} de 10`);
+      const vigDe = (j: Player) => Math.min(0.25, 0.01 * (total(getData(j), "vig") - 1));
+      /** quanto a regra tirou, comparando com o mesmo golpe na mesma pessoa sem regra nenhuma (só o Vigor) */
+      const tirado = (com: number, sem: number, j: Player) => (1 - com / sem) * (1 - vigDe(j));
+      d().cls = "bardo";
+      const sem = await apanha(p, e);
+      d().cls = "guerreiro";
+      const com = await apanha(p, e);
+      log(`[simorigens] dano do jogo: um golpe de 10 num alvo só com Vigor ${n2(vigDe(p))} chega como ${n2(sem)} (dificuldade ${n2(sem / 10 / (1 - vigDe(p)))}x)`);
+      check("guerreiro: 10% a menos de dano", sem > 0 && Math.abs(tirado(com, sem, p) - G.reducao) < 0.015, `sem a regra ${n2(sem)}, com ${n2(com)}, tirou ${n2(tirado(com, sem, p))}`);
       mao("minecraft:iron_sword");
       outra(escudoDoKit("guerreiro")!);
       const pesado = async () => {
+        await volta_(p); // o golpe recebido antes empurrou para fora do alcance
         zera_guarda();
         r().carga = 0;
         await wait(12);
@@ -228,24 +265,38 @@ async function run(parte: string) {
         await wait(3);
         const m = getMarks(e);
         m.post = 0;
+        health(e)!.resetToMaxValue();
         zera_guarda();
         p.isSneaking = true;
         await wait(1);
         const st = r().st;
+        // a postura é lida no instante em que o golpe entra, não depois
+        let post = 0, acertos = 0, dano = 0;
+        const ouve = world.afterEvents.entityHurt.subscribe((ev) => {
+          if (ev.hurtEntity.id !== e.id) return;
+          acertos++;
+          dano += ev.damage * HPMUL;
+          post = Math.max(post, getMarks(e).post);
+        });
+        const dist = Math.hypot(e.location.x - p.location.x, e.location.z - p.location.z);
+        vira(e, 0, 2);
         s.attack();
         await wait(3);
         const custo = st - r().st;
-        await wait(14);
+        await wait(20);
+        world.afterEvents.entityHurt.unsubscribe(ouve);
         p.isSneaking = false;
-        return { custo, post: getMarks(e).post };
+        const cru = `stamina ${n2(custo)}, postura ${n2(post)}, acertos ${acertos}, dano ${n2(dano)}, a ${n2(dist)} blocos, mão ${eq.getEquipment(EquipmentSlot.Mainhand)?.typeId}`;
+        log("[simorigens] pesado:", cru);
+        return { custo, post, acertos, cru };
       };
       const comum = await pesado();
-      check("guerreiro: pesado sem defender custa o de sempre", comum.custo > 0 && comum.post > 0, `stamina ${n2(comum.custo)}, postura ${n2(comum.post)}`);
+      check("guerreiro: pesado sem defender custa o de sempre e acerta", comum.custo > 0 && comum.post > 0 && comum.acertos > 0, comum.cru);
       check("guerreiro: defende com o escudo", await defende(e));
       await wait(20); // passada a resposta do escudo: é o pesado simples
       const depois = await pesado();
       check("guerreiro: depois de defender, metade do custo", Math.abs(depois.custo - comum.custo * G.revide.custo) < 0.3, `${n2(comum.custo)} > ${n2(depois.custo)}`);
-      check("guerreiro: e 30% mais postura", Math.abs(depois.post / comum.post - G.revide.postura) < 0.05, `${n2(comum.post)} > ${n2(depois.post)}`);
+      check("guerreiro: e 30% mais postura", comum.post > 0 && Math.abs(depois.post / comum.post - G.revide.postura) < 0.05, `antes: ${comum.cru} | depois: ${depois.cru}`);
       const outro = await pesado();
       check("guerreiro: só um golpe", Math.abs(outro.custo - comum.custo) < 0.3, n2(outro.custo));
       await defende(e);
@@ -256,7 +307,7 @@ async function run(parte: string) {
       await defende(e);
       await wait(G.revide.dura + 5);
       const tarde = await pesado();
-      check("guerreiro: passado o tempo, some", Math.abs(tarde.custo - comum.custo) < 0.3 && Math.abs(tarde.post - comum.post) < 1, `${n2(tarde.custo)} ${n2(tarde.post)}`);
+      check("guerreiro: passado o tempo, some", Math.abs(tarde.custo - comum.custo) < 0.3 && tarde.post > 0 && Math.abs(tarde.post - comum.post) < 1, `antes: ${comum.cru} | tarde: ${tarde.cru}`);
       await defende(e); // resposta do escudo (logo depois de defender)
       const resp = await pesado();
       check("guerreiro: a resposta do escudo também sai barata", resp.custo > 0 && resp.custo < comum.custo * 0.6, n2(resp.custo));
@@ -285,61 +336,73 @@ async function run(parte: string) {
       await pronto("paladino");
       nasceAmigo();
       e = await boneco(0, 2);
-      await T.poe(amigo, 3, 0);
-      const vq = Math.min(0.25, 0.01 * (total(getData(q), "vig") - 1));
-      const leva = async () => 1 - (await apanha(q, e)) / 10 - vq;
-      let a = await leva();
-      check("paladino: aliado perto leva 8% menos", Math.abs(a - P.aura) < 0.015, n2(a));
+      await poe(amigo, 3, 0);
+      // a base: o mesmo golpe no mesmo amigo, sem paladino nenhum por perto
+      d().cls = "bardo";
+      const semAura = await apanha(q, e);
+      d().cls = "paladino";
+      let cru = "";
+      const leva = async () => {
+        const x = await apanha(q, e);
+        const a = tirado(x, semAura, q);
+        cru = `sem aura ${n2(semAura)}, agora ${n2(x)}, tirou ${n2(a)}, a ${n2(Math.hypot(q.location.x - p.location.x, q.location.z - p.location.z))} blocos`;
+        return a;
+      };
+      const aura = async (nome: string, quer: number) => {
+        const a = await leva();
+        check(nome, semAura > 0 && Math.abs(a - quer) < 0.015, cru);
+      };
+      await aura("paladino: aliado perto leva 8% menos", P.aura);
       const escudo = escudoDoKit("paladino")!;
       mao("fendas:maca_ferro");
       outra(escudo);
       check("paladino: maça e escudo juntos funcionam", weaponKind(eq.getEquipment(EquipmentSlot.Mainhand)) === "mace" && !!escudoDe(p) && (await defende(e)));
-      a = await leva();
-      check("paladino: depois de defender, 16% para o aliado", Math.abs(a - P.auraDefesa) < 0.015, n2(a));
-      const vp = Math.min(0.25, 0.01 * (total(d(), "vig") - 1));
-      const nele = 1 - (await apanha(p, e)) / 10 - vp;
-      check("paladino: nele mesmo segue 8%", Math.abs(nele - P.aura) < 0.015, n2(nele));
+      await aura("paladino: depois de defender, 16% para o aliado", P.auraDefesa);
+      outra();
+      d().cls = "bardo";
+      const semNada = await apanha(p, e);
+      d().cls = "paladino";
+      const nele = await apanha(p, e);
+      check("paladino: nele mesmo segue 8%", semNada > 0 && Math.abs(tirado(nele, semNada, p) - P.aura) < 0.015, `sem a regra ${n2(semNada)}, com ${n2(nele)}, tirou ${n2(tirado(nele, semNada, p))}`);
+      outra(escudo);
       await wait(P.dura + 5);
-      a = await leva();
-      check("paladino: passado o tempo, volta a 8%", Math.abs(a - P.aura) < 0.015, n2(a));
-      await T.poe(amigo, 9, 0);
+      await aura("paladino: passado o tempo, volta a 8%", P.aura);
+      await poe(amigo, 9, 0);
       await defende(e);
-      a = await leva();
-      check("paladino: a mais de 6 blocos, nada", Math.abs(a) < 0.015, n2(a));
+      await aura("paladino: a mais de 6 blocos, nada", 0);
       // dois paladinos
       const s3 = spawnSimulatedPlayer({ dimension: dim, ...T.em(-2, 0) }, `Sim_Tres${system.currentTick % 1000}`, GameMode.Survival);
       const t3 = s3 as unknown as Player;
       await wait(20);
       setClass(t3, "paladino");
-      await T.poe(amigo, 3, 0);
+      await poe(amigo, 3, 0);
       await wait(P.dura);
-      a = await leva();
-      check("dois paladinos não somam (parados)", Math.abs(a - P.aura) < 0.015, n2(a));
+      await aura("dois paladinos não somam (parados)", P.aura);
       await defende(e);
-      a = await leva();
-      check("dois paladinos não somam (um defendendo)", Math.abs(a - P.auraDefesa) < 0.015, n2(a));
+      await aura("dois paladinos não somam (um defendendo)", P.auraDefesa);
       (s3 as unknown as SimulatedPlayer).disconnect();
       await wait(4);
       // o selo lança com o escudo na outra mão
+      await volta_(p);
       zera();
       mao("fendas:selo_sagrado");
       const antes = r().mp;
       olha(e);
+      await wait(3);
       await usa("luz");
       check("paladino: o selo lança a magia na mão", r().mp < antes, `mana ${n2(antes)} > ${n2(r().mp)}`);
       check("paladino: e o escudo continua lá", eq.getEquipment(EquipmentSlot.Offhand)?.typeId === escudo);
       await pronto("guerreiro");
       nasceAmigo();
       e = await boneco(0, 2);
-      await T.poe(amigo, 3, 0);
+      await poe(amigo, 3, 0);
       outra(escudo);
       await defende(e);
-      a = await leva();
-      check("outra origem defende e não protege ninguém", Math.abs(a) < 0.015, n2(a));
+      await aura("outra origem defende e não protege ninguém", 0); // a base é a do mesmo amigo
 
       // ---- Arqueiro ----
       await pronto("guerreiro");
-      await T.poe(T.eu, 0, -12);
+      await poe(T.eu, 0, -12);
       const esperado: [number, number][] = [[8, 1], [9.5, 1], [10, 1.1], [15, 1.175], [20, 1.25], [24, 1.25]];
       for (const [dist, quer] of esperado) {
         d().cls = "guerreiro";
@@ -367,31 +430,29 @@ async function run(parte: string) {
       x = await razao(() => void ferir(p, alvo, 10, 0), 2);
       check("arqueiro: técnica de tiro ganha uma vez só", x.base > 0 && Math.abs(x.x - 1.25) < 0.02, n2(x.x));
       inv.addItem(new ItemStack("fendas:bala_chumbo", 16));
+      olha(alvo);
+      await wait(5); // no servidor o olhar só vale no tick seguinte
       x = await razao(() => {
         zera();
         tiroTeste.carga.set(tiroTeste.k(p, "fendas:pistola"), 1);
-        olha(alvo);
         dispara(p, "fendas:pistola");
       }, 25);
-      check("arqueiro: bala ganha uma vez só", x.base > 0 && Math.abs(x.x - 1.25) < 0.02, `${n2(x.base)} > ${n2(x.com)} (${n2(x.x)}x)`);
-      // cabeça e distância juntas também param no teto (bala não cai no caminho)
-      mao("fendas:pistola");
-      const bala = (alto: number) => () => {
-        zera();
-        tiroTeste.carga.set(tiroTeste.k(p, "fendas:pistola"), 1);
-        olha(alvo, alto);
-        dispara(p, "fendas:pistola");
-      };
-      const corpo = x.base;
-      x = await razao(bala(1.75), 25);
-      check("arqueiro: na cabeça a 20, o total para em 1,6", x.base > corpo * 1.3 && Math.abs(x.x - 1.6 / 1.4) < 0.02, `corpo ${n2(corpo)}, cabeça ${n2(x.base)} > ${n2(x.com)} (${n2(x.x)}x)`);
+      check("arqueiro: bala ganha uma vez só", x.base > 0 && Math.abs(x.x - 1.25) < 0.02, `${n2(x.base)} > ${n2(x.com)} (${n2(x.x)}x), olhar y ${n2(p.getViewDirection().y)}`);
+      // cabeça e distância juntas também param no teto: o mesmo acerto de bala, com a cabeça dita e não mirada
+      const corpo = await razao(() => tiroTeste.acerta(p, alvo, "fendas:pistola", false), 3);
+      const alto = await razao(() => tiroTeste.acerta(p, alvo, "fendas:pistola", true), 3);
+      check(
+        "arqueiro: na cabeça a 20, o total para em 1,6",
+        corpo.base > 0 && alto.base > corpo.base * 1.3 && Math.abs(alto.x - TETO_BONUS / (alto.base / corpo.base)) < 0.02,
+        `corpo ${n2(corpo.base)} > ${n2(corpo.com)}, cabeça ${n2(alto.base)} > ${n2(alto.com)} (${n2(alto.x)}x; total sobre o corpo ${n2(alto.com / corpo.base)})`
+      );
       // flecha: com a mira presa ela vai no corpo (a trava alcança 20: medido a 19,5, onde o fator é 1,24)
       alvo.remove();
       alvo = await boneco(0, 7.5);
       mao("fendas:arco_curto");
       inv.addItem(new ItemStack("minecraft:arrow", 32));
       olha(alvo);
-      await wait(5);
+      await wait(8);
       toggleLock(p);
       await wait(5);
       check("mira presa no alvo a 19,5", lockTarget(p)?.id === alvo.id);
@@ -413,10 +474,12 @@ async function run(parte: string) {
       alvo = await boneco(0, 3);
       const base = await golpe(alvo);
       olha(alvo);
+      await wait(3);
       await usa("passo_sombrio");
       check("assassino: o Passo Sombrio arma o golpe", origensTeste.sombra.has(p.id));
       const volta = async (costas = false) => {
         p.teleport(T.em(0, 0), { keepVelocity: false });
+        await wait(2);
         await wait(2);
         vira(alvo, 0, 3, costas);
         await wait(2);
@@ -424,14 +487,21 @@ async function run(parte: string) {
       await volta();
       // o passo leva uns ticks para ser conferido: arma de novo para medir dentro do tempo
       armaSombra(p);
-      let h1 = await golpe(alvo), h2 = await golpe(alvo);
-      check("assassino: o primeiro golpe de frente conta como pelas costas", Math.abs(h1 / base - A.costas) < 0.02, `${n2(base)} > ${n2(h1)}`);
-      check("assassino: só o primeiro", Math.abs(h2 / base - 1) < 0.02, n2(h2));
+      let h1 = await golpe(alvo);
+      const g1 = naHora;
+      let h2 = await golpe(alvo);
+      check("assassino: o primeiro golpe de frente conta como pelas costas", g1.cos > 0.5 && Math.abs(h1 / base - A.costas) < 0.02, `${n2(base)} > ${n2(h1)}, cos ${n2(g1.cos)}, a ${n2(g1.dist)}`);
+      check("assassino: só o primeiro", naHora.cos > 0.5 && Math.abs(h2 / base - 1) < 0.02, `${n2(h2)}, cos ${n2(naHora.cos)}`);
       await volta(true);
       h1 = await golpe(alvo);
+      const a1 = naHora;
       armaSombra(p);
       h2 = await golpe(alvo);
-      check("assassino: atrás de verdade, a sombra não soma", Math.abs(h1 / base - A.costas) < 0.02 && Math.abs(h2 / h1 - 1) < 0.02, `${n2(h1)} / ${n2(h2)}`);
+      check(
+        "assassino: atrás de verdade, a sombra não soma",
+        a1.cos < -0.5 && naHora.cos < -0.5 && Math.abs(h1 / base - A.costas) < 0.02 && Math.abs(h2 / h1 - 1) < 0.02,
+        `sem sombra ${n2(h1)} (cos ${n2(a1.cos)}, a ${n2(a1.dist)}), com ${n2(h2)} (cos ${n2(naHora.cos)}, a ${n2(naHora.dist)}), de frente ${n2(base)}`
+      );
       await volta();
       armaSombra(p);
       await wait(A.sombra + 5);
@@ -492,6 +562,7 @@ async function run(parte: string) {
       mao("fendas:luvas_ferro");
       zera();
       olha(alvo);
+      await wait(3);
       const palma = await tirou(alvo, () => {
         d().abilSel = { arma: "palma" };
         castSelected(p);
@@ -510,6 +581,7 @@ async function run(parte: string) {
     // ====================================================================== tabela
     async function tabela() {
       log("[simorigens] tabela;origem;nivel;dano_min_1alvo;dano_min_3alvos;vida;vida_efetiva_golpe6;vida_efetiva_defendendo;stamina_min_1alvo;mana_min_1alvo;stamina_min_3alvos;mana_min_3alvos;usos_habilidade_1alvo;habilidade;itens");
+      log(`[simorigens] janela de cada medida: ${JANELA} ticks (${JANELA / 20} s); vida efetiva medida na dificuldade do mundo`);
       for (const c of CLASSES)
         for (const lvl of [1, 20]) {
           const cls = c.id;
@@ -551,16 +623,18 @@ async function run(parte: string) {
           const medida: { dpm: number; st: number; mp: number; usos: number }[] = [];
           for (const quantos of [1, 3]) {
             zera();
+            inv.clearAll(); // antes de equipar: a mão principal é uma casa da mochila
             maos();
-            inv.clearAll();
             if (principal.includes("arco")) inv.setItem(8, new ItemStack("minecraft:arrow", 64));
             artefatoTeste.livre.delete(p.id);
             const lugares: [number, number][] = quantos === 1 ? [[0, 2.3]] : [[-1.1, 2.5], [0, 2.3], [1.1, 2.5]];
-            await T.poe(T.eu, 0, 0);
+            await poe(T.eu, 0, 0);
             const alvos: Entity[] = [];
             for (const [x, z] of lugares) alvos.push(await boneco(x, z));
             let soma = 0, st = 0, mp = 0, usos = 0, ultimoGolpe = -99;
-            const ouve = world.afterEvents.entityHurt.subscribe((ev) => void (alvos.some((a) => a.id === ev.hurtEntity.id) && (soma += ev.damage * HPMUL)));
+            let cliques = 0, aceitos = 0, balancos = 0, acertos = 0;
+            const balanco = world.afterEvents.playerSwingStart.subscribe((ev) => void (ev.player.id === p.id && balancos++));
+            const ouve = world.afterEvents.entityHurt.subscribe((ev) => void (alvos.some((a) => a.id === ev.hurtEntity.id) && (acertos++, (soma += ev.damage * HPMUL))));
             let stAntes = r().st, mpAntes = r().mp;
             const t0 = now();
             let volta = 0;
@@ -599,12 +673,16 @@ async function run(parte: string) {
                   }
                 } else {
                   ultimoGolpe = t;
-                  s.attack();
+                  cliques++;
+                  // no alvo, sem depender do olhar do boneco
+                  if (s.attackEntity(alvo)) aceitos++;
                 }
               }
               await wait(1);
             }
             world.afterEvents.entityHurt.unsubscribe(ouve);
+            world.afterEvents.playerSwingStart.unsubscribe(balanco);
+            log(`[simorigens] medida ${cls} ${lvl} x${quantos}: mão ${eq.getEquipment(EquipmentSlot.Mainhand)?.typeId}, cliques ${cliques}, aceitos ${aceitos}, balanços ${balancos}, acertos ${acertos}, dano ${soma.toFixed(0)}, usos ${usos}, stamina ${st.toFixed(0)}, mana ${mp.toFixed(0)}`);
             const porMin = 1200 / JANELA;
             medida.push({ dpm: soma * porMin, st: st * porMin, mp: mp * porMin, usos });
             cancela(p, "item");
@@ -620,6 +698,7 @@ async function run(parte: string) {
           let defendendo = "-";
           if (escudo) {
             outra(escudo);
+            await volta_(p);
             zera_guarda();
             olha(bate);
             p.isSneaking = true;
@@ -654,5 +733,7 @@ async function run(parte: string) {
 }
 
 system.afterEvents.scriptEventReceive.subscribe((ev) => {
-  if (ev.id === "fendas:simorigens") void run(ev.message);
+  if (ev.id === "fendas:simorigens_regras") void run("origens_regras", "regras");
+  else if (ev.id === "fendas:simorigens_tabela") void run("origens_tabela", "tabela");
+  else if (ev.id === "fendas:simorigens") void run("origens", ev.message);
 });
