@@ -44,6 +44,20 @@ import { zefiraIntroCam } from "../core/camera";
 
 const BOSS = "fendas:zefira";
 const ARENA_R = 22;
+/** quantos blocos um empurrão de força 1 leva alguém, por cima (contado com folga; não medido no servidor) */
+export const ARRASTA = 8;
+/** o empurrão que levaria para fora do disco perde força; já na beira, puxa para dentro */
+export function noDisco(pos: Vector3, x: number, z: number): { x: number; z: number } {
+  const px = pos.x - TRONO.c.x, pz = pos.z - TRONO.c.z, R = ARENA_R - 1;
+  const vx = x * ARRASTA, vz = z * ARRASTA;
+  if (Math.hypot(px + vx, pz + vz) <= R) return { x, z };
+  // maior fração do empurrão que ainda termina dentro
+  const a = vx * vx + vz * vz, b = 2 * (px * vx + pz * vz), c = px * px + pz * pz - R * R;
+  const k = c < 0 ? (-b + Math.sqrt(b * b - 4 * a * c)) / (2 * a) : 0;
+  if (k >= 0.35) return { x: x * k, z: z * k };
+  const f = Math.hypot(x, z) * 0.35, l = Math.hypot(px, pz) || 1;
+  return { x: (-px / l) * f, z: (-pz / l) * f };
+}
 
 interface State {
   e: Entity;
@@ -186,7 +200,7 @@ function rajada(st: State) {
       if (dot(n, { x: fwd.x, y: 0, z: fwd.z }) < 0.5) continue;
       if (golpe("zefira:rajada", () => dealDamage(p, 4, e, "entityAttack")) && !defendeu(p)) {
         try {
-          p.applyKnockback({ x: n.x * 1.6, z: n.z * 1.6 }, 0.35);
+          p.applyKnockback(noDisco(p.location, n.x * 1.6, n.z * 1.6), 0.35);
         } catch {}
       }
     }
@@ -253,7 +267,7 @@ function olho(st: State) {
       const n = norm({ x: to.x, y: 0, z: to.z });
       if (Math.hypot(to.x, to.z) > 2.5)
         try {
-          p.applyKnockback({ x: n.x * 0.45, z: n.z * 0.45 }, 0);
+          p.applyKnockback(noDisco(p.location, n.x * 0.45, n.z * 0.45), 0);
         } catch {}
     }
     if (t >= 50) {
@@ -269,7 +283,7 @@ function olho(st: State) {
         if (golpe("zefira:olho", () => dealDamage(p, 8, e, "entityExplosion")) && !defendeu(p)) {
           const n = norm({ x: to.x, y: 0, z: to.z });
           try {
-            p.applyKnockback({ x: n.x * 1.4, z: n.z * 1.4 }, 0.5);
+            p.applyKnockback(noDisco(p.location, n.x * 1.4, n.z * 1.4), 0.5);
           } catch {}
         }
       }

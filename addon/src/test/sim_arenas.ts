@@ -4,7 +4,8 @@ import { BlockVolume, Dimension, GameMode, Player, Vector3, system, world } from
 import { spawnSimulatedPlayer } from "@minecraft/server-gametest";
 import { worldGet } from "../core/data";
 import { living, log, rng } from "../core/util";
-import { awaitJob, withArea } from "../realm/arquipelago";
+import { ARRASTA, noDisco } from "../boss/zefira";
+import { TRONO, awaitJob, withArea } from "../realm/arquipelago";
 import { CAPA, CELL, H, MEIO, PAREDE, SALAO_RAIO, TEMAS_SALAO, arenaDe, montaAndar, planejaSalao, portaDe, volumes, type Salao } from "../world/arenas";
 import {
   THEMES, bossSiteOf, buildDRoom, buildDungeon, clearStaleSitesNear, limitesDaArena, marcaSalao, plantas, portaDaArena, registraSalaAntiga,
@@ -269,11 +270,31 @@ async function antiga(d: Dimension, k: number, cercada: boolean) {
   clearStaleSitesNear({ x: c.x, y: c.y, z: c.z }, 120);
 }
 
+/** Zéfira: nenhum empurrão termina fora do disco; no meio dele nada muda */
+function checaEmpurrao() {
+  let fora = 0, pior = 0;
+  for (let r = 0; r <= 21.5; r += 0.5)
+    for (let a = 0; a < 16; a++)
+      for (let d = 0; d < 16; d++)
+        for (const f of [0.45, 1.4, 1.6]) {
+          const pos = { x: TRONO.c.x + r * Math.cos(a * 0.3927), y: TRONO.c.y + 1, z: TRONO.c.z + r * Math.sin(a * 0.3927) };
+          const v = noDisco(pos, f * Math.cos(d * 0.3927), f * Math.sin(d * 0.3927));
+          const fim = Math.hypot(pos.x + v.x * ARRASTA - TRONO.c.x, pos.z + v.z * ARRASTA - TRONO.c.z);
+          // quem já estava na beira é puxado para dentro
+          if (fim > Math.max(21, r) + 0.01) fora++;
+          pior = Math.max(pior, fim);
+        }
+  check("Zéfira: empurrão não leva para fora do disco", fora === 0, `${fora} casos, pior fim a ${pior.toFixed(1)} do centro`);
+  const meio = noDisco({ x: TRONO.c.x + 3, y: TRONO.c.y + 1, z: TRONO.c.z }, 1.6, 0);
+  check("Zéfira: no meio o empurrão é o mesmo", meio.x === 1.6 && meio.z === 0, JSON.stringify(meio));
+}
+
 async function run() {
   fails = 0;
   log("===== SIM (arenas) =====");
   const d = world.getDimension("overworld");
   checaPlantas();
+  checaEmpurrao();
   await novas(d);
   await antiga(d, 0, false);
   await antiga(d, 1, true);
