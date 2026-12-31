@@ -29,6 +29,22 @@
         "tags": [
           "minecraft:is_axe"
         ]
+      },
+      "minecraft:repairable": {
+        "repair_items": [
+          {
+            "items": [
+              "fendas:espinho_ancestral"
+            ],
+            "repair_amount": 700
+          },
+          {
+            "items": [
+              "minecraft:diamond"
+            ],
+            "repair_amount": 350
+          }
+        ]
       }
     }
   }

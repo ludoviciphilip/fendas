@@ -5,6 +5,7 @@
  * Regras: soltar no ponto, recarga com ritmo, tiro na cabeça (combat/cabeca.ts) e flechas especiais. Armas novas: tambor,
  * arpão e morteiro. Números em tiro_dados.ts; tudo que aparece passa por distancia_modelo.ts.
  */
+import { armaGasta, avisaGasta, eUnica } from "../core/desgaste";
 import { Dimension, Entity, EntityDamageCause, EquipmentSlot, GameMode, ItemStack, Player, Vector3, system, world } from "@minecraft/server";
 import { enemiesAlong, rayReach } from "../classes/abilities";
 import { maoEsquerda, weaponKind, weaponMult } from "../build/scaling";
@@ -94,6 +95,7 @@ function gastaUso(p: Player) {
   const dur = it?.getComponent("minecraft:durability");
   if (!it || !dur || criativo(p) || Math.random() >= 1 / (1 + nivel(it, "unbreaking"))) return;
   const quebrou = dur.damage + 1 >= dur.maxDurability;
+  if (quebrou && eUnica(it)) return;
   if (!quebrou) dur.damage += 1;
   p.getComponent("minecraft:equippable")?.setEquipment(EquipmentSlot.Mainhand, quebrou ? undefined : it);
   if (quebrou) p.dimension.playSound("random.break", p.location);
@@ -289,6 +291,7 @@ export function soltaFlecha(p: Player, id: string, forca: number, noPonto = fals
 }
 /** solta depois de `ticks` com a corda puxada: decide a força e o ponto */
 export function soltaCorda(p: Player, id: string, ticks: number): Entity | undefined {
+  if (armaGasta(p)) return void avisaGasta(p);
   const T = TIROS[id];
   if (!T?.puxa) return undefined;
   return soltaFlecha(p, id, Math.min(1, ticks / T.puxa), ticks >= T.puxa && ticks < T.puxa + PONTO.dura);
@@ -494,6 +497,7 @@ function falcao(p: Player, T: Tiro, e: Entity): number {
 }
 /** puxa o gatilho; devolve true se saiu tiro */
 export function dispara(p: Player, id: string): boolean {
+  if (armaGasta(p)) return avisaGasta(p), false;
   const T = TIROS[id];
   if (!T || !ehFogo(id) || naVassoura(p) || now() < (proximo.get(p.id) ?? 0) || now() < getRT(p).livreEm) return false;
   if (exhausted(p)) {
@@ -570,6 +574,7 @@ const gira = (d: Vector3, lado: number, alto: number): Vector3 => {
 };
 /** solta todas as balas que restam, abertas em leque: mais dano de uma vez, menos precisão e sem tiro na cabeça */
 export function descarrega(p: Player, id: string): boolean {
+  if (armaGasta(p)) return avisaGasta(p), false;
   const T = TIROS[id];
   if (T?.modo !== "tambor" || naVassoura(p) || exhausted(p) || now() < (proximo.get(p.id) ?? 0) || now() < getRT(p).livreEm || recarga.get(p.id)?.id === id) return false;
   const n = carga.get(k(p, id)) ?? 0;

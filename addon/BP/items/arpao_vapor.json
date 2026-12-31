@@ -20,7 +20,23 @@
         "slot": "bow",
         "value": 10
       },
-      "minecraft:rarity": "rare"
+      "minecraft:rarity": "rare",
+      "minecraft:repairable": {
+        "repair_items": [
+          {
+            "items": [
+              "fendas:engrenagem_roubada"
+            ],
+            "repair_amount": 250
+          },
+          {
+            "items": [
+              "minecraft:diamond"
+            ],
+            "repair_amount": 125
+          }
+        ]
+      }
     }
   }
 }

@@ -24,7 +24,23 @@
         "slot": "sword",
         "value": 14
       },
-      "minecraft:rarity": "epic"
+      "minecraft:rarity": "epic",
+      "minecraft:repairable": {
+        "repair_items": [
+          {
+            "items": [
+              "fendas:coracao_geada"
+            ],
+            "repair_amount": 650
+          },
+          {
+            "items": [
+              "minecraft:diamond"
+            ],
+            "repair_amount": 325
+          }
+        ]
+      }
     }
   }
 }

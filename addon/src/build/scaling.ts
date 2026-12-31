@@ -1,6 +1,7 @@
 // ======================= ESCALONAMENTO (v0.8, estilo souls) =======================
 // Letras E..S (S+ só em lendárias). bônus = Σ coef(letra) × curva(atributo).
 // Armas: família → letras (overrides por lore de lendária). Catalisadores (cajado/selo) escalam magias.
+import { marcasDe } from "../core/marcas";
 import { VARINHAS } from "../magia/varinhas_dados";
 import { EquipmentSlot, ItemStack, Player } from "@minecraft/server";
 import { AttrKey, getData } from "../core/data";
@@ -99,6 +100,8 @@ export const CUSTOM_WEAPONS: Record<string, { kind: string; name: string; sc: Sc
 // a Foice do Sineiro espera a missão dela; a Colheita de Estrelas cai da Clériga Corrompida (world/dungeons.ts)
 // os dois escudos especiais (0.16.7) também: sem receita, loja nem baú até terem lugar
 export const GUARDADAS = new Set(["fendas:ultimo_sineiro", "fendas:escudo_portao", "fendas:escudo_lua", "fendas:arco_roldanas", "fendas:arpao_vapor", "fendas:morteiro_mao"]);
+/** armas especiais ou únicas: nunca somem ao gastar (core/desgaste.ts) e aceitam conserto */
+export const UNICAS = new Set(["ceifa_inverno", "gale_spear", "noctambula", "rosa_negra", "asa_osso", "runic_axe", "espinha_dragao", "punho_colosso", "sol_morto", "orgao", "coral_abissal", "dawn_mace", "asa_corvo", "colheita_estrelas", "celeste_sword", "estilhaco", "epitafio", "rei_partido", "goela_fornalha", "luvas_pistao", "arco_roldanas", "arpao_vapor", "morteiro_mao", "ultimo_sineiro"].map((n) => "fendas:" + n));
 export function weaponKind(item: ItemStack | undefined): string {
   const id = item?.typeId ?? "";
   if (!item) return "fists";
@@ -122,7 +125,7 @@ export function weaponKind(item: ItemStack | undefined): string {
 }
 export function weaponScaling(item: ItemStack | undefined): { name: string; sc: Scaling } | undefined {
   try {
-    const lore = item?.getLore().join(" ") ?? "";
+    const lore = marcasDe(item);
     for (const [tag, name, sc] of LORE_SCALING) if (lore.includes(tag)) return { name, sc };
   } catch {}
   const cw = item ? CUSTOM_WEAPONS[item.typeId] : undefined;

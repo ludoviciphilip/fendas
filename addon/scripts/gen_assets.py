@@ -198,6 +198,20 @@ for _id, _nome, _extra in (
     ITEMS[_id] = (_nome, 1, _extra)
 
 # 0.16.9: até o desenho próprio existir, o ícone é o de um item parecido
+# conserto na bigorna. Especiais: o material do chefe que as guarda (metade) ou diamante (um quarto); as outras, o da receita
+def _conserto(iid, lista):
+    ITEMS[iid][2]["minecraft:repairable"] = {"repair_items": [
+        {"items": [mat], "repair_amount": ITEMS[iid][2]["minecraft:durability"]["max_durability"] // parte} for mat, parte in lista]}
+
+for _mat, _armas in (("coracao_geada", "ceifa_inverno gale_spear noctambula"), ("espinho_ancestral", "rosa_negra asa_osso runic_axe"),
+                     ("carapaca_verme", "espinha_dragao punho_colosso sol_morto"), ("relicario_profanado", "orgao coral_abissal dawn_mace asa_corvo colheita_estrelas"),
+                     ("ferro_coroado", "celeste_sword estilhaco epitafio rei_partido ultimo_sineiro"), ("engrenagem_roubada", "goela_fornalha luvas_pistao arco_roldanas arpao_vapor morteiro_mao")):
+    for _a in _armas.split():
+        _conserto(_a, [(f"fendas:{_mat}", 2), ("minecraft:diamond", 4)])
+for _mat, _armas in (("string", "arco_curto arco_longo"), ("iron_ingot", "besta_manivela mosquete pistola repetidor"), ("copper_ingot", "bacamarte revolver_engrenagens rifle_bobina")):
+    for _a in _armas.split():
+        _conserto(_a, [(f"minecraft:{_mat}", 4)])
+
 for iid, (name, stack, extra) in ITEMS.items():
     comps = {"minecraft:icon": f"fendas_{iid}", "minecraft:display_name": {"value": name}, "minecraft:max_stack_size": stack}
     comps.update(extra)

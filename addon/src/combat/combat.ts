@@ -1,3 +1,4 @@
+import { armaGasta, avisaGasta } from "../core/desgaste";
 import {
   EntityDamageCause,
   EntityHurtBeforeEvent,
@@ -356,6 +357,13 @@ function onHurtBefore(ev: EntityHurtBeforeEvent) {
   }
 }
 function resolveGolpe(ev: EntityHurtBeforeEvent) {
+  // arma especial gasta não fere (e o jogo não tira dela o último ponto)
+  const comArma = ev.damageSource.damagingEntity, porArma = ev.damageSource.cause === "entityAttack" || ev.damageSource.cause === "projectile";
+  if (porArma && comArma?.typeId === "minecraft:player" && armaGasta(comArma as Player)) {
+    ev.cancel = true;
+    avisaGasta(comArma as Player);
+    return;
+  }
   // o ataque nativo dos inimigos das Fendas só serve para eles andarem até a pessoa: dá zero de dano, mas ainda empurrava
   if (ev.damage <= 0 && ev.damageSource.cause === "entityAttack" && (ev.damageSource.damagingEntity?.typeId ?? "").startsWith("fendas:")) {
     ev.cancel = true;

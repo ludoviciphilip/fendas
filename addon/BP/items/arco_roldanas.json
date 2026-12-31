@@ -24,6 +24,22 @@
       "minecraft:use_modifiers": {
         "use_duration": 3600.0,
         "movement_modifier": 0.55
+      },
+      "minecraft:repairable": {
+        "repair_items": [
+          {
+            "items": [
+              "fendas:engrenagem_roubada"
+            ],
+            "repair_amount": 320
+          },
+          {
+            "items": [
+              "minecraft:diamond"
+            ],
+            "repair_amount": 160
+          }
+        ]
       }
     }
   }

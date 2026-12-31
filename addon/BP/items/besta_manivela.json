@@ -24,6 +24,16 @@
       "minecraft:use_modifiers": {
         "use_duration": 3600.0,
         "movement_modifier": 0.55
+      },
+      "minecraft:repairable": {
+        "repair_items": [
+          {
+            "items": [
+              "minecraft:iron_ingot"
+            ],
+            "repair_amount": 175
+          }
+        ]
       }
     }
   }

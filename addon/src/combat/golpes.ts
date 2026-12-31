@@ -1,6 +1,7 @@
 // Golpes especiais por tipo de arma (0.13): correndo, depois da esquiva e carregado; e o alcance de cada tipo.
 // O Minecraft só acerta no clique e até uns 3 blocos. Aqui, no momento do impacto da animação, o mod procura quem está
 // na frente dentro do alcance da arma, se o clique não acertou ninguém. Um tipo novo só precisa de uma linha em TIPOS.
+import { eUnica } from "../core/desgaste";
 import { Entity, EquipmentSlot, GameMode, ItemStack, Player, system, world } from "@minecraft/server";
 import { COL, dealDamage, enemiesNear, fx, log, now, sound } from "../core/util";
 import { weaponKind } from "../build/scaling";
@@ -305,6 +306,7 @@ function efeitosDoAtaque(p: Player, alvo: Entity, item: ItemStack | undefined, g
   if (!agora || !dur || dur.damage !== gastoAntes || p.getGameMode() === GameMode.Creative) return; // já gastou, ou não gasta
   if (Math.random() >= 1 / (1 + nivel("unbreaking"))) return;
   const quebrou = dur.damage + 1 >= dur.maxDurability;
+  if (quebrou && eUnica(agora)) return; // fica gasta na mão até o conserto
   if (!quebrou) dur.damage += 1;
   p.getComponent("minecraft:equippable")?.setEquipment(EquipmentSlot.Mainhand, quebrou ? undefined : agora);
   if (quebrou) sound(p.dimension, "random.break", p.location, 1, 1);

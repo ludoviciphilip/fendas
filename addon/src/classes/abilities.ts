@@ -1,3 +1,4 @@
+import { armaGasta, avisaGasta } from "../core/desgaste";
 import { cura } from "../core/cura";
 import { TIROS } from "../combat/tiro_dados";
 import { Dimension, Entity, EquipmentSlot, Player, Vector3, system, world } from "@minecraft/server";
@@ -1394,6 +1395,8 @@ export function castSelected(p: Player) {
     p.onScreenDisplay.setActionBar(SET_EMPTY[hs.set]);
     return;
   }
+  // técnica da arma não sai de arma especial gasta
+  if ((PROPRIAS[a.id] || TECNICAS_TIRO[a.id] || SKILLS[a.id]?.art || SKILLS[a.id]?.school === "tecnica") && armaGasta(p)) return void avisaGasta(p);
   const d = getData(p);
   const r = getRT(p);
   const t = now();
