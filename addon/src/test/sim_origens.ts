@@ -584,9 +584,15 @@ async function run(nome: string, parte: string) {
     async function tabela() {
       log("[simorigens] tabela;origem;nivel;dano_min_1alvo;dano_min_3alvos;vida;vida_efetiva_golpe6;vida_efetiva_defendendo;stamina_min_1alvo;mana_min_1alvo;stamina_min_3alvos;mana_min_3alvos;usos_habilidade_1alvo;habilidade;itens");
       log(`[simorigens] janela de cada medida: ${JANELA} ticks (${JANELA / 20} s); vida efetiva medida na dificuldade do mundo`);
-      for (const c of CLASSES)
+      // as dez como sempre (só a habilidade inicial) e, depois, as duas que a mostram pela metade: o Feiticeiro alternando os
+      // dois elementos (a carga da passiva) e o Druida com a Sarça entre um Bosque e outro
+      const casos: { cls: string; nome: string; rot: string[] }[] = [
+        ...CLASSES.map((c) => ({ cls: c.id, nome: c.id, rot: [ORIGIN_SKILL[c.id]] })),
+        { cls: "feiticeiro", nome: "feiticeiro+brasa", rot: ["lanca_raios", "brasa"] },
+        { cls: "druida", nome: "druida+sarca", rot: ["bosque", "sarca"] },
+      ];
+      for (const { cls, nome, rot } of casos)
         for (const lvl of [1, 20]) {
-          const cls = c.id;
           await pronto(cls, lvl);
           if (lvl > 1) {
             // pontos como em sim_nivel.ts: 2 por nível, na ordem da origem
@@ -613,8 +619,7 @@ async function run(nome: string, parte: string) {
           const principal = arma ?? selo!;
           const escudo = usados.find((i) => i.startsWith("fendas:escudo_"));
           const artefato = usados.find((i) => i.startsWith("fendas:artefato_"));
-          const skill = ORIGIN_SKILL[cls];
-          const ab = ABILITIES.get(skill)!;
+          const skill = rot.join("+");
           const comSelo = selo && principal !== selo && cls === "paladino";
           const maos = () => {
             const artefatoNaMao = artefato ? (originKit(cls).find((i) => i.typeId === artefato) ?? new ItemStack(artefato, 1)) : undefined;
@@ -633,7 +638,8 @@ async function run(nome: string, parte: string) {
             await poe(T.eu, 0, 0);
             const alvos: Entity[] = [];
             for (const [x, z] of lugares) alvos.push(await boneco(x, z));
-            let soma = 0, st = 0, mp = 0, usos = 0, ultimoGolpe = -99;
+            let soma = 0, st = 0, mp = 0, usos = 0, ultimoGolpe = -99, ultima = "", trocas = 0;
+            const porMagia: Record<string, number> = {};
             let cliques = 0, aceitos = 0, balancos = 0, acertos = 0;
             const balanco = world.afterEvents.playerSwingStart.subscribe((ev) => void (ev.player.id === p.id && balancos++));
             const ouve = world.afterEvents.entityHurt.subscribe((ev) => void (alvos.some((a) => a.id === ev.hurtEntity.id) && (acertos++, (soma += ev.damage * HPMUL))));
@@ -658,13 +664,23 @@ async function run(nome: string, parte: string) {
               stAntes = r().st;
               mpAntes = r().mp;
               const livre = !estaConjurando(p) && t >= r().livreEm;
-              const podeUsar = livre && t >= (r().cd.get(skill) ?? 0) && r().st >= (ab.st ?? 0) && (cls === "bruxo" || r().mp >= custoMana(p, ab));
-              if (podeUsar) {
+              const pronta = (id: string) => {
+                const a = ABILITIES.get(id)!;
+                return t >= (r().cd.get(id) ?? 0) && r().st >= (a.st ?? 0) && (cls === "bruxo" || r().mp >= custoMana(p, a));
+              };
+              // a primeira pronta que não repete a última (é a troca que carrega o Feiticeiro); senão, qualquer uma pronta
+              const id = livre ? rot.find((x) => x !== ultima && pronta(x)) ?? rot.find(pronta) : undefined;
+              if (id) {
                 if (comSelo) mao(selo);
-                d().abilSel = { arma: skill, selo: skill, cajado: skill, instrumento: skill };
-                const cd = r().cd.get(skill) ?? 0;
+                d().abilSel = { arma: id, selo: id, cajado: id, instrumento: id };
+                const cd = r().cd.get(id) ?? 0;
                 castSelected(p);
-                if ((r().cd.get(skill) ?? 0) > cd) usos++;
+                if ((r().cd.get(id) ?? 0) > cd) {
+                  usos++;
+                  porMagia[id] = (porMagia[id] ?? 0) + 1;
+                  if (ultima && ultima !== id) trocas++;
+                  ultima = id;
+                }
               } else if (livre && t - ultimoGolpe >= 8) {
                 if (comSelo) maos();
                 const tiro = TIROS[principal];
@@ -684,7 +700,8 @@ async function run(nome: string, parte: string) {
             }
             world.afterEvents.entityHurt.unsubscribe(ouve);
             world.afterEvents.playerSwingStart.unsubscribe(balanco);
-            log(`[simorigens] medida ${cls} ${lvl} x${quantos}: mão ${eq.getEquipment(EquipmentSlot.Mainhand)?.typeId}, cliques ${cliques}, aceitos ${aceitos}, balanços ${balancos}, acertos ${acertos}, dano ${soma.toFixed(0)}, usos ${usos}, stamina ${st.toFixed(0)}, mana ${mp.toFixed(0)}`);
+            if (rot.length > 1) log(`[simorigens] rotação ${nome} ${lvl} x${quantos}: ${JSON.stringify(porMagia)}, trocas ${trocas}`);
+            log(`[simorigens] medida ${nome} ${lvl} x${quantos}: mão ${eq.getEquipment(EquipmentSlot.Mainhand)?.typeId}, cliques ${cliques}, aceitos ${aceitos}, balanços ${balancos}, acertos ${acertos}, dano ${soma.toFixed(0)}, usos ${usos}, stamina ${st.toFixed(0)}, mana ${mp.toFixed(0)}`);
             const porMin = 1200 / JANELA;
             medida.push({ dpm: soma * porMin, st: st * porMin, mp: mp * porMin, usos });
             cancela(p, "item");
@@ -711,8 +728,8 @@ async function run(nome: string, parte: string) {
           }
           bate.remove();
           const [um, tres] = medida;
-          check(`tabela ${cls} ${lvl}: mediu dano`, um.dpm > 0 && tres.dpm > 0 && perdeu > 0, `${um.dpm.toFixed(0)} / ${tres.dpm.toFixed(0)}`);
-          log(`[simorigens] tabela;${cls};${lvl};${um.dpm.toFixed(0)};${tres.dpm.toFixed(0)};${vida};${((vida * 6) / perdeu).toFixed(1)};${defendendo};${um.st.toFixed(0)};${um.mp.toFixed(0)};${tres.st.toFixed(0)};${tres.mp.toFixed(0)};${um.usos};${skill};${usados.map((i) => i.replace(/^\w+:/, "")).join(",")}`);
+          check(`tabela ${nome} ${lvl}: mediu dano`, um.dpm > 0 && tres.dpm > 0 && perdeu > 0, `${um.dpm.toFixed(0)} / ${tres.dpm.toFixed(0)}`);
+          log(`[simorigens] tabela;${nome};${lvl};${um.dpm.toFixed(0)};${tres.dpm.toFixed(0)};${vida};${((vida * 6) / perdeu).toFixed(1)};${defendendo};${um.st.toFixed(0)};${um.mp.toFixed(0)};${tres.st.toFixed(0)};${tres.mp.toFixed(0)};${um.usos};${skill};${usados.map((i) => i.replace(/^\w+:/, "")).join(",")}`);
         }
     }
 
