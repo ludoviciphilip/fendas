@@ -16,6 +16,7 @@ import { PVP, podeFerir, pvpLigado } from "../combat/pvp";
 import { FATOR_GRUPO } from "../combat/postura_regras";
 import { getRT, maxMp, maxSt, setClass } from "../combat/state";
 import { getData } from "../core/data";
+import * as U from "../core/util";
 import { health, log, now } from "../core/util";
 import { ajusteDe } from "../magia/ajustes";
 import { cancela, estaConjurando } from "../magia/conjuracao";
@@ -29,6 +30,7 @@ import { palco, wait } from "./sim_poderes_shadar";
 
 const n2 = (x: number) => x.toFixed(2);
 const perto = (a: number, b: number, folga = 0.02) => Math.abs(a - b) <= Math.abs(b) * folga + 0.001;
+const usos = () => (U as { porta?: { usos: number } }).porta?.usos ?? 0;
 
 async function run() {
   const [reiAntes, vermeAntes] = [reiTeste.pausa, vermeArTeste.pausa];
@@ -196,7 +198,7 @@ async function run() {
     const soma = (e: Entity) => lista(e).reduce((a, g) => a + g.d, 0);
     const conta = (e: Entity) => `${lista(e).length} golpes, ${n2(soma(e))}: ${lista(e).map((g) => n2(g.d)).join(" ")}`;
     try {
-      check("a base da maldição é 3", SKILLS.maldicao.base === 3, `${SKILLS.maldicao.base}`);
+      check("a base da maldição é 1,8 e a dos Fogos-Fátuos 4", SKILLS.maldicao.base === 1.8 && SKILLS.fogo_fatuo.base === 4, `${SKILLS.maldicao.base} ${SKILLS.fogo_fatuo.base}`);
       await T.poe(T.eu, 0, 0);
       await T.poe(amigo, -18, -18);
       await prepara();
@@ -210,7 +212,7 @@ async function run() {
       const conto = SKILLS.maldicao.base * potencia * 1.15 * afim;
       // a passiva do Bruxo alonga os 8 s em 40%: 11 golpes
       check("um alvo: um golpe por segundo nos 11 s", lista(um).length >= 11 && lista(um).length <= 12, conta(um));
-      check("um alvo: cada golpe é a base 3 vezes a potência", perto(golpe, conto, 0.05), `golpe ${n2(golpe)}, conta ${n2(conto)} (potência ${n2(potencia)}, afinidade ${n2(afim)})`);
+      check("um alvo: cada golpe é a base vezes a potência", perto(golpe, conto, 0.05), `golpe ${n2(golpe)}, conta ${n2(conto)} (potência ${n2(potencia)}, afinidade ${n2(afim)})`);
       const sozinho = soma(um);
 
       T.limpa();
@@ -249,6 +251,7 @@ async function run() {
         // sem povo a pessoa conta como criando a ficha, e quem está criando não entra no PvP
         for (const x of [p, q as Player]) getData(x).race = "herdeiro";
         const hp0 = health(q)!.currentValue;
+        const u0 = usos();
         await lanca(q as unknown as Entity);
         const marcado = getMarks(q as unknown as Entity).cursedUntil > now();
         await wait(260);
@@ -257,6 +260,170 @@ async function run() {
         const d = `pode ferir ${podeFerir(p, q as Player)} (ligados ${pvpLigado(p)} ${pvpLigado(q as Player)}, modo ${p.getGameMode()} ${(q as Player).getGameMode()}, dim ${p.dimension.id} ${q.dimension.id}), marcado ${marcado}, vida ${n2(hp0)}, tirou ${n2(tirou)}; ${conta(q as unknown as Entity)}; num bicho ${n2(golpe)} por golpe`;
         if (ligado) check("PvP ligado: metade do golpe, sem disparar", g.length >= 10 && g.length <= 12 && Math.max(...g.map((x) => x.d)) <= golpe * PVP.fator * 1.05 && soma(q as unknown as Entity) <= golpe * PVP.fator * 12.5 && health(q)!.currentValue > 0, d);
         else check("PvP desligado: não fere jogador", g.length === 0, d);
+        check(`PvP ${nome}: em jogador nenhum caminho novo`, usos() === u0, `${usos() - u0} golpes pela porta`);
+      }
+
+      // ======================= o tique não disputa a janela com os outros golpes =======================
+      for (const x of [p, q as Player]) getData(x).race = "";
+      await T.poe(amigo, -18, -18);
+      await prepara();
+      /** alvo amaldiçoado e o tick do último tique: os seguintes vêm de 20 em 20 */
+      const amaldicoado = async () => {
+        T.limpa();
+        golpes.clear();
+        await wait(14);
+        const e = await T.alvo(0, 6);
+        e.setDynamicProperty("fendas:couraca", 0);
+        await prepara();
+        await lanca(e);
+        const n = lista(e).length;
+        for (let i = 0; i < 60 && lista(e).length === n; i++) await wait(1);
+        return { e, t0: lista(e)[lista(e).length - 1]?.t ?? now() };
+      };
+      const COMUM = 30;
+      const comum = (e: Entity, quem: Entity = p, dano = COMUM) => void U.dealDamage(e, dano, quem, "magic", "arcano");
+      // quanto o golpe comum tira sozinho, num alvo com a marca (sem tique no meio)
+      const forteDe = (e: Entity) => lista(e).filter((g) => g.d > golpe * 2);
+      const tiques = (e: Entity) => lista(e).filter((g) => g.d <= golpe * 2);
+      const ate = async (quando: number) => {
+        while (now() < quando) await wait(1);
+      };
+      let valor = 0;
+      {
+        const { e, t0 } = await amaldicoado();
+        await ate(t0 + 11);
+        comum(e);
+        await wait(3);
+        valor = forteDe(e)[0]?.d ?? 0;
+        check("golpe comum longe do tique: entra", valor > golpe * 2, conta(e));
+      }
+      for (const [nome, desvio] of [["2 ticks antes do tique", 18], ["no mesmo tick do tique", 20], ["2 ticks depois do tique", 22]] as [string, number][]) {
+        const { e, t0 } = await amaldicoado();
+        const n = tiques(e).length;
+        await ate(t0 + desvio);
+        comum(e);
+        await ate(t0 + 27);
+        check(`golpe comum ${nome}: entram os dois`, forteDe(e).length === 1 && perto(forteDe(e)[0].d, valor) && tiques(e).length === n + 1 && perto(tiques(e)[n].d, golpe, 0.05), `${conta(e)}; o comum sozinho ${n2(valor)}, o tique ${n2(golpe)}`);
+      }
+      // um golpe comum a cada 4 ticks: a regra do jogo entre eles continua, e os tiques seguem um por segundo
+      const rajada = async (e: Entity) => {
+        for (let i = 0; i < 40; i++) {
+          comum(e);
+          await wait(4);
+        }
+        await wait(3);
+      };
+      {
+        T.limpa();
+        golpes.clear();
+        await wait(14);
+        const limpo = await T.alvo(0, 6);
+        limpo.setDynamicProperty("fendas:couraca", 0);
+        await rajada(limpo);
+        const sem = lista(limpo).length;
+        const { e } = await amaldicoado();
+        await rajada(e);
+        const juntos = forteDe(e).length;
+        check("golpe repetido em menos de 10 ticks segue sumindo, com maldição ativa", sem >= 12 && sem <= 15 && Math.abs(juntos - sem) <= 1, `sem maldição ${sem} de 40, com ${juntos} de 40`);
+        const l = tiques(e);
+        check("um tique por segundo no meio da rajada, nenhum engolido", l.length >= 8 && l.every((g, i) => i === 0 || (g.t - l[i - 1].t >= 19 && g.t - l[i - 1].t <= 21)), l.map((g) => g.t - l[0].t).join(" "));
+      }
+      // dois Bruxos no mesmo alvo: como hoje, a segunda maldição toma o lugar (uma corrente de tiques só)
+      {
+        T.limpa();
+        golpes.clear();
+        setClass(q as Player, "bruxo");
+        const d = getData(q as Player);
+        Object.assign(d, { learned: [ID], equip: [ID], abilSel: { cajado: ID } });
+        for (const k of Object.keys(d.attr)) (d.attr as Record<string, number>)[k] = 20;
+        (q as Player).getComponent("minecraft:equippable")!.setEquipment(EquipmentSlot.Mainhand, new ItemStack("fendas:varinha_aprendiz", 1));
+        await T.poe(amigo, 2, 0);
+        const e = await T.alvo(0, 6);
+        e.setDynamicProperty("fendas:couraca", 0);
+        const dele: number[] = [], meus: number[] = [];
+        const olho = world.afterEvents.entityHurt.subscribe((ev) => {
+          if (ev.hurtEntity.id !== e.id) return;
+          if (ev.damageSource.damagingEntity?.id === p.id) meus.push(now());
+          if (ev.damageSource.damagingEntity?.id === q.id) dele.push(now());
+        });
+        await prepara();
+        await lanca(e);
+        await wait(30);
+        Object.assign(getRT(q as Player), { mp: maxMp(d), st: maxSt(d), livreEm: 0 });
+        getRT(q as Player).cd.delete(ID);
+        // o alvo parado e a mira em cima dele até a magia sair
+        const onde = { ...e.location };
+        const mira = () => {
+          e.teleport(onde, { keepVelocity: false });
+          amigo.s.lookAtLocation({ x: onde.x, y: onde.y + 1, z: onde.z });
+        };
+        mira();
+        await wait(5);
+        castSelected(q as Player);
+        for (let i = 0; i < 40; i++) {
+          mira();
+          await wait(1);
+        }
+        check("dois Bruxos: a segunda maldição pegou", getMarks(e).cursedBy === q.id);
+        await wait(20);
+        const corte = now();
+        await wait(100);
+        world.afterEvents.entityHurt.unsubscribe(olho);
+        const depois = { meus: meus.filter((x) => x > corte).length, dele: dele.filter((x) => x > corte).length };
+        check("dois Bruxos no mesmo alvo: a segunda maldição toma o lugar, como antes", depois.meus === 0 && depois.dele >= 4 && depois.dele <= 6, JSON.stringify({ ...depois, todosMeus: meus.length, todosDele: dele.length }));
+        await T.poe(amigo, -18, -18);
+      }
+      // quem mata é o Bruxo, mesmo quando o tique que mata entra com a janela ocupada por outro golpe dele
+      {
+        const { e, t0 } = await amaldicoado();
+        let autor = "sem morte", causa = "";
+        const id = e.id;
+        const olho = world.afterEvents.entityDie.subscribe((ev) => {
+          if (ev.deadEntity.id !== id) return;
+          autor = ev.damageSource.damagingEntity?.id === p.id ? "o Bruxo" : String(ev.damageSource.damagingEntity?.id);
+          causa = ev.damageSource.cause;
+        });
+        await ate(t0 + 16);
+        comum(e);
+        await wait(1);
+        health(e)!.setCurrentValue((golpe * 0.5) / ((e.getDynamicProperty("fendas:hpmul") as number) ?? 1));
+        await ate(t0 + 26);
+        world.afterEvents.entityDie.unsubscribe(olho);
+        check("o tique mata e o autor é o Bruxo", autor === "o Bruxo", `autor ${autor}, causa ${causa}`);
+      }
+      // Fogos-Fátuos: o que entra deles não muda com uma rajada de outro golpe dele, e a rajada não perde nada
+      {
+        const F = "fogo_fatuo";
+        const solta = async (comRajada: boolean) => {
+          T.limpa();
+          golpes.clear();
+          await wait(20);
+          const d = getData(p);
+          Object.assign(d, { learned: [F], equip: [F], abilSel: { cajado: F } });
+          const e = await T.alvo(0, 6);
+          e.setDynamicProperty("fendas:couraca", 0);
+          await T.olha(e);
+          let fogo = 0, comuns = 0;
+          const olho = world.afterEvents.entityHurt.subscribe((ev) => {
+            if (ev.hurtEntity.id !== e.id || ev.damageSource.damagingEntity?.id !== p.id) return;
+            // o golpe comum da rajada é muito maior que o resto
+            if (ev.damage * (e.getDynamicProperty("fendas:hpmul") as number) > golpe * 8) comuns++;
+            else fogo++;
+          });
+          getRT(p).cd.delete(F);
+          Object.assign(getRT(p), { mp: maxMp(d), st: maxSt(d), livreEm: 0 });
+          castSelected(p);
+          for (let i = 0; i < 30; i++) {
+            health(e)!.resetToMaxValue(); // a vida cheia não mexe na janela
+            if (comRajada && i % 4 === 0) comum(e, p, 80);
+            await wait(3);
+          }
+          world.afterEvents.entityHurt.unsubscribe(olho);
+          return { fogo, comuns };
+        };
+        const so = await solta(false), junto = await solta(true);
+        check("Fogos-Fátuos entram iguais no meio de outros golpes dele", so.fogo >= 2 && junto.fogo === so.fogo, `sozinhos ${so.fogo}, na rajada ${junto.fogo}`);
+        check("e não engolem nenhum golpe da rajada", junto.comuns === 8, `${junto.comuns} de 8`);
       }
     } finally {
       world.afterEvents.entityHurt.unsubscribe(ouve);

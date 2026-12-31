@@ -584,12 +584,13 @@ async function run(nome: string, parte: string) {
     async function tabela() {
       log("[simorigens] tabela;origem;nivel;dano_min_1alvo;dano_min_3alvos;vida;vida_efetiva_golpe6;vida_efetiva_defendendo;stamina_min_1alvo;mana_min_1alvo;stamina_min_3alvos;mana_min_3alvos;usos_habilidade_1alvo;habilidade;itens");
       log(`[simorigens] janela de cada medida: ${JANELA} ticks (${JANELA / 20} s); vida efetiva medida na dificuldade do mundo`);
-      // as dez como sempre (só a habilidade inicial) e, depois, as duas que a mostram pela metade: o Feiticeiro alternando os
-      // dois elementos (a carga da passiva) e o Druida com a Sarça entre um Bosque e outro
+      // as dez como sempre (só a habilidade inicial) e, depois, as que a mostram pela metade: o Feiticeiro alternando os
+      // dois elementos (a carga da passiva), o Druida com a Sarça entre um Bosque e outro e o Bruxo com os Fogos-Fátuos
       const casos: { cls: string; nome: string; rot: string[] }[] = [
         ...CLASSES.map((c) => ({ cls: c.id, nome: c.id, rot: [ORIGIN_SKILL[c.id]] })),
         { cls: "feiticeiro", nome: "feiticeiro+brasa", rot: ["lanca_raios", "brasa"] },
         { cls: "druida", nome: "druida+sarca", rot: ["bosque", "sarca"] },
+        { cls: "bruxo", nome: "bruxo+fogo_fatuo", rot: ["maldicao", "fogo_fatuo"] },
       ];
       for (const { cls, nome, rot } of casos)
         for (const lvl of [1, 20]) {
@@ -666,7 +667,9 @@ async function run(nome: string, parte: string) {
               const livre = !estaConjurando(p) && t >= r().livreEm;
               const pronta = (id: string) => {
                 const a = ABILITIES.get(id)!;
-                return t >= (r().cd.get(id) ?? 0) && r().st >= (a.st ?? 0) && (cls === "bruxo" || r().mp >= custoMana(p, a));
+                // a maldição só volta quando acaba: relançar antes não soma
+                if (rot.length > 1 && id === "maldicao" && getMarks(alvo).cursedUntil > t) return false;
+return t >= (r().cd.get(id) ?? 0) && r().st >= (a.st ?? 0) && (cls === "bruxo" || r().mp >= custoMana(p, a));
               };
               // a primeira pronta que não repete a última (é a troca que carrega o Feiticeiro); senão, qualquer uma pronta
               const id = livre ? rot.find((x) => x !== ultima && pronta(x)) ?? rot.find(pronta) : undefined;
