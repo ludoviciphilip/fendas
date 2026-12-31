@@ -548,6 +548,20 @@ os três ("cada um parece de um domínio diferente"); Reitor 3; Experimento 3; N
 ## Rebalanceamento das origens (depois dos escudos do Combat update 3)
 Decisão do Luis em 2026-12-27: rever todas as origens de uma vez, "definindo bem o propósito inicial de cada uma".
 
+**Aprovado pelo Luis em 2026-12-31 (0.16.14).** Vida, atributos e o que já foi aprendido não mudam. Números iniciais, a medir:
+
+| Origem | Propósito | O que muda |
+|---|---|---|
+| Guerreiro | segura a frente e quebra a postura | mantém 10% a menos de dano; defender ou aparar deixa o próximo golpe pesado mais barato e com 30% mais postura |
+| Paladino | protege os outros | começa com escudo, no lugar das três poções de mana; ao defender, a proteção dos aliados perto sobe de 8% para 16% por 3 s |
+| Arqueiro | controla a distância | bônus de 10% a 10 blocos até 25% a 20, também com besta e armas de fogo |
+| Assassino | mata um alvo e some | depois do Passo Sombrio ou de esquiva perfeita, o próximo golpe conta como pelas costas |
+| Monge | veloz, quebra postura de perto | passiva e Palma Trovejante valem com luvas (hoje só de mão vazia); o peitoral de couro sai do kit |
+| Druida | suporte | começa também com uma magia fraca de espinhos, para se defender na primeira noite |
+| Mago, Feiticeiro, Bruxo, Bardo | papéis da 0.15.52 | passivas mantidas; entram na medição |
+
+Antes de publicar: medir as dez lado a lado, sozinhas e em grupo, e mostrar a tabela ao Luis.
+
 ## Criação de magias e magia proibida (depois da Alquimia; número a definir)
 Aprovadas pelo Luis em 2026-12-25; criar a própria magia é a ideia que mais o fascinou. Detalhes em `docs/MAGIA.md`.
 
