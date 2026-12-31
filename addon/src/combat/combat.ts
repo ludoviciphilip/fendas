@@ -364,7 +364,7 @@ function onHurtBefore(ev: EntityHurtBeforeEvent) {
   } finally {
     golpeAgora.em = undefined;
   }
-  if (!ev.cancel) fechaGolpe(ev, g.k, g.bruto);
+  if (!ev.cancel) fechaGolpe(ev, g.k);
 }
 function resolveGolpe(ev: EntityHurtBeforeEvent) {
   // arma especial gasta não fere (e o jogo não tira dela o último ponto)

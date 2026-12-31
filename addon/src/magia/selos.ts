@@ -8,7 +8,7 @@ import { aimDir } from "../combat/lockon";
 import { cura } from "../core/cura";
 import { flash, lightNear } from "../core/light";
 import { vfx, type Vfx } from "../core/vfx";
-import { danoDe, causaDe, COL, RGBA, add, alive, dealDamage, enemiesNear, fx, isEnemy, living, log, msg, mul, norm, now, playersNear, sound, up } from "../core/util";
+import { causaDe, COL, RGBA, add, alive, dealDamage, enemiesNear, fx, isEnemy, living, log, msg, mul, norm, now, playersNear, sound, up } from "../core/util";
 import { defineConjuracao, sustenta } from "./conjuracao";
 import { aponta, move, segue, tira } from "./efeitos";
 import { forte } from "./estados";
@@ -482,7 +482,7 @@ function inicia() {
     if (!s || (causaDe(ev) as string) === "override") return;
     s.ultimo = now();
     if (now() >= s.ate) return;
-    s.soma = Math.min(s.teto, s.soma + danoDe(ev) * s.parte);
+    s.soma = Math.min(s.teto, s.soma + ev.damage * s.parte);
     try {
       s.marca?.setProperty("fendas:longe", Math.ceil((s.soma / s.teto) * 5));
     } catch {} // a marca já saiu

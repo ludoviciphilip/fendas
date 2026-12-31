@@ -7,7 +7,7 @@ import { Entity, Player, Vector3, system, world } from "@minecraft/server";
 import { addPostureExt } from "../combat/combat";
 import { efeitoHostil, podeFerir } from "../combat/pvp";
 import { react } from "../combat/reactions";
-import { danoDe, COL, alive, dealDamage, distXZ, enemiesNear, fx, isEnemy, living, log, morador, norm, now, sub, up, semEmpurrao } from "../core/util";
+import { COL, alive, dealDamage, distXZ, enemiesNear, fx, isEnemy, living, log, morador, norm, now, sub, up, semEmpurrao } from "../core/util";
 import { alcanca } from "./formas";
 import { forte } from "./estados";
 import { freios } from "./freios";
@@ -188,7 +188,7 @@ world.afterEvents.worldLoad.subscribe(() => {
     for (const elo of elos.values()) {
       if (!elo.membros.some((m) => m.id === e.id)) continue;
       const outros = elo.membros.filter((m) => m.id !== e.id && alive(m) && living(m));
-      for (const m of outros) elo.pendente.set(m.id, (elo.pendente.get(m.id) ?? 0) + (danoDe(ev) * ELO.parte) / outros.length);
+      for (const m of outros) elo.pendente.set(m.id, (elo.pendente.get(m.id) ?? 0) + (ev.damage * ELO.parte) / outros.length);
     }
   });
   world.afterEvents.playerLeave.subscribe((ev) => limpaControle(ev.playerId));

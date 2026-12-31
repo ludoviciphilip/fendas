@@ -11,7 +11,7 @@ import { playAct } from "../combat/anim";
 import { addPostureExt, hurtHooks } from "../combat/combat";
 import { podeFerir } from "../combat/pvp";
 import { flash } from "../core/light";
-import { danoDe, RGBA, dealDamage, distXZ, enemiesNear, fx, isEnemy, living, log, norm, now, playersNear, semEmpurrao, sound, sub, up, vidaExtra } from "../core/util";
+import { RGBA, dealDamage, distXZ, enemiesNear, fx, isEnemy, living, log, norm, now, playersNear, semEmpurrao, sound, sub, up, vidaExtra } from "../core/util";
 import { apaga, vfx } from "../core/vfx";
 import { MARCA, chamarizes, chaoEm, ganchosInimigo, iscas } from "../magia/seguidores";
 import { raioBloco } from "../core/raio";
@@ -254,7 +254,7 @@ world.afterEvents.entityHurt.subscribe((ev) => {
   if (!m || q?.typeId !== "minecraft:player" || m.idade >= HORA.dura) return;
   // num mundo com PvP, quem pode ferir o dono da marca não é aliado dele
   if (q.id !== m.dono.id && podeFerir(m.dono, q)) return;
-  m.soma += danoDe(ev) * vidaExtra(ev.hurtEntity);
+  m.soma += ev.damage * vidaExtra(ev.hurtEntity);
 });
 
 // ======================= Espantalho =======================
