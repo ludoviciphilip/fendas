@@ -16,7 +16,7 @@ import { descontoDoLugar } from "../magia/favores";
 import type { Dominio } from "../magia/formas";
 import { Sinal, sinalDe } from "../magia/sinais";
 import { rewardItems, spawnMob } from "../realm/mobs";
-import { PROP_POSTO, TAG_GUARDA } from "./guardioes";
+import { PROP_POSTO, TAG_GUARDA, eventoDeGuarda } from "./guardioes";
 import { LUGARES_PODER } from "./lugares_poder_dados";
 import { passoDosFeixes } from "./lugares_poder_feixe";
 import { SiteRecord, nearbySites, structureSites } from "./placement";
@@ -209,7 +209,7 @@ const sumico = new Map<string, number>();
 function chama(s: Sitio): Entity | undefined {
   const g = GUARDIAO[LUGARES_PODER[s.tipo].dominio];
   if (!g) return undefined;
-  const e = spawnMob(world.getDimension("overworld"), g.kind, postoDe(s), { tag: TAG_GUARDA, hpmul: g.hpmul, dmgmul: g.dmgmul, name: g.nome, couraca: g.premio ? 3 : undefined });
+  const e = spawnMob(world.getDimension("overworld"), g.kind, postoDe(s), { tag: TAG_GUARDA, hpmul: g.hpmul, dmgmul: g.dmgmul, name: g.nome, couraca: g.premio ? 3 : undefined, evento: eventoDeGuarda(g.kind) });
   e?.setDynamicProperty(PROP, s.chave);
   e?.setDynamicProperty(PROP_POSTO, postoDe(s));
   return e;

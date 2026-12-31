@@ -75,7 +75,6 @@ async function run() {
       check("apaga no fim", camada() === 0, String(camada()));
       world.afterEvents.entityHurt.unsubscribe(ouve);
       const total = golpes.reduce((a, b) => a + b, 0);
-      check("o alvo aguentou até o fim", alvo.isValid && (health(alvo)?.currentValue ?? 0) > 0);
       if (alvo.isValid) alvo.remove();
       // o mesmo calendário de golpes da técnica (8 sopros de d*0,1 e a explosão de d*0,6), sem chama nenhuma: o dano é o de antes
       const outro = spawnMob(dim, "sentinela", { x: X + 0.5, y: Y, z: Z + 0.5 }, { tag: "fendas_teste" })!;

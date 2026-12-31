@@ -6,7 +6,7 @@
 import { Entity, EquipmentSlot, ItemStack, system, world } from "@minecraft/server";
 import { distXZ, living, log, now } from "../core/util";
 import { spawnMob } from "../realm/mobs";
-import { DO_GUARDA, GOLPES_GUARDA, GolpeGuarda, TAG_GUARDA, comecaGolpe, guardaDe, guardasTeste } from "../world/guardioes";
+import { DO_GUARDA, GOLPES_GUARDA, GolpeGuarda, TAG_GUARDA, comecaGolpe, guardaDe, guardasTeste, eventoDeGuarda } from "../world/guardioes";
 import { GUARDIAO } from "../world/lugares_poder";
 import { DO_MAGO, GOLPES, Golpe, Mago, conjura, estadoDe, magosTeste } from "../world/magos";
 import { palco, wait } from "./sim_poderes_shadar";
@@ -35,7 +35,7 @@ async function run() {
 
     const nasce = (dom: "raio" | "sombra" | "fogo" | "gelo", x: number, z: number): Entity => {
       const g = GUARDIAO[dom]!;
-      const e = spawnMob(dim, g.kind, { x: C.x + x, y: C.y, z: C.z + z }, { tag: TAG_GUARDA, hpmul: g.hpmul, dmgmul: g.dmgmul, name: g.nome, couraca: g.premio ? 3 : undefined })!;
+      const e = spawnMob(dim, g.kind, { x: C.x + x, y: C.y, z: C.z + z }, { tag: TAG_GUARDA, hpmul: g.hpmul, dmgmul: g.dmgmul, name: g.nome, couraca: g.premio ? 3 : undefined, evento: eventoDeGuarda(g.kind) })!;
       e.addTag("fendas_teste");
       return e;
     };

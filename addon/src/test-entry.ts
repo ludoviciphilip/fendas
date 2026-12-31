@@ -173,3 +173,4 @@ import "./test/sim_lendarias";
 import "./test/sim_postura";
 import "./test/sim_guarda";
 import "./test/sim_goela";
+import "./test/sim_sondaguarda";
