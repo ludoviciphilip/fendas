@@ -3,6 +3,21 @@
 Lista única do que só o Luis consegue confirmar jogando (visual, controle, som, ritmo). Sem spoilers.
 Servidor de teste: `192.168.100.197`, porta `19142` (o IP pode mudar; conferir antes). Marcar com [x] e anotar o que ele disse.
 
+## 0.16.12: O Último Ator, chefes e consertos
+No servidor de teste desde 31/12, 05:06. Atalhos: `/fendas:irpara anfiteatro`, `/fendas:nivel 20`.
+- [ ] Anfiteatro: máscaras de pedra, luz e fumaça, de dia e à noite.
+- [ ] O Último Ator: ele espera sentado e se levanta quando alguém entra na arena?
+- [ ] As três máscaras: a troca de rosto sai sem piscar? As da cintura somem e voltam?
+- [ ] Dá para ler e escapar de cada golpe andando? Cada máscara tem uma fraqueza.
+- [ ] Reverência: observe antes de atacar.
+- [ ] A poça das lágrimas pesa no Switch 2?
+- [ ] O baú só abre para quem venceu.
+- [ ] Vida nova dos chefes: Rei, Capitão, Clériga, Guardião de Gelo, Devorador e Três Irmãs. Empolga ou cansa?
+- [ ] Goela da Fornalha: o fogo sai da boca do machado e fica reto ao andar e girar a câmera, visto por você e por quem está perto.
+- [ ] Lanceiro, Diretor, Rastejante e Carcereiro do Escudo: o golpe aponta para você.
+- [ ] Guardião da Tormenta: não treme mais de um lado para o outro.
+- [ ] Golpes e magias param na parede, também na diagonal.
+
 ## 0.16.11: consertos de armas e inimigos
 Luis, 30/12: "As armas do update estão todas aprovadas!"
 - [x] (30/12) Coice em 1ª pessoa: Revólver, Besta, Arpão e Morteiro.
