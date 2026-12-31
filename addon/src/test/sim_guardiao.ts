@@ -287,8 +287,9 @@ async function run() {
       const uso: Record<string, number> = {};
       const onde: string[] = [];
       const caca: Record<string, number> = {};
+      let deMao = 0; // golpes de corpo dados com o alvo a até 7 blocos; a esmagada também é um deles
       // o golpe é sorteado: numa luta curta pode faltar variedade por azar, então olha até o dobro do tempo
-      for (let i = 0; i < 600 && (i < 300 || Object.keys(uso).length < 5); i++) {
+      for (let i = 0; i < 600 && (i < 300 || Object.keys(uso).length < 5 || deMao < 2); i++) {
         vida(0.25);
         cura();
         if (i % 25 === 0) p.teleport({ x: C.x + Math.cos(i / 18) * (i % 100 < 50 ? 3 : 9), y: Y, z: C.z + Math.sin(i / 18) * (i % 100 < 50 ? 3 : 9) });
@@ -299,13 +300,14 @@ async function run() {
             onde.push(`${x}(${(e.location.x - C.x).toFixed(0)},${(e.location.z - C.z).toFixed(0)})`);
           } else if (x.startsWith("usa:")) {
             uso[x.slice(4)] = (uso[x.slice(4)] ?? 0) + 1;
+            if (/varre|sopro|pisao|esmaga/.test(x) && distXZ(p.location, e.location) <= 7) deMao++;
             onde.push(`${x.slice(4)}@${distXZ(p.location, e.location).toFixed(0)}(${(e.location.x - C.x).toFixed(0)},${(e.location.z - C.z).toFixed(0)})`);
           }
       }
       log("[simguardiao] luta solta, golpe@distância:", onde.join(" "), `chefe em ${(e.location.x - C.x).toFixed(0)},${(e.location.y - Y).toFixed(0)},${(e.location.z - C.z).toFixed(0)}`);
       check("luta solta: usa golpes variados", Object.keys(uso).length >= 5, JSON.stringify(uso));
       check("luta solta: persegue e chega perto", (caca["caca:chegou"] ?? 0) > 0, JSON.stringify(caca));
-      check("luta solta: golpeia de perto", (uso.varre ?? 0) + (uso.sopro ?? 0) + (uso.pisao ?? 0) >= 2, JSON.stringify(uso));
+      check("luta solta: golpeia de perto", deMao >= 2, `${deMao} de perto; ${JSON.stringify(uso)}`);
 
       // ---- ninguém de pé: recomeça ----
       guaTeste.pausa = true;
