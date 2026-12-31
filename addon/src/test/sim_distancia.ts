@@ -23,6 +23,22 @@ async function run() {
   const dim = world.getDimension("overworld");
   const [X, Y, Z] = [TEST_ZONE_X + 900, 220, TEST_ZONE_Z + 500];
   let q: Player | undefined;
+  // quem nasce ou cai na plataforma empurra o boneco e o alvo e entra na frente do tiro: sai, e o registro diz quem era
+  let intrusos = 0;
+  const vigia = system.runInterval(() => {
+    try {
+      for (const m of dim.getEntities({ location: { x: X, y: Y, z: Z }, maxDistance: 45 })) {
+        if (m.typeId === "minecraft:player" || m.hasTag("fendas_teste") || m.typeId === "fendas:oco_colosso" || !m.getComponent("minecraft:health")) continue;
+        if (!m.typeId.startsWith("minecraft:") && !m.matches({ families: ["monster"] })) continue; // cão de caça e afins são do teste
+        intrusos++;
+        log("[simdistancia] INTRUSO", m.typeId, `${(m.location.x - X).toFixed(1)},${(m.location.y - Y).toFixed(1)},${(m.location.z - Z).toFixed(1)}`);
+        m.remove();
+      }
+    } catch {}
+  }, 2);
+  const ferido = world.afterEvents.entityHurt.subscribe((ev) => {
+    if (q && ev.hurtEntity.id === q.id) log("[simdistancia] BONECO FERIDO", ev.damageSource.cause, ev.damageSource.damagingEntity?.typeId ?? "-", ev.damage.toFixed(1));
+  });
   try {
     await withArea(dim, "simdist", { x: X - 14, y: Y - 2, z: Z - 14 }, { x: X + 14, y: Y + 8, z: Z + 14 }, async () => {
       await wait(20);
@@ -284,6 +300,9 @@ async function run() {
     fails++;
     log("ERRO [simdistancia]", String(e), (e as Error).stack ?? "");
   }
+  system.clearRun(vigia);
+  world.afterEvents.entityHurt.unsubscribe(ferido);
+  log("[simdistancia] intrusos removidos:", intrusos);
   try {
     for (const e of dim.getEntities({ tags: ["fendas_teste"], location: { x: X, y: Y, z: Z }, maxDistance: 40 })) e.remove();
     (q as unknown as { disconnect(): void })?.disconnect();
