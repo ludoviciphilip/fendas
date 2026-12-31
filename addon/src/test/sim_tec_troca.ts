@@ -41,6 +41,12 @@ async function run() {
           r.cd.clear();
           Object.assign(r, { st: maxSt(d), exhaustedUntil: 0, livreEm: 0 });
         };
+        const toca = async () => {
+          s.useItemInSlot(p.selectedSlotIndex);
+          await wait(2);
+          s.stopUsingItem();
+          await wait(4);
+        };
         const ids = () => abilitiesFor(p).map((a) => a.id);
         const um = selectedFor(p)?.id ?? "";
         check(`${arma}: lista`, ids().length === (cinza ? 2 : 1) && !!um, ids().join());
@@ -51,7 +57,22 @@ async function run() {
         await wait(4);
         check(`${arma}: toque solta a escolhida`, r.cd.has(um) && selectedFor(p)?.id === um, `${um}; em recarga: ${[...r.cd.keys()].join()}`);
         if (cinza) {
+          // em todas: tocar de novo com a escolhida em recarga passa para a outra, sem soltá-la
           await wait(70);
+          s.isSneaking = true;
+          await wait(12);
+          r.cd.clear();
+          r.cd.set(um, system.currentTick + 100);
+          await toca();
+          check(`${arma}: tocar na recarga passa para a outra`, selectedFor(p)?.id === cinza && !r.cd.has(cinza), `${selectedFor(p)?.id}; em recarga: ${[...r.cd.keys()].join()}`);
+          await wait(8);
+          await toca();
+          check(`${arma}: o toque seguinte solta a outra`, r.cd.has(cinza), [...r.cd.keys()].join());
+          await wait(70);
+          await pronto();
+          delete d.abilSel!.arma;
+        }
+        if (cinza && arma !== "fendas:revolver_engrenagens") {
           await pronto();
           s.useItemInSlot(p.selectedSlotIndex);
           await wait(14);
