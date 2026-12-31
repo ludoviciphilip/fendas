@@ -52,7 +52,7 @@ async function run() {
       check(`fase ${fase}: varia os golpes, só os da fase`, usados.size >= 3 && seq.every((g) => REPERTORIO[fase].includes(g) || g === "lanterna"), visto);
       const repete = seq.filter((g, i) => g === seq[i - 1] || (i >= 3 && g === seq[i - 2] && seq[i - 1] === seq[i - 3])).length;
       // o par repetido só passa quando não há outra escolha há 2 s
-      check(`fase ${fase}: não alterna o mesmo par`, repete <= 3, `${repete} em ${seq.length}: ${visto}`);
+      check(`fase ${fase}: não alterna o mesmo par`, repete <= 1, `${repete} em ${seq.length}: ${visto}`);
       const perguntas = registro.filter((x) => x[0].startsWith("pergunta:"));
       check(`fase ${fase}: pergunta de vez em quando, nunca junto de outra coisa`, perguntas.length >= 1 && perguntas.every((x, i) => !i || x[1] - perguntas[i - 1][1] > 100) && !juntas, `${perguntas.length} perguntas, ${juntas} juntas`);
     }

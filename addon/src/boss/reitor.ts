@@ -440,12 +440,17 @@ function escolheGolpe(L: Luta, alvo: Player): string | undefined {
   for (const g of op) if ((s -= peso(g)) <= 0) return g;
   return undefined;
 }
-/** uma sequência da fase que comece ao alcance e não repita a anterior */
+/** estes golpes, em seguida, fariam o jogador ver o mesmo par duas vezes? */
+export function repetePar(historia: string[], seq: string[]): boolean {
+  const [a, b, c] = historia;
+  return seq[0] === b && (a === c || seq[1] === a);
+}
+/** uma sequência da fase que comece ao alcance e não repita a anterior nem o par que acabou de sair */
 function escolheCadeia(L: Luta, alvo: Player): string[] | undefined {
   const d = distXZ(alvo.location, L.e.location);
   const op = CADEIAS[L.fase].filter((c) => {
     const g = c[0];
-    return c.join() !== L.cadeia && g !== L.historia[0] && now() >= (L.recarga[g] ?? 0) && (g === "folheada" || d <= GOLPES[g].longe);
+    return c.join() !== L.cadeia && !repetePar(L.historia, c) && g !== L.historia[0] && now() >= (L.recarga[g] ?? 0) && (g === "folheada" || d <= GOLPES[g].longe);
   });
   if (!op.length) return undefined;
   const c = op[rand.int(0, op.length - 1)];
@@ -469,8 +474,9 @@ function ataca(L: Luta, alvo: Player): boolean {
   if (castigado) {
     anota("castigo");
     alvo = castigado;
-    const depois = CASTIGOS[L.fase][rand.int(0, 1)];
-    c = distXZ(alvo.location, L.e.location) > REGRAS.longe ? ["ditado", "folheada"] : ["folheada", depois];
+    const outros = CASTIGOS[L.fase].filter((g) => !repetePar(L.historia, ["folheada", g]));
+    const depois = outros.length ? outros[rand.int(0, outros.length - 1)] : CASTIGOS[L.fase][rand.int(0, 1)];
+    c = distXZ(alvo.location, L.e.location) > REGRAS.longe ? (repetePar(L.historia, ["ditado", "folheada"]) ? ["ditado"] : ["ditado", "folheada"]) : ["folheada", depois];
     L.castigo = undefined;
     if (c[0] === L.historia[0]) c.shift();
   } else if (rand.next() < REGRAS.cadeia[L.fase]) c = escolheCadeia(L, alvo);
