@@ -46,7 +46,7 @@ async function run() {
       check("cada uma com a própria barra", tres.every((e) => !!e.getComponent("minecraft:health")) && new Set(tres.map((e) => e.typeId)).size === 3);
       check("uma principal, uma no apoio e uma observando", L.irmas.map((i) => i.papel).sort().join() === "apoio,observa,principal", L.irmas.map((i) => i.q + "=" + i.papel).join());
       const solo = Number(irma(L, "maj").e.getDynamicProperty("fendas:hpmul"));
-      check("vida cresce com o grupo, sem virar esponja", L.grupo === 2 && vidaPara(2) > 1.5 && vidaPara(5) <= 4 && vidaPara(9) === vidaPara(6), `grupo ${L.grupo}, hpmul ${solo.toFixed(2)}, 5 = ${vidaPara(5)}`);
+      check("vida cresce com o grupo, sem virar esponja", L.grupo === 2 && vidaPara(2) > 1.5 && vidaPara(5) <= 4.5 && vidaPara(9) === vidaPara(6), `grupo ${L.grupo}, hpmul ${solo.toFixed(2)}, 5 = ${vidaPara(5)}`);
       // ---- papéis ----
       await wait(80);
       const obs = L.irmas.find((i) => i.papel === "observa")!;

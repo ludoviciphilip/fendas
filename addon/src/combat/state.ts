@@ -1,5 +1,5 @@
 import type { Golpe } from "./golpes";
-import { EntityDamageCause, EntityHurtAfterEvent, Player, world , system } from "@minecraft/server";
+import { EntityHurtAfterEvent, Player, world , system } from "@minecraft/server";
 import { ATTR_KEYS, AttrKey, PlayerData, getData, markDirty } from "../core/data";
 import { CLASS_BY_ID } from "../classes/defs";
 import { actNow, playAct, playHold } from "./anim";
