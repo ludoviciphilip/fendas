@@ -83,6 +83,7 @@ node scripts/confere_carga.mjs BP/scripts/main.js  # o mod liga? (ciclo de impor
 /usr/bin/python3 scripts/gen_vassouras.py >/dev/null  # vassouras voadoras: entidades, itens e a pose de quem monta
 /usr/bin/python3 scripts/confere_vassouras.py RP BP >/dev/null
 /usr/bin/python3 scripts/gen_lua.py >/dev/null  # 0.15.15: a Lua da Viúva no jogador (depois do gen_artefatos)
+/usr/bin/python3 scripts/gen_boca.py >/dev/null  # a boca de cada arma de fogo na mão -> combat/tiro_boca.ts
 /usr/bin/python3 scripts/gen_oleo.py >/dev/null  # 0.15.56: passar óleo em 3ª pessoa (depois de todos que mexem no jogador)
 /usr/bin/python3 scripts/gen_goela.py pacote >/dev/null  # o sopro preso à boca do machado (depois de tudo que lê clipe e mexe no jogador)
 /usr/bin/python3 scripts/brilho.py >/dev/null  # por último: acende o passe emissivo por cima do que os geradores e o bb_import gravaram
