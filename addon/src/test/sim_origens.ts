@@ -45,6 +45,8 @@ const NIVEL20: Record<string, string> = {
   "fendas:selo_sagrado": "fendas:selo_aurora",
   "fendas:violino_tempestade": "fendas:sinos_carrilhao",
 };
+/** varinha do nível 20: a que cada um ganharia de um chefe */
+const VARINHA20: Record<string, string> = { bruxo: "fendas:varinha_bruxa", feiticeiro: "fendas:varinha_estrelas" };
 const existe = (id: string) => {
   try {
     new ItemStack(id, 1);
@@ -602,7 +604,7 @@ async function run(nome: string, parte: string) {
           for (const i of ORIGIN_KIT[cls]) if (i.startsWith("fendas:escudo_") && !ids.includes(i)) ids.push(i);
           const usados = ids.map((i) => {
             if (i.startsWith("fendas:escudo_")) return lvl > 1 && cls === "guerreiro" ? "fendas:escudo_cavaleiro" : escudoDoKit(cls)!;
-            const m = lvl > 1 ? NIVEL20[i] : undefined;
+            const m = lvl > 1 ? (i === "fendas:varinha_aprendiz" ? VARINHA20[cls] : NIVEL20[i]) : undefined;
             return m && existe(m) ? m : i;
           });
           const varinha = (i: string) => i.startsWith("fendas:varinha");
