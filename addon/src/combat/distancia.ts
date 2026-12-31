@@ -11,7 +11,7 @@ import { enemiesAlong, rayReach } from "../classes/abilities";
 import { maoEsquerda, weaponKind, weaponMult } from "../build/scaling";
 import { altura } from "../core/altura";
 import { getData } from "../core/data";
-import { add, dealDamage, enemiesNear, isTarget, living, log, mul, norm, now, sub, up } from "../core/util";
+import { semHabilidade, add, dealDamage, enemiesNear, isTarget, living, log, mul, norm, now, sub, up } from "../core/util";
 import { atinge, forte } from "../magia/estados";
 import { freios } from "../magia/freios";
 import { playAct } from "./anim";
@@ -464,7 +464,7 @@ function acerta(p: Player, e: Entity, d: number, T: Tiro, dir: Vector3, empurrao
   }
   const ganchos = aoAcertarTiro.map((f) => f(p, e, total, T));
   for (const g of ganchos) if (g) total *= g.mult;
-  if (!dealDamage(e, total, p, "magic", T.tipo ?? "distancia")) return;
+  if (!semHabilidade(() => dealDamage(e, total, p, "magic", T.tipo ?? "distancia"))) return;
   for (const g of ganchos) g?.feito();
   if (!living(e)) return;
   addPostureExt(e, posturaEm(e, postura));
@@ -783,7 +783,7 @@ function explode(g: Granada) {
     const l = Math.hypot(q.x, q.y, q.z);
     if (l > 0.8 && rayReach(p, centro, mul(q, 1 / l), l) < l - 0.9) continue;
     const plano = Math.hypot(e.location.x - g.pos.x, e.location.z - g.pos.z);
-    if (!dealDamage(e, g.dano * (1 - MORTEIRO.borda * Math.min(1, plano / MORTEIRO.raio)), p, "magic", "distancia") || !living(e)) continue;
+    if (!semHabilidade(() => dealDamage(e, g.dano * (1 - MORTEIRO.borda * Math.min(1, plano / MORTEIRO.raio)), p, "magic", "distancia")) || !living(e)) continue;
     addPostureExt(e, posturaEm(e, g.postura));
     if (!forte(e) && e.typeId !== "minecraft:player")
       try {

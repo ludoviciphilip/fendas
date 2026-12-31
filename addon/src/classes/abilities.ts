@@ -3,7 +3,7 @@ import { cura } from "../core/cura";
 import { TIROS } from "../combat/tiro_dados";
 import { Dimension, Entity, EquipmentSlot, Player, Vector3, system, world } from "@minecraft/server";
 import { getData, markDirty } from "../core/data";
-import {
+import { danoDoMod,
   COL,
   RGBA,
   add,
@@ -1374,6 +1374,13 @@ let curPower = 1;
 /** potência da habilidade em curso (escalonamento) */
 const P = () => curPower;
 export const potencia = P;
+/** este dano é magia ou técnica de um jogador? (os golpes da própria arma também passam por dealDamage) */
+function deHabilidade(quem: Entity | undefined): boolean {
+  if (!danoDoMod.agora || danoDoMod.comum || quem?.typeId !== "minecraft:player") return false;
+  const r = getRT(quem as Player);
+  return !r.doMod && r.varredura === undefined;
+}
+
 export function castSelected(p: Player) {
   const hs = handSet(p);
   if (!hs || naVassoura(p)) return;
@@ -1521,7 +1528,11 @@ export function startAbilities() {
     const id = ev.hurtEntity.id;
     const until = fateMarks.get(id);
     if (until === undefined) return;
-    if (now() < until) ev.damage *= 1.25;
+    if (now() < until) {
+      // só a magia ou a técnica de alguém gasta a marca: golpe comum, fogo e queda passam sem tocar nela
+      if (!deHabilidade(ev.damageSource.damagingEntity)) return;
+      ev.damage *= 1.25;
+    }
     fateMarks.delete(id);
     const agulha = agulhas.get(id);
     agulhas.delete(id);

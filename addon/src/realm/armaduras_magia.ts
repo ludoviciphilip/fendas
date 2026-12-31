@@ -3,7 +3,7 @@ import { Entity, Player, system, world } from "@minecraft/server";
 import { total } from "../combat/state";
 import { cura } from "../core/cura";
 import { getData } from "../core/data";
-import { RGBA, alive, dealDamage, enemiesNear, fx, health, living, now, sound, up } from "../core/util";
+import { semHabilidade, RGBA, alive, dealDamage, enemiesNear, fx, health, living, now, sound, up } from "../core/util";
 import { ajustes, aoSoltar, seguraMagia } from "../magia/ajustes";
 import { aoQuebrar } from "../magia/barreiras";
 import { herdeiro } from "../magia/herdeiro";
@@ -78,7 +78,7 @@ aoQuebrar.push((p) => {
   const dano = 8 + 0.4 * Math.max(total(d, "int"), total(d, "fe"));
   solto(p.dimension, "mg_vidro", p.location, 1.8);
   sound(p.dimension, "random.glass", p.location, 1, 0.8);
-  for (const e of enemiesNear(p.dimension, p.location, 4.5, p)) if (living(e)) dealDamage(e, dano, p, "magic", "arcano");
+  for (const e of enemiesNear(p.dimension, p.location, 4.5, p)) if (living(e)) semHabilidade(() => dealDamage(e, dano, p, "magic", "arcano"));
 });
 
 // a maldição de quem morreu procura outro inimigo perto

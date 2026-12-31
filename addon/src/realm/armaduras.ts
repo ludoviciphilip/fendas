@@ -7,7 +7,7 @@ import { aplicaCabelo, cabeloMenu, temCabelo } from "./cabelos";
 import { aplicaCorpo } from "./corpos";
 import { Entity, EntityDamageCause, EntityHurtBeforeEvent, EquipmentSlot, ItemStack, Player, system, world } from "@minecraft/server";
 import { getData, markDirty } from "../core/data";
-import { COL, alive, dealDamage, enemiesNear, fx, health, living, log, msg, now, playersNear, sound } from "../core/util";
+import { semHabilidade, COL, alive, dealDamage, enemiesNear, fx, health, living, log, msg, now, playersNear, sound } from "../core/util";
 import { addPostureExt, aoEsquivar, aoEsquivarBem, custoDaEsquiva, hurtHooks } from "../combat/combat";
 import { getRT, maxMp } from "../combat/state";
 import { aoCurar } from "../core/cura";
@@ -221,7 +221,7 @@ function sangra(p: Player, e: Entity, vezes: number) {
   if (!vezes || !alive(p) || !alive(e) || !living(e)) return;
   const c = { ...e.location, y: e.location.y + 1 };
   fx(e.dimension, "fendas:burst", c, { color: COL.sangue, count: 12, speed: 3, size: 0.1 });
-  if (dealDamage(e, 2.5, p, "magic", "fisico")) {
+  if (semHabilidade(() => dealDamage(e, 2.5, p, "magic", "fisico"))) {
     const h = health(p);
     if (h) h.setCurrentValue(Math.min(h.effectiveMax, h.currentValue + 0.8));
   }
@@ -272,7 +272,7 @@ function explode(p: Player, e: Entity, q: number) {
   // espera o golpe pesado assentar: o jogo engole dois danos no mesmo meio segundo
   system.runTimeout(() => {
     if (!alive(p)) return;
-    for (const o of enemiesNear(dim, c, 4, p)) if (living(o) && dealDamage(o, q * 0.7, p, "magic", "fogo") && living(o)) addPostureExt(o, 20);
+    for (const o of enemiesNear(dim, c, 4, p)) if (living(o) && semHabilidade(() => dealDamage(o, q * 0.7, p, "magic", "fogo")) && living(o)) addPostureExt(o, 20);
   }, 10);
 }
 

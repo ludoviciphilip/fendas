@@ -9,7 +9,7 @@ import { hurtHooks } from "../combat/combat";
 import { getRT, maxMp } from "../combat/state";
 import { cura } from "../core/cura";
 import { getData } from "../core/data";
-import { COL, alive, dealDamage, enemiesNear, fx, health, isEnemy, living, now, playersNear, sound, up } from "../core/util";
+import { semHabilidade, COL, alive, dealDamage, enemiesNear, fx, health, isEnemy, living, now, playersNear, sound, up } from "../core/util";
 import { aoSoltar, esticaRuim } from "./ajustes";
 import { sustentando } from "./conjuracao";
 import { solto } from "./efeitos";
@@ -43,7 +43,7 @@ export function ecoArcano(p: Player, dim: Dimension, centro: Vector3, raio: numb
     const ja = new Set(pegos.map((e) => e.id));
     let n = pegos.length;
     const fora = (enemiesNear(dim, centro, raio + M.anel, p) as Entity[]).filter((e) => !ja.has(e.id) && living(e));
-    for (const e of fora) if (dealDamage(e, dano * M.dano, p, "magic", "arcano")) n++;
+    for (const e of fora) if (semHabilidade(() => dealDamage(e, dano * M.dano, p, "magic", "arcano"))) n++;
     if (fora.length) {
       solto(dim, "mg_estouro_mana", centro, raio + M.anel);
       sound(dim, "random.orb", centro, 0.7, 0.7);

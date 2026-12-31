@@ -9,7 +9,7 @@ import { atRestPlace, semRequisito } from "../build/memory";
 import { hurtHooks } from "../combat/combat";
 import { custoPossivel, getRT, maxMp, maxSt, total } from "../combat/state";
 import { getData, markDirty } from "../core/data";
-import { RGBA, add, alive, basisFromYaw, dealDamage, distXZ, fx, health, isOverworld, living, log, msg, mul, now, rand, sound, up, vidaNoGolpe } from "../core/util";
+import { semHabilidade, RGBA, add, alive, basisFromYaw, dealDamage, distXZ, fx, health, isOverworld, living, log, msg, mul, now, rand, sound, up, vidaNoGolpe } from "../core/util";
 import { spawnMob } from "../realm/mobs";
 import { conversa } from "../ui/dialogo";
 import { paginaFamiliares } from "../ui/gancho_familiares";
@@ -269,7 +269,7 @@ function pensa(a: Ativo) {
         if (now() >= a.golpe) {
           a.golpe = now() + REGRA.mordida;
           estado(e, 2);
-          dealDamage(alvo, 3 * potenciaDe(p), p, "magic", "arcano");
+          semHabilidade(() => dealDamage(alvo, 3 * potenciaDe(p), p, "magic", "arcano"));
           provoca(alvo, e);
           sound(p.dimension, "mob.wolf.growl", e.location, 0.35, 1.5);
         } else if (now() > a.golpe - REGRA.mordida + 10) estado(e, 0);

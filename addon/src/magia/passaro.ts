@@ -11,7 +11,7 @@ import { hurtHooks } from "../combat/combat";
 import { lockTarget } from "../combat/lockon";
 import { getRT } from "../combat/state";
 import { acende, apaga, conta, valorNoCorpo, EFEITOS_CORPO } from "../core/camadas";
-import { add, alive, basisFromYaw, dealDamage, distXZ, fx, health, living, msg, mul, now, sound, up } from "../core/util";
+import { semHabilidade, add, alive, basisFromYaw, dealDamage, distXZ, fx, health, living, msg, mul, now, sound, up } from "../core/util";
 import { MARCA, estado, inimigoDeCompanheiro, nasce, passo, some } from "./seguidores";
 import { OMBRO, OMBRO_PEITO } from "./passaro_dados";
 import { raioBloco } from "../core/raio";
@@ -237,7 +237,7 @@ export function pensaPassaro(a: DonoDaAve, forca: number) {
         estado(e, 2);
         bicando = true;
         try {
-          dealDamage(alvo, PASSARO.dano * forca, p, "magic", "arcano");
+          semHabilidade(() => dealDamage(alvo, PASSARO.dano * forca, p, "magic", "arcano"));
         } finally {
           bicando = false;
         }
