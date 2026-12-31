@@ -430,7 +430,7 @@ def("abismo_sobe", "O Abismo Sobe", "Bate a haste no chão, e tentáculos agarra
 // ======================= Asa e Osso =======================
 def("revoada", "Revoada do Crepúsculo", "Atira para o céu, e a asa se desfaz em nove pássaros de luz que caçam os inimigos próximos. Não gasta flechas.", 38, 400, (p, d) => {
   const dim = p.dimension;
-  const bate = sequencia(p, "fogo");
+  const bate = sequencia(p, "fogo", 0, true);
   playAct(p, "arte_estelar");
   mirando.set(p.id, now() + 34);
   ocupa(p, 32);
@@ -478,7 +478,7 @@ def("revoada", "Revoada do Crepúsculo", "Atira para o céu, e a asa se desfaz e
 const NOTAS = [1, 1.26, 1.5, 1.68, 1];
 def("tocata", "Tocata", "Cinco acordes de luz, cada um atravessando tudo à frente por 16 blocos. O último é o mais largo e o mais forte. Não gasta munição.", 44, 440, (p, d) => {
   const dim = p.dimension;
-  const bate = sequencia(p, "sagrado", 34);
+  const bate = sequencia(p, "sagrado", 34, true);
   playAct(p, "g_tocata");
   mirando.set(p.id, now() + 46);
   ocupa(p, 42);

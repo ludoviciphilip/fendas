@@ -12,6 +12,7 @@ import { puxaAte } from "../combat/puxao";
 import { naVassoura } from "../combat/state";
 import { flash } from "../core/light";
 import { raioBloco } from "../core/raio";
+import { comoTiro } from "../combat/origens";
 import { add, dealDamage, fx, living, mul, norm, now, semEmpurrao, sound, sub, up } from "../core/util";
 import { Vfx, apaga, vfx } from "../core/vfx";
 import { estica, leva, porte } from "../magia/vfx_segue";
@@ -184,7 +185,7 @@ aoAcertarTiro.push((p, alvo, dano, T) => {
       for (const e of perto) {
         raio(de, meio(e), alvo.dimension);
         const entrega = () => {
-          if (!p.isValid || !living(e) || !dealDamage(e, dano * BOBINA.fracao, p, "magic", "tempestade")) return;
+          if (!p.isValid || !living(e) || !comoTiro(1, () => dealDamage(e, dano * BOBINA.fracao, p, "magic", "tempestade"))) return;
           vaporTeste.raios.push({ de: alvo.id, para: e.id, dano: dano * BOBINA.fracao });
           if (vaporTeste.raios.length > 60) vaporTeste.raios.shift();
           semEmpurrao(e);

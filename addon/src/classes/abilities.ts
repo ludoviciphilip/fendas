@@ -1,4 +1,5 @@
 import { cura } from "../core/cura";
+import { armaSombra, punhosValem } from "../combat/origens";
 import { TIROS } from "../combat/tiro_dados";
 import { Dimension, Entity, EquipmentSlot, Player, Vector3, system, world } from "@minecraft/server";
 import { getData, markDirty } from "../core/data";
@@ -337,6 +338,7 @@ def({
     fx(dim, "fendas:wisp", up(p.location, 0.5), { color: COL.sombra, count: 4 });
     line(dim, "fendas:mote", up(p.location, 1), up(dest, 1), 0.7, { color: COL.sombra, size: 0.14, life: 0.4, speed: 0 });
     p.teleport(dest, { facingLocation: { ...t.location, y: t.location.y + 1 } });
+    armaSombra(p);
     p.addEffect("invisibility", 40, { amplifier: 0, showParticles: false });
     fx(dim, "fendas:smoke", up(dest, 1), { count: 14, radius: 0.4 });
     fx(dim, "fendas:burst", up(t.location, 1.2), { color: COL.sombra, count: 16, speed: 2 });
@@ -366,7 +368,7 @@ def({
 def({
   id: "palma",
   name: "Palma Trovejante",
-  desc: "Um soco que arremessa o alvo, quebra a postura dos comuns e abala muito a dos chefes. Causa 6 de dano, mais 0,4 por ponto de Destreza.",
+  desc: "De mãos vazias (Emblema) ou, se for Monge, com luvas: um soco que arremessa o alvo, quebra a postura dos comuns e abala muito a dos chefes. Causa 6 de dano, mais 0,4 por ponto de Destreza.",
   st: 30,
   cd: 160,
   cast: (p) => {
@@ -1140,7 +1142,7 @@ def({
 def({
   id: "combo_cem_maos",
   name: "Combo das Cem Mãos",
-  desc: "6 socos automáticos rápidos (0,15 s cada); o último abala a postura.",
+  desc: "De mãos vazias (Emblema) ou, se for Monge, com luvas: seis socos rápidos; o último abala a postura.",
   st: 60,
   cd: 200,
   cast: (p) => {
@@ -1301,7 +1303,7 @@ export function abilitiesFor(p: Player, hs = handSet(p)): Ability[] {
     if (hs.set === "cajado" && (m.school === "feitico" || m.school === "encantamento" || m.school === "aprendiz")) push(id);
     else if (hs.set === "selo" && (m.school === "milagre" || m.school === "encantamento" || m.school === "aprendiz")) push(id);
     else if (hs.set === "instrumento" && (m.school === "cancao" || m.school === "aprendiz")) push(id);
-    else if (hs.set === "arma" && m.school === "tecnica" && m.weapon !== "fists" && weaponOk(m.weapon, hs.kind)) push(id);
+    else if (hs.set === "arma" && m.school === "tecnica" && (m.weapon === "fists" ? punhosValem(d.cls, hs.kind) : weaponOk(m.weapon, hs.kind))) push(id);
     else if (hs.set === "emblema" && m.school === "tecnica" && m.weapon === "fists") push(id);
   }
   const doConjunto = () => {

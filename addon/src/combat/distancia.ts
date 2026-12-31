@@ -17,6 +17,7 @@ import { playAct } from "./anim";
 import { cabecaNaLinha } from "./cabeca";
 import { addPostureExt, cliqueHooks, ehChefePostura, hurtHooks } from "./combat";
 import * as M from "./distancia_modelo";
+import { comoTiro, tiroEmCurso } from "./origens";
 import { mao } from "./golpes";
 import { guardas } from "./guarda_dados";
 import { aimDir, lockTarget, passoDoAlvo, pontoVisivel } from "./lockon";
@@ -448,7 +449,7 @@ function acabaRecarga(p: Player, id: string) {
  * por quanto o dano é multiplicado e o que fazer depois que ele entrou.
  */
 export const aoAcertarTiro: ((p: Player, alvo: Entity, dano: number, T: Tiro) => { mult: number; feito: () => void } | undefined)[] = [];
-function acerta(p: Player, e: Entity, d: number, T: Tiro, dir: Vector3, empurrao: number, postura = T.postura) {
+function acerta(p: Player, e: Entity, d: number, T: Tiro, dir: Vector3, empurrao: number, postura = T.postura, cabeca = 1) {
   let total = d;
   if (T.auto) {
     // por meio segundo o jogo só deixa passar o que exceder o último dano: cada bala manda a soma até ali
@@ -461,7 +462,7 @@ function acerta(p: Player, e: Entity, d: number, T: Tiro, dir: Vector3, empurrao
   }
   const ganchos = aoAcertarTiro.map((f) => f(p, e, total, T));
   for (const g of ganchos) if (g) total *= g.mult;
-  if (!dealDamage(e, total, p, "magic", T.tipo ?? "distancia")) return;
+  if (!comoTiro(cabeca, () => dealDamage(e, total, p, "magic", T.tipo ?? "distancia"))) return;
   for (const g of ganchos) g?.feito();
   if (!living(e)) return;
   addPostureExt(e, posturaEm(e, postura));
@@ -545,7 +546,7 @@ export function dispara(p: Player, id: string): boolean {
       quando(Math.round(chega * Math.min(1, dist(e) / Math.max(1, fim))), () => {
         if (!p.isValid || !living(e)) return;
         const c = naCabeca(e, cabeca);
-        acerta(p, e, d * c.dano * falcao(p, T, e), T, dir, T.auto ? 0 : 0.5, T.postura * c.postura);
+        acerta(p, e, d * c.dano * falcao(p, T, e), T, dir, T.auto ? 0 : 0.5, T.postura * c.postura, c.dano);
         M.acertouTiro(dim, meio(e), T, dir, cabeca);
       });
     }
@@ -846,7 +847,11 @@ hurtHooks.push((ev) => {
   const alvo = ev.hurtEntity;
   const cabeca = !x.travada && cabecaNaLinha(alvo, x.pos, norm(x.vel));
   const c = naCabeca(alvo, cabeca);
-  ev.damage *= x.dourada ? Math.min(c.dano, TETO_BONUS / PONTO.dano) : c.dano;
+  const naFlecha = x.dourada ? Math.min(c.dano, TETO_BONUS / PONTO.dano) : c.dano;
+  ev.damage *= naFlecha;
+  // soltar no ponto, cabeça e distância (já no golpe) dividem o mesmo teto
+  const tudo = (x.dourada ? PONTO.dano : 1) * naFlecha * tiroEmCurso.aplicado;
+  if (tudo > TETO_BONUS) ev.damage *= Math.max(1 / tiroEmCurso.aplicado, TETO_BONUS / tudo);
   const post = posturaFlecha.get(flecha.id);
   if (post !== undefined) posturaFlecha.set(flecha.id, posturaEm(alvo, post * c.postura));
   system.run(() => {

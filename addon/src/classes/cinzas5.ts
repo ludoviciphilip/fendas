@@ -13,6 +13,7 @@ import { hurtHooks } from "../combat/combat";
 import { lastAct, playAct } from "../combat/anim";
 import { impactoDe, mao } from "../combat/golpes";
 import { launch, rebate } from "../combat/projectiles";
+import { aoDefender } from "../combat/origens";
 import { getRT, maxSt } from "../combat/state";
 import { speedTrail } from "../combat/trails";
 import { getData } from "../core/data";
@@ -59,6 +60,7 @@ hurtHooks.push((ev) => {
   if (alvo.typeId === "minecraft:player") {
     if (causa === EntityDamageCause.projectile && t < (desvio.get(alvo.id) ?? 0)) {
       ev.cancel = true; // a flecha que chegou entre um tick e outro
+      aoDefender(alvo as Player, false);
       return;
     }
     const a = agua.get(alvo.id);
@@ -374,7 +376,7 @@ def({
     desvio.set(p.id, now() + 40);
     for (let k = 1; k <= 38; k++)
       depois(p, k, () => {
-        rebate(p, 2.6, (q, dono) => devolve(p, d, q, dono));
+        if (rebate(p, 2.6, (q, dono) => devolve(p, d, q, dono))) aoDefender(p, false);
         for (const e of dim.getEntities({ location: up(p.location, 1), maxDistance: 4.5 })) {
           const tiro = e.getComponent("minecraft:projectile");
           if (!tiro || e.typeId === "minecraft:fishing_hook") continue;
@@ -384,6 +386,7 @@ def({
           const vel = e.getVelocity();
           if (Math.hypot(vel.x, vel.y, vel.z) < 0.15) continue; // cravada no chão
           e.remove();
+          aoDefender(p, false);
           devolve(p, d, q, dono);
         }
         if (k % 4) return;

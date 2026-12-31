@@ -9,6 +9,7 @@ import { danoDoMod, now, vidaExtra } from "../core/util";
 import { opcoesExtras } from "../magia/ajustes";
 import { golpeForte } from "./cede";
 import { isBehind } from "./combat";
+import { foiSombra } from "./origens";
 
 /** chave geral de teste; a opção do jogador é `numeroDano` nos dados dele */
 export const NUMEROS = { ligado: true };
@@ -130,7 +131,7 @@ world.beforeEvents.entityHurt.subscribe((ev) => {
       alto: Math.max(0.6, e.getHeadLocation().y - onde.y),
       // "override" (selos) não passa pela divisão da vida extra em combat.ts: o número já vem como o jogador sente
       extra: causa === EntityDamageCause.override ? 1 : vidaExtra(e),
-      critico: causa === EntityDamageCause.entityAttack && isBehind(src, e),
+      critico: (causa === EntityDamageCause.entityAttack && isBehind(src, e)) || foiSombra(e),
       continuo: !golpe || (danoDoMod.agora && !!danoDoMod.miudo),
       t: now(),
     });
