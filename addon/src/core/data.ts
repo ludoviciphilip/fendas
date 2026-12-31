@@ -1,5 +1,5 @@
-import { Player, world } from "@minecraft/server";
-import { log } from "./util";
+import { Player, system, world } from "@minecraft/server";
+import { log, msg } from "./util";
 
 export type AttrKey = "vig" | "fol" | "men" | "for" | "des" | "int" | "fe" | "pre";
 export const ATTR_KEYS: AttrKey[] = ["vig", "fol", "men", "for", "des", "int", "fe", "pre"];
@@ -210,15 +210,42 @@ function migrate(d: any): PlayerData {
 const cache = new Map<string, PlayerData>();
 const dirty = new Set<string>();
 
+// ---------- personagem que não se lê ----------
+// O texto cru fica onde está (e uma cópia em KEY_QUEBRADO): nada é gravado por cima até alguém decidir
+// (recomeçar o personagem, ou consertar a propriedade e a pessoa entrar de novo).
+export const KEY_QUEBRADO = KEY + "_quebrado";
+const quebrados = new Set<string>();
+export const estaQuebrado = (p: Player) => quebrados.has(p.id);
+
+function marcaQuebrado(p: Player, raw: string, e: unknown) {
+  quebrados.add(p.id);
+  log("dados do jogador ilegíveis, nada será gravado por cima:", p.name, String(e));
+  try {
+    if (p.getDynamicProperty(KEY_QUEBRADO) === undefined) p.setDynamicProperty(KEY_QUEBRADO, raw);
+  } catch (x) {
+    log("não guardei a cópia dos dados de", p.name, String(x));
+  }
+  system.runTimeout(() => {
+    if (p.isValid && quebrados.has(p.id)) msg(p, "§cNão consegui ler o seu personagem. §fEle está guardado, e o que fizer agora não será salvo: avise quem cuida do servidor.");
+  }, 100);
+}
+/** a decisão de começar de novo: volta a gravar (a cópia ilegível continua guardada) */
+export function aceitaRecomeco(p: Player) {
+  if (!quebrados.delete(p.id)) return;
+  dirty.add(p.id);
+}
+
 export function getData(p: Player): PlayerData {
   let d = cache.get(p.id);
   if (d) return d;
   const raw = p.getDynamicProperty(KEY);
   if (typeof raw === "string") {
     try {
-      d = migrate(JSON.parse(raw));
+      const lido = JSON.parse(raw);
+      if (!lido || typeof lido !== "object" || Array.isArray(lido)) throw new Error("não é um personagem");
+      d = migrate(lido);
     } catch (e) {
-      log("dados corrompidos de", p.name, String(e));
+      marcaQuebrado(p, raw, e);
       d = freshData();
     }
   } else d = freshData();
@@ -233,6 +260,7 @@ export function markDirty(p: Player) {
 export function saveData(p: Player) {
   const d = cache.get(p.id);
   if (!d) return;
+  if (quebrados.has(p.id)) return void dirty.delete(p.id);
   try {
     p.setDynamicProperty(KEY, JSON.stringify(d));
     dirty.delete(p.id);
@@ -246,6 +274,7 @@ export function flushDirty() {
 }
 
 export function forget(id: string) {
+  quebrados.delete(id);
   cache.delete(id);
   dirty.delete(id);
 }
@@ -261,32 +290,55 @@ const CHUNK_SIZE = 30000;
 function chunkKey(prop: string, i: number) {
   return `${prop}#${i}`;
 }
-export function worldGet<T>(key: string, def: T): T {
-  const prop = "fendas:" + key;
+/** fendas:<key> (inteiro ou em fragmentos): undefined = nunca gravado, ILEGIVEL = está lá e não se lê */
+const ILEGIVEL = Symbol("ilegivel");
+function leMundo(prop: string): unknown {
   const raw = world.getDynamicProperty(prop);
-  if (typeof raw !== "string") return def;
-  if (raw.startsWith("#CHUNKED#")) {
+  if (typeof raw !== "string") return undefined;
+  try {
+    if (!raw.startsWith("#CHUNKED#")) return JSON.parse(raw);
     const n = parseInt(raw.slice(9), 10) || 0;
     let full = "";
     for (let i = 0; i < n; i++) {
       const c = world.getDynamicProperty(chunkKey(prop, i));
-      if (typeof c !== "string") return def; // fragmento ausente/corrompido: não arrisca JSON pela metade
+      if (typeof c !== "string") return ILEGIVEL; // fragmento ausente: não arrisca JSON pela metade
       full += c;
     }
-    try {
-      return JSON.parse(full) as T;
-    } catch {
-      return def;
-    }
-  }
-  try {
-    return JSON.parse(raw) as T;
+    return JSON.parse(full);
   } catch {
-    return def;
+    return ILEGIVEL;
   }
 }
-export function worldSet(key: string, val: unknown) {
+// registro do mundo ilegível: o original nunca é gravado por cima; o que o jogo anotar depois vai para "<prop>!novo"
+const ruins = new Map<string, boolean>();
+function marcaRuim(prop: string) {
+  if (ruins.get(prop)) return;
+  ruins.set(prop, true);
+  log("registro do mundo ilegível, guardado como está:", prop);
+  system.runTimeout(() => {
+    for (const p of world.getAllPlayers()) msg(p, "§cUm registro do mundo não pôde ser lido. §fEle está guardado: avise quem cuida do servidor.");
+  }, 100);
+}
+/** o original deste registro não se lê: quem constrói a partir dele deve esperar */
+export function mundoIlegivel(key: string): boolean {
   const prop = "fendas:" + key;
+  if (!ruins.has(prop)) {
+    if (leMundo(prop) === ILEGIVEL) marcaRuim(prop);
+    else ruins.set(prop, false);
+  }
+  return !!ruins.get(prop);
+}
+export function worldGet<T>(key: string, def: T): T {
+  const prop = "fendas:" + key;
+  let v = leMundo(prop);
+  if (v === ILEGIVEL) {
+    marcaRuim(prop);
+    v = leMundo(prop + "!novo");
+  }
+  return v === undefined || v === ILEGIVEL ? def : (v as T);
+}
+export function worldSet(key: string, val: unknown) {
+  const prop = "fendas:" + key + (mundoIlegivel(key) ? "!novo" : "");
   const raw = JSON.stringify(val);
   const old = world.getDynamicProperty(prop);
   const oldChunks = typeof old === "string" && old.startsWith("#CHUNKED#") ? parseInt(old.slice(9), 10) || 0 : 0;

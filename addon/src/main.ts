@@ -20,7 +20,7 @@ import {
   system,
   world, Vector3 } from "@minecraft/server";
 import { DIM_ARQ, DIM_EXP, isOverworld, alive, log, msg, norm, sub, showTitle, sound } from "./core/util";
-import { flushDirty, forget, getData, markDirty, saveData } from "./core/data";
+import { aceitaRecomeco, flushDirty, forget, getData, markDirty, saveData } from "./core/data";
 import { startCombat } from "./combat/combat";
 import { startProjectiles } from "./combat/projectiles";
 import { startVfx } from "./combat/vfx";
@@ -622,6 +622,7 @@ function onJoin(p: Player) {
 /** /fendas:novo: tudo do personagem volta ao começo, menos a mochila */
 export async function personagemNovo(p: Player): Promise<void> {
   zeraProvacao(p);
+  aceitaRecomeco(p);
   recomeca(p, true);
   esqueceAparencia(p);
   aplicaCorpo(p);
@@ -1177,9 +1178,7 @@ function start() {
     const d = getData(p);
     d.lastSeen = Date.now();
     const id = p.id;
-    try {
-      p.setDynamicProperty("fendas:p", JSON.stringify(d));
-    } catch {}
+    saveData(p); // não grava por cima de personagem ilegível
     system.run(() => {
       forget(id);
       dropRT(id);

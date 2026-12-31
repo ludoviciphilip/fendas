@@ -11,7 +11,7 @@
 // cuida de ONDE e QUANDO gerar (grade, distância do spawn, bioma, nivelamento do chão).
 import { BiomeTypes, BlockVolume, Dimension, Vector3, system, world } from "@minecraft/server";
 import { isOverworld, log, hashStr, rng, distXZ } from "../core/util";
-import { worldGet, worldSet } from "../core/data";
+import { mundoIlegivel, worldGet, worldSet } from "../core/data";
 import { withArea, awaitJob } from "../realm/arquipelago";
 import { erroDeCarga, legivel, testeArea } from "../core/area";
 import { temConstrucao } from "../core/construcao";
@@ -644,6 +644,8 @@ const generatingNow = new Set<string>();
 let building: string | undefined;
 
 function tick() {
+  // sem saber o que já foi construído, não se constrói nada por cima
+  if (mundoIlegivel("struct_sites") || mundoIlegivel("villages")) return;
   const sites = loadSites();
   const dim = overworld();
   let dirty = false;
