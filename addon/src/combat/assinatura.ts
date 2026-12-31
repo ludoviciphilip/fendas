@@ -7,6 +7,7 @@ import { Player, Vector3, system } from "@minecraft/server";
 import { RGBA, basisFromYaw, fx, log, norm, sound } from "../core/util";
 import { Vfx, vfx } from "../core/vfx";
 import { BLADE } from "./blade_paths";
+import { LANCA_PONTA } from "./lanca_ponta";
 import { corteDe } from "./encantos";
 import { faixaDoGolpe } from "./rastro_largo";
 import type { Draw } from "./weaponfx";
@@ -41,6 +42,14 @@ const VIOLETA: RGBA = [0.65, 0.35, 1, 1];
 const em = (o: Vector3, x: number, y: number, z: number): Vector3 => ({ x: o.x + x, y: o.y + y, z: o.z + z });
 
 const frente = (p: Player) => basisFromYaw(p.getRotation().y).fwd;
+/** a ponta da Espinha do Dragão no golpe `act` (lanca_ponta.ts): é dali que os jatos dela saem */
+export function pontaDaLanca(p: Player, act: string): Vector3 | undefined {
+  const t = LANCA_PONTA[act];
+  if (!t) return undefined;
+  const { fwd, right } = basisFromYaw(p.getRotation().y);
+  const l = p.location;
+  return { x: l.x + right.x * t[0] + fwd.x * t[2], y: l.y + t[1] - (p.isSneaking ? 0.28 : 0), z: l.z + right.z * t[0] + fwd.z * t[2] };
+}
 export const ASSINATURA: Record<string, Assinatura> = {
   "fendas:celeste_sword": {
     fio: "fio_ceu",
@@ -264,7 +273,7 @@ export const ASSINATURA: Record<string, Assinatura> = {
     grande: (p, act, chao) => {
       const d = p.dimension, f = frente(p);
       const forte = act.endsWith("_charged");
-      vfx(d, "jato", em(p.location, f.x * 1.6, 1.15, f.z * 1.6), f, { tam: forte ? 0.7 : 0.5 });
+      vfx(d, "jato", pontaDaLanca(p, act) ?? em(p.location, f.x * 1.6, 1.15, f.z * 1.6), f, { tam: forte ? 0.7 : 0.5 });
       vfx(d, "onda_sangue", em(chao, 0, 0.06, 0), f, { tam: forte ? 0.9 : 0.6 });
       sound(d, "mob.enderdragon.growl", chao, 0.35, 1.8);
     },
@@ -351,7 +360,10 @@ export function cortaOAr(p: Player, act: string, item: string | undefined, impac
       const e = a ? a.estocada : (enc?.estocada ?? ("broca_aco" as const));
       // a do encantamento é a própria aura deitada para a frente, saindo da mão
       const d = enc ? 0.6 : 1.3;
-      if (e) vfx(p.dimension, e, em(p.location, f.x * d, 1.15, f.z * d), f, { tam: enc ? enc.tam(grande) * 1.8 : grande ? 0.62 : 0.36 });
+      const sai = (onde: Vector3) => e && vfx(p.dimension, e, onde, f, { tam: enc ? enc.tam(grande) * 1.8 : grande ? 0.62 : 0.36 });
+      // o jato da Espinha nasce na ponta, então espera a lâmina chegar (o corte é pedido 3 ticks antes do impacto)
+      if (item === "fendas:espinha_dragao" && LANCA_PONTA[act]) system.runTimeout(() => p.isValid && void sai(pontaDaLanca(p, act)!), Math.min(3, Math.max(0, impacto)));
+      else sai(em(p.location, f.x * d, 1.15, f.z * d));
       return;
     }
     // o plano do corte contém as duas: a normal dele dá a inclinação (0 = deitado da direita para a esquerda, 90 = de cima para baixo)
