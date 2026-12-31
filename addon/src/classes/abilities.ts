@@ -4,7 +4,7 @@ import { armaSombra, punhosValem } from "../combat/origens";
 import { TIROS } from "../combat/tiro_dados";
 import { Dimension, Entity, EquipmentSlot, Player, Vector3, system, world } from "@minecraft/server";
 import { getData, markDirty } from "../core/data";
-import { danoDoMod,
+import { naVez, danoDoMod,
   COL,
   RGBA,
   add,
@@ -167,6 +167,9 @@ interface Zone {
 const zones: Zone[] = [];
 
 // ======================= HABILIDADES DE CLASSE (nível 1) =======================
+/** o máximo que o golpe de um acerto só espera a janela de outro abrir */
+const ESPERA = 30;
+
 def({
   id: "brado",
   name: "Brado de Guerra",
@@ -236,7 +239,8 @@ def({
         flash(dim, pos, 15, 6);
         sound(dim, "random.explode", pos, 0.35, 1.7);
         sound(dim, "mob.allay.item_given", pos, 1, 0.6);
-        const pegos = enemiesNear(dim, pos, 3, p).filter((e) => dealDamage(e, dmg, p, "magic", "arcano"));
+        // espera o meio segundo do próprio tiro da Centelha, ou o jogo engole o estouro
+        const pegos = enemiesNear(dim, pos, 3, p).filter((e) => naVez(e, p, ESPERA, () => dealDamage(e, dmg, p, "magic", "arcano")));
         ecoArcano(p, dim, pos, 3, dmg, pegos, custoMana(p, A.get("orbe")!));
       },
     });
@@ -709,7 +713,7 @@ def({
         if (t) {
           // antes do golpe: se ele congelar, a paralisia fica por cima
           t.addEffect("slowness", 60, { amplifier: 1, showParticles: false });
-          toca(p, t, { dominio: "gelo", dano: dmg });
+          naVez(t, p, ESPERA, () => (toca(p, t, { dominio: "gelo", dano: dmg }), true));
           solto(dim, "mg_estilhaca", up(t.location, 1), 1.5);
           if (!cravada) crava(p, t, dmg);
           cravada = true;
@@ -1130,7 +1134,7 @@ def({
     anim(p, "palm");
     const dim = p.dimension;
     const dmg = SKILLS.punho_fe.base * P();
-    dealDamage(t, dmg, p, "magic", "sagrado");
+    naVez(t, p, ESPERA, () => dealDamage(t, dmg, p, "magic", "sagrado"));
     heal(p, dmg * 0.3);
     const hit = up(t.location, 1);
     solto(dim, "mg_punho", hit, 1.2, norm(sub(t.location, p.location)));
