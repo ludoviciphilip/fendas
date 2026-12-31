@@ -123,7 +123,7 @@ export function recuoLivre(p: Player, tras: Vector3): number {
   return ate;
 }
 /** impulso para andar `quer` blocos no ar; o fator é medido no servidor (simsondasalto) */
-export const FATOR_SALTO = { h: 0.16, y: 0.36 };
+export const FATOR_SALTO = { h: 0.22, y: 0.36 };
 export const impulsoSalto = (dir: Vector3, quer: number): Vector3 => ({ x: dir.x * quer * FATOR_SALTO.h, y: FATOR_SALTO.y, z: dir.z * quer * FATOR_SALTO.h });
 function revoo(p: Player) {
   const u = comeca(p, "revoo_curto", { dura: 18, preparo: SALTO.em, esquivaEncerra: true });
