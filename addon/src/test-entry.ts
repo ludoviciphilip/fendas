@@ -168,6 +168,7 @@ import "./test/sim_elementais";
 import "./test/sim_papeis";
 import "./test/sim_consertos";
 import "./test/sim_janela";
+import "./test/sim_time";
 import "./test/sim_origens"; // 0.16.14: origens físicas e a tabela das dez
 import "./test/sim_espinhos";
 import "./test/sim_alquimia";
