@@ -126,7 +126,7 @@ _r_cospe = {"body": V((24, 0, 0), (0, -1, -6)), "thorax": V((10, 0, 0)), "head":
             "wingRight": V((0, 26, 14)), "wingLeft": V((0, -26, -14)), "antL": V((26, 0, 0)), "antR": V((26, 0, 0)), "stinger": V((-30, 0, 0)), **_patas(-30)}
 _r_recua = {"body": V((-26, 0, 0), (0, 2, 5)), "thorax": V((-12, 0, 0)), "head": V((-20, 0, 0)), "mandL": V((0, 52, 0)), "mandR": V((0, -52, 0)),
             "wingRight": V((0, -30, -40)), "wingLeft": V((0, 30, 40)), "antL": V((-36, 0, 0)), "antR": V((-36, 0, 0)), **_patas(55)}
-_r_morde = {"body": V((40, 0, 0), (0, -3, -18)), "thorax": V((6, 0, 0)), "head": V((-12, 0, 0)), "mandL": V((0, -8, 0)), "mandR": V((0, 8, 0)),
+_r_morde = {"body": V((40, 0, 0), (0, -2, -10)), "thorax": V((6, 0, 0)), "head": V((-12, 0, 0)), "mandL": V((0, -8, 0)), "mandR": V((0, 8, 0)),
             "wingRight": V((0, -50, -8)), "wingLeft": V((0, 50, 8)), "antL": V((34, 0, 0)), "antR": V((34, 0, 0)), "stinger": V((-24, 0, 0)), **_patas(-44)}
 _r_coroa = {"body": V((-12, 0, 0), (0, 2, 0)), "thorax": V((-8, 0, 0)), "head": V((-14, 0, 0)), "crown": V((0, -20, 0), (0, 2, 0), (1.15, 1.15, 1.15)),
             "wingRight": V((0, -10, -38)), "wingLeft": V((0, 10, 38)), **_patas(34)}
@@ -139,8 +139,8 @@ CLIPES["rainha_mel_cristal"] = {
                         (9, {"crown": V((0, 8, 0), (0, 1, 0)), "wingRight": V((0, 0, -14)), "wingLeft": V((0, 0, 14))}), (20, {})),
     "windup_bite": clip(12, (0, {}), (9, _r_recua), (12, _r_recua)),
     "attack_bite": clip(28, (0, _r_recua), (3, _r_morde, "in"), (9, _r_morde),
-                        (13, {"body": V((28, 10, 0), (0, -2, -12)), "head": V((-12, 8, 0)), "mandL": V((0, 30, 0)), "mandR": V((0, -30, 0)), **_patas(-30)}),
-                        (17, {"body": V((30, -8, 0), (0, -2, -13)), "head": V((-12, -6, 0)), **_patas(-30)}), (28, {})),
+                        (13, {"body": V((28, 10, 0), (0, -2, -7)), "head": V((-12, 8, 0)), "mandL": V((0, 30, 0)), "mandR": V((0, -30, 0)), **_patas(-30)}),
+                        (17, {"body": V((30, -8, 0), (0, -2, -8)), "head": V((-12, -6, 0)), **_patas(-30)}), (28, {})),
 }
 
 # ---------------- matriarca do ninho: ave-mãe. Ergue o pescoço e bica; tempestade batendo as asas duas vezes ----------------
