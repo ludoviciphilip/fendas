@@ -429,7 +429,8 @@ function definha(p: Player, e: Entity, dura: number, golpe: number, pulos = 0) {
       if (definhando.get(id) === vez) definhando.delete(id);
       return;
     }
-    if (dealDamage(e, golpe, p, "magic", "trevas", true)) semEmpurrao(e);
+    // trilha própria: o tique não engole os outros golpes do Bruxo nem é engolido por eles
+    if (dealDamage(e, golpe, p, "magic", "trevas", true, "maldicao")) semEmpurrao(e);
   }, 20);
   definhando.set(id, vez);
 }

@@ -43,6 +43,8 @@ function solta(p: Player, k: number, alvo: Entity | undefined, dano: number) {
   const leva = viajante(dim, "mg_fatuo", pos, rumo);
   sound(dim, "mob.vex.ambient", pos, 0.5, 1.3 + k * 0.15);
   let idade = 0;
+  // trilha própria: as luzes não engolem os outros golpes do Bruxo nem são engolidas por eles; entre si, vale a regra de sempre
+  const trilha = "fatuo";
   const estoura = (direto?: Entity) => {
     system.clearRun(voo);
     vfx(dim, "mg_fatuo_estoura", pos, rumo);
@@ -50,8 +52,8 @@ function solta(p: Player, k: number, alvo: Entity | undefined, dano: number) {
     flash(dim, pos, 13, 5);
     sound(dim, "item.firecharge.use", pos, 0.7, 1.7);
     if (!p.isValid) return;
-    if (direto) toca(p, direto, { dominio: "fogo", dano, postura: 8 }, pos);
-    for (const e of enemiesNear(dim, pos, FATUO.estouro, p)) if (e.id !== direto?.id && alive(e)) toca(p, e, { dominio: "fogo", dano: dano * FATUO.parte }, pos);
+    if (direto) toca(p, direto, { dominio: "fogo", dano, postura: 8, trilha }, pos);
+    for (const e of enemiesNear(dim, pos, FATUO.estouro, p)) if (e.id !== direto?.id && alive(e)) toca(p, e, { dominio: "fogo", dano: dano * FATUO.parte, trilha }, pos);
   };
   const voo = system.runInterval(() => {
     try {

@@ -469,6 +469,8 @@ export interface Chamada {
   causa: string;
   pedido: number;
   porta: boolean;
+  /** trilha própria na janela (tique de maldição, Fogo-Fátuo): não engole os outros golpes do dono nem é engolido */
+  trilha?: string;
   /** pela porta: o meu golpe anterior, a vida do alvo antes do applyDamage, e se o meu já cobre este (o jogo o engoliria) */
   meu?: Toque;
   vida: number;
@@ -497,7 +499,15 @@ function meuNaJanela(alvo: string, dono: string): Toque | undefined {
   const velho = entrou.get(alvo)?.get(dono);
   return velho && t - velho.t < 10 ? velho : novo;
 }
-/** o que o jogo já somou na janela aberta deste alvo (0 = fechada), e quanto disso é de OUTRO dono */
+/** quem a janela distingue: o dono, ou a trilha própria dele. Só a janela: XP, missão e autor continuam do dono */
+const chaveDe = (dono: string, trilha?: string) => (trilha && dono ? `${dono}|${trilha}` : dono);
+/** golpes de trilha própria, para os afterEvents (como `traducoes`): não são "o golpe" do jogador para quem espera a vez */
+let trilhados: { chave: string; t: number; dano: number }[] = [];
+export function daTrilha(ev: Golpe): boolean {
+  const chave = `${ev.hurtEntity.id}|${ev.damageSource.damagingEntity?.id}`;
+  return trilhados.some((y) => y.chave === chave && now() - y.t <= 2 && Math.abs(y.dano - ev.damage) <= 1e-3);
+}
+/** o que o jogo já somou na janela aberta deste alvo (0 = fechada), e quanto disso é de OUTRO dono (ou trilha) */
 function janelaDoJogo(alvo: string, dono: string): { soma: number; deOutros: number } {
   const t = now();
   const j = doJogo.get(alvo);
@@ -625,8 +635,12 @@ export function fechaGolpe(cru: EntityHurtBeforeEvent, k: Chamada | undefined) {
     traducoes = traducoes.filter((x) => now() - x.t <= 2);
     traducoes.push({ chave: `${alvo.id}|${autor?.id}`, t: now(), causa, dano: final });
   }
+  if (k?.trilha) {
+    trilhados = trilhados.filter((x) => now() - x.t <= 2);
+    trilhados.push({ chave: `${alvo.id}|${autor?.id}`, t: now(), dano: final });
+  }
   aCaminho = aCaminho.filter((x) => now() - x.t <= 2);
-  aCaminho.push({ alvo: alvo.id, dono: donoDoGolpe(autor) ?? "", fonte: autor?.id, t: now(), final, causa });
+  aCaminho.push({ alvo: alvo.id, dono: chaveDe(donoDoGolpe(autor) ?? "", k?.trilha), fonte: autor?.id, t: now(), final, causa });
   rastro.f?.(`antes: ${causa}${k?.porta ? " pela porta" : ""} de ${autor?.id} final ${final.toFixed(3)}`);
 }
 world.afterEvents.entityHurt.subscribe((ev) => {
@@ -649,7 +663,8 @@ world.afterEvents.entityHurt.subscribe((ev) => {
   m.set(x.dono, { t: x.t, final: (velho && x.t - velho.t < 10 ? velho.final : 0) + x.final });
 });
 
-export function dealDamage(target: Entity, amount: number, source?: Entity, cause: string = "magic", tipo?: string, miudo = false) {
+/** `trilha`: o golpe conta à parte na janela de meio segundo (dano por segundo que não pode disputar com os outros) */
+export function dealDamage(target: Entity, amount: number, source?: Entity, cause: string = "magic", tipo?: string, miudo = false, trilha?: string) {
   if (!alive(target)) return false;
   // "projectile" exige uma entidade-projétil; os nossos são só partículas e o motor recusava o dano
   // (até a 0.11.19 nenhum tiro de inimigo machucava). Conta como golpe do atirador: esquiva e bloqueio valem.
@@ -661,10 +676,11 @@ export function dealDamage(target: Entity, amount: number, source?: Entity, caus
   let meu: Toque | undefined;
   const dono = donoDoGolpe(source);
   if (porta.ligada && dono && !SEM_PORTA.has(cause) && target.typeId !== "minecraft:player") {
-    const j = janelaDoJogo(target.id, dono);
+    const chave = chaveDe(dono, trilha);
+    const j = janelaDoJogo(target.id, chave);
     if (j.deOutros > 0) {
       pelaPorta = true;
-      meu = meuNaJanela(target.id, dono);
+      meu = meuNaJanela(target.id, chave);
       porta.usos++;
     }
   }
@@ -674,12 +690,12 @@ export function dealDamage(target: Entity, amount: number, source?: Entity, caus
   danoDoMod.agora = true;
   danoDoMod.miudo = miudo;
   danoDoMod.tipo = tipo; // tipo de dano (realm/afinidades.ts); vazio = o da arma na mão
-  const k: Chamada = { alvo: target.id, fonte: source?.id, causa: cause, pedido: amount, porta: pelaPorta, meu, vida: h?.currentValue ?? 0 };
+  const k: Chamada = { alvo: target.id, fonte: source?.id, causa: cause, pedido: amount, porta: pelaPorta, meu, vida: h?.currentValue ?? 0, trilha: target.typeId === "minecraft:player" ? undefined : trilha };
   chamada = k;
   try {
     const feriu = target.applyDamage(amount, { cause: (pelaPorta ? PORTA : cause) as any, damagingEntity: source });
     if (source?.typeId === "minecraft:player") rastro.f?.(`dealDamage ${cause} pedido ${amount.toFixed(2)} de ${source.id} porta ${pelaPorta ? `SIM (meu ${(meu?.final ?? 0).toFixed(3)})` : "não"} resposta ${feriu} tirou ${(k.vida - (h && target.isValid ? h.currentValue : 0)).toFixed(3)}`);
-    if (feriu) marcaGolpe(target, source);
+    if (feriu && !k.trilha) marcaGolpe(target, source);
     return feriu || !!k.nada; // golpe coberto pelo meu: o jogo responde true ao que engole
   } catch (e) {
     log("dealDamage falhou", cause, String(e));

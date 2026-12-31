@@ -34,6 +34,8 @@ export interface Golpe {
   empurra?: number;
   semReacao?: boolean;
   /** um de muitos golpes pequenos seguidos: a couraça pesa menos em cada um */
+  /** trilha própria na janela de meio segundo (core/util.ts) */
+  trilha?: string;
   miudo?: boolean;
   /** golpe enfraquecido: fere com o tipo do domínio, sem o estado nem a reação do elemento */
   semElemento?: boolean;
@@ -48,11 +50,11 @@ export interface Golpe {
 export function toca(p: Player, alvo: Entity, g: Golpe, de: Vector3 = p.location) {
   if (!alive(alvo) || !living(alvo)) return;
   // um golpe da Sarça acabou de entrar neste alvo: este espera a vez, ou o jogo o engole (o tiro da Centelha)
-  const guardado = g.dano > 0 ? (janelaGuardada.get(`${alvo.id}|${p.id}`) ?? 0) - now() : 0;
+  const guardado = g.dano > 0 && !g.trilha ? (janelaGuardada.get(`${alvo.id}|${p.id}`) ?? 0) - now() : 0;
   if (guardado > 0) return void system.runTimeout(() => toca(p, alvo, g, de), guardado);
   const d = DOMINIOS[g.dominio];
   const dano = g.dano * (g.mult?.(alvo) ?? 1) * (g.dano > 0 && !g.semFoco ? focoNoAlvo(p, alvo, g.dominio) : 1);
-  if (dano > 0 && dealDamage(alvo, dano, p, "magic", d.tipo, g.miudo) && g.postura) addPostureExt(alvo, g.postura);
+  if (dano > 0 && dealDamage(alvo, dano, p, "magic", d.tipo, g.miudo, g.trilha) && g.postura) addPostureExt(alvo, g.postura);
   if (d.elemento && !g.semElemento) atinge(alvo, d.elemento, p, dano, { semReacao: g.semReacao });
   if (g.empurra && alive(alvo)) {
     const q = sub(alvo.location, de);

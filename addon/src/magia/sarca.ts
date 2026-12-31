@@ -11,7 +11,7 @@ import { alturaVista, altura } from "../core/altura";
 import { lightAt } from "../core/light";
 import { raioBloco } from "../core/raio";
 import { efeitoHostil } from "../combat/pvp";
-import { add, alive, dealDamage, living, marcaGolpe, morador, mul, now, semEmpurrao, sound, up, naVez } from "../core/util";
+import { daTrilha, add, alive, dealDamage, living, marcaGolpe, morador, mul, now, semEmpurrao, sound, up, naVez } from "../core/util";
 import { vfx } from "../core/vfx";
 import { defineConjuracao } from "./conjuracao";
 import { forte } from "./estados";
@@ -31,7 +31,7 @@ export const SARCA = {
   espera: 30,
 };
 // golpe de fora do mod (braço, bicho) também fecha a janela
-world.afterEvents.entityHurt.subscribe((ev) => marcaGolpe(ev.hurtEntity, ev.damageSource.damagingEntity));
+world.afterEvents.entityHurt.subscribe((ev) => daTrilha(ev) || marcaGolpe(ev.hurtEntity, ev.damageSource.damagingEntity));
 
 /** topo do chão na coluna de `q`, no máximo um degrau acima ou abaixo de `y`; undefined = muro ou buraco */
 export function degrau(dim: Dimension, q: Vector3, y: number): number | undefined {
