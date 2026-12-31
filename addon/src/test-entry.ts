@@ -177,5 +177,6 @@ import "./test/sim_guarda";
 import "./test/sim_tec_cordas"; // 0.16.13: técnicas próprias das armas à distância
 import "./test/sim_tec_polvora";
 import "./test/sim_tec_vapor";
+import "./test/sim_tec_lugares";
 import "./test/sim_goela";
 import "./test/sim_sondaguarda";

@@ -94,6 +94,7 @@ import { isBellAt, startBoss, summonZefira } from "./boss/zefira";
 import { mesmaExpedicao, startExpeditions } from "./dungeon/expedicao";
 import { ensureDaily, startQuests } from "./quests/quests";
 import { startChains } from "./quests/chains";
+import { startFeitosTiro } from "./quests/feitos_tiro";
 import { NOMADE_TIPOS, invocaNomade, startNomades } from "./quests/nomades";
 import { invocaAndarilho, startAndarilho } from "./quests/andarilho";
 import { startMagos } from "./world/magos";
@@ -1119,6 +1120,7 @@ function start() {
   startVassouras();
   startQuests();
   startChains();
+  startFeitosTiro();
   startNomades();
   startAndarilho();
   startMagos();

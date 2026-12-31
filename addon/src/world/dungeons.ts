@@ -27,6 +27,7 @@ import { makeAsh, makeScroll, propriaDe, SKILLS } from "../build/memory";
 import { saiEmPergaminho } from "../magia/onde_aprende";
 import { cinzasPara, listaDoLugar, pergaminhosPara, premioDoBau, premioDoChefe, premioSupremo } from "../magia/supremas";
 import { CONQUISTA, type Tema } from "../build/fontes";
+import { ensinaDoChefe } from "../build/tecnicas_tiro";
 import { primeiraVez } from "../quests/concede";
 import { CUSTOM_WEAPONS, GUARDADAS } from "../build/scaling";
 import { entregaDoLugar, premioDoArtefato } from "../magia/artefatos_dados";
@@ -318,6 +319,7 @@ function startBossDeathHook() {
           try {
             showTitle(p, "§6Área conquistada", { subtitle: `§7${site.label} derrotado — a área poderá ser refeita em alguns dias`, fadeInDuration: 10, stayDuration: 50, fadeOutDuration: 15 });
           } catch {}
+        ensinaDoChefe(p, site.kind, 90); // depois do título da área ou da conquista
         sound(theDim, "random.levelup", p.location, 1, 1.1);
       }
       void R;

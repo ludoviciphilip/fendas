@@ -1,6 +1,6 @@
 // Ficha do que se compra: lore curta, o que faz e o que exige. Números e textos de efeito vêm do código, nunca repetidos aqui.
 import { TIROS } from "../combat/tiro_dados";
-import { sabeTecnica, tecnicaDaArma } from "../build/tecnicas_tiro";
+import { PISTA_TECNICA, sabeTecnica, tecnicaDaArma } from "../build/tecnicas_tiro";
 import { ItemStack, Player } from "@minecraft/server";
 import { ATTR_NAMES, AttrKey, getData } from "../core/data";
 import { total } from "../combat/state";
@@ -376,7 +376,7 @@ function fichaItem(p: Player, id: string): string {
     const tt = tecnicaDaArma(id);
     const hab = tt && ABILITIES.get(tt.id);
     if (hab && sabeTecnica(p, hab.id)) out.push("", `${H("Técnica própria:")} §e${hab.name}§r`, `§7§o${LORE_SKILL[hab.id]}§r`, hab.desc, `${H("Custo:")} ${hab.st} de stamina   ${H("Recarga:")} ${recarga(hab.cd)}`, "§7Agachar + usar.");
-    else if (hab) out.push("", `${H("Técnica própria:")} §7ainda não aprendida§r`, "§7§oHá nesta arma um jeito que ainda não se mostrou.§r");
+    else if (hab) out.push("", `${H("Técnica própria:")} §7ainda não aprendida§r`, `§7§o${PISTA_TECNICA[hab.id]}§r`);
   } else if (cat) {
     out.push(
       cat.kind === "instrumento" ? "Toca canções. Vai na mão principal; nas mãos de quem não é Bardo, soa mais fraco. Depois de cada acorde há um tique: golpear junto dele fortalece o próximo." : cat.kind === "selo" ? "Lança milagres e encantamentos." : "Lança feitiços e encantamentos.",

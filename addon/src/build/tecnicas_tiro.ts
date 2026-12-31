@@ -2,10 +2,11 @@
 // Uma por arma, com agachar + usar. Não ocupam a vaga da Cinza e não entram em PROPRIAS (LAR_ESPECIAIS, o prêmio raro dos
 // chefes e simartes dependem dela, e as armas de receita seguem no sorteio comum). As de receita só saem depois de aprendidas.
 // Esta tabela é a fonte de nome, custo e recarga: os módulos classes/tiro_*.ts só escrevem descrição e efeito.
-import { Player } from "@minecraft/server";
+import { Player, system } from "@minecraft/server";
 import { getData, markDirty, saveData } from "../core/data";
-import { showTitle } from "../core/util";
+import { msg, showTitle } from "../core/util";
 import { semRequisito } from "./memory";
+import { CUSTOM_WEAPONS } from "./scaling";
 
 export interface TecnicaTiro {
   id: string;
@@ -49,14 +50,41 @@ export function sabeTecnica(p: Player, id: string): boolean {
   return !!x && (!x.aprende || semRequisito.has(p.id) || !!getData(p).tecTiro?.includes(id));
 }
 
-/** ensina uma vez: salva na hora e avisa. false = não existe, já vem na arma ou já sabia */
-export function aprendeTecnica(p: Player, id: string): boolean {
+/** o que a ficha diz enquanto não se aprende: uma direção, nunca o lugar */
+export const PISTA_TECNICA: Record<string, string> = {
+  revoo_curto: "Só quem já soltou a corda com o inimigo em cima sabe para onde ir depois.",
+  prego_longo: "Onde o frio não passa, alguém ainda está preso ao posto que jurou guardar.",
+  sentinela_manivela: "Homens que não confiavam uns nos outros deixavam uma corda vigiando o portão.",
+  baioneta: "Uma guarda que já não protege ninguém treinava este avanço entre muros caídos.",
+  coice_chao: "Quem dorme ao relento e vive do que toma sabe sair de um cerco.",
+  tiro_quebra: "Todo golpe começa antes de ferir. É nesse instante que esta arma quer falar.",
+  seis_nomes: "O tambor tem seis lugares. Nenhum quer ouvir o mesmo nome duas vezes.",
+  bobina_presa: "O raio preso aqui é só um resto. A tempestade inteira ainda tem voz, lá no alto.",
+  caldeira: "Debaixo da areia, quem cavava deixou o fogo aceso e não voltou para apagar.",
+};
+
+/** ensina uma vez: salva na hora e avisa. `atraso`: ticks até o título, para não cobrir o de outro prêmio. false = não
+ *  existe, já vem na arma ou já sabia */
+export function aprendeTecnica(p: Player, id: string, atraso = 0): boolean {
   const x = TECNICAS_TIRO[id];
   const d = getData(p);
   if (!x?.aprende || d.tecTiro?.includes(id)) return false;
   d.tecTiro = [...(d.tecTiro ?? []), id];
   markDirty(p);
   saveData(p);
-  showTitle(p, "§6Técnica nova", { subtitle: `§f${x.nome}`, fadeInDuration: 5, stayDuration: 50, fadeOutDuration: 10 });
+  const arma = CUSTOM_WEAPONS[x.arma]?.name ?? x.arma;
+  msg(p, `§6Técnica nova: §f${x.nome}§7, da arma §f${arma}§7. Com ela na mão: agachar + usar.`);
+  const titulo = () => {
+    if (p.isValid) showTitle(p, "§6Técnica nova", { subtitle: `§f${x.nome} §7(${arma})`, fadeInDuration: 5, stayDuration: 50, fadeOutDuration: 10 });
+  };
+  if (atraso > 0) system.runTimeout(titulo, atraso);
+  else titulo();
   return true;
 }
+
+const DO_CHEFE: Record<string, string> = { guardiao_gelo: "prego_longo", verme_dunas: "caldeira", zefira: "bobina_presa" };
+const DO_BAU: Record<string, string> = { acampamento: "coice_chao", forte: "sentinela_manivela", castelo: "baioneta" };
+/** quem venceu o chefe (world/dungeons.ts, boss/zefira.ts); vale em toda vitória, não só na primeira */
+export const ensinaDoChefe = (p: Player, chefe: string, atraso = 0): boolean => aprendeTecnica(p, DO_CHEFE[chefe] ?? "", atraso);
+/** quem abriu o baú de um lugar (world/castles.ts); vale também num baú já aberto antes */
+export const ensinaDoBau = (p: Player, destino: string, atraso = 0): boolean => aprendeTecnica(p, DO_BAU[destino] ?? "", atraso);
