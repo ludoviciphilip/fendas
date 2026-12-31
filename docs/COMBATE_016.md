@@ -197,6 +197,10 @@ As mais simples têm receita; as melhores vêm de exploração e chefes.
 
 **Revólver:** agachado + atacar descarrega o tambor; agachado + usar segue sendo a Cinza, e o escudo continua erguendo.
 
+**Técnicas das armas à distância (pedido do Luis, 30/12), versão a confirmar.** "As armas estão aprovadas, ficaram bem legais!! A única coisa que acho que tá
+faltando são técnicas especiais para os arcos e armas". Hoje só Asa e Osso e Órgão da Catedral têm técnica própria; Cinzas: oito de arco, cinco de arma de
+fogo. Proposta enviada: técnica própria para as outras doze armas, sem tirar a vaga da Cinza. Aguarda a escolha dele.
+
 ## 0.16.10: famílias de inimigos (escolhas do Luis em 30/12)
 Desenhos em `docs/concept/familias/escolhido_*.png`. Primeiro os cinco que completam os bandos, depois a neve, por fim a costa.
 | Bando | Papel novo | Opção |
