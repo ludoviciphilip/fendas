@@ -14190,7 +14190,8 @@
       ]
      }
     }
-   }
+   },
+   "anim_time_update": "query.anim_time + query.delta_time * math.min(query.ground_speed / 1.63, 2.2)"
   }
  }
 }

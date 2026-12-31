@@ -19,6 +19,7 @@ for f in sorted((RP / "entity").glob("*.json")):
         for k in a if isinstance(a, dict) else [a]:
             if k not in an: erros.append(f"{f.name}: animate usa {k}, não declarado")
     for apelido, c in an.items():
+        if c.endswith(".recovery_curta"): continue  # feito mais abaixo, a partir do recovery
         if c not in ctr: 
             if d["identifier"].startswith("fendas:") and c.startswith("animation.fendas.") and c not in clipes: erros.append(f"{f.name}: clipe {c} não existe")
             continue
@@ -119,6 +120,12 @@ PASSO = {
     "mare_arpoador": 1.25,
     "mare_casco": 0.95,
     "mare_capitao": 1.13,
+    # 0.16.15: os que deslizavam (medidos pela sola; pernas e ciclo ajustados em art/blockbench/passos_1615.py)
+    "alcateia_sombra": 2.31, "bandido_arqueiro": 1.69, "bandido_raso": 1.63, "capitao_bandido": 1.94, "cultista_iniciado": 1.16,
+    "fanatico_adaga": 1.98, "oco_colosso": 1.01, "carcereiro_corrente": 2.07, "carcereiro_diretor": 1.89, "carcereiro_escudo": 1.55,
+    "desbotado_lamina": 2.6, "desbotado_lanceiro": 1.93, "oco_sentinela": 1.37, "quebra_jura_trapaceiro": 3.06,
+    "sem_volta_chifrudo": 1.39, "sem_volta_espreitador": 2.65, "sem_volta_fera": 2.02,
+    "atirador_quartzo": 1.36, "escavador_automato": 1.26, "guardia_favo": 0.77, "sentinela_marmore": 1.08,
 }
 PASSO_MAX = 2.2  # vezes o passo desenhado: acima disso a perna gira depressa demais (o pé desliza um pouco)
 for i, natural in PASSO.items():
