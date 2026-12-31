@@ -100,7 +100,10 @@ export function simTecnicas(nome: string, deslocaX: number, ids: string[], extra
         const lista = () => abilitiesFor(p).map((a) => a.id);
         const municao = () => {
           let n = 0;
-          for (let i = 1; i < inv.size; i++) n += inv.getItem(i)?.amount ?? 0;
+          for (let i = 1; i < inv.size; i++) {
+            const it = inv.getItem(i);
+            if (it && /arrow$|:bala_chumbo$|:celula_raio$|:flecha_/.test(it.typeId)) n += it.amount; // as poções do kit chegam depois e não contam
+          }
           return n;
         };
         // a mão fica na vaga 0: a munição entra nas seguintes
