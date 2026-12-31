@@ -96,7 +96,7 @@ async function run() {
         {
           await wait(35);
           const sobra = dim.getEntities({ families: ["fendas_vfx"] }).length;
-          check(`${id}: efeitos nascem e somem`, vfxMax >= 4 && sobra === 0, `até ${vfxMax} juntos, sobraram ${sobra}`);
+          check(`${id}: efeitos nascem e somem`, vfxMax >= (id === "bafo_fornalha" ? 3 : 4) && sobra === 0, `até ${vfxMax} juntos, sobraram ${sobra}`);
         }
         check(`${id}: animação`, lastAct.get(q.id) === espera[id], lastAct.get(q.id));
         check(`${id}: fere os dois, com força de técnica`, id === "revoada" ? dano.every((d) => d > 4) && dano[0] + dano[1] > 14 : id === "mil_reflexos" ? dano[0] > 8 && dano[1] > 5 : dano.every((d) => d > 8), dano.map((d) => d.toFixed(1)).join(" e "));

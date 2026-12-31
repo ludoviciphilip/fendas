@@ -2,7 +2,7 @@
  * Arsenal (0.13.34): técnicas próprias das armas marcantes. Mesmas regras de proprias.ts.
  * Clipes em art/blockbench/build_player_arsenal.py; efeitos em scripts/gen_vfx.py.
  */
-import { Entity, Player, Vector3, system } from "@minecraft/server";
+import { Entity, EquipmentSlot, Player, Vector3, system } from "@minecraft/server";
 import { ABILITIES, enemiesAlong, potencia, rayReach } from "./abilities";
 import { TAU, chao, depois, em, empurra, ocupa, roda, rumo } from "./golpe_util";
 import { leque, salta } from "./cinzas2";
@@ -11,7 +11,10 @@ import { PROPRIAS } from "../build/memory";
 import { hurtHooks } from "../combat/combat";
 import { playAct } from "../combat/anim";
 import { mirando } from "../combat/tiro_dados";
-import { pontoDaArma } from "../combat/weaponfx";
+import { relToWorld } from "../combat/weaponfx";
+import { actNow } from "../combat/anim";
+import { GOELA_BOCA } from "../combat/goela_boca";
+import { JORRO, camada } from "../core/camadas";
 import { speedTrail } from "../combat/trails";
 import { flash } from "../core/light";
 import { RGBA, distXZ, enemiesNear, fx, health, living, mul, norm, now, sound, sub, up } from "../core/util";
@@ -107,26 +110,55 @@ def("jardim_suplicante", "Jardim Suplicante", "Crava a espada, e um roseiral pre
 });
 
 // ======================= Goela da Fornalha =======================
+const GOELA = "fendas:goela_fornalha";
+/** `fendas:jorro`: 9 = o sopro segue o olhar, 10 = vai na direção de `fendas:jorro_y` */
+export const BAFO_OLHAR = 9, BAFO_DITO = 10;
+/** o último tick do sopro: a baforada do tick 38 ainda dura 9 */
+export const BAFO_FIM = 47;
+const rumoEmGraus = (d: Vector3) => (Math.atan2(-d.x, d.z) * 180) / Math.PI;
+/** a boca do machado no tick do clipe; o corpo vira com o olhar durante o sopro, então o rumo é o do olhar ou o ditado */
+export const bocaDaGoela = (p: Player, tick: number, dir?: Vector3) =>
+  relToWorld(p, GOELA_BOCA[Math.min(tick, GOELA_BOCA.length - 1)], 0, dir ? rumoEmGraus(dir) : p.getRotation().y);
+/** liga a camada da chama e a apaga no fim, na morte, ao largar o machado, noutra dimensão ou se outro gesto tomar o corpo */
+function acendeBafo(p: Player) {
+  const t0 = system.currentTick;
+  const dim = p.dimension.id;
+  let k = 0;
+  const apaga = () => {
+    system.clearRun(passo);
+    if (p.isValid && Number(p.getProperty(JORRO)) >= BAFO_OLHAR) p.setProperty(JORRO, 0);
+  };
+  const liga = () => {
+    const { dir, alvo } = rumo(p);
+    if (alvo) camada(p, "fendas:jorro_y", Math.round(rumoEmGraus(dir)));
+    camada(p, JORRO, alvo ? BAFO_DITO : BAFO_OLHAR);
+  };
+  const passo = system.runInterval(() => {
+    try {
+      const a = actNow.get(p.id);
+      const vivo = p.isValid && p.dimension.id === dim && (p.getComponent("minecraft:health")?.currentValue ?? 0) > 0;
+      const naMao = vivo && p.getComponent("minecraft:equippable")?.getEquipment(EquipmentSlot.Mainhand)?.typeId === GOELA;
+      if (++k >= BAFO_FIM || !naMao || (a && a.name !== "a_bafo" && a.start >= t0)) apaga();
+      else liga();
+    } catch {
+      apaga();
+    }
+  }, 1);
+  liga();
+}
 def("bafo_fornalha", "Bafo da Fornalha", "O machado abre a boca e sopra fogo por um segundo e meio, até 7 blocos. Você pode virar o sopro. No fim, ele cospe uma explosão.", 45, 420, (p, d) => {
   const dim = p.dimension;
   const bate = sequencia(p, "fogo", 41);
   playAct(p, "a_bafo");
   ocupa(p, 46);
+  acendeBafo(p);
   sound(dim, "mob.enderdragon.growl", p.location, 0.6, 1.5);
   for (let k = 0; k < 9; k += 3) depois(p, k, () => fx(dim, "fendas:converge", up(p.location, 2), { color: BRASA, radius: 1.8, life: 0.2, count: 22 }));
   for (let k = 10; k <= 38; k += 4)
     depois(p, k, () => {
-      const { dir } = rumo(p);
-      const naBoca = () => pontoDaArma(p, 0.88, "fendas:goela_fornalha") ?? em(p.location, dir.x * 1.5, 1.35, dir.z * 1.5);
-      const boca = naBoca();
-      const j = vfx(dim, "jato", boca, dir, { tam: 0.98 });
-      // a chama fica presa à boca do machado enquanto dura, mesmo andando ou virando
-      for (let t = 1; t < 8; t++)
-        depois(p, t, () => {
-          if (!j?.isValid) return;
-          const a = rumo(p).dir;
-          j.teleport(naBoca(), { rotation: { x: 0, y: (Math.atan2(-a.x, a.z) * 180) / Math.PI } });
-        });
+      const { dir, alvo } = rumo(p);
+      // a chama é desenhada no cliente, presa ao machado (acendeBafo); aqui só o que sai da mesma boca
+      const boca = bocaDaGoela(p, k, alvo ? dir : undefined);
       fx(dim, "fendas:embers", em(boca, dir.x * 3, 0, dir.z * 3), { color: BRASA, count: 9, radius: 1.5, size: 0.1 });
       fx(dim, "fendas:smoke", em(boca, dir.x * 5.4, 0.8, dir.z * 5.4), { color: [0.2, 0.17, 0.16, 0.6], count: 2, radius: 0.7, size: 0.5, speed: 0.7 });
       flash(dim, em(boca, dir.x * 2, 0.4, dir.z * 2), 13, 4);

@@ -11,6 +11,7 @@ cd "$(dirname "$0")/.."
 /usr/bin/python3 scripts/gen_player_anims.py >/dev/null
 /usr/bin/python3 scripts/bb_player_anims.py >/dev/null
 /usr/bin/python3 scripts/gen_blade_paths.py >/dev/null
+/usr/bin/python3 scripts/gen_goela.py boca >/dev/null  # a boca do machado por tick (antes do tsc)
 /usr/bin/python3 scripts/gen_vfx.py >/dev/null
 /usr/bin/python3 scripts/gen_vulto.py >/dev/null  # 0.16.0: o vulto da esquiva (entidade própria)
 /usr/bin/python3 scripts/gen_lua_ceu.py >/dev/null  # lua vermelha do céu (textura e partículas)
@@ -83,6 +84,7 @@ node scripts/confere_carga.mjs BP/scripts/main.js  # o mod liga? (ciclo de impor
 /usr/bin/python3 scripts/confere_vassouras.py RP BP >/dev/null
 /usr/bin/python3 scripts/gen_lua.py >/dev/null  # 0.15.15: a Lua da Viúva no jogador (depois do gen_artefatos)
 /usr/bin/python3 scripts/gen_oleo.py >/dev/null  # 0.15.56: passar óleo em 3ª pessoa (depois de todos que mexem no jogador)
+/usr/bin/python3 scripts/gen_goela.py pacote >/dev/null  # o sopro preso à boca do machado (depois de tudo que lê clipe e mexe no jogador)
 /usr/bin/python3 scripts/brilho.py >/dev/null  # por último: acende o passe emissivo por cima do que os geradores e o bb_import gravaram
 /usr/bin/python3 scripts/gen_cede.py  # 0.16.1: o corpo que cede ao golpe (depois de tudo que grava geometria)
 /usr/bin/python3 scripts/assa_formulas.py  # 0.16.6: fórmula de 1ª pessoa só vale em quadro simples (depois de tudo que grava clipe)
