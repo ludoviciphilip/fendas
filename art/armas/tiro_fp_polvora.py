@@ -204,8 +204,9 @@ BOCAS = {
     "mosquete": (("antes", "brasa", .08, 1.68, 6.5, 14, "lamina"), ("antes", "po", .1, .55, 5.0, 5.0, "disco"), ("tiro", "estocada", 1, .3, 7, 22), ("tiro", "estouro", 2, .45, 11, 17)),
     "bacamarte": (("antes", "po", .03, .36, 7.5, 7.5, "disco"), ("tiro", "estouro", 1, .45, 13, 17)),
     "pistola": (("antes", "lema", .02, .2, 4.5, 4.5, "disco"), ("tiro", "final", 1, .35, 6, 15)),
-    "revolver_engrenagens": (("antes", "tambor", .06, 2.55, 6.0, 6.0, "disco"), ("tiro", "boca", None, .17, 5, 8)),
+    "revolver_engrenagens": (("antes", "tambor", .06, 2.55, 4.0, 4.0, "disco"), ("tiro", "boca", None, .17, 5, 8)),
 }
+TAMBOR_RECUA = 4.0     # px do modelo atrás da boca: em 1ª pessoa o aro não chega perto da mira
 FP_TAM = .95           # em 1ª pessoa o cano é visto quase de ponta: as lâminas encurtam na tela
 QUADROS = {"brasa": 13, "po": 10, "lema": 7, "tambor": 8, "estocada": 9, "estouro": 9, "final": 9, "boca": 9}
 TAMANHO = {"brasa": (16, 48), "po": (24, 24), "lema": (24, 24), "tambor": (32, 32), "estocada": (24, 64), "estouro": (40, 56), "final": (24, 48), "boca": (24, 40)}
@@ -243,9 +244,9 @@ def boca(G, arma):
             onde = (ponto[0], ponto[1] + .6, ponto[2])
             cond = f"v.tt_a == {i} && v.tt_t >= {de} && v.tt_t < {ate}"
             quadro = f"math.min({N - 1}, math.floor((v.tt_t - {de}) * {round((N - 1) / (ate - de), 2)}))"
-            if ef == "tambor":           # acende câmara a câmara no preparo; depois apaga uma por bala
-                quadro = f"(v.tp_n < 0.5 && v.tt_t < 1.3) ? math.min(6, math.floor((v.tt_t - {de}) * 6.5)) : math.max(0, 6 - v.tp_n)"
-                onde = (ponto[0], ponto[1] - .4, ponto[2])
+            if ef == "tambor":           # uma câmara por marca feita (o script conta); cada bala apaga uma
+                quadro = "math.max(0, math.min(6, v.tp_m) - v.tp_n)"
+                onde = (ponto[0], ponto[1] - TAMBOR_RECUA, ponto[2])
                 giros[f"tp_{ef}"] = {"rotation": [0, "v.tp_n * 60.0 + math.min(v.tt_t, 1.25) * 170.0", 0]}
             if forma == "lamina":        # do pescoço à ponta, no plano da baioneta (ver lamina())
                 no = "arma"
@@ -278,6 +279,8 @@ def boca(G, arma):
     if giros:
         grava(RP / f"animations/fendas_tp_giro_{arma}.animation.json", {"format_version": "1.8.0", "animations": {f"animation.fendas_tec.{arma}_giro": {"loop": True, "bones": giros}}})
     dono = "c.owning_entity -> q."
+    # quantas marcas dos Seis Nomes já foram feitas: vai no `fendas:jorro_longe`, parado enquanto não há jorro
+    conta = [f"v.tp_m = {dono}property('fendas:jorro_longe');"] if "tambor" in [c[1] for c in BOCAS[arma]] else []
 
     # o attachable é gravado logo depois do gesto (tiro_fp.aplica): as camadas entram nessa gravação
     def com_boca(caminho, obj):
@@ -291,6 +294,9 @@ def boca(G, arma):
                 s["animate"] = s["animate"] + ["tp_giro"]
             s["initialize"] += ["v.tp_a = -1.0;", "v.tp_b = -1.0;", "v.tp_n = 0.0;", "v.tp_f = 99.0;", "v.tp_rel = 0.0;"]
             pre = s["pre_animation"]
+            if conta:
+                s["initialize"] += ["v.tp_m = 0.0;"]
+                pre += conta
             # o gesto recomeça só quando o ato muda; o mesmo ato com act_n novo é um disparo
             j = next(k for k, x in enumerate(pre) if x.startswith("v.tt_novo"))
             pre[j] = f"v.tt_novo = (v.tt_a_ant >= 0.0 && v.tt_a == {i} && v.tt_a != v.tt_a_ant) ? 1.0 : 0.0;"

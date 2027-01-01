@@ -3,7 +3,7 @@
  * Tempos em ticks; os clipes (art/blockbench/build_player_tiro_polvora.py) e o gesto na mão (art/armas/tiro_fp_polvora.py)
  * batem com eles.
  */
-import { Entity, MolangVariableMap, Player, Vector3, system } from "@minecraft/server";
+import { Dimension, Entity, MolangVariableMap, Player, Vector3, system } from "@minecraft/server";
 import { aparar, hurtHooks } from "../combat/combat";
 import * as M from "../combat/distancia_modelo";
 import { lockTarget } from "../combat/lockon";
@@ -109,6 +109,20 @@ function estica(e: Entity | undefined, longe: number, d?: Vector3) {
     e?.setProperty("fendas:longe", Math.max(0, Math.min(64, longe)));
   } catch {}
 }
+/**
+ * Só o desenho da Palavra Final: a ponta do risco desce o bastante para, em 1ª pessoa, não tocar um círculo de 3% da altura
+ * da tela em volta da mira (a bala e o dano seguem em `fim`).
+ */
+function abaixoDaMira(p: Player, o: Vector3, fim: Vector3): Vector3 {
+  const v = p.getViewDirection();
+  const h = Math.max(0.01, Math.hypot(v.x, v.z));
+  const cima = { x: (-v.x * v.y) / h, y: h, z: (-v.z * v.y) / h }; // o "para cima" da tela
+  const r = sub(fim, o);
+  const dist = Math.max(0, r.x * v.x + r.y * v.y + r.z * v.z);
+  const sobra = r.x * cima.x + r.y * cima.y + r.z * cima.z + RISCO_MIRA.fixo + dist * RISCO_MIRA.porBloco;
+  return sobra > 0 ? sub(fim, mul(cima, sobra)) : fim;
+}
+const RISCO_MIRA = { fixo: 0.1, porBloco: 0.048 };
 /** estampido próprio: sem o gesto da arma comum, que tomaria o lugar do clipe da técnica */
 function estampido(p: Player, boca: Vector3, grave: number, volume = 1) {
   const dim = p.dimension;
@@ -355,6 +369,25 @@ export function velocidadePara(alto: number): number {
   }
   return a;
 }
+/** os tufos do Chão de Pólvora: duas rodas de partícula, sempre de frente para quem olha */
+export const TUFOS = [
+  { quantos: 8, raio: 1.4, meio: 0.82, deriva: 0.35 },
+  { quantos: 14, raio: 2.9, meio: 0.74, deriva: 0.5 },
+];
+function fumaca(dim: Dimension, solo: Vector3) {
+  anota_efeito("tp_fumaca");
+  for (const roda of TUFOS)
+    for (let i = 0; i < roda.quantos; i++) {
+      const a = (2 * Math.PI * (i + roda.raio / 3)) / roda.quantos;
+      try {
+        const v = new MolangVariableMap();
+        v.setFloat("variable.r", roda.meio);
+        v.setFloat("variable.dx", Math.sin(a) * roda.deriva);
+        v.setFloat("variable.dz", Math.cos(a) * roda.deriva);
+        dim.spawnParticle("fendas:tp_fumaca", { x: solo.x + Math.sin(a) * roda.raio, y: solo.y + roda.meio * 0.8, z: solo.z + Math.cos(a) * roda.raio }, v);
+      } catch {} // chunk fora do alcance
+    }
+}
 function chaoDePolvora(p: Player): boolean {
   const C = POLVORA.chao;
   if (!firme(p)) return false;
@@ -379,7 +412,7 @@ function chaoDePolvora(p: Player): boolean {
     solto(u, "tp_chao", up(solo, 0.04), f);
     solto(u, "tp_coroa", up(solo, 0.05), f);
     fica(u, "tp_rasteira", up(solo, 0.02), f);
-    fica(u, "tp_fumaca", up(solo, 0.02), f);
+    fumaca(dim, solo);
     sound(dim, "mob.blaze.shoot", c, 0.6, 0.6);
     semQueda(p, C.semQueda);
     const alto = folga(p, C.sobe);
@@ -435,7 +468,9 @@ function palavraFinal(p: Player): boolean {
     dispara(u, "tp_boca");
     M.projetil(dim, "bala", boca, fim, 1.2);
     // um único risco escuro e dourado, do cano até onde a bala para
-    estica(fica(u, "tp_traco", boca, d), Math.hypot(fim.x - boca.x, fim.y - boca.y, fim.z - boca.z), d);
+    const ponta = abaixoDaMira(p, o, fim);
+    const rumo = norm(sub(ponta, boca));
+    estica(fica(u, "tp_traco", boca, rumo), Math.hypot(ponta.x - boca.x, ponta.y - boca.y, ponta.z - boca.z), rumo);
     estampido(p, boca, 1.7);
     if (!e) return;
     const armava = preparando(e);
@@ -472,7 +507,18 @@ function seisNomes(p: Player): boolean {
   let fila: Entity[] = []; // as seis balas
   let tiro = 0;
   const golpe = porJanelas(p);
-  const nomes = () => polvoraTeste.marcas.set(p.id, (fila.length ? fila : marcados).map((e) => e.id));
+  // o tambor na arma acende pela conta das marcas: vai no `fendas:jorro_longe`, sem uso enquanto não há jorro
+  const tambor = (n: number) => {
+    try {
+      p.setProperty("fendas:jorro_longe", n);
+    } catch {} // jogador sem a propriedade (mundo antigo)
+  };
+  const nomes = () => {
+    const lista = fila.length ? fila : marcados;
+    polvoraTeste.marcas.set(p.id, lista.map((e) => e.id));
+    tambor(lista.length);
+  };
+  u.aoFim(() => tambor(0));
   nomes();
   const anota = (e: Entity) => {
     marcados.push(e);

@@ -5,7 +5,7 @@ ficam na arma são desenhados pelo attachable (art/armas/tiro_fp_polvora.py), co
 
 Baioneta Calada: lâmina em brasa (tp_brasa), risco rente ao chão (tp_risco), flor de fogo (tp_flor).
 Chão de Pólvora: pólvora juntando no cano (tp_po), roda com rastilho (tp_rastilho), acende (tp_chao), coroa (tp_coroa),
-  fumaça em camadas (tp_fumaca, tp_rasteira), poeira de quem sobe (tp_subida).
+  fumaça (partícula tp_fumaca e volutas tp_rasteira), poeira de quem sobe (tp_subida).
 Palavra Final: anel escuro no cano (tp_lema), disparo (tp_final), um risco (tp_traco), lacre de cera (tp_lacre / tp_selo).
 Seis Nomes: tambor no cano (tp_tambor), marca girando (partícula tp_marca), a letra que se apaga no alvo (tp_nome)."""
 import math
@@ -27,6 +27,9 @@ TERRA = h("d9b98a b08c5e 8a6a44 665032 463724 2c2318")
 CERA = h("c4503a 9a2f26 74201f 52161a 38101a 220a10")
 BREU = h("3b302a 2b221f 1d1716 120e10 0c090c 070508")
 TINTA = (24, 14, 12, 255)                                # contorno
+TINTA_BRASA = (0x5a, 0x1e, 0x08, 255)                    # contorno do fogo
+#: fumaça: quatro cinzas quentes claros, da luz à sombra
+FUMO = h("cfc6b8 b8afa2 a1988c 8a8178")
 
 
 def quadros(W, H, desenha, n=8, borda=True, tinta=None):
@@ -122,7 +125,7 @@ def boca(W, H, raios, abre, seed, forca):
                 for i in range(len(pts) - 1):
                     if rng.random() > t * .75:
                         d.line([pts[i], pts[i + 1]], fill=cor(FIAPO, 1 + t * 3 + (i % 2)))
-    return quadros(W, H, f)
+    return quadros(W, H, f, tinta=TINTA_BRASA)
 
 
 def brasa_no_cano(folhas):
@@ -158,7 +161,7 @@ def lamina_quente(W=16, H=48):
             y = topo + 4 + i * 6 + u * u * 9
             if y < H - 3 and k < 10:
                 d.line([(x, y), (x, y + 1)], fill=cor(FAISCA, 1 + u * 3))
-    return quadros(W, H, f, 12)
+    return quadros(W, H, f, 12, tinta=TINTA_BRASA)
 
 
 def estocada(W=24, H=64):
@@ -179,7 +182,7 @@ def estocada(W=24, H=64):
                 if t < .75:
                     d.line([(c + s * 3, y), (c + s * (larg + 5 - j), y + 8)], fill=cor(FAISCA, 1 + t * 3 + j))
         fura(im, max(0, t - .55) * 1.6)
-    return quadros(W, H, f)
+    return quadros(W, H, f, tinta=TINTA_BRASA)
 
 
 def risco(W=16, H=96):
@@ -207,36 +210,51 @@ def risco(W=16, H=96):
     return quadros(W, H, f, 10)
 
 
-def flor(T=48):
-    """flor de fogo de seis pétalas, de frente para quem atirou: abre, fica oca e cai em brasas.
-    O miolo esvazia logo no começo: o inimigo continua à vista"""
-    def f(d, t, rng, im):
-        c = (T / 2, T / 2)
-        abre = 1 - (1 - min(1, t * 2.4 + .2)) ** 2
+def flor(T=36):
+    """flor de fogo de seis línguas, de frente para quem atirou: abre, gira um pouco (13 graus na vida toda), fica oca e
+    cai em brasas. Contorno marrom-brasa só por fora; o miolo é vazio, e o alvo continua à vista"""
+    y, x = np.mgrid[0:T, 0:T] + .5
+    dx, dy = x - T / 2, y - T / 2
+    r, ang = np.hypot(dx, dy), np.arctan2(dy, dx)
+    tons = np.array(FAISCA, np.uint8)
+    out = []
+    for k in range(9):
+        t = k / 8
+        abre = 1 - (1 - min(1, t * 2.4 + .25)) ** 2
         vao = max(0.0, (t - .08) / .92)
-        for i in range(6):
-            a = math.radians(i * 60 - 90 + 22 * t)
-            de = 6 + 13 * vao
-            ate = 10 + 12 * abre
-            if ate - de < 3 or t > .86:
-                continue
-            m = de + (ate - de) * .6
-            larg = .46 * (1 - t * .55)
-            d.polygon([poli(c, de, a), poli(c, m, a - larg), poli(c, ate, a), poli(c, m, a + larg)], fill=cor(FAISCA, 2 + t * 2.5))
-            d.polygon([poli(c, de + 1, a), poli(c, m, a - larg * .45), poli(c, ate - 3, a), poli(c, m, a + larg * .45)], fill=cor(FAISCA, t * 4))
-            d.line([poli(c, de + 2, a), poli(c, m, a)], fill=cor(FAISCA, 4 + t))
-            b = a + math.radians(30)                  # entre as pétalas, um estame curto de latão
-            if t < .6:
-                d.line([poli(c, de + 5, b), poli(c, ate - 1, b)], fill=cor(LATAO, t * 3), width=1)
-                d.point(poli(c, ate + 1, b), fill=cor(FAISCA, 0))
+        de, ate = T * (.17 + .22 * vao), T * (.27 + .19 * abre)
+        giro = math.radians(-90 + 13 * t)
+        a = np.zeros((T, T, 4), np.uint8)
+        if ate - de > 2 and t < .88:
+            u = np.clip((r - de) / (ate - de), 0, 1)
+            # meia largura: bojo perto do pé, ponta fina e um pouco vergada, como labareda
+            meia = T * .125 * (1 - .45 * t) * np.clip(u * 2.6 + .4, 0, 1) * (1 - u) ** .8 + .35
+            for i in range(6):
+                eixo = giro + i * math.pi / 3 + .34 * u * u
+                lado = np.abs((ang - eixo + math.pi) % (2 * math.pi) - math.pi) * r
+                s = lado / meia
+                dentro = (r >= de) & (r <= ate) & (s <= 1)
+                tom = np.where((s < .42) & (u < .55), 0, np.where((s < .72) & (u < .76), 1, 2))
+                tom = np.clip(tom + int(t * 3) + (u > .86), 0, 5)
+                a[dentro, :3] = tons[tom[dentro]]
+                a[dentro, 3] = 255
+        cheio = a[..., 3] > 0
+        borda = np.zeros_like(cheio)
+        for ey, ex in ((0, 1), (0, -1), (1, 0), (-1, 0)):      # só o lado de fora: nada virado para o miolo
+            viz = np.roll(cheio, (ey, ex), (0, 1))
+            rv = np.roll(r, (ey, ex), (0, 1))
+            borda |= viz & ~cheio & (r >= rv - .35)
+        a[borda] = TINTA_BRASA
+        im = Image.fromarray(a)
+        d = ImageDraw.Draw(im)
         if t > .45:                                   # brasas que sobram e caem
-            u = (t - .45) / .55
-            for i in range(14):
-                a = i * 2.4
-                x, y = poli(c, 14 + (i % 4) * 2.5 + u * 4, a)
-                y += u * u * 9
-                d.line([(x, y), (x, y + 1 + (i % 2))], fill=cor(FAISCA, 1 + u * 4))
-    return quadros(T, T, f, 10)
+            q = (t - .45) / .55
+            for i in range(12):
+                px, py = poli((T / 2, T / 2), T * (.29 + (i % 4) * .05) + q * 2, i * 2.4)
+                py += q * q * 6
+                d.line([(px, py), (px, py + (i % 2))], fill=cor(FAISCA, 1 + q * 4))
+        out.append(im)
+    return out + [Image.new("RGBA", (T, T))]
 
 
 # ------------------------------------------------------------------ Chão de Pólvora
@@ -253,7 +271,7 @@ def po_no_cano(T=24):
             v = 2 + 7 * (t - .45) / .55
             for a in (0, 1.57, 3.14, 4.71):
                 lanceta(d, c[0], c[1], a + t * 2, 0, v, 2.4, FAISCA, 0)
-    return quadros(T, T, f, 9)
+    return quadros(T, T, f, 9, tinta=TINTA_BRASA)
 
 
 def rastilho(T=144):
@@ -305,11 +323,12 @@ def roda_acesa(T=144):
             for i in range(8):
                 a = i * math.pi / 4 + .2
                 d.line([poli(c, 8 + 60 * t, a), poli(c, 22 + 90 * t, a)], fill=cor(FAISCA, t * 6), width=2)
-        for a, l, k in graos:
-            if rng.random() > t * .7:
-                x, y = poli(c, (T / 2 - 8) * l * min(1, .4 + t * 1.4), a)
-                d.rectangle([x, y, x + int(k > 0), y + int(k > 1)], fill=cor(TERRA, 3 + k))
-    return quadros(T, T, f, 10)
+    out = quadros(T, T, f, 10, tinta=TINTA_BRASA)
+    for i, q in enumerate(out[:5]):                    # fuligem miúda, depois do contorno
+        d, t = ImageDraw.Draw(q), i / 9
+        for a, l, k in graos[:: 1 + i // 2]:
+            d.point(poli((T / 2, T / 2), (T / 2 - 8) * l * min(1, .4 + t * 1.4), a), fill=cor(TERRA, 4 + k))
+    return out
 
 
 def labareda(W=24, H=24):
@@ -333,40 +352,85 @@ def labareda(W=24, H=24):
     return quadros(W, H, f, 8)
 
 
-def nuvem(d, cx, cy, r, tom):
-    """um tufo de fumaça em três tons: sombra embaixo, corpo, luz morna em cima"""
-    bolas = [(cx - r * .7, cy + r * .2, r * .65), (cx + r * .75, cy + r * .25, r * .6), (cx, cy - r * .25, r * .85), (cx + r * .1, cy + r * .35, r * .7)]
-    for dx, dy, cor_, esc in ((0, 1.4, 3, 1.0), (0, 0, 2, .86), (-1, -1.6, 1, .44)):
-        for x, y, q in bolas:
-            q = q * esc
-            d.ellipse([x + dx - q, y + dy - q, x + dx + q, y + dy + q], fill=cor(FIAPO, cor_ + tom))
+def nuvem(a, cx, cy, r, solta=1.0):
+    """um tufo encaracolado: gomos redondos de tamanhos diferentes, cada um com a luz no alto e a voluta marcada"""
+    H, W = a.shape[:2]
+    y, x = np.mgrid[0:H, 0:W] + .5
+    tons = np.array(FUMO, np.uint8)
+    for i, (dx, dy, q) in enumerate(((-.95, .3, .48), (.98, .18, .46), (.5, -.62, .5), (-.46, -.42, .62), (-.02, -1.08, .36), (.22, .22, .68), (-.42, .42, .5))):
+        bx, by, br = cx + dx * r * solta, cy + dy * r * solta, q * r / solta      # solta > 1: os gomos se separam
+        dist = np.hypot(x - bx, y - by)
+        bola = dist <= br
+        luz = np.hypot(x - bx + br * .3, y - by + br * .45) / br
+        tom = np.digitize(luz, (.55, 1.15, 1.45))
+        a[bola, :3] = tons[tom[bola]]
+        a[bola, 3] = 255
+        if br > 2.6:                                   # a voluta: um gancho mais escuro dentro do gomo
+            ang = np.degrees(np.arctan2(y - by, x - bx)) % 360
+            de = (i * 70) % 360
+            voluta = bola & (np.abs(dist - br * .52) < .6) & (((ang - de) % 360) < 210)
+            a[voluta, :3] = tons[2]
 
 
-def fumaca(W=32, H=24):
-    """o tufo em pé: incha, sobe um pouco e se desfaz em grãos. Fosco (não brilha)"""
-    def f(d, t, rng, im):
-        cresce = 1 - (1 - min(1, t * 2 + .25)) ** 2
-        nuvem(d, W / 2, H - 9 - 3 * t, 5 + 4 * cresce - 2 * max(0, t - .5), t * .9)
-        if t < .25:                                   # a barriga ainda acesa pelo fogo
-            for x in range(8, W - 8, 4):
-                d.line([(x, H - 5), (x + 2, H - 5)], fill=cor(FAISCA, 2 + t * 10))
-        fura(im, .06 + max(0, t - .35) * 1.5)
-    return quadros(W, H, f, 11, tinta=(*FIAPO[4], 255))
+def ralo(a, borda, dentro, seed):
+    """abre furos de 1 a 2 px: a fração `borda` na beirada (3 px) e `dentro` no resto. Os mesmos grãos em todo quadro"""
+    cheio = a[..., 3] > 0
+    miolo = cheio
+    for _ in range(3):
+        m = miolo.copy()
+        m[1:] &= miolo[:-1]; m[:-1] &= miolo[1:]; m[:, 1:] &= miolo[:, :-1]; m[:, :-1] &= miolo[:, 1:]
+        miolo = m
+    H, W = cheio.shape
+    rng = np.random.default_rng(seed)
+    fino = rng.random((H, W))
+    grosso = np.kron(rng.random((H // 2 + 1, W // 2 + 1)), np.ones((2, 2)))[:H, :W]
+    ruido = np.where(rng.random((H, W)) < .3, fino, grosso)
+    a[cheio & (ruido < np.where(miolo, dentro, borda))] = 0
 
 
-def fumaca_chao(T=144):
-    """a camada rasteira, vista de cima: uma coroa de tufos furada, que abre e se desfaz"""
+def fumaca(W=32, H=32, n=7):
+    """o tufo (partícula, sempre de frente para quem olha): cheio e redondo quando nasce, depois se abre da beirada para
+    dentro, subindo um degrau por quadro. Fosco; só a base guarda a brasa do fogo nos três primeiros quadros"""
+    out = []
+    for k in range(n):
+        a = np.zeros((H, W, 4), np.uint8)
+        incha = (8.0, 9.6, 10.4, 10.0, 9.0, 8.0, 7.0)[k]
+        nuvem(a, W / 2, H - 2 - incha * .92, incha, (1.0, 1.0, 1.0, 1.08, 1.22, 1.36, 1.5)[k])
+        if k < 3:
+            for x in range(W):
+                ys = np.nonzero(a[:, x, 3])[0]
+                if len(ys):
+                    alto = 3 - k
+                    a[ys[-1] - alto + 1:ys[-1] + 1, x, :3] = FAISCA[2]
+                    if (x + k) % 3 == 0:
+                        a[ys[-1], x, :3] = FAISCA[1]
+        ralo(a, (.1, .18, .3, .5, .68, .8, .9)[k], (0, 0, .03, .16, .36, .56, .75)[k], 41)
+        a[a[..., 3] > 0, 3] = FUMO_ALFA[k]
+        out.append(Image.fromarray(a))
+    return out + [Image.new("RGBA", (W, H))]
+
+
+def fumaca_chao(T=144, n=6):
+    """a camada rasteira, vista de cima: volutas finas que rodopiam para fora e somem cedo (sem volume nem sombra, para não
+    parecer pedra no chão)"""
     base = np.random.default_rng(31)
-    tufos = [(i * 2 * math.pi / 11 + base.uniform(-.12, .12), base.uniform(.66, .86), base.uniform(8, 11)) for i in range(11)]
-
-    def f(d, t, rng, im):
-        c = (T / 2, T / 2)
-        abre = .45 + .55 * (1 - (1 - t) ** 2)
-        for a, l, q in tufos:
-            x, y = poli(c, (T / 2 - 12) * l * abre, a)
-            nuvem(d, x, y, q * (.7 + .5 * min(1, t * 2)), 1 + t * 2)
-        fura(im, .08 + max(0, t - .4) * 1.5, bloco=4)
-    return quadros(T, T, f, 11, borda=False)
+    volutas = [(i * 2 * math.pi / 11 + base.uniform(-.12, .12), base.uniform(.66, .86), base.uniform(9, 12.5), base.uniform(0, 360)) for i in range(11)]
+    out = []
+    for k in range(n):
+        t = k / (n - 1)
+        im = Image.new("RGBA", (T, T))
+        d = ImageDraw.Draw(im)
+        for g, l, q, de in volutas:
+            x, y = poli((T / 2, T / 2), (T / 2 - 14) * l * (.5 + .5 * (1 - (1 - t) ** 2)), g)
+            q = q * (.75 + .5 * min(1, t * 2))
+            giro = de + 200 * t
+            for raio, ini, vai, larg, tom in ((q, 0, 220, 3, 1), (q * .62, 190, 200, 2, 0), (q * .3, 20, 200, 1, 0)):
+                larg = max(1, round(larg * (1 - .6 * t)))
+                d.arc([x - raio, y - raio, x + raio, y + raio], giro + ini, giro + ini + vai * (1 - .5 * t), fill=(*FUMO[tom], 255), width=larg)
+        a = np.array(im)
+        ralo(a, (0, .1, .3, .62, .85, .95)[k], (0, .04, .2, .55, .82, .94)[k], 43)
+        out.append(Image.fromarray(a))
+    return out + [Image.new("RGBA", (T, T))]
 
 
 def subida(W=64, H=80):
@@ -401,7 +465,7 @@ def subida(W=64, H=80):
                     d.line([(x, y), (x, y + 3)], fill=cor(FAISCA, 1 + t * 3))
                 else:
                     d.rectangle([x, y, x + 1, y + 1], fill=cor(TERRA, 1 + t * 3))
-    return quadros(W, H, f, 8)
+    return quadros(W, H, f, 8, tinta=TINTA_BRASA)
 
 
 # ------------------------------------------------------------------ Palavra Final: anel, disparo, risco e lacre
@@ -435,11 +499,13 @@ def disparo_final(W=24, H=48):
                 d.line([(c + s * 2, y0 - 4), (c + s * (7 + 4 * t), y0 - 1)], fill=cor(BREU, 0), width=3)
                 d.line([(c + s * 2, y0 - 4), (c + s * (6 + 4 * t), y0 - 2)], fill=cor(LATAO, t * 4), width=1)
         fura(im, max(0, t - .6) * 1.5)
-    return quadros(W, H, f)
+    return quadros(W, H, f, tinta=TINTA_BRASA)
 
 
 def traco(W=12, H=96):
-    """um único risco escuro e dourado (o alto é a frente): nasce inteiro, afina e se solta de trás para a frente em traços"""
+    """um único risco escuro e dourado (o alto é a frente): nasce inteiro, afina e se solta de trás para a frente em traços.
+    Colunas 0 a 11: a largura por igual; 12 a 35: a lâmina que nasce larga no cano e afina até o alvo (o corpo que se lê
+    de quem atira)"""
     def f(d, t, rng, im):
         c = W // 2
         meio = 4 if t < .25 else 3 if t < .55 else 2
@@ -447,13 +513,18 @@ def traco(W=12, H=96):
         d.rectangle([c - 2, 0, c + 1, H - 1], fill=cor(LATAO, 0 if t < .35 else 1 + t * 2))
         if t < .35:
             d.rectangle([c - 1, 0, c, H - 1], fill=cor(FAISCA, 0))
+        g, m = 1 - .55 * t, W + 12
+        d.polygon([(m - 1, 0), (m, 0), (m + 11 * g, H - 1), (m - 11 * g - 1, H - 1)], fill=cor(BREU, 1))
+        d.polygon([(m - 1, 10), (m, 10), (m + 5 * g, H - 1), (m - 5 * g - 1, H - 1)], fill=cor(LATAO, 0 if t < .35 else 1 + t * 2))
+        if t < .35:
+            d.polygon([(m - 1, 30), (m, 30), (m + 2, H - 1), (m - 3, H - 1)], fill=cor(FAISCA, 0))
         u = (t - .3) / .7
         for i in range(8):                            # i = 0 é a cauda (embaixo)
             some = int(12 * max(0.0, min(1.0, u * 1.6 - i * .08)))
             if some:
                 y = H - i * 12
-                d.rectangle([0, y - some, W, y - 1], fill=(0, 0, 0, 0))
-    return quadros(W, H, f, 8)
+                d.rectangle([0, y - some, 3 * W, y - 1], fill=(0, 0, 0, 0))
+    return quadros(3 * W, H, f, 8)
 
 
 def cera(d, c, r, tom=0):
@@ -492,17 +563,17 @@ def lacre(T=24, grande=False, n=10):
         c = (T / 2, T / 2)
         im = Image.new("RGBA", (T, T))
         d = ImageDraw.Draw(im)
-        if t < .45:
+        if t < .3:
             cera(d, c, r * (1.3 if k == 0 else 1.0), -1 if k == 0 else 0)
             im = contorno(im)
             d = ImageDraw.Draw(im)
-            if t > .15:                               # a rachadura corre de cima a baixo, acesa
+            if t > .08:                               # a rachadura corre de cima a baixo, acesa
                 ys = [T / 2 - r, T * .4, T / 2, T * .64, T / 2 + r]
-                pts = [(T / 2 + fenda[i], ys[i]) for i in range(5)][:2 + int((t - .15) * 14)]
+                pts = [(T / 2 + fenda[i], ys[i]) for i in range(5)][:3 + int((t - .08) * 20)]
                 d.line(pts, fill=cor(FAISCA, 0), width=1 if not grande else 2)
         else:
-            cera(d, c, r, int((t - .45) * 3))
-            u = (t - .45) / .55
+            cera(d, c, r, int((t - .3) * 3))
+            u = (t - .3) / .7
             im = partido(im, T, u, fenda)
             fura(im, max(0, u - .6) * 2.0)
             d = ImageDraw.Draw(im)
@@ -595,9 +666,11 @@ def furo(T=24):
                 lanceta(d, c, c, a, de, ate, 2 * (1 - t) + .4, FAISCA, t * 3)
         if t < .3:
             d.line([(c - 1, c), (c + 1, c)], fill=cor(FAISCA, 0))
-    return quadros(T, T, f, 7)
+    return quadros(T, T, f, 7, tinta=TINTA_BRASA)
 
 
+#: giro da lâmina do risco em volta do eixo, para ela ficar de frente para o olho de quem atira (medido na folha)
+ROLA_RISCO = 40
 #: marca dos Seis Nomes: células de 32 px; colunas = 8 passos do giro (um sexto de volta), linhas = 1 a 6 balas
 MARCA_T, MARCA_G = 32, 8
 
@@ -628,8 +701,35 @@ def marca_png():
     return S
 
 
+#: quanto a fumaça ainda tapa, quadro a quadro (pixel duro, meio transparente: o que está atrás continua à vista)
+FUMO_ALFA = (215, 200, 180, 150, 120, 90, 60)
+#: quadros por segundo da fumaça e quanto ela sobe a cada um (blocos)
+FUMO_FPS, FUMO_SOBE = 8.24, .16
+
+
+def particula_fumaca(V):
+    """um tufo por partícula; o script põe cada um no seu lugar, com o meio tamanho (v.r) e a deriva para fora (v.dx, v.dz)"""
+    qs = fumaca()[:-1]
+    T, n = qs[0].width, len(qs)
+    folha = Image.new("RGBA", (T * n, T))
+    for k, q in enumerate(qs):
+        folha.paste(q, (k * T, 0))
+    folha.save(V.RP / "textures/particle/fendas_tp_fumaca.png")
+    passo = f"math.min({n - 1}.0, math.floor(variable.particle_age * {FUMO_FPS}))"
+    V.grava(V.RP / "particles/tp_fumaca.particle.json", {"format_version": "1.10.0", "particle_effect": {
+        "description": {"identifier": "fendas:tp_fumaca", "basic_render_parameters": {"material": "particles_blend", "texture": "textures/particle/fendas_tp_fumaca"}},
+        "components": {
+            "minecraft:emitter_rate_instant": {"num_particles": 1}, "minecraft:emitter_lifetime_once": {"active_time": 0.05},
+            "minecraft:emitter_shape_point": {}, "minecraft:particle_lifetime_expression": {"max_lifetime": round(n / FUMO_FPS, 3)},
+            "minecraft:particle_motion_parametric": {"relative_position": ["variable.dx * variable.particle_age", f"{passo} * {FUMO_SOBE}", "variable.dz * variable.particle_age"]},
+            "minecraft:particle_appearance_lighting": {},
+            "minecraft:particle_appearance_billboard": {"size": ["variable.r", "variable.r"], "facing_camera_mode": "lookat_xyz",
+                "uv": {"texture_width": T * n, "texture_height": T, "uv": [f"{passo} * {T}.0", 0], "uv_size": [T, T]}}}}})
+
+
 def particula(V):
     (V.RP / "textures/particle").mkdir(parents=True, exist_ok=True)
+    particula_fumaca(V)
     marca_png().save(V.RP / "textures/particle/fendas_tp_marca.png")
     T = MARCA_T
     V.grava(V.RP / "particles/tp_marca.particle.json", {"format_version": "1.10.0", "particle_effect": {
@@ -637,7 +737,7 @@ def particula(V):
         "components": {
             "minecraft:emitter_rate_instant": {"num_particles": 1}, "minecraft:emitter_lifetime_once": {"active_time": 0.05},
             "minecraft:emitter_shape_point": {}, "minecraft:particle_lifetime_expression": {"max_lifetime": 0.11},
-            "minecraft:particle_appearance_billboard": {"size": [0.34, 0.34], "facing_camera_mode": "lookat_xyz",
+            "minecraft:particle_appearance_billboard": {"size": [0.442, 0.442], "facing_camera_mode": "lookat_xyz",
                 "uv": {"texture_width": T * MARCA_G, "texture_height": T * 6,
                        "uv": [f"math.mod(variable.g, {MARCA_G}.0) * {T}.0", f"(math.clamp(variable.n, 1.0, 6.0) - 1.0) * {T}.0"], "uv_size": [T, T]}}}}})
 
@@ -681,7 +781,7 @@ def registra(V):
     novo("tp_risco", q, 14, [V.RAIZ, {"name": "estica", "parent": "raiz", "pivot": [0, 0, 0], "cubes": [
         {"origin": [-7, .6, -16], "size": [14, 0, 16], "uv": {"up": {"uv": [W, H], "uv_size": [-W, -H]}}}]}],
         {"estica": {"scale": [1, 1, "query.property('fendas:longe')"]}}, longo=True)
-    em_pe("tp_flor", flor(), 15, 11, (0,))
+    em_pe("tp_flor", flor(), 11.9, 11, (0,))
 
     # ---- Chão de Pólvora: a roda tem o raio do golpe (4 blocos = 64 px)
     deitado("tp_rastilho", rastilho(), 140, 6, .7)
@@ -690,34 +790,34 @@ def registra(V):
     abre = "math.lerp(0.25, 1.0, math.sin(math.min(1.0, query.life_time * 4.0) * 90.0))"
     novo("tp_coroa", labareda(), 11, [V.RAIZ] + [V.pe(f"p{i}", 22, 18, 24, 24, -i * 360 / n, (round(r * math.sin(2 * math.pi * i / n), 2), 0, round(-r * math.cos(2 * math.pi * i / n), 2)))
                                                 for i in range(n)], {"raiz": {"scale": [abre, 1.0, abre]}})
-    # fumaça em camadas: uma rasteira (vista de cima) e duas coroas de tufos em pé, em alturas diferentes
-    bones = [V.RAIZ, {"name": "sobe1", "parent": "raiz", "pivot": [0, 0, 0]}, {"name": "sobe2", "parent": "raiz", "pivot": [0, 0, 0]}]
-    for anel, qt, raio, larg, alt in (("sobe1", 5, 24, 28, 17), ("sobe2", 8, 48, 26, 13)):
-        for i in range(qt):
-            a = 2 * math.pi * (i + (.5 if anel == "sobe2" else 0)) / qt
-            pos = (round(raio * math.sin(a), 2), 0, round(-raio * math.cos(a), 2))
-            bones.append(V.pe(f"{anel}_{i}", larg, alt, 32, 24, round(-math.degrees(a), 2), pos, pai=anel))
-    abre = "math.lerp(0.45, 1.0, math.sin(math.min(1.0, query.life_time * 1.6) * 90.0))"
-    novo("tp_fumaca", fumaca(), 24, bones, {"raiz": {"scale": [abre, 1.0, abre]}, "sobe1": {"position": [0, "query.life_time * 7.0", 0]},
-                                           "sobe2": {"position": [0, "query.life_time * 2.5", 0]}})
-    deitado("tp_rasteira", fumaca_chao(), 140, 22, 3)
+    # a fumaça em pé é partícula (particula_fumaca); aqui, só a camada rasteira, que sobe um degrau de 0,15 bloco por quadro
+    def degraus(q, dura, blocos=.15):
+        return [0, f"math.floor(query.life_time * {round((len(q) - 1) / (dura / 20 - .05), 2)}) * {round(blocos * 16, 2)}", 0]
+
+    q = fumaca_chao()
+    novo("tp_rasteira", q, 14, [V.RAIZ, {"name": "sobe", "parent": "raiz", "pivot": [0, 0, 0]}, V.plano("a", 140, 144, y=2, pai="sobe")],
+         {"sobe": {"position": degraus(q, 14)}})
     novo("tp_subida", subida(), 8, [V.RAIZ] + [V.pe(f"p{i}", 30, 38, 64, 80, i * 90 + 20) for i in range(2)])
 
     # ---- Palavra Final
     q = traco()
-    W, H = q[0].size
-    face = {"uv": [W, H], "uv_size": [-W, -H]}
-    chato = lambda nome, giro: {"name": nome, "parent": "estica", "pivot": [0, 0, 0], "rotation": [0, 0, giro], "cubes": [{"origin": [-1.75, 0, -16], "size": [3.5, 0, 16], "uv": {"up": face}}]}
-    novo("tp_traco", q, 9, [V.RAIZ, MIRA, {"name": "estica", "parent": "mira", "pivot": [0, 0, 0]}, chato("a", 0), chato("b", 90)],
+    H = q[0].size[1]
+
+    def chato(nome, giro, col, cols, larg):
+        face = {"uv": [col + cols, H], "uv_size": [-cols, -H]}
+        return {"name": nome, "parent": "estica", "pivot": [0, 0, 0], "rotation": [0, 0, giro], "cubes": [{"origin": [-larg / 2, 0, -16], "size": [larg, 0, 16], "uv": {"up": face}}]}
+    # "c": de frente para o olho de quem atira (o cano fica abaixo e à direita da mira)
+    novo("tp_traco", q, 9, [V.RAIZ, MIRA, {"name": "estica", "parent": "mira", "pivot": [0, 0, 0]},
+                            chato("a", 0, 0, 12, 3.0), chato("b", 90, 0, 12, 3.0), chato("c", ROLA_RISCO, 12, 24, 4.0)],
          {**PITCH, "estica": {"scale": [1, 1, "query.property('fendas:longe')"]}}, longo=True)
-    em_pe("tp_lacre", lacre(), 13, 12)
-    em_pe("tp_selo", lacre(40, True, 11), 21, 14)
+    em_pe("tp_lacre", lacre(), 8.45, 12)
+    em_pe("tp_selo", lacre(40, True, 11), 15.75, 14)
 
     # ---- Seis Nomes
     novo("tp_nome", nome_no_alvo(), 9, [V.RAIZ] + [{"name": f"l{i}", "parent": "raiz", "pivot": [0, 0, 0], "cubes": [
         {"origin": [-7, -7, 0], "size": [14, 14, 0], "uv": {"north": {"uv": [i * 24, 0], "uv_size": [24, 24]}}}]} for i in range(6)],
         {f"l{i}": {"scale": f"(math.abs(query.property('fendas:longe') - {i}.0) < 0.5) ? 1.0 : 0.0"} for i in range(6)}, longo=True)
     em_pe("tp_furo", furo(), 12, 7)
-    # a marca é partícula (só quem usa vê): gravada uma vez, na montagem de verdade, não na folha de revisão
+    # a marca e a fumaça são partículas: gravadas uma vez, na montagem de verdade, não na folha de revisão
     if V.__name__ == "__main__" and len(sys.argv) == 1:
         particula(V)
