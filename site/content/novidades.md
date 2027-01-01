@@ -4,7 +4,7 @@ O que mudou desde a [0.11](versao-0-11.html), da mais nova para a mais antiga.
 
 ## 0.16: combate
 
-Até a versão 0.16.16:
+Até a versão 0.16.17:
 
 - **Jogar em grupo rende de verdade:** golpes de amigos no mesmo inimigo não se apagam mais. Dois jogadores ferem o dobro.
 - **Prêmio de chefe para todos** que estão no mundo, mesmo caídos ou longe. A experiência é de quem lutou.

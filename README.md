@@ -10,7 +10,7 @@ jogar com amigos e usa só APIs estáveis, sem ligar nada em "Experimental".
 **[Wiki do mod](https://ludoviciphilip.github.io/fendas/)** · [Roadmap](docs/ROADMAP.md) · [Design](docs/DESIGN.md)
 
 > **Em desenvolvimento.** Ainda não há versão pública para baixar: o mod está em teste com um grupo pequeno, e mudanças podem quebrar mundos
-> antigos. A versão neste ramo é a **0.16.16**.
+> antigos. A versão neste ramo é a **0.16.17**.
 
 ## O que já existe
 
