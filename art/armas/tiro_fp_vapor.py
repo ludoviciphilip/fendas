@@ -426,7 +426,7 @@ def repetidor(G, t):
              "math.clamp(math.min(math.floor((v.tt_t - 0.6) * 2.7) + 1.0, math.floor((3.75 - v.tt_t) * 12.0)), 0.0, 6.0)")
     # válvulas nos lados da caixa, abaixo dos canos: o vapor sai para fora e para baixo, longe da mira
     baixo = r3(max(c["origin"][1] + c["size"][1] for c in osso_canos["cubes"]) - 9.0)
-    valvulas = [sopro(G, f"val{i}", "arma", [r3(eixo[0] + s * 2.4), baixo, r3(eixo[2])], s * -68, TIROS[i::2] + ([JATO] if i == 0 else [JATO + .02]), 10, 17)
+    valvulas = [sopro(G, f"val{i}", "arma", [r3(eixo[0] + s * 2.4), baixo, r3(eixo[2])], s * -68, TIROS[i::2] + ([JATO] if i == 0 else [JATO + .02]), 7, 15)
                 for i, s in enumerate((-1, 1))]
     bocas = [clarao(G, "repetidor", TIROS[:7], 7, 12, dura=.2), clarao(G, "repetidor", TIROS[7:], 8, 13, rubra=1, dura=.2, apelido="rubra")]
     prende(G, "repetidor", bocas + [fogo, metal] + valvulas,

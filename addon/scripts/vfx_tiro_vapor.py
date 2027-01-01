@@ -189,7 +189,7 @@ def valvula():
         if k < 5:
             for s in (-1, 1):
                 pts = [(8 + s * (1 + 5 * (i / 6) ** 1.3 * (.4 + t)) + math.sin(i * 1.9 + k + s) * .9, 28 - i * (1.5 + 2.6 * t)) for i in range(7)]
-                fiapo(d, pts[int(k * .9):], VAPOR[min(3, k // 2 + (s > 0))], rng, .12 + .3 * t, 2 if k < 3 else 1)
+                fiapo(d, pts[int(k * .9):], VAPOR[min(3, k // 2 + (s > 0))], rng, .12 + .3 * t, 1)
         if k < 2:
             estrela(d, 8, 28, 3 - k, rng)
         qs.append(im)
