@@ -62,6 +62,20 @@ function voo(dim: Dimension, qual: string, de: Vector3, ate: Vector3, porTick: n
   } catch {}
   return [e, Math.max(1, Math.round(l / porTick))];
 }
+/** o que fica no ar no caminho da flecha (penas, linha de força, fio): cresce junto dela e some sozinho */
+const rastro = (dim: Dimension, qual: string, de: Vector3, ate: Vector3) => void voo(dim, qual, de, ate, 99);
+/** cravo de luz na face do bloco acertado em `ate`; devolve false se a flecha não parou em bloco */
+function racha(dim: Dimension, ate: Vector3, dir: Vector3): boolean {
+  const h = parede(dim, add(ate, mul(dir, -0.4)), dir, 0.9);
+  if (!h) return false;
+  const face = String(h.face);
+  const n = { x: face === "East" ? 1 : face === "West" ? -1 : 0, y: face === "Up" ? 1 : face === "Down" ? -1 : 0, z: face === "South" ? 1 : face === "North" ? -1 : 0 };
+  const e = fx(dim, "tc_racha", add(ate, mul(n, 0.07)), n.y ? plano(dir) : mul(n, -1));
+  try {
+    e?.setProperty("fendas:inclina", n.y * 90);
+  } catch {}
+  return true;
+}
 const PASSA = (id: string) => id.startsWith("minecraft:light_block") || id.startsWith("fendas:luz_");
 /** um corpo de meia largura `w` e altura `h` cabe com os pés em `q`? "parede": algo na altura do tronco */
 function corpoEm(dim: Dimension, q: Vector3, w: number, h: number): "livre" | "degrau" | "parede" {
@@ -183,15 +197,16 @@ function revoo(p: Player) {
       }
       const [flecha, chega] = voo(p.dimension, "tc_flecha", pontaArco(p, dir), ate, 2.6);
       u.efeito(flecha);
+      rastro(p.dimension, "tc_pena", pontaArco(p, dir), ate);
       if (!i) flash(p.dimension, pontaArco(p, dir), 10, 3);
       sound(p.dimension, "random.bow", o, 0.8, 1.5 + i * 0.12);
       ultimo = Math.max(ultimo, u.k + chega);
       u.passo(u.k + chega, () => {
-        if (!e || !living(e)) return void fx(p.dimension, "tc_estalo", ate, dir, 0.6);
+        if (!e || !living(e)) return void fx(p.dimension, "tc_bica", ate, dir, 0.6);
         const s = soma.get(e.id) ?? { e, n: 0 };
         s.n++;
         soma.set(e.id, s);
-        fx(p.dimension, "tc_estalo", add(ate, mul(dir, -0.35)), dir, 0.7);
+        fx(p.dimension, "tc_bica", add(ate, mul(dir, -0.35)), dir);
       });
       if (lado === 1)
         u.passo(ultimo + 1, () => {
@@ -296,16 +311,18 @@ function prego(p: Player) {
     const { dir, ate, e } = naLinha(p, 28);
     const [flecha, chega] = voo(p.dimension, "tc_prego", pontaArco(p, dir), ate, 3);
     u.efeito(flecha);
+    rastro(p.dimension, "tc_risco", pontaArco(p, dir), ate);
+    rastro(p.dimension, "tc_ondas", pontaArco(p, dir), ate);
     flash(p.dimension, pontaArco(p, dir), 11, 3);
     sound(p.dimension, "crossbow.shoot", p.location, 1, 0.55);
     sound(p.dimension, "item.trident.throw", p.location, 0.8, 0.7);
     u.passo(u.k + chega, () => {
       if (!e || !living(e)) {
-        fx(p.dimension, "tc_estalo", ate, dir);
+        if (!racha(p.dimension, ate, dir)) fx(p.dimension, "tc_cravo", ate, dir, 0.7);
         sound(p.dimension, "item.trident.hit_ground", ate, 0.8, 0.9);
         return;
       }
-      fx(p.dimension, "tc_estalo", add(meio(e), mul(dir, -0.4)), dir, 1.2);
+      fx(p.dimension, "tc_cravo", add(meio(e), mul(dir, -0.4)), dir);
       const rumo = plano(dir);
       if (chefe(e) || !arrastavel(e) || e.typeId === "minecraft:player") {
         ferir(p, e, u.dano, 30);
@@ -349,18 +366,19 @@ function voltas(p: Player) {
     sound(dim, "crossbow.shoot", p.location, 0.6, 1.3);
     const salta = (de: Vector3, ate: Vector3, e: Entity | undefined, i: number) => {
       const d = norm(sub(ate, de));
-      const [flecha, chega] = voo(dim, "tc_flecha", de, ate, 2.4);
+      const [flecha, chega] = voo(dim, "tc_volta_flecha", de, ate, 2.4);
       u.efeito(flecha);
-      // a linha de latão fica um instante e apaga sozinha; o primeiro trecho começa adiante, para não riscar a mira
-      if (i > 0) voo(dim, "tc_fio", de, ate, 99);
-      else if (dist(de, ate) > 3) voo(dim, "tc_fio", add(de, mul(d, 2)), ate, 99);
+      // o fio de luz liga um inimigo ao outro e engrossa nas últimas voltas; o primeiro trecho começa adiante, para não riscar a mira
+      if (i > 0) rastro(dim, i < 2 ? "tc_fio" : "tc_fio2", de, ate);
+      else if (dist(de, ate) > 3) rastro(dim, "tc_fio", add(de, mul(d, 2)), ate);
       u.passo(u.k + chega, () => {
         const onde = e && living(e) ? meio(e) : ate;
-        fx(dim, "tc_estalo", add(onde, mul(d, -0.35)), d, 1 - i * 0.1);
+        // a roldana de cada virada: maior e com mais marcas acesas que a anterior
+        fx(dim, `tc_roldana${i + 1}`, add(onde, mul(d, -0.35)), d, e ? 1 : 0.6);
         if (!e || !living(e)) return;
         feitos.add(e.id);
         if (ferir(p, e, u.dano * VOLTAS.perde ** i, 8) && chefe(e)) semEmpurrao(e);
-        flash(dim, onde, 9, 3);
+        flash(dim, onde, 9 + i, 3);
         sound(dim, "random.bowhit", onde, 0.9, 0.9 + i * 0.2);
         sound(dim, "note.chime", onde, 0.5, 0.8 + i * 0.25);
         if (i + 1 >= VOLTAS.alvos) return;
@@ -392,6 +410,8 @@ interface Vigia {
   dano: number;
   idade: number;
   coice: number;
+  /** mostrador no chão: uma lâmpada por virote que falta */
+  mostrador?: Entity;
 }
 const vigias = new Map<string, Vigia>();
 export function tiraVigia(id: string, desmonta = false) {
@@ -399,6 +419,7 @@ export function tiraVigia(id: string, desmonta = false) {
   if (!v) return;
   vigias.delete(id);
   apaga(v.e);
+  apaga(v.mostrador);
   try {
     if (v.e.isValid) v.e.remove();
     if (desmonta) {
@@ -434,7 +455,12 @@ function passoVigia(v: Vigia) {
   v.atirados++;
   v.proximo = v.idade + VIGIA.cada;
   const bico = add(eixo, mul(dir, VIGIA.bico));
-  const [flecha, chega] = voo(v.dim, "tc_flecha", bico, meio(alvo), 2.6);
+  const [flecha, chega] = voo(v.dim, "tc_virote", bico, meio(alvo), 2.6);
+  rastro(v.dim, "tc_corda", bico, meio(alvo));
+  fx(v.dim, "tc_fagulha", bico, dir);
+  try {
+    v.mostrador?.setProperty("fendas:rola", v.atirados);
+  } catch {}
   v.e.setProperty("fendas:rola", 30);
   v.coice = 3;
   flash(v.dim, bico, 9, 2);
@@ -451,7 +477,7 @@ function passoVigia(v: Vigia) {
     if (!dealDamage(alvo, v.dano / VIGIA.tiros + devolve, v.dono, "magic", "distancia")) return;
     semEmpurrao(alvo);
     if (living(alvo)) {
-      fx(v.dim, "tc_estalo", add(meio(alvo), mul(dir, -0.35)), dir, 0.6);
+      fx(v.dim, "tc_dente", add(meio(alvo), mul(dir, -0.35)), dir);
       sound(v.dim, "random.bowhit", alvo.location, 0.6, 1.4);
     }
   }, chega);
@@ -495,6 +521,8 @@ function vigia(p: Player) {
     e.setProperty("fendas:inclina", 0);
     vigias.set(p.id, { dono: p, e, dim: p.dimension, pos, guinada: guinada(frente), lado: 0, alto: 0, atirados: 0, proximo: VIGIA.primeiro, dano: u.dano, idade: 0, coice: 0 });
     fx(p.dimension, "tc_monta", add(pos, { x: 0, y: 0.07, z: 0 }), frente);
+    const vg = vigias.get(p.id)!;
+    vg.mostrador = fx(p.dimension, "tc_mostrador", add(pos, { x: 0, y: 0.04, z: 0 }), frente);
     flash(p.dimension, add(pos, { x: 0, y: 1, z: 0 }), 10, 5);
     sound(p.dimension, "random.anvil_use", pos, 0.3, 1.7);
     sound(p.dimension, "crossbow.loading.end", pos, 1, 0.9);
