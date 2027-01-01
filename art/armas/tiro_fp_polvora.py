@@ -196,64 +196,91 @@ def _mira(G, t, arma, tempos, quadros, vira=0.0, alvo=None):
 
 
 # ------------------------------------------------------------------ clarão, faíscas e engrenagem presos ao cano
-#: por arma: (efeito, em qual sinal depois do começo (None = todos), segundos, largura e comprimento em px do modelo)
+#: por arma: as camadas presas ao cano, com as folhas do gen_vfx (scripts/vfx_tiro_polvora.py).
+#: ("tiro", efeito, sinal depois do começo (None = todos), segundos, largura, comprimento): clarão do disparo
+#: ("antes", efeito, de, até (s desde o começo do gesto), largura, comprimento, forma): o que se junta na arma
+#: formas: "disco" (atravessado no cano, de frente), "lamina" (ao longo da baioneta)
 BOCAS = {
-    "mosquete": (("estocada", 1, .3, 6, 22), ("estouro", 2, .45, 11, 17)),
-    "bacamarte": (("estouro", 1, .45, 13, 17),),
-    "pistola": (("boca", 1, .3, 7, 12),),
-    "revolver_engrenagens": (("boca", None, .17, 5, 8), ("engrenagem", None, .2, 5, 5)),
+    "mosquete": (("antes", "brasa", .08, 1.68, 6.5, 14, "lamina"), ("antes", "po", .1, .55, 5.0, 5.0, "disco"), ("tiro", "estocada", 1, .3, 7, 22), ("tiro", "estouro", 2, .45, 11, 17)),
+    "bacamarte": (("antes", "po", .03, .36, 7.5, 7.5, "disco"), ("tiro", "estouro", 1, .45, 13, 17)),
+    "pistola": (("antes", "lema", .02, .2, 4.5, 4.5, "disco"), ("tiro", "final", 1, .35, 6, 15)),
+    "revolver_engrenagens": (("antes", "tambor", .06, 2.55, 4.0, 4.0, "disco"), ("tiro", "boca", None, .17, 5, 8)),
 }
+TAMBOR_RECUA = 4.0     # px do modelo atrás da boca: em 1ª pessoa o aro não chega perto da mira
 FP_TAM = .95           # em 1ª pessoa o cano é visto quase de ponta: as lâminas encurtam na tela
-QUADROS = {"estocada": 9, "estouro": 9, "boca": 9, "engrenagem": 8}
-TAMANHO = {"estocada": (16, 64), "estouro": (40, 56), "boca": (24, 40), "engrenagem": (20, 20)}
+QUADROS = {"brasa": 13, "po": 10, "lema": 7, "tambor": 8, "estocada": 9, "estouro": 9, "final": 9, "boca": 9}
+TAMANHO = {"brasa": (16, 48), "po": (24, 24), "lema": (24, 24), "tambor": (32, 32), "estocada": (24, 64), "estouro": (40, 56), "final": (24, 48), "boca": (24, 40)}
 
 
-def _placas(ef, ponto, larg, comp):
+def _placas(ef, forma, ponto, larg, comp):
     x, y, z = (round(v, 4) for v in ponto)
     W, H = TAMANHO[ef]
     cheio = {"uv": [0, 0], "uv_size": [W, H]}
-    if ef == "engrenagem":                         # de face para quem atira, atravessada no cano
-        return [{"origin": [x - larg / 2, y, z - larg / 2], "size": [larg, 0, larg], "uv": {"up": cheio, "down": cheio}}]
+    if forma == "disco":                         # de face para quem atira, atravessado no cano
+        return [{"origin": [x - larg / 2, y, z - larg / 2], "size": [larg, 0, larg], "uv": {"up": cheio}}]
     return [{"origin": [x - larg / 2, y, z], "size": [larg, comp, 0], "uv": {"north": cheio}},
             {"origin": [x, y, z - larg / 2], "size": [0, comp, larg], "uv": {"east": cheio}}]
 
 
 def boca(G, arma):
-    """põe no attachable os efeitos de boca: geometria com o mesmo esqueleto da arma (os gestos os levam junto), nas duas
-    câmeras, acesos pelo sinal de disparo (fendas:act_n muda sem fendas:act mudar)"""
+    """põe no attachable os efeitos presos ao cano: geometria com o mesmo esqueleto da arma (os gestos os levam junto), nas
+    duas câmeras. O preparo segue o relógio do gesto (v.tt_t); o disparo, o sinal (fendas:act_n muda sem fendas:act mudar)"""
     import vapor_jogo
     RP, grava = G["RP"], G["grava"]
     ossos = _ossos(G, arma)
     pai, ponto = _boca(ossos)
-    cadeia, n = [], pai
-    while n:
-        cadeia.append({k: v for k, v in ossos[n].items() if k != "cubes"})
-        n = ossos[n].get("parent")
-    cadeia.reverse()
-    extras, rcs = {"materials": {"tp_fx": "entity_emissive_alpha"}, "textures": {}, "geometry": {}}, {}
-    for ef, sinal, dura, larg, comp in BOCAS[arma]:
+    i = vapor_jogo.atos()[f"tt_{arma}"]
+    extras, rcs, giros = {"materials": {"tp_fx": "entity_emissive_alpha"}, "textures": {}, "geometry": {}}, {}, {}
+    for camada in BOCAS[arma]:
+        tipo, ef = camada[:2]
         N = QUADROS[ef]
+        no, onde, forma = pai, ponto, "feixe"
+        if tipo == "tiro":
+            sinal, dura, larg, comp = camada[2:]
+            cond = f"v.tp_f < {dura}" + (f" && v.tp_n == {sinal}.0" if sinal else "")
+            quadro = f"math.min({N - 1}, math.floor(v.tp_f * {round((N - 1) / dura, 2)}))"
+        else:
+            de, ate, larg, comp, forma = camada[2:]
+            onde = (ponto[0], ponto[1] + .6, ponto[2])
+            cond = f"v.tt_a == {i} && v.tt_t >= {de} && v.tt_t < {ate}"
+            quadro = f"math.min({N - 1}, math.floor((v.tt_t - {de}) * {round((N - 1) / (ate - de), 2)}))"
+            if ef == "tambor":           # uma câmara por marca feita (o script conta); cada bala apaga uma
+                quadro = "math.max(0, math.min(6, v.tp_m) - v.tp_n)"
+                onde = (ponto[0], ponto[1] - TAMBOR_RECUA, ponto[2])
+                giros[f"tp_{ef}"] = {"rotation": [0, "v.tp_n * 60.0 + math.min(v.tt_t, 1.25) * 170.0", 0]}
+            if forma == "lamina":        # do pescoço à ponta, no plano da baioneta (ver lamina())
+                no = "arma"
+                px, py, pz = ossos["arma"]["pivot"]
+                s = 1.0147 / 3.0
+                onde = (px, py + 66 * s - comp * 4 / 48, pz + 4.4 * s)
+        cadeia, n = [], no
+        while n:
+            cadeia.append({k: v for k, v in ossos[n].items() if k != "cubes"})
+            n = ossos[n].get("parent")
+        cadeia.reverse()
         for vista, f in (("3", 1.0), ("1", FP_TAM)):
             ident = f"geometry.fendas_tp_{arma}_{ef}_{vista}"
-            cubos = _placas(ef, ponto, larg * f, comp * f)
-            if vista == "1" and ef != "engrenagem":   # mais duas lâminas cruzadas: uma estrela na boca, não um risco
-                pivo = [round(v, 4) for v in ponto]
+            cubos = _placas(ef, forma, onde, larg * f, comp * f)
+            if vista == "1" and forma != "disco":   # mais duas lâminas cruzadas: uma estrela na boca, não um risco
+                pivo = [round(v, 4) for v in onde]
                 cubos = cubos + [{**c, "pivot": pivo, "rotation": [0, 45, 0]} for c in cubos]
-            placas = {"name": f"tp_{ef}", "parent": pai, "pivot": [round(v, 4) for v in ponto], "cubes": cubos}
+            placas = {"name": f"tp_{ef}", "parent": no, "pivot": [round(v, 4) for v in onde], "cubes": cubos}
             grava(RP / f"models/entity/fendas_tp_{arma}_{ef}_{vista}.geo.json", {"format_version": "1.16.0", "minecraft:geometry": [{"description": {
                 "identifier": ident, "texture_width": TAMANHO[ef][0], "texture_height": TAMANHO[ef][1], "visible_bounds_width": 8, "visible_bounds_height": 8,
                 "visible_bounds_offset": [0, 1.5, 0]}, "bones": cadeia + [placas]}]})
             extras["geometry"][f"tp_{ef}_{vista}"] = ident
         for k in range(N):
             extras["textures"][f"tp_{ef}{k}"] = f"textures/entity/vfx/tp_{ef}_{k}"
-        cond = f"v.tp_f < {dura}" + (f" && v.tp_n == {sinal}.0" if sinal else "")
         rcs[f"controller.render.fendas_tp_{arma}_{ef}"] = ({
             "arrays": {"textures": {"Array.q": [f"Texture.tp_{ef}{k}" for k in range(N)]}, "geometries": {"Array.g": [f"Geometry.tp_{ef}_3", f"Geometry.tp_{ef}_1"]}},
             "geometry": "Array.g[context.is_first_person == 1.0 ? 1 : 0]", "materials": [{"*": "Material.tp_fx"}],
-            "textures": [f"Array.q[math.min({N - 1}, math.floor(v.tp_f * {round((N - 1) / dura, 2)}))]"], "ignore_lighting": True}, cond)
+            "textures": [f"Array.q[{quadro}]"], "ignore_lighting": True}, cond)
     grava(RP / f"render_controllers/fendas_tp_{arma}.rc.json", {"format_version": "1.10.0", "render_controllers": {k: v[0] for k, v in rcs.items()}})
-    i = vapor_jogo.atos()[f"tt_{arma}"]
+    if giros:
+        grava(RP / f"animations/fendas_tp_giro_{arma}.animation.json", {"format_version": "1.8.0", "animations": {f"animation.fendas_tec.{arma}_giro": {"loop": True, "bones": giros}}})
     dono = "c.owning_entity -> q."
+    # quantas marcas dos Seis Nomes já foram feitas: vai no `fendas:jorro_longe`, parado enquanto não há jorro
+    conta = [f"v.tp_m = {dono}property('fendas:jorro_longe');"] if "tambor" in [c[1] for c in BOCAS[arma]] else []
 
     # o attachable é gravado logo depois do gesto (tiro_fp.aplica): as camadas entram nessa gravação
     def com_boca(caminho, obj):
@@ -262,8 +289,14 @@ def boca(G, arma):
             for chave, v in extras.items():
                 d.setdefault(chave, {}).update(v)
             s = d["scripts"]
+            if giros:
+                d["animations"]["tp_giro"] = f"animation.fendas_tec.{arma}_giro"
+                s["animate"] = s["animate"] + ["tp_giro"]
             s["initialize"] += ["v.tp_a = -1.0;", "v.tp_b = -1.0;", "v.tp_n = 0.0;", "v.tp_f = 99.0;", "v.tp_rel = 0.0;"]
             pre = s["pre_animation"]
+            if conta:
+                s["initialize"] += ["v.tp_m = 0.0;"]
+                pre += conta
             # o gesto recomeça só quando o ato muda; o mesmo ato com act_n novo é um disparo
             j = next(k for k, x in enumerate(pre) if x.startswith("v.tt_novo"))
             pre[j] = f"v.tt_novo = (v.tt_a_ant >= 0.0 && v.tt_a == {i} && v.tt_a != v.tt_a_ant) ? 1.0 : 0.0;"
