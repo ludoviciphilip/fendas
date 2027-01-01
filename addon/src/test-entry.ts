@@ -144,6 +144,7 @@ import "./test/sim_fontes";
 import "./test/sim_missao";
 import "./test/sim_premios";
 import "./test/sim_premiados";
+import "./test/sim_covis";
 import "./test/sim_revisao";
 import "./test/sim_moldes";
 import "./test/sim_licoes";

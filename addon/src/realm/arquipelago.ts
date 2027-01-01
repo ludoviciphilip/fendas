@@ -732,13 +732,13 @@ function startLairDeathHook() {
         } catch {}
         sound(p.dimension, "random.levelup", p.location, 1, 1.1);
       }
-      if (perto.length) broadcast_lair(perto.map((p) => p.name).join(", "), lair.label);
+      if (perto.length) broadcast_lair(perto.map((p) => p.name), lair.label);
       fx(dim, "fendas:ring", { ...loc, y: loc.y + 0.2 }, { color: COL.sagrado, radius: 5, count: 40 });
     }
   });
 }
-function broadcast_lair(names: string, label: string) {
-  for (const p of world.getAllPlayers()) msg(p, `§6${names} derrotaram ${label}!`);
+function broadcast_lair(names: string[], label: string) {
+  for (const p of world.getAllPlayers()) msg(p, `§6${names.join(", ")} ${names.length > 1 ? "derrotaram" : "derrotou"} ${label}!`);
 }
 export function startLairs() {
   startLairDeathHook();
