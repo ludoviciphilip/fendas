@@ -118,6 +118,12 @@ dos artefatos) espera a volta.
 **Chefes do Arquipélago (Luis, 30/12):** o santo de três rostos e o campeão do elmo de prata, propostos para a 0.16.11, viram chefes
 espalhados pelo Arquipélago Vivo. Desenhos em `docs/concept/chefe_rostos/`.
 
+**Armas a vapor sem lugar (Luis, 01/01/2027):** Arco de Roldanas, Arpão a Vapor e Morteiro de Mão entram na versão da Tecnologia,
+construídos com os itens novos que ela trouxer. Até lá seguem guardados, só por comando.
+
+**0.16.18 (Luis, 01/01/2027):** raio das magias contínuas mais cheio em 1ª pessoa, braço mais alto em 3ª e efeitos próprios para as doze
+técnicas de arcos e armas de fogo.
+
 **Portal (Luis, 29/12):** sai da 0.16 e vai junto do Arquipélago Vivo. Vale sobre o que está escrito acima.
 
 **Povos refeitos (pedido do Luis, 29/12; 0.17 confirmada por ele, logo depois do Combate e antes da Tecnologia; as versões seguintes andam um número):** rever outros
