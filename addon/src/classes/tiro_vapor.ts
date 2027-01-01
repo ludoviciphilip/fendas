@@ -13,7 +13,7 @@ import { naVassoura } from "../combat/state";
 import { flash } from "../core/light";
 import { raioBloco } from "../core/raio";
 import { comoTiro } from "../combat/origens";
-import { add, dealDamage, fx, living, mul, norm, now, semEmpurrao, sound, sub, up } from "../core/util";
+import { add, dealDamage, living, mul, norm, now, semEmpurrao, sound, sub, up } from "../core/util";
 import { Vfx, apaga, vfx } from "../core/vfx";
 import { estica, leva, porte } from "../magia/vfx_segue";
 import { Uso, arrastavel, chao, comeca, empurra, enemiesAlong, ferir, inimigos, mira, olho, posturaTiro, rayReach, registra, sequencia, visivel } from "./tiro_util";
@@ -102,6 +102,8 @@ interface Presa {
   vaga: number;
   ate: number;
   aro?: Entity;
+  /** a haste de bobina cravada no ombro (efeito à parte, com textura própria) */
+  estaca?: Entity;
 }
 /** uma bobina por jogador */
 const presas = new Map<string, Presa>();
@@ -113,16 +115,23 @@ export function solta(id: string) {
   const x = presas.get(id);
   if (!x) return;
   presas.delete(id);
-  apaga(x.aro);
+  for (const e of [x.aro, x.estaca]) {
+    apaga(e);
+    try {
+      if (e?.isValid) e.remove();
+    } catch {}
+  }
+  // a bobina se desfaz em pedaços de fio, se ainda há em quem
   try {
-    if (x.aro?.isValid) x.aro.remove();
+    if (living(x.alvo)) vfx(x.alvo.dimension, efeito("tv_falha"), meio(x.alvo), { x: 0, y: 0, z: 1 });
   } catch {}
 }
 
 function prende(p: Player, e: Entity) {
   solta(p.id);
   const aro = vfx(e.dimension, efeito("tv_bobina"), e.location, { x: 0, y: 0, z: 1 }, { tam: porte(e) });
-  presas.set(p.id, { dono: p, alvo: e, dim: e.dimension.id, vaga: p.selectedSlotIndex, ate: now() + BOBINA.dura, aro });
+  const estaca = vfx(e.dimension, efeito("tv_estaca"), e.location, { x: 0, y: 0, z: 1 }, { tam: porte(e) });
+  presas.set(p.id, { dono: p, alvo: e, dim: e.dimension.id, vaga: p.selectedSlotIndex, ate: now() + BOBINA.dura, aro, estaca });
   vfx(e.dimension, efeito("tv_prende"), e.location, plano(sub(p.location, e.location)), { tam: porte(e) });
   sound(e.dimension, "random.anvil_land", e.location, 0.35, 1.7);
   sound(e.dimension, "beacon.activate", e.location, 0.5, 2);
@@ -145,7 +154,10 @@ system.runInterval(() => {
         (guardas.get(id)?.quebradoAte ?? 0) > now() ||
         naVassoura(p);
       if (larga) solta(id);
-      else leva(x.aro, x.alvo.location);
+      else {
+        leva(x.aro, x.alvo.location);
+        leva(x.estaca, x.alvo.location);
+      }
     } catch {
       solta(id);
     }
@@ -161,7 +173,7 @@ world.afterEvents.playerLeave.subscribe((ev) => solta(ev.playerId));
 /** o raio azul, em linha quebrada, de um corpo ao outro */
 function raio(de: Vector3, ate: Vector3, dim: Entity["dimension"]) {
   estica(vfx(dim, efeito("tv_raio"), de, sub(ate, de)), de, ate);
-  fx(dim, "fendas:burst", ate, { color: [0.45, 0.72, 1, 1], count: 4, speed: 2.5, size: 0.05 });
+  vfx(dim, efeito("tv_salto"), ate, { x: ate.x - de.x, y: 0, z: ate.z - de.z });
 }
 
 /** cada tiro do rifle que acerta o preso: raio nos vizinhos, ou mais dano se ele está só. O raio não passa por aqui */
@@ -221,11 +233,10 @@ function lancaBobina(u: Uso) {
     const destino = alvo && living(alvo) ? meio(alvo) : fim;
     const q = add(saida, mul(sub(destino, saida), i / n));
     leva(carretel, q, v);
-    fx(p.dimension, "fendas:grao", q, { color: [0.45, 0.72, 1, 1], size: 0.05, life: 0.2 });
     if (i < n) return;
     apaga(carretel);
     if (!alvo || !living(alvo) || !visivel(p.dimension, o, destino)) {
-      fx(p.dimension, "fendas:burst", q, { color: [1, 0.7, 0.25, 1], count: 8, speed: 3, size: 0.06 });
+      vfx(p.dimension, efeito("tv_falha"), q, plano(v));
       sound(p.dimension, "random.anvil_land", q, 0.25, 2);
       return;
     }
@@ -285,11 +296,11 @@ registra(
         sound(p.dimension, "firework.blast", saida, 0.55, 1.2 + i * 0.05);
         if (i % 3 === 0) sound(p.dimension, "random.fizz", saida, 0.25, 0.8 + i * 0.08);
         if (i % 2 === 0) flash(p.dimension, saida, 10, 2);
-        const faisca = { color: [1, 0.66, 0.25, 1] as [number, number, number, number], speed: 4, size: 0.05 };
+        const volta = plano(mul(m.dir, -1));
         if (alvo) {
           seq(alvo, parte, posturaTiro(alvo, 1.5));
-          fx(p.dimension, "fendas:burst", meio(alvo), { ...faisca, count: 3 });
-        } else if (fim < CALDEIRA.alcance - 0.5) fx(p.dimension, "fendas:burst", add(o, mul(m.dir, fim)), { ...faisca, count: 4 });
+          vfx(p.dimension, efeito("tv_tinido"), meio(alvo), volta);
+        } else if (fim < CALDEIRA.alcance - 0.5) vfx(p.dimension, efeito("tv_tinido"), add(o, mul(m.dir, fim)), volta);
       })
     );
     u.passo(CALDEIRA.jato, () => {
@@ -301,6 +312,7 @@ registra(
       const resto = u.dano * (1 - CALDEIRA.tiro * CALDEIRA.tiros.length);
       for (const e of noCone(p, dir, CALDEIRA.cone, CALDEIRA.cosseno)) {
         seq(e, resto, posturaTiro(e, 10), true);
+        vfx(p.dimension, efeito("tv_escaldo"), e.location, plano(sub(p.location, e.location)), { tam: porte(e) });
         if (!arrastavel(e)) continue;
         const rumo = plano(sub(e.location, p.location));
         // depois do dano, que zera o empurrão no tick seguinte
@@ -329,10 +341,11 @@ registra(
       sound(p.dimension, "tile.piston.in", p.location, 0.9, 0.7);
       const pegos = noCone(p, dir, ARRASTAO.alcance, ARRASTAO.cosseno);
       const puxados: Entity[] = [];
+      const mordidos = new Map<Entity, Entity | undefined>();
       for (const e of pegos) {
         if (!ferir(p, e, u.dano, ARRASTAO.postura) || !living(e)) continue;
         sound(e.dimension, "random.anvil_land", e.location, 0.3, 1.5);
-        fx(e.dimension, "fendas:burst", meio(e), { color: [1, 0.7, 0.3, 1], count: 6, speed: 4, size: 0.06 });
+        mordidos.set(e, vfx(e.dimension, efeito("tv_gancho"), meio(e), plano(sub(p.location, e.location)), { tam: porte(e) }));
         if (arrastavel(e) && !pesadoParaArpao(e)) puxados.push(e);
         else semEmpurrao(e);
       }
@@ -353,9 +366,25 @@ registra(
         }
       };
       liga();
+      // faísca de atrito nos pés de quem é puxado; no fim fica o sulco no chão
+      const raspas = new Map<Entity, Entity | undefined>();
+      const paraMim = (e: Entity) => plano(sub(p.location, e.location));
       u.sempre((k) => {
         // o dano do jogo empurra no tick seguinte: o puxão começa depois dele, aos passos, para o cabo encurtar junto
         const desde = k - ARRASTAO.golpe - 2;
+        if (desde === 0) {
+          for (const e of puxados)
+            if (living(e) && Math.hypot(e.location.x - p.location.x, e.location.z - p.location.z) > ARRASTAO.para + 0.5) raspas.set(e, u.efeito(vfx(p.dimension, efeito("tv_atrito"), e.location, paraMim(e))));
+        }
+        for (const [e, g] of mordidos) if (living(e)) leva(g, meio(e), paraMim(e));
+        for (const [e, r] of raspas) {
+          if (!living(e)) apaga(r);
+          else if (desde < 8) leva(r, e.location, paraMim(e));
+          else if (desde === 8) {
+            apaga(r);
+            vfx(p.dimension, efeito("tv_risco"), e.location, paraMim(e));
+          }
+        }
         if (desde >= 0 && desde < 8) {
           for (const e of puxados) {
             if (!living(e) || !visivel(p.dimension, olho(p), meio(e))) continue;
@@ -380,7 +409,7 @@ registra(
  * `lanca`/`cai`: tick em que cada granada sai e em que estoura no fim do arco. Sem alvo, a 5, 9 e 13 blocos; com alvo
  * travado, nele e além em passos curtos, para as três o alcançarem (a 4 blocos, só a primeira chegaria nele).
  */
-export const PASSOS = { lanca: [6, 11, 16], cai: [20, 31, 42], dist: [5, 9, 13], alem: 0.8, raio: 3, corpo: 0.3, dura: 46, postura: 14, maximo: 22, sobe: 25 };
+export const PASSOS = { lanca: [6, 11, 16], cai: [20, 31, 42], dist: [5, 9, 13], alem: 0.8, raio: 3, corpo: 0.3, dura: 46, postura: 14, maximo: 22, sobe: 25, porte: [0.75, 1, 1.35] };
 export const passosTeste = { estouros: [] as Vector3[] };
 
 /** quanto falta de `c` até o corpo (dos pés à cabeça, com a largura) */
@@ -394,9 +423,10 @@ function estoura(u: Uso, c: Vector3, seq: ReturnType<typeof sequencia>, i: numbe
   const dim = p.dimension;
   passosTeste.estouros.push(c);
   if (passosTeste.estouros.length > 30) passosTeste.estouros.shift();
-  vfx(dim, efeito("tv_estouro"), up(c, -0.25), aimDir(p), { tam: 1 + i * 0.12 });
-  fx(dim, "fendas:burst", c, { color: [1, 0.62, 0.2, 1], count: 16, speed: 8, size: 0.07 });
-  fx(dim, "fendas:embers", c, { color: [1, 0.55, 0.15, 1], count: 8, radius: 1, size: 0.07 });
+  // três tamanhos crescentes de fogo e coroa de latão; o anel do chão é sempre o do raio do dano
+  vfx(dim, efeito("tv_estouro"), up(c, -0.25), aimDir(p), { tam: PASSOS.porte[i] });
+  const piso = chao(dim, c, 3);
+  if (Math.abs(c.y - piso.y) < 0.9) vfx(dim, efeito("tv_onda"), up(piso, 0.03), aimDir(p));
   sound(dim, "random.explode", c, 0.8, 1.25 - i * 0.2);
   sound(dim, "random.anvil_land", c, 0.3, 0.7);
   for (const e of inimigos(p, c, PASSOS.raio + 2.5)) {
@@ -447,6 +477,13 @@ registra(
         sound(p.dimension, "tile.piston.out", saida, 0.6, 0.8);
         // o primeiro trecho sai do olho: encostado na parede, a granada estoura do lado de cá
         let antes = olho(p);
+        // o rastro de pavio: o arco em quatro trechos que queimam atrás da granada
+        let aceso = saida;
+        const trecho = Math.ceil(voo / 4);
+        const queima = (q: Vector3) => {
+          estica(vfx(p.dimension, efeito("tv_pavio"), aceso, sub(q, aceso)), aceso, q);
+          aceso = q;
+        };
         let t = 0;
         let acabou = false;
         u.sempre(() => {
@@ -459,14 +496,14 @@ registra(
           if (bateu) q = add(bateu.ponto, mul(passo, -0.3 / l));
           antes = q;
           leva(g, q, dir);
+          if (bateu || t >= voo || t % trecho === 0) queima(q);
           if (bateu || t >= voo) {
             acabou = true;
             apaga(g);
             return estoura(u, q, seq, i);
           }
-          if (t % 2 === 0) fx(p.dimension, "fendas:smoke", q, { color: [0.5, 0.47, 0.43, 0.6], count: 1, radius: 0.05, size: 0.1, speed: 0.1 });
           // aviso de onde vai cair
-          if (t === voo - 6) fx(p.dimension, "fendas:ring", up(fim, 0.05), { color: [1, 0.55, 0.15, 0.8], radius: PASSOS.raio * 0.6, count: 14 });
+          if (t === voo - 6) vfx(p.dimension, efeito("tv_mira"), up(fim, 0.05), dir);
         });
       })
     );

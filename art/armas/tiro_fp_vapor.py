@@ -233,7 +233,8 @@ def quadros(G, nome, lista):
     tex.mkdir(parents=True, exist_ok=True)
     for k, q in enumerate(lista):
         q.save(tex / f"{nome}_{k}.png")
-        G["grava"](tex / f"{nome}_{k}.texture_set.json", {"format_version": "1.16.100", "minecraft:texture_set": {"color": f"{nome}_{k}", "metalness_emissive_roughness": [0, 255, 255]}})
+        D.mer(q).save(tex / f"{nome}_{k}_mer.png")
+        G["grava"](tex / f"{nome}_{k}.texture_set.json", {"format_version": "1.16.100", "minecraft:texture_set": {"color": f"{nome}_{k}", "metalness_emissive_roughness": f"{nome}_{k}_mer"}})
     return [f"textures/entity/vfx/{nome}_{k}" for k in range(len(lista))]
 
 
@@ -286,7 +287,7 @@ def prende(G, nome, efeitos, mexe, janela, eleva=0.0, depois=None):
     G["grava"] = grava
 
 
-def clarao(G, nome, inicios, larg, alt, rubra=0, dura=.25):
+def clarao(G, nome, inicios, larg, alt, rubra=0, dura=.25, desenho=None, apelido="boca"):
     b, dono = ponta(G, nome), dono_da_ponta(G, nome)
     ossos = [placa("tv_fa", dono, b, larg, alt, (0, 0, 32, 64), 0), placa("tv_fb", dono, b, larg, alt, (0, 0, 32, 64), 90),
              disco("tv_fe", dono, b, r3(larg * .8), (32, 0, 16, 16))]
@@ -294,7 +295,23 @@ def clarao(G, nome, inicios, larg, alt, rubra=0, dura=.25):
     for o in ossos[:2]:
         o["cubes"][0]["origin"][1] = r3(b[1] - alt * 8 / 64)
     cond, q = janelas(inicios, dura, 6)
-    return ("boca", ossos, quadros(G, f"tv_arma_boca{'r' if rubra else ''}", D.boca(rubra)), (48, 64), cond, q)
+    textura, lista = desenho or (f"tv_arma_boca{'r' if rubra else ''}", D.boca(rubra))
+    if apelido != "boca":
+        for o in ossos:
+            o["name"] = o["name"].replace("tv_f", f"tv_{apelido}")
+    return (apelido, ossos, quadros(G, textura, lista), (48, 64), cond, q)
+
+
+def sopro(G, apelido, pai, pos, tomba, inicios, larg, alt, dura=.24):
+    """sopro de válvula preso à peça `pai`: `tomba` (graus em z) vira o jato para o lado"""
+    base = f"tv_{apelido}"
+    ossos = [{"name": base, "parent": pai, "pivot": list(pos), "rotation": [0, 0, tomba]}]
+    for i, g in enumerate((0, 90)):
+        o = placa(f"{base}{i}", base, pos, larg, alt, (0, 0, 16, 32), g)
+        o["cubes"][0]["origin"][1] = r3(pos[1] - alt * 2 / 32)
+        ossos.append(o)
+    cond, q = janelas(inicios, dura, 7)
+    return (apelido, ossos, quadros(G, "tv_arma_valvula", D.valvula()), (16, 32), cond, q)
 
 
 def brasa(G):
@@ -348,7 +365,21 @@ def rifle(G, t):
                        (trecho(t, .0, .2, .85, 1.08), (0, r3(alto), 0), None)])
     bones = {"mao": {"position": pos}, "arma": {"rotation": [f"{sobe} * -20.0 + {arma} * 9.0", 0, f"{arma} * -16.0"]}}
     soma_rot(bones, osso, trecho(t, .22, .37, .62, .80), delta)
-    prende(G, "rifle_bobina", [clarao(G, "rifle_bobina", [LACO], 7, 14)], {}, (LACO, LACO + .17))
+    b, dono = ponta(G, "rifle_bobina"), dono_da_ponta(G, "rifle_bobina")
+    aros, mexe = [], {}
+    for i in range(3):
+        n, t0 = f"tv_r{i}", r3(.06 + i * .07)
+        lado = 6.5 - i * .5
+        aros.append(disco(n, dono, b, lado, (0, 0, 16, 16)))
+        anda = f"math.clamp((v.tt_t - {t0}) * 5.0, 0.0, 1.0)"
+        cabe = f"((v.tt_t >= {t0} && v.tt_t < {LACO}) ? 1.25 - {anda} * 0.4 : 0.0)"
+        mexe[n] = {"position": [0, f"v.tt_t < 90.0 ? -13.0 + {anda} * {r3(12.0 - i * 3.5)} : 0.0", 0], "scale": [cabe, 1, cabe]}
+    fios = [placa(f"tv_a{i}", dono, [b[0], r3(b[1] - 15), b[2]], 8, 16, (0, 0, 16, 32), i * 90 + 45) for i in range(2)]
+    prende(G, "rifle_bobina", [
+        ("carga", aros, quadros(G, "tv_arma_aro", D.aro_carga()), (16, 16), f"v.tt_t >= 0.06 && v.tt_t < {LACO}", "math.mod(math.floor(v.tt_t * 18.0), 6.0)"),
+        ("arcos", fios, quadros(G, "tv_arma_arcos", D.arcos_cano()), (16, 32), f"v.tt_t >= 0.12 && v.tt_t < {LACO}", "math.mod(math.floor(v.tt_t * 20.0), 6.0)"),
+        clarao(G, "rifle_bobina", [LACO], 11, 18, dura=.3, desenho=("tv_arma_bocab", D.boca_bobina())),
+    ], mexe, (LACO, LACO + .17))
     return bones
 
 
@@ -372,7 +403,7 @@ def repetidor(G, t):
     bones = {"mao": {"position": G["na_mao"](partes)}, "arma": {"rotation": [f"{sobe} * -18.0", 0, 0]}}
     soma_rot(bones, osso, trecho(t, .10, .36, 3.40, 3.70), delta)
     # em 1ª pessoa o jato é mais fino e mais curto, para se ver o alvo
-    bones["tv_jato"] = {"scale": [.5, .8, .5]}
+    bones["tv_jato"] = {"scale": [.72, 1.0, .72]}
     # o giro acelera (integral de uma velocidade crescente) e para num múltiplo de 60 graus, que os canos iguais escondem
     anda = "math.clamp(v.tt_t - .3, 0.0, 2.8)"
     total = 2.8 * 130 + 2.8 * 2.8 * 265 + .4 * 900
@@ -380,12 +411,25 @@ def repetidor(G, t):
     calor = "(math.clamp((v.tt_t - .5) * .5, 0.0, 1.0) * math.clamp((3.75 - v.tt_t) * 3.0, 0.0, 1.0))"
     pulsa = f"(1.0 + {calor} * 1.6 + {calor} * math.sin(v.tt_t * 1500.0) * .12)"
     b = ponta(G, "repetidor")
-    jatos = [placa(f"tv_j{i}", "tv_jato", b, 22, 80, (0, 0, 48, 128), i * 90 + 25) for i in range(2)]
+    jatos = [placa(f"tv_j{i}", "tv_jato", b, 26, 80, (0, 0, 48, 128), i * 60 + 5) for i in range(3)]
     for o in jatos:
         o["cubes"][0]["origin"][1] = r3(b[1] - 80 * 2 / 128)  # a estrela do desenho (linha 126 de 128) cai na ponta
     fogo = ("jato", [{"name": "tv_jato", "parent": "arma", "pivot": b}] + jatos, quadros(G, "tv_arma_jato", D.jato()), (48, 128),
             f"v.tt_t >= {JATO} && v.tt_t < {r3(JATO + .7)}", f"math.clamp(math.floor((v.tt_t - {JATO}) * 12.9), 0.0, 9.0)")
-    prende(G, "repetidor", [clarao(G, "repetidor", TIROS, 7, 12, dura=.2), fogo],
+    # o metal dos canos passa de cobre a vermelho e laranja
+    osso_canos = next(o for o in geo(G, "repetidor")["bones"] if o["name"] == "tv_canos")
+    face = {"uv": [0, 0], "uv_size": [8, 16]}
+    capa = [{**c, "inflate": .09, "uv": {k: face for k in ("north", "south", "east", "west", "up", "down")}} for c in osso_canos["cubes"]]
+    eixo = osso_canos["pivot"]
+    quente = [{"name": "tv_canos", "parent": "arma", "pivot": eixo}, {"name": "tv_capa", "parent": "tv_canos", "pivot": eixo, "cubes": capa}]
+    metal = ("metal", quente, quadros(G, "tv_arma_calor", D.calor()), (8, 16), "v.tt_t >= 0.6 && v.tt_t < 3.75",
+             "math.clamp(math.min(math.floor((v.tt_t - 0.6) * 2.7) + 1.0, math.floor((3.75 - v.tt_t) * 12.0)), 0.0, 6.0)")
+    # válvulas nos lados da caixa, abaixo dos canos: o vapor sai para fora e para baixo, longe da mira
+    baixo = r3(max(c["origin"][1] + c["size"][1] for c in osso_canos["cubes"]) - 9.0)
+    valvulas = [sopro(G, f"val{i}", "arma", [r3(eixo[0] + s * 2.4), baixo, r3(eixo[2])], s * -68, TIROS[i::2] + ([JATO] if i == 0 else [JATO + .02]), 10, 17)
+                for i, s in enumerate((-1, 1))]
+    bocas = [clarao(G, "repetidor", TIROS[:7], 7, 12, dura=.2), clarao(G, "repetidor", TIROS[7:], 8, 13, rubra=1, dura=.2, apelido="rubra")]
+    prende(G, "repetidor", bocas + [fogo, metal] + valvulas,
            {"tv_canos": {"rotation": [0, f"v.tt_t < 90.0 ? {giro} : 0.0", 0]}, "tv_quente": {"scale": [pulsa, 1, pulsa]}}, (TIROS[0], JATO + .17))
     return bones
 
@@ -439,7 +483,9 @@ def arpao(G, t):
     cresce = f"math.clamp((v.tt_t - {ini}) * 10.0, 0.2, 1.0) * math.clamp(({fim} - v.tt_t) * 9.0, 0.0, 1.0)"
     prende(G, "arpao_vapor",
            [("varre", varrida, quadros(G, "tv_arma_cabo", D.cabos()), (32, 16), f"v.tt_t >= {ini} && v.tt_t < {fim}", "math.mod(math.floor(v.tt_t * 14.0), 6.0)"),
-            clarao(G, "arpao_vapor", [VARRE], 6, 10)],
+            clarao(G, "arpao_vapor", [VARRE], 6, 10),
+            sopro(G, "vale", dono, [r3(b[0] - 2.0), r3(b[1] - 11), b[2]], -115, [VARRE - .02, VARRE + .24], 6, 9),
+            sopro(G, "vald", dono, [r3(b[0] + 2.0), r3(b[1] - 11), b[2]], 115, [VARRE - .02, VARRE + .24], 6, 9)],
            {"tv_vg": {"rotation": [0, f"(v.tt_t - {ini}) * -820.0", 0], "scale": [cresce, cresce, cresce]},
             "vd_arpao": {"scale": "(v.tt_t > 0.12 && v.tt_t < 1.04) ? 0.0 : 1.0"}}, (VARRE, CABO[1]), depois=cabo_na_ponta(G, osso, delta))
     return bones
@@ -456,7 +502,13 @@ def morteiro(G, t):
     bones = {"mao": {"position": pos}, "vd_mandibula": {"rotation": [boca, 0, 0]}}
     ultima = coice(t, GRANADAS[2] + .17, .08, .45)
     soma_rot(bones, osso, trecho(t, .10, .27, 1.00, 1.30), delta, (f"{baixa} * 16.0 - {ultima} * 16.0", "0.0", f"{baixa} * -16.0"))
-    prende(G, "morteiro_mao", [clarao(G, "morteiro_mao", list(GRANADAS), 9, 13, dura=.22)], {}, (GRANADAS[0], GRANADAS[-1] + .17), ELEVA)
+    b, dono = ponta(G, "morteiro_mao"), dono_da_ponta(G, "morteiro_mao")
+    chia = [placa(f"tv_p{i}", dono, [b[0], r3(b[1] - 3.5), b[2]], 9, 9, (0, 0, 16, 16), i * 90 + 45) for i in range(2)]
+    entre = " || ".join(f"(v.tt_t >= {r3(a)} && v.tt_t < {r3(z)})" for a, z in ((.04, GRANADAS[0]), (GRANADAS[0] + .14, GRANADAS[1]), (GRANADAS[1] + .14, GRANADAS[2])))
+    prende(G, "morteiro_mao", [
+        clarao(G, "morteiro_mao", list(GRANADAS), 13, 17, dura=.24, desenho=("tv_arma_bocam", D.boca_morteiro())),
+        ("pavio", chia, quadros(G, "tv_arma_pavio", D.pavio_boca()), (16, 16), entre, "math.mod(math.floor(v.tt_t * 22.0), 6.0)"),
+    ], {}, (GRANADAS[0], GRANADAS[-1] + .17), ELEVA)
     return bones
 
 
