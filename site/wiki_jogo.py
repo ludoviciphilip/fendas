@@ -818,6 +818,9 @@ def como_conseguir(j: Jogo) -> str:
     grupo("Alquimia", [(i, 'Feito no <a href="alquimia.html">caldeirão</a>') for i, *_ in lista_preparos() if i in j.itens])
     grupo("Vassouras", [(v["id"], f"Mercador: {v['preco']} Penas Celestes, a partir do nível {v['nivel']}") for v in j.vassouras if v["id"] not in pronto])
     grupo("Armas especiais", [(i, f"Recompensa de {chefe(c)}") for i, c in sorted(j.especiais.items(), key=lambda a: (a[1], a[0]))])
+    # sem lugar nem pista de propósito; o nome vai por extenso porque nem todas têm cartão na wiki
+    feitos.update(("fendas:escudo_portao", "fendas:escudo_lua"))
+    grupos.append(("A descobrir", [[n, "A descobrir, jogando."] for n in ("Foice do Sineiro", "Portão do Carcereiro", "Escudo da Meia-Lua")]))
     grupo("Materiais de chefe", [(m, f"{chefe(v['chefe'])}: {j.arm['vitoria']} por vitória, para cada jogador que estiver no mundo") for m, v in j.arm["mats"].items()])
     grupo("Itens de aventura", [
         ("fendas:pena_celeste", "Inimigos do mod no mundo comum e no Arquipélago, chefes, missões e expedições. É a moeda das lojas"),

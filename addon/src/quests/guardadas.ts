@@ -93,6 +93,8 @@ interface Combate {
   gente: Set<string>;
   sozinho: number;
   refeitos: number;
+  /** há quanto tempo a onda dura */
+  dura: number;
   vence: (gente: Player[]) => void;
 }
 export const combates = new Map<string, Combate>();
@@ -118,6 +120,7 @@ function nasce(c: Combate, q: Bicho, i: number, n: number): Entity | undefined {
 function chamaOnda(c: Combate): boolean {
   const onda = c.ondas[c.onda];
   c.vivos = [];
+  c.dura = 0;
   onda.forEach((q, i) => {
     const e = nasce(c, q, i, onda.length);
     if (e) c.vivos.push({ e, q });
@@ -139,7 +142,7 @@ export function desfaz(chave: string, aviso?: string): void {
 
 export function comeca(chave: string, centro: Vector3, ondas: Bicho[][], vence: (gente: Player[]) => void): boolean {
   if (combates.has(chave)) return false;
-  const c: Combate = { centro, ondas, onda: 0, vivos: [], gente: new Set(perto(centro, 40).map((p) => p.id)), sozinho: 0, refeitos: 0, vence };
+  const c: Combate = { centro, ondas, onda: 0, vivos: [], gente: new Set(perto(centro, 40).map((p) => p.id)), sozinho: 0, refeitos: 0, dura: 0, vence };
   combates.set(chave, c);
   if (chamaOnda(c)) return true;
   desfaz(chave, "§7Nada veio. Tente outra vez daqui a pouco.");
@@ -156,6 +159,9 @@ function tickCombates(): void {
       continue;
     }
     c.sozinho = 0;
+    c.dura += PASSO_COMBATE;
+    // quem ficou atrás de parede ou noutro piso vem até alguém: a onda nunca fica presa
+    const puxa = c.dura >= 600 && c.dura % 300 < PASSO_COMBATE;
     let falta = 0;
     for (const v of c.vivos) {
       if (caidos.has(v.e.id)) continue;
@@ -169,6 +175,7 @@ function tickCombates(): void {
           break;
         }
       } else if (distXZ(v.e.location, c.centro) > 36) v.e.tryTeleport(c.centro);
+      else if (puxa && !gente.some((p) => distXZ(p.location, v.e.location) < 4 && Math.abs(p.location.y - v.e.location.y) < 2)) v.e.tryTeleport(gente[0].location);
     }
     if (falta || !combates.has(chave)) continue;
     if (++c.onda < c.ondas.length) {
