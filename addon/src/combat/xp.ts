@@ -12,9 +12,9 @@ import { DISSIDENTES } from "../world/dissidentes_dados";
 import { addXp } from "./state";
 
 export const XP = {
-  /** quanto tempo um golpe ou apoio conta, em inimigo comum e em chefe */
+  /** quanto tempo um golpe ou apoio conta, em inimigo comum e em chefe (10 min: quem caiu cedo na luta também lutou) */
   janela: 400,
-  janelaChefe: 1200,
+  janelaChefe: 12000,
   /** magia lançada a até isto de uma luta em andamento é apoio */
   apoio: 24,
   alcance: 48,
@@ -80,6 +80,10 @@ export function participa(id: string, inimigo: Entity) {
   L.quem.set(id, t);
   ativo.set(id, t);
 }
+/** os últimos chefes que caíram: a ordem entre quem paga a XP e quem entrega o prêmio não é garantida */
+const caidos = new Map<string, Set<string>>();
+/** quem feriu ou apoiou contra este inimigo, também logo depois da morte dele */
+export const quemLutou = (inimigo: string): Set<string> => new Set(lutas.get(inimigo)?.quem.keys() ?? caidos.get(inimigo) ?? []);
 export const lutou = (p: Player, janela = XP.janelaChefe) => xpMundo.agora() - (ativo.get(p.id) ?? -1e9) <= janela;
 
 export const jogadorDe = donoDoGolpe;
@@ -164,6 +168,10 @@ const paga = (p: Player, valor: number, motivo = "") => addXp(p, Math.max(1, Mat
 /** XP de um inimigo que caiu; `matador` pode faltar (queda, fogo): quem lutou recebe do mesmo jeito */
 export function xpDaMorte(morto: Entity, matador: Player | undefined, kind: string, base: number) {
   const L = lutas.get(morto.id);
+  if (L && ehChefe(kind)) {
+    caidos.set(morto.id, new Set(L.quem.keys()));
+    if (caidos.size > 8) caidos.delete(caidos.keys().next().value!);
+  }
   lutas.delete(morto.id);
   if (base <= 0) return;
   const dim = morto.dimension;
@@ -172,10 +180,14 @@ export function xpDaMorte(morto: Entity, matador: Player | undefined, kind: stri
   const chefe = ehChefe(kind);
   const janela = chefe ? XP.janelaChefe : XP.janela;
   const gente = xpMundo.jogadores().filter((p) => {
-    if (!p.isValid || p.dimension.id !== dim.id) return false;
-    if (p.id === matador?.id) return true;
+    if (!p.isValid) return false;
     const t = L?.quem.get(p.id);
-    return t !== undefined && xpMundo.agora() - t <= janela && distXZ(p.location, loc) <= XP.alcance;
+    const lutouAqui = t !== undefined && xpMundo.agora() - t <= janela;
+    // chefe: quem lutou recebe onde estiver, porque pode ter caído e renascido longe
+    if (chefe && lutouAqui) return true;
+    if (p.dimension.id !== dim.id) return false;
+    if (p.id === matador?.id) return true;
+    return lutouAqui && distXZ(p.location, loc) <= XP.alcance;
   });
   const maior = maiorNivel(gente);
   const gerado = !!morto.getDynamicProperty(GERADOR);

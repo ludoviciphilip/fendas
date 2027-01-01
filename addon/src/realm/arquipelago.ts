@@ -6,6 +6,7 @@ import { withArea } from "../core/area";
 import { alive, COL, DIM_ARQ, DIM_EXP, distXZ, fx, living, log, msg, now, particle, playersNear, rand, rng, sound, hashStr, showTitle } from "../core/util";
 import { xpPenalty } from "../combat/state";
 import { setFallHandler } from "../combat/combat";
+import { avisaAusentes, premiados } from "../boss/premiados";
 import { createNemesis, livingNemesisEntities, nemesisAll, nemesisVictory, rewardItems, spawnMob, spawnNemesis, Nemesis } from "./mobs";
 import { BRIDGE_PAIRS, buildBridge, COLMEIAS, ISLAND_BUILDERS, MINA, NEW_ISLANDS, NINHO } from "./islands_v2";
 
@@ -722,15 +723,16 @@ function startLairDeathHook() {
       if (!tags.includes(lairTag(lair.id))) continue;
       setLairState(lair.id, { conquered: true, conqueredAt: now() });
       const dim = arqDim();
-      const players = playersNear(dim, loc, 28);
-      for (const p of players) {
+      const perto = playersNear(dim, loc, 28);
+      avisaAusentes(perto, lair.label);
+      for (const p of premiados()) {
         rewardItems(p, [lairRareReward()]);
         try {
           showTitle(p, "§6Mini-chefe derrotado", { subtitle: `§7${lair.label} — a área poderá ser refeita em 1 dia`, fadeInDuration: 10, stayDuration: 50, fadeOutDuration: 15 });
         } catch {}
-        sound(dim, "random.levelup", p.location, 1, 1.1);
+        sound(p.dimension, "random.levelup", p.location, 1, 1.1);
       }
-      if (players.length) broadcast_lair(players.map((p) => p.name).join(", "), lair.label);
+      if (perto.length) broadcast_lair(perto.map((p) => p.name).join(", "), lair.label);
       fx(dim, "fendas:ring", { ...loc, y: loc.y + 0.2 }, { color: COL.sagrado, radius: 5, count: 40 });
     }
   });

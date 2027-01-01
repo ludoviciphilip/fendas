@@ -14,7 +14,8 @@ import { xpDeChefe } from "../combat/xp";
 import { saveData, worldGet, worldSet } from "../core/data";
 import { add, distXZ, fx, golpeAgora, hashStr, health, living, log, msg, mul, now, rand, rng, showTitle, sound, up } from "../core/util";
 import { premioDoChefe } from "../magia/supremas";
-import { spawnMob } from "../realm/mobs";
+import { rewardItems, spawnMob } from "../realm/mobs";
+import { avisaAusentes, premiados } from "./premiados";
 import { guardasDePe, covens, meio, pontoNoMundo, type Sitio } from "../world/coven";
 import { COVEN } from "../world/coven_dados";
 import { noiteDeRitual } from "../world/coven_ritual";
@@ -241,18 +242,15 @@ function acaba(L: Luta, venceu: boolean) {
   log("irmãs:", venceu ? "vencidas" : "luta desfeita", L.key);
 }
 
+/** só para o teste: o prêmio sem a luta */
+export const premiaIrmas = (id: string, participantes: Set<string>) => premia({ id, participantes } as Luta);
 function premia(L: Luta) {
   xpDeChefe(world.getAllPlayers().filter((p) => L.participantes.has(p.id)), "irma_hag", 260, "As Três Irmãs");
-  for (const id of L.participantes) {
-    const p = world.getAllPlayers().find((x) => x.id === id);
-    if (!p?.isValid) continue;
+  avisaAusentes(world.getAllPlayers().filter((p) => L.participantes.has(p.id)), "As Três Irmãs");
+  for (const p of premiados()) {
     const r = rng((hashStr(L.id + p.id) ^ now()) >>> 0);
     const itens = [new ItemStack(BRASA, 1), new ItemStack("fendas:pena_celeste", r.int(10, 16)), new ItemStack("minecraft:diamond", r.int(2, 4)), new ItemStack("minecraft:emerald", r.int(4, 8))];
-    const inv = p.getComponent("minecraft:inventory")?.container;
-    for (const it of itens) {
-      const sobra = inv?.addItem(it);
-      if (!inv || sobra) p.dimension.spawnItem(sobra ?? it, p.location);
-    }
+    rewardItems(p, itens);
     msg(p, "§2Uma §aBrasa das Três§2 ficou na sua mão. §7O fogo verde a reconheceria.");
     const deu = CONQUISTA.ligada && premioDoChefe(p, "tres_irmas");
     entregaDoLugar(p, "tres_irmas");

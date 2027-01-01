@@ -11,7 +11,8 @@ import { xpDeChefe } from "../combat/xp";
 import { saveData } from "../core/data";
 import { add, distXZ, golpeAgora, hashStr, health, living, log, msg, mul, now, rand, rng, showTitle, sound, up } from "../core/util";
 import { premioDoChefe } from "../magia/supremas";
-import { spawnMob } from "../realm/mobs";
+import { rewardItems, spawnMob } from "../realm/mobs";
+import { avisaAusentes, premiados } from "./premiados";
 import { Elemento, LABORATORIO, Marco } from "../world/laboratorio_dados";
 import { COR, Corpo, EL, EST, GOLPES, MAX_EFEITOS, NOME_EL, REPERTORIO, Tom, anota, clareia, desenho, em, impacto, limpaAvisos, mostra, passaRastros, semRastros, solo, toca, tomDe, vira } from "./experimento_golpes";
 import { Desenhos } from "./chefe_vfx";
@@ -298,18 +299,15 @@ function acaba(L: Luta, venceu: boolean) {
   log("experimento:", venceu ? "parou" : "luta desfeita", L.key);
 }
 
+/** só para o teste: o prêmio sem a luta */
+export const premiaExperimento = (id: string, participantes: Set<string>) => premia({ id, participantes } as Luta);
 function premia(L: Luta) {
   xpDeChefe(world.getAllPlayers().filter((p) => L.participantes.has(p.id)), "experimento", 320, "O Experimento");
-  for (const id of L.participantes) {
-    const p = world.getAllPlayers().find((x) => x.id === id);
-    if (!p?.isValid) continue;
+  avisaAusentes(world.getAllPlayers().filter((p) => L.participantes.has(p.id)), "O Experimento");
+  for (const p of premiados()) {
     const r = rng((hashStr(L.id + p.id) ^ now()) >>> 0);
     const itens = [new ItemStack(CACO, 1), new ItemStack("fendas:pena_celeste", r.int(12, 18)), new ItemStack("minecraft:diamond", r.int(2, 4)), new ItemStack("minecraft:emerald", r.int(4, 8))];
-    const inv = p.getComponent("minecraft:inventory")?.container;
-    for (const it of itens) {
-      const sobra = inv?.addItem(it);
-      if (!inv || sobra) p.dimension.spawnItem(sobra ?? it, p.location);
-    }
+    rewardItems(p, itens);
     msg(p, "§3Um §bCaco que Muda de Cor§3 ficou na sua mão.");
     if (CONQUISTA.ligada) premioDoChefe(p, "experimento");
     saveData(p);

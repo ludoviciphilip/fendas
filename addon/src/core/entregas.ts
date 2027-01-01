@@ -10,6 +10,13 @@ import { getData, saveData } from "./data";
 import { msg } from "./util";
 
 export const CHEIA = "§eMochila cheia: abra uma vaga que o prêmio chega sozinho.";
+export const CAIDO = "§eSeu prêmio chega quando você se levantar.";
+
+/** o que entra na mochila de um morto pode se perder */
+export function caido(p: Player): boolean {
+  const vida = p.getComponent("minecraft:health") as { currentValue: number } | undefined;
+  return !!vida && vida.currentValue <= 0;
+}
 
 /** quem sabe montar cada tipo de prêmio; sem nenhum, "item:" vira o item puro */
 export const montadores: ((ficha: string) => ItemStack | undefined)[] = [];
@@ -33,8 +40,7 @@ export function entregaPendentes(p: Player): void {
   const d = getData(p);
   if (!d.entregas?.length) return;
   // quem está caído não recebe: o que entra na mochila de um morto pode se perder
-  const vida = p.getComponent("minecraft:health") as { currentValue: number } | undefined;
-  if (vida && vida.currentValue <= 0) return;
+  if (caido(p)) return;
   const box = p.getComponent("minecraft:inventory")?.container;
   if (!box) return;
   let mudou = false;
@@ -74,7 +80,7 @@ export function entregaUnico(p: Player, ficha: string): void {
   if (!L.includes(ficha)) L.push(ficha);
   saveData(p);
   entregaPendentes(p);
-  if (getData(p).entregas?.includes(ficha)) msg(p, CHEIA);
+  if (getData(p).entregas?.includes(ficha)) msg(p, caido(p) ? CAIDO : CHEIA);
 }
 
 /** as fichas que sabem refazer um item qualquer de saque (pergaminho, Cinza ou item sem nada escrito) */
@@ -82,6 +88,7 @@ export const fichadores: ((it: ItemStack) => string | undefined)[] = [];
 
 /** entrega o que veio de um saque ou pagamento de uma vez só: o que não couber espera na fila */
 export function daOuGuarda(p: Player, it: ItemStack): void {
+  if (caido(p)) return aoLevantar(p, it);
   const box = p.getComponent("minecraft:inventory")?.container;
   const sobra = box ? box.addItem(it) : it;
   // item com texto próprio que ninguém sabe refazer: melhor aos pés do que perdido
@@ -95,8 +102,16 @@ function guarda(p: Player, sobra: ItemStack): boolean {
   if (!ficha) return false;
   (getData(p).entregas ??= []).push(ficha);
   saveData(p);
-  msg(p, CHEIA);
+  msg(p, caido(p) ? CAIDO : CHEIA);
   return true;
+}
+
+/** prêmio de quem está caído: fica na fila gravada; o item que a fila não sabe refazer espera na memória até ele se levantar */
+export function aoLevantar(p: Player, it: ItemStack, vezes = 600): void {
+  if (!p.isValid) return;
+  if (!caido(p)) return daOuGuarda(p, it);
+  if (vezes === 600 && guarda(p, it)) return;
+  if (vezes > 0) system.runTimeout(() => aoLevantar(p, it, vezes - 1), 20);
 }
 
 /** larga aos pés; se o lugar ainda não carregou, tenta de novo a cada segundo */

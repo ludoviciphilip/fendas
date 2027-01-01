@@ -82,13 +82,14 @@ async function run(): Promise<void> {
     getData(C).conquistas = [];
     r = await vence([A, B]);
     check("primeira vitória: cada um recebe uma do chefe", r.morreu && ganhas(A, chefe).length === 1 && ganhas(B, chefe).length === 1, `${ganhas(A, chefe)} | ${ganhas(B, chefe)}`);
-    check("quem não participou não recebe", !ganhas(C, chefe).length);
+    check("quem está longe no mundo também recebe uma", ganhas(C, chefe).length === 1, `${ganhas(C, chefe)}`);
     const bau = bauDoFundoDe(r.siteId);
     check("o baú do fundo nasce", !!bau && dim.getBlock(bau)?.typeId === "minecraft:chest", JSON.stringify(bau));
     const tema = listaDoLugar("masmorra", "cripta_neve");
     const um = abreBauDoFundo(A, r.siteId), dois = abreBauDoFundo(A, r.siteId), tres = abreBauDoFundo(B, r.siteId);
     check("fundo: uma habilidade do tema por pessoa, sem repetir", um === "habilidade" && dois === "ja" && tres === "habilidade" && ganhas(A, tema).length === 1 && ganhas(B, tema).length === 1, `${um}/${dois}/${tres}`);
-    check("fundo: quem não venceu não leva", abreBauDoFundo(C, r.siteId) === "fora" && !ganhas(C, tema).length);
+    getData(C).premios = []; // como quem entrou no mundo depois da vitória
+    check("fundo: quem não estava no mundo não leva", abreBauDoFundo(C, r.siteId) === "fora" && !ganhas(C, tema).length);
 
     // mochila cheia: a Cinza espera e chega depois
     // a ordem entre a magia e a Cinza é sorteada; aqui a que falta tem de ser a Cinza, que é a que ocupa lugar na mochila
