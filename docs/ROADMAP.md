@@ -124,6 +124,9 @@ construídos com os itens novos que ela trouxer. Até lá seguem guardados, só 
 **0.16.18 (Luis, 01/01/2027):** raio das magias contínuas mais cheio em 1ª pessoa, braço mais alto em 3ª e efeitos próprios para as doze
 técnicas de arcos e armas de fogo.
 
+**0.16.19 (aprovada pelo Luis em 01/01/2027):** Foice do Sineiro, Portão do Carcereiro e Escudo da Meia-Lua ganham lugar no mundo.
+Onde e como fica em segredo, para descobrir jogando.
+
 **Portal (Luis, 29/12):** sai da 0.16 e vai junto do Arquipélago Vivo. Vale sobre o que está escrito acima.
 
 **Povos refeitos (pedido do Luis, 29/12; 0.17 confirmada por ele, logo depois do Combate e antes da Tecnologia; as versões seguintes andam um número):** rever outros
