@@ -271,7 +271,7 @@ for _id, _ing in (("flecha_fogo", "coal"), ("flecha_gelo", "snowball"), ("flecha
 shaped("violino_tempestade", [" AS", " TS", "P  "], _V(A="amethyst_shard", S="stick", T="string", P="copper_ingot"), "fendas:violino_tempestade")
 shaped("tambores_tempestade", ["LLL", "PCP", "PPP"], {"L": "minecraft:leather", "P": "minecraft:oak_planks", "C": "minecraft:copper_ingot"}, "fendas:tambores_tempestade")
 
-# 0.16.7: só os três escudos comuns têm receita; os especiais esperam um lugar no mundo (GUARDADAS em build/scaling.ts)
+# 0.16.7: só os três escudos comuns têm receita; os especiais se conquistam jogando (quests/guardadas.ts)
 shaped("escudo_broquel", [" I ", "ILI", " I "], _V(I="iron_ingot", L="leather"), "fendas:escudo_broquel")
 shaped("escudo_cavaleiro", ["ILI", "III", " I "], _V(I="iron_ingot", L="leather"), "fendas:escudo_cavaleiro")
 shaped("escudo_torre", ["IPI", "IBI", "IPI"], _V(I="iron_ingot", P="dark_oak_planks", B="iron_block"), "fendas:escudo_torre")
