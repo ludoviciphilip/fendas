@@ -123,7 +123,7 @@ function naLinha(p: Player, alcance: number): { dir: Vector3; ate: Vector3; e?: 
 }
 
 // ------------------------------------------------------------------ Recuo da Andorinha
-export const SALTO = { max: 4, min: 1, em: 4, ticks: 6 };
+export const SALTO = { max: 4, min: 1, em: 4, ticks: 6, dura: 18 };
 /** quanto dá para saltar para trás sem parede, buraco nem lava */
 export function recuoLivre(p: Player, tras: Vector3): number {
   const o = p.location;
@@ -140,7 +140,7 @@ export function recuoLivre(p: Player, tras: Vector3): number {
 export const FATOR_SALTO = { h: 0.22, y: 0.36 };
 export const impulsoSalto = (dir: Vector3, quer: number): Vector3 => ({ x: dir.x * quer * FATOR_SALTO.h, y: FATOR_SALTO.y, z: dir.z * quer * FATOR_SALTO.h });
 function revoo(p: Player) {
-  const u = comeca(p, "revoo_curto", { dura: 18, preparo: SALTO.em, esquivaEncerra: true });
+  const u = comeca(p, "revoo_curto", { dura: SALTO.dura, preparo: SALTO.em, esquivaEncerra: true });
   if (!u) return false;
   u.gesto();
   sound(p.dimension, "crossbow.loading.start", p.location, 0.6, 1.5);
@@ -178,6 +178,19 @@ function revoo(p: Player) {
   // três flechas em leque fechado; o dano de cada inimigo entra de uma vez, quando a última chega
   const soma = new Map<string, { e: Entity; n: number }>();
   let ultimo = 0;
+  // de longe a flecha chega depois de a técnica acabar: o que está no ar segue sozinho, sem prender quem atirou;
+  // se ela foi interrompida, nada chega, como nos outros golpes
+  let cortada = false;
+  u.aoFim((motivo) => void (cortada = motivo !== "fim"));
+  const daquiA = (n: number, f: () => void) => {
+    if (u.k + n < SALTO.dura) return u.passo(u.k + n, f);
+    const dim = p.dimension.id;
+    system.runTimeout(() => {
+      try {
+        if (!cortada && p.isValid && living(p) && p.dimension.id === dim) f();
+      } catch {}
+    }, n);
+  };
   [-1, 0, 1].forEach((lado, i) =>
     u.passo(SALTO.em + 3 + i * 2, () => {
       const o = p.getHeadLocation();
@@ -196,12 +209,14 @@ function revoo(p: Player) {
         ate = add(o, mul(dir, e ? dist(meio(e), o) : L));
       }
       const [flecha, chega] = voo(p.dimension, "tc_flecha", pontaArco(p, dir), ate, 2.6);
-      u.efeito(flecha);
+      // a que chega depois do fim só some antes se a técnica for interrompida
+      if (u.k + chega < SALTO.dura) u.efeito(flecha);
+      else u.aoFim((motivo) => motivo !== "fim" && apaga(flecha));
       rastro(p.dimension, "tc_pena", pontaArco(p, dir), ate);
       if (!i) flash(p.dimension, pontaArco(p, dir), 10, 3);
       sound(p.dimension, "random.bow", o, 0.8, 1.5 + i * 0.12);
       ultimo = Math.max(ultimo, u.k + chega);
-      u.passo(u.k + chega, () => {
+      daquiA(chega, () => {
         apaga(flecha);
         if (!e || !living(e)) return void fx(p.dimension, "tc_bica", ate, dir, 0.6);
         const s = soma.get(e.id) ?? { e, n: 0 };
@@ -209,7 +224,7 @@ function revoo(p: Player) {
         soma.set(e.id, s);
       });
       if (lado === 1)
-        u.passo(ultimo + 1, () => {
+        daquiA(ultimo + 1 - u.k, () => {
           for (const s of soma.values()) {
             const d = norm(sub(meio(s.e), p.getHeadLocation()));
             fx(p.dimension, "tc_bica", add(meio(s.e), mul(d, -0.35)), d);
