@@ -61,6 +61,14 @@ def _save_jpg(im, dst: Path, width: int, quality: int):
     im.save(dst, "JPEG", quality=quality, optimize=True, progressive=True)
 
 
+ALVO_FAMILIA = {
+    "desbotado_protetor": "desbotado_manto", "sem_volta_atirador": "sem_volta_abutre", "quebra_jura_protetor": "quebra_jura_casulo",
+    "carcereiro_atirador": "carcereiro_besteiro", "oco_atirador": "oco_catapulta", "neve_andarilho": "procissao_andarilho",
+    "neve_lanterneiro": "procissao_lanterneiro", "neve_carregador": "procissao_carregador", "neve_lider": "procissao_guia",
+    "costa_marujo": "mare_marujo", "costa_arpoador": "mare_arpoador", "costa_casco": "mare_casco", "costa_capitao": "mare_capitao",
+}
+
+
 def concept_images() -> dict:
     """{chave: {src, thumb, w, h}}. Converte ref_raw e turnaround para site/assets/concept
     (cache commitado; turnarounds ganham o prefixo turn_) e gera miniaturas no build."""
@@ -74,6 +82,11 @@ def concept_images() -> dict:
                         _save_jpg(Image.open(f), dst, FULL_W, 85)
                     except Exception as e:
                         _warn(f"falha ao converter {f.name}: {e}")
+        for alvo, mid in ALVO_FAMILIA.items():
+            dst = CACHE / f"fam_{mid}.jpg"
+            if not dst.exists():
+                im = Image.open(DOCS / "concept" / "familias" / f"escolhido_{alvo}.png").convert("RGB")
+                _save_jpg(_trim(im, [im.getpixel((3, 3))], .06, 30), dst, FULL_W, 88)
     out = {}
     for f in sorted(CACHE.glob("*.jpg")):
         dst = OUT / "assets" / "concept" / f.name
@@ -145,7 +158,18 @@ def model_crops(dissidentes: dict) -> dict:
     out = {}
     if not Image:
         return out
+    for g in dissidentes.values():  # criaturas da 0.16.10: render do modelo, sem folha
+        for mid in g["membros"]:
+            r = CACHE.parent / "renders" / f"mob_{mid}.png"
+            if mid in ALVO_FAMILIA.values():
+                if r.exists():
+                    out[mid] = _jogo(mid, Image.open(r), 640)
+                else:
+                    _warn(f"sem render de {mid}: rodar site/render_modelos.py mob:{mid}")
     for gid, g in dissidentes.items():
+        antigos = [i for i in g["membros"] if i not in ALVO_FAMILIA.values()]
+        if not antigos:
+            continue
         sheet = ART / "blockbench" / "previews" / f"dis_{gid.replace('quebra_juras', 'quebrajuras').replace('sem_volta', 'semvolta')}.png"
         if not sheet.exists():
             _warn(f"sem folha de modelos: {sheet.name}")
@@ -160,11 +184,11 @@ def model_crops(dissidentes: dict) -> dict:
             cinza = lambda p: 140 <= p[0] <= 175 and abs(p[0] - p[1]) < 10
             rows = _bands(im, lambda p: not cinza(p), im.width - 3, 80)
             rows = [(y0 + 18, y1 - 2) for y0, y1 in rows]  # pula o rótulo
-        if len(rows) != len(g["membros"]):
-            _warn(f"{sheet.name}: esperava {len(g['membros'])} linhas de modelo, achei {len(rows)}")
+        if len(rows) != len(antigos):
+            _warn(f"{sheet.name}: esperava {len(antigos)} linhas de modelo, achei {len(rows)}")
             continue
         larguras = COLUNA_FRENTE.get(gid, [im.width // 4] * len(rows))
-        for mid, (y0, y1), larg in zip(g["membros"], rows, larguras):
+        for mid, (y0, y1), larg in zip(antigos, rows, larguras):
             cel = im.crop((0, y0, larg, y1))
             out[mid] = _jogo(mid, _trim(cel, [cel.getpixel((cel.width - 3, cel.height - 3))], 0.06), 480)
     return out
@@ -275,6 +299,9 @@ GRUPOS = {
                     "Ventanos que querem Zéfira acorrentada de novo, custe o que custar."),
     "ocos": ("Ocos", "forjado", "Forjados",
              "Forjados de núcleo apagado, que continuam cumprindo ordens antigas."),
+    # os dois seguintes não são dissidentes de um povo
+    "procissao": ("Procissão", "", "", "Peregrinos cobertos de gelo que atravessam a neve em silêncio. As lanternas azuis se veem de longe."),
+    "mare": ("Tripulação da Maré", "", "", "Marinheiros pálidos, com coral e cracas na pele, que sobem à praia e ao mangue com a maré."),
 }
 VISUAL = {
     "desbotado_lamina": "Encapuzado, uma lâmina curva em cada mão.",
@@ -292,6 +319,19 @@ VISUAL = {
     "oco_sentinela": "Construto pequeno com um buraco no peito.",
     "oco_colosso": "Construto enorme que arrasta um martelo.",
     "oco_rastejante": "Anda curvado, apoiado nos braços.",
+    "desbotado_manto": "Abre um manto pesado como se fosse um muro.",
+    "sem_volta_abutre": "Bico de osso comprido e um papo que incha antes de cuspir.",
+    "quebra_jura_casulo": "Pétalas murchas saem das costas e se fecham em volta do corpo.",
+    "carcereiro_besteiro": "Capacete de cobre e uma besta pesada que lança grilhões.",
+    "oco_catapulta": "Construto curvado com uma catapulta nas costas.",
+    "procissao_andarilho": "Magro e descalço, com um machado de gelo em cada mão.",
+    "procissao_lanterneiro": "Corcunda, com um cajado e uma lanterna de chama azul.",
+    "procissao_carregador": "Enorme, leva uma porta de santuário nas costas.",
+    "procissao_guia": "O mais alto, com o rosto coberto de gelo e um sino no cajado.",
+    "mare_marujo": "Gorro azul, gancho enferrujado e algas no lugar de uma das mãos.",
+    "mare_arpoador": "Magro e curvado, com um barril de arpões nas costas.",
+    "mare_casco": "Carrega um pedaço de casco de navio no braço.",
+    "mare_capitao": "Casaco longo, perna de pau e uma âncora presa à corrente.",
 }
 BIOMAS = {
     "dark_forest": "floresta escura", "roofed": "floresta escura", "swamp": "pântano", "pale": "jardim pálido",
@@ -301,7 +341,8 @@ BIOMAS = {
     "slopes": "encostas", "windswept": "relevo ventoso", "plateau": "planalto", "desert": "deserto",
     "mesa": "ermos (badlands)", "badlands": "ermos (badlands)", "stony": "terreno rochoso", "gravelly": "terreno de cascalho",
     "snow": "neve", "frozen": "congelados", "ice": "gelo", "cold": "frios", "ocean": "oceano", "river": "rio",
-    "beach": "praia", "mushroom_fields": "campos de cogumelos",
+    "beach": "praia", "snowy": "neve", "jagged": "picos recortados", "cold_taiga": "taiga fria", "cold_beach": "praia gelada",
+    "stone_beach": "praia de pedra", "stony_shore": "costa rochosa", "mangrove": "mangue", "mushroom_fields": "campos de cogumelos",
 }
 
 
@@ -326,13 +367,9 @@ def parse_dissidentes() -> tuple[dict, dict, dict]:
     t = read(SRC / "world" / "dissidentes_dados.ts")
     for mid, corpo in re.findall(r"^  (\w+): \{ (name: .*?) \},$", t, re.M):
         d = {}
-        inv = re.search(r"investida: (\{.*?\})", corpo)
-        seg = re.search(r"segundo: (\{.*?\})", corpo)
-        if inv:
-            d["investida"] = json.loads(inv.group(1))
-        if seg:
-            d["segundo"] = json.loads(seg.group(1))
-        corpo = corpo[: min([m.start() for m in (inv, seg) if m] or [len(corpo)])]
+        for k, v in re.findall(r"(\w+): (\{[^{}]*\}|\[[^\[\]]*\])", corpo):
+            d[k] = json.loads(v)
+        corpo = re.sub(r"\w+: (\{[^{}]*\}|\[[^\[\]]*\])", "", corpo)
         for k, v in re.findall(r'(\w+): ("[^"]*"|-?[\d.]+)', corpo):
             d[k] = v.strip('"') if v.startswith('"') else float(v)
         dados[mid] = d
@@ -341,13 +378,16 @@ def parse_dissidentes() -> tuple[dict, dict, dict]:
 
     e = read(SRC / "world" / "enemies.ts")
     grupos = {}
-    for m in re.finditer(r'^  (\w+): \{ biomas: \[(.*?)\], quando: "(\w+)", comuns: \[(.*?)\], forte: "(\w+)" \},', e, re.M):
-        gid, biomas, quando, comuns, forte = m.groups()
-        ids = re.findall(r'"(\w+)"', comuns) + [forte]
+    for m in re.finditer(r'^  (\w+): \{ biomas: \[(.*?)\],(?: menos: \[.*?\],)? quando: "(\w+)", comuns: \[(.*?)\], forte: "(\w+)"(.*?) \},', e, re.M):
+        gid, biomas, quando, comuns, forte, papeis = m.groups()
+        ids = re.findall(r'"(\w+)"', comuns) + [forte] + re.findall(r'(?:protetor|atirador): "(\w+)"', papeis)
         grupos[gid] = {"biomas": re.findall(r'"(\w+)"', biomas), "quando": quando, "forte": forte,
                        "membros": [i for i in dados if i in ids]}
     if set(grupos) != set(GRUPOS):
         _warn(f"grupos de dissidentes mudaram no código: {sorted(grupos)}")
+    soltos = sorted(set(dados) - {i for g in grupos.values() for i in g["membros"]})
+    if soltos:
+        _warn(f"dissidentes sem bando na wiki: {soltos}")
     regras = {}
     m = need(re.search(r"const n = rand\.int\((\d+), (\d+)\);\s*\n\s*const forte = ", e), "tamanho do bando")
     if m:
@@ -363,6 +403,12 @@ def reacao(d: dict) -> tuple[str, str]:
     if k == "aoe":
         faz = f"Golpe em área: acerta todos num raio de {num(d['radius'])} blocos."
         como = "Saia do círculo durante o preparo. Ir para as costas dele não basta."
+    elif k == "arco":
+        faz = f"Brasa em arco: cai onde você está (de {num(d['tiro']['min'])} a {r} blocos) e explode num raio de {num(d['radius'])}. O chão mostra onde."
+        como = "Saia da marca no chão. De perto ele não consegue lançar."
+    elif k == "varre":
+        faz = f"Varre a frente inteira com o cajado (alcance de {r} blocos)."
+        como = "Recue ou esquive no fim do preparo; dar um passo para o lado não basta."
     elif k == "pull":
         faz = f"Puxão: arrasta o jogador mais próximo (até {r} blocos) e bate em seguida."
         como = "Fique fora do alcance ou esquive quando o preparo estiver acabando."
@@ -372,6 +418,14 @@ def reacao(d: dict) -> tuple[str, str]:
     else:
         faz = f"Golpe de perto (alcance de {r} blocos)."
         como = "Recue um passo ou esquive (agachar + pular) no fim do preparo."
+    if d.get("impactos"):
+        impacto = num(round(d["windup"] + d["impactos"][0], 1))
+        if len(d["impactos"]) > 1:
+            faz += f" São {len(d['impactos'])} golpes seguidos."
+    if d.get("tiro", {}).get("lento"):
+        faz += " Quem é atingido fica lento por um instante."
+    if d.get("tiro", {}).get("poca"):
+        faz += " No chão sobra uma poça pequena por pouco tempo."
     faz += f" O dano sai cerca de {impacto} s depois do aviso."
     como += f" Depois do golpe ele leva {rec} s para se recompor: é a hora de bater."
     return faz, como
@@ -385,13 +439,29 @@ def page_dissidentes(c, dados, grupos, regras, crops) -> str:
         cards = []
         for mid in g["membros"]:
             d = dados[mid]
-            turn = f"turn_hostil_{gid}_{list(g['membros']).index(mid)}"
+            turn = f"fam_{mid}" if mid in ALVO_FAMILIA.values() else f"turn_hostil_{gid}_{list(g['membros']).index(mid)}"
             faz, como = reacao(d)
             inv = d.get("investida")
             extra = (f'<p><strong>Investida:</strong> entre {inv["min"]} e {inv["max"]} blocos ele cai de quatro, corre até você e bate em área '
                      f'(dano {inv["dmg"]}). Saia da frente; se ele errar a corrida, fica aberto.</p>') if inv else ""
             seg = d.get("segundo")
-            if seg:
+            if d.get("guarda"):
+                if d["guarda"]["volta"]:
+                    extra += ("<p><strong>Guarda:</strong> de tempos em tempos se fecha inteiro e quase não sofre dano, de lado nenhum. "
+                              "Insistir gasta a postura dele e abre a guarda; esperar também serve.</p>")
+                else:
+                    extra += ("<p><strong>Guarda:</strong> de tempos em tempos ergue a proteção, que segura golpe, tiro e magia pela frente e "
+                              "cobre quem está logo atrás. Dê a volta, ou insista até quebrar a postura.</p>")
+            esp = d.get("especial")
+            if esp and esp["kind"] == "onda":
+                extra += (f'<p><strong>Toque do sino:</strong> uma onda corre pelo chão num raio de {num(esp["radius"])} blocos (dano {num(esp["dmg"])}). '
+                          "Afaste-se quando ele erguer o sino.</p>")
+            elif esp and esp["kind"] == "linha":
+                extra += (f'<p><strong>Âncora lançada:</strong> sai em linha reta até {num(esp["range"])} blocos (dano {num(esp["dmg"])}) e puxa quem acerta. '
+                          "Ande para o lado durante o preparo.</p>")
+            if seg and mid in ALVO_FAMILIA.values():
+                extra += f'<p><strong>De perto</strong> (até {num(seg["range"])} blocos) ele tem um golpe curto e mais rápido, de dano {num(seg["dmg"])}.</p>'
+            elif seg:
                 extra += (f'<p><strong>Garras duplas:</strong> de perto (até {num(seg["range"])} blocos), um braço vai para trás e vêm '
                           f'{len(seg["impactos"])} golpes seguidos (dano {num(seg["dmg"])} cada). Se esquivar cedo demais, você leva o segundo.</p>')
             forte = '<span class="badge">o forte do bando</span>' if mid == g["forte"] else ""
@@ -401,16 +471,19 @@ def page_dissidentes(c, dados, grupos, regras, crops) -> str:
                          f'<dl class="stats"><div><dt>Vida</dt><dd>{num(d["vida"])}</dd></div><div><dt>Dano</dt><dd>{num(d["dmg"])}</dd></div>'
                          f'<div><dt>XP</dt><dd>{num(d["xp"])}</dd></div></dl>'
                          f'<p><strong>Ataque:</strong> {faz}</p><p><strong>Como reagir:</strong> {como}</p>{extra}</article>')
-        blocos.append(f'<h2 id="{gid}">{nome}</h2><p>{lore} <a href="racas.html#{raca}">Povo de origem: {povo}</a>.</p>'
+        origem = f' <a href="racas.html#{raca}">Povo de origem: {povo}</a>.' if raca else ""
+        grupo_img = zoom(c, f"hostil_{gid}_1", f"{nome}: o grupo (conceito)") if raca else ""
+        blocos.append(f'<h2 id="{gid}">{nome}</h2><p>{lore}{origem}</p>'
                       f'<p class="where"><strong>Quando:</strong> {quando.get(g["quando"], g["quando"])} · '
                       f'<strong>Onde:</strong> {biomas_pt(g["biomas"])}.</p>'
-                      f'{zoom(c, f"hostil_{gid}_1", f"{nome}: o grupo (conceito)")}{"".join(cards)}')
+                      f'{grupo_img}{"".join(cards)}')
     indice = "".join(f'<a href="#{gid}">{GRUPOS[gid][0]}</a>' for gid in grupos)
     total = sum(len(g["membros"]) for g in grupos.values())
     return f"""<h1>Dissidentes</h1>
 <p>Cada povo tem gente que se perdeu. Os dissidentes são um bando hostil de <strong>um</strong> povo, com motivo próprio.
 Não representam o povo: nos vilarejos, a mesma gente vende, ensina e pede ajuda. Os Herdeiros têm os bandidos
-(ver <a href="inimigos.html">Inimigos</a>).</p>
+(ver <a href="inimigos.html">Inimigos</a>). Duas famílias à parte não pertencem a povo nenhum: a <a href="#procissao">Procissão</a>,
+na neve, e a <a href="#mare">Tripulação da Maré</a>, na costa.</p>
 <p>São {len(grupos)} grupos e {total} inimigos. Andam em bandos de {regras.get("min", "?")} a {regras.get("max", "?")}; em
 {regras.get("forte", "?")}% dos bandos, um deles é o forte. Aparecem no Overworld, longe de vilarejos, do ponto de partida do mundo e da água.</p>
 :::como-ler
@@ -606,7 +679,7 @@ dá pistas com direção e distância.</p>
 {comum["salas"]} salas no caminho principal de cada um, mais salas de tesouro. O chefe espera na última.</p>
 <details class="spoiler"><summary>Recompensas (clique para revelar)</summary><div class="inner"><ul>
 <li><strong>Sala de tesouro:</strong> {comum.get("tesouro", "?")}.</li>
-<li><strong>Ao vencer o chefe, cada jogador por perto recebe:</strong> {comum.get("premio", "?")}.</li>
+<li><strong>Ao vencer o chefe, cada jogador que estiver no mundo recebe:</strong> {comum.get("premio", "?")}.</li>
 <li>A área pode ser refeita depois de {comum["respawn"]} dias de jogo (vale também para castelo e forte).</li></ul></div></details>
 {masmorras}"""
 
@@ -672,6 +745,8 @@ def classificar(key: str, mobs, chefes, dados, grupos, races, vilas, info) -> tu
         membros = grupos[gid]["membros"]
         if int(i) < len(membros):
             return "dissidentes", f"{dados[membros[int(i)]]['name']} (frente, lado e costas)", ""
+    if key.startswith("fam_") and key[4:] in dados:
+        return "dissidentes", dados[key[4:]]["name"], ""
     if mid := mob_of(key, mobs):
         if mid in mobs:
             nome = mobs[mid]["name"] + (" (frente, lado e costas)" if key.startswith("turn_") else "")

@@ -764,7 +764,7 @@ def build_npc_portraits(races: list[dict]) -> dict:
 
 
 BOSS_IDS = ["rei_sitiado", "capitao_bandido", "cleriga_corrompida", "guardiao_gelo",
-            "devorador_selva", "irma_hag", "irma_triste", "irma_majestosa", "experimento", "reitor",
+            "devorador_selva", "irma_hag", "irma_triste", "irma_majestosa", "experimento", "reitor", "ator",
             "matriarca_ninho", "vagoneta_devoradora", "rainha_mel_cristal"]
 # formas de uma luta que não ganham cartão próprio (seria contar o que acontece nela)
 SEM_CARTAO = {"irma_hag_brejo"}
@@ -874,6 +874,10 @@ LUTAS = {
                "Troca de escola de magia a cada fase, e a fraqueza muda junto. Apagar as velas o enfraquece.",
                "De tempos em tempos aponta para uma pessoa e faz uma pergunta: responda com o corpo.",
                "Persegue quem foge, adivinha para onde você vai e castiga quem se cura bem na frente dele."],
+    "ator": ["Espera sentado no palco de um teatro em ruínas. A luta começa quando alguém pisa na arena.",
+             "Usa três máscaras, riso, choro e fúria, e cada uma muda o jeito de lutar.",
+             "No riso ele finge golpes: espere o de verdade. No choro, olhe onde pisa. Na fúria quase não há pausa.",
+             "Quem se afasta ou voa também é alcançado."],
 }
 
 # Seção -> banner (procura site/assets/banners/<chave>.jpg; cai para arte de conceito abaixo).

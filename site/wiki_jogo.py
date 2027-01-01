@@ -125,7 +125,7 @@ CHEFE = {"rei_sitiado": ("O Rei Sitiado", "Castelo em Ruínas"), "capitao_bandid
          "devorador_selva": ("Devorador da Selva", "Templo da Selva"), "verme_dunas": ("Verme das Dunas", "Mina do Deserto"),
          "zefira": ("Zéfira", "Arquipélago Celeste"),
          "reitor": ("O Reitor", "ala em ruínas da Academia"), "tres_irmas": ("As Três Irmãs", "Coven"),
-         "experimento": ("O Experimento", "Laboratório")}
+         "experimento": ("O Experimento", "Laboratório"), "ator": ("O Último Ator", "Anfiteatro")}
 
 
 def chefe_de(c: str) -> tuple[str, str]:
@@ -203,6 +203,15 @@ def texto_modelo(d: str, t: str) -> str:
     return re.sub(r"\$\{([^{}]*)\}", vale, d)
 
 
+def tecnicas_tiro() -> dict:
+    """{id: {arma, nome, st, cd, aprende}} das técnicas próprias de arcos e armas de fogo."""
+    t = read(SRC / "build" / "tecnicas_tiro.ts")
+    L = re.findall(r'^    t\("(\w+)", "(\w+)", "([^"]+)", \d+, (\d+), (\d+)(, false)?\),', t, re.M)
+    if not L:
+        _warn("técnicas de arcos e armas de fogo não encontradas")
+    return {i: {"arma": f"fendas:{a}", "nome": n, "st": float(st), "cd": float(cd), "aprende": not falso} for i, a, n, st, cd, falso in L}
+
+
 def habilidades() -> dict:
     """{id: {name, desc, mp, st, cd (ticks), mps (mana por segundo)}} de tudo que o jogo registra."""
     out: dict = {}
@@ -240,6 +249,10 @@ def habilidades() -> dict:
                     fechada = re.search(r"\bdescanso: (\d+),", t) if ident == "constelacao" else None
                     cd = float(fechada.group(1)) if fechada else cd
                 out[ident] = {"name": texto(m.group(3)), "desc": desc, "mp": mp, "st": campo_n("st", sub), "cd": cd}
+        for m in re.finditer(rf'\bregistra\(\s*"(\w+)",\s*{STR}', t):
+            x = tecnicas_tiro().get(m.group(1))
+            if x:
+                out.setdefault(m.group(1), {"name": x["nome"], "desc": texto(m.group(2)), "mp": None, "st": x["st"], "cd": x["cd"]})
         for m in re.finditer(rf'\b(?:def|propria)\("(\w+)",\s*{STR},\s*{STR},\s*(\d+),\s*(\d+)', t):
             out.setdefault(m.group(1), {"name": texto(m.group(2)), "desc": texto(m.group(3)), "mp": None, "st": float(m.group(4)), "cd": float(m.group(5))})
     cont = read(SRC / "magia" / "continuas.ts")
@@ -700,7 +713,7 @@ def pagina_receitas(j: Jogo) -> str:
     ferraria: list = []
     for rid, (tipo, d) in R.items():
         m = re.match(rf"(\w+)_({'|'.join(MATERIAL_ARMA)})$", rid)
-        if not m:
+        if not m or m.group(1) == "escudo":  # escudo_ferro não é arma por material
             continue
         (ferraria.append(rid) if tipo == "recipe_smithing_transform" else armas.setdefault(m.group(1), []).append(rid))
     cards = []
@@ -805,7 +818,7 @@ def como_conseguir(j: Jogo) -> str:
     grupo("Alquimia", [(i, 'Feito no <a href="alquimia.html">caldeirão</a>') for i, *_ in lista_preparos() if i in j.itens])
     grupo("Vassouras", [(v["id"], f"Mercador: {v['preco']} Penas Celestes, a partir do nível {v['nivel']}") for v in j.vassouras if v["id"] not in pronto])
     grupo("Armas especiais", [(i, f"Recompensa de {chefe(c)}") for i, c in sorted(j.especiais.items(), key=lambda a: (a[1], a[0]))])
-    grupo("Materiais de chefe", [(m, f"{chefe(v['chefe'])}: {j.arm['vitoria']} por vitória, para cada jogador por perto") for m, v in j.arm["mats"].items()])
+    grupo("Materiais de chefe", [(m, f"{chefe(v['chefe'])}: {j.arm['vitoria']} por vitória, para cada jogador que estiver no mundo") for m, v in j.arm["mats"].items()])
     grupo("Itens de aventura", [
         ("fendas:pena_celeste", "Inimigos do mod no mundo comum e no Arquipélago, chefes, missões e expedições. É a moeda das lojas"),
         ("fendas:cristal_brisa", f"Brisantes e chefes das ilhas. {merc('fendas:cristal_brisa')}"),
@@ -953,9 +966,17 @@ def pagina_tecnicas(j: Jogo) -> str:
         indice.append((f"arma-{k}", f"{nome} <small>{len(cards)}</small>"))
         secoes.append(f'<h2 id="arma-{k}">{nome}</h2><div class="grid">{"".join(cards)}</div>')
     esp = [card(i, f"Já vem em: {j.chip(item)}.") for i, item in proprias.items() if i in j.hab]
-    faltam = [i for i in proprias if i not in j.hab]
+    faltam = [i for i in proprias if i not in j.hab and i not in A_DESCOBRIR.values()]
     if faltam:
         _warn(f"técnicas próprias sem texto: {faltam}")
+    tt = tecnicas_tiro()
+    sem = [i for i in tt if i not in j.hab]
+    if sem:
+        _warn(f"técnicas de tiro sem texto: {sem}")
+    # o lugar não aparece: fica para descobrir jogando
+    tiro = [card(i, f"{j.chip(x['arma'])}. " + ("Precisa ser aprendida. Onde: a descobrir, jogando." if x["aprende"] else "Já vem com a arma."))
+            for i, x in tt.items() if i in j.hab]
+    indice.append(("tiro", f"Arcos e armas de fogo <small>{len(tiro)}</small>"))
     indice.append(("proprias", f"Armas especiais <small>{len(esp)}</small>"))
     return f"""<h1>Técnicas e Cinzas de Guerra</h1>
 <p>Técnicas são os golpes especiais das armas e gastam stamina. A maioria vem numa <strong>Cinza de Guerra</strong>: use a Cinza
@@ -964,7 +985,10 @@ e escolha em qual arma gravar. Cada arma leva uma por vez, e a anterior volta pa
 {chips(indice)}{"".join(secoes)}
 <h2 id="proprias">Técnicas das armas especiais</h2>
 <p>Cada arma especial já vem com uma técnica só dela. Ela não se aprende nem ocupa vaga, e a arma ainda aceita uma Cinza.</p>
-<div class="grid">{"".join(esp)}</div>"""
+<div class="grid">{"".join(esp)}</div>
+<h2 id="tiro">Técnicas dos arcos e armas de fogo</h2>
+<p>Cada uma é de uma arma só e sai com agachar + usar. Não ocupa vaga, e a arma ainda aceita uma Cinza.</p>
+<div class="grid">{"".join(tiro)}</div>"""
 
 
 # ======================================================================================
@@ -1147,6 +1171,7 @@ LUGAR_ARTEFATO = {
     "reitor": "vitória contra o Reitor, na ala em ruínas da Academia", "tres_irmas": "vitória contra as Três Irmãs, no Coven",
     "vila_feerico": "ajudando o povo Feérico numa missão", "circulo_druida": "um baú do Círculo druida", "torre": "um baú da Torre do Mago",
     "cripta_afundada": "o baú do fundo da Cripta Afundada", "castelo": "um baú do Castelo em Ruínas",
+    "ator": "explorando o mundo",  # fica para descobrir jogando
 }
 
 
@@ -1226,7 +1251,7 @@ Cada peça vestida uma vez fica liberada para a aparência.</li>
 <h2 id="combate">Conjuntos de combate</h2>{grid(corpo)}
 <h2 id="ferreiro">Forjar no Ferreiro</h2>
 <p>O Ferreiro fica no Santuário do <a href="arquipelago.html">Arquipélago</a>. Cada vitória contra o chefe entrega {A["vitoria"]} do material
-a cada jogador por perto. Um conjunto inteiro pede {total}, além do ferro, dos diamantes e das Penas.</p>
+a cada jogador que estiver no mundo. Um conjunto inteiro pede {total}, além do ferro, dos diamantes e das Penas.</p>
 {tabela(["Peça", "Material do chefe", "Lingotes de ferro", "Diamantes", "Penas Celestes"], forja)}
 <h2 id="comuns">Armaduras comuns</h2>
 <p>Couro, malha, ferro, ouro, diamante, netherite e cobre continuam com as receitas do Minecraft e ganharam desenho novo no corpo.</p>"""

@@ -2,7 +2,26 @@
 
 O que mudou desde a [0.11](versao-0-11.html), da mais nova para a mais antiga.
 
-## 0.15: o que chegou por último
+## 0.16: combate
+
+Até a versão 0.16.16:
+
+- **Jogar em grupo rende de verdade:** golpes de amigos no mesmo inimigo não se apagam mais. Dois jogadores ferem o dobro.
+- **Prêmio de chefe para todos** que estão no mundo, mesmo caídos ou longe. A experiência é de quem lutou.
+  Veja [Em grupo](combate.html#em-grupo).
+- **Origens físicas com papel claro**, e a magia **Sarça** para o Druida. Veja [Origens](origens.html).
+- **[Escudos](combate.html#escudo-e-parry)** com guarda, parry e golpe de resposta, do de Madeira ao de Torre.
+- **[O Último Ator](inimigos.html#ator)**, chefe de um [teatro em ruínas](lugares.html#anfiteatro).
+- **[Doze técnicas](tecnicas.html#tiro)** para arcos e armas de fogo.
+- **Treze inimigos novos:** um reforço para cada bando de [dissidentes](dissidentes.html), a
+  [Procissão](dissidentes.html#procissao) na neve e a [Tripulação da Maré](dissidentes.html#mare) na costa.
+- **Armas a vapor**, tiro no ponto, recarga com ritmo, tiro na cabeça e flechas de fogo, gelo e fumaça. Veja
+  [Arcos e armas de fogo](combate.html#arcos-e-armas-de-fogo).
+- **Foices**, com Cinzas de Guerra próprias.
+- **Postura refeita:** inimigos e chefes aguentam mais antes de quebrar. Empurrão e impacto em todas as armas.
+- **Salões de chefe maiores**, nas masmorras que ainda vão nascer. As que já existem no seu mundo ficam como estão.
+
+## 0.15: alquimia, lugares e chefes
 
 Até a versão 0.15.54:
 

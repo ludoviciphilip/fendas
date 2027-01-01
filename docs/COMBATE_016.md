@@ -19,8 +19,9 @@ A ordem é proposta; o Luis pode trocar.
 | 0.16.11 | Consertos do teste de 30/12: coice em 1ª pessoa, projéteis visíveis, arcos que saíam da tela, corda da besta, mira em alvo mais alto, Manto, Besteiro, efeito da porta do Carregador; bênçãos no Grimório | no servidor de teste desde 30/12, 22:33 |
 | 0.16.12 | Chefe novo que muda de rosto a cada fase (o último ator, num teatro em ruínas); ajuste geral dos outros chefes | no servidor de teste desde 31/12, 05:06 |
 | 0.16.13 | Técnicas próprias dos arcos e armas de fogo | no servidor de teste desde 31/12, 07:31 |
-| 0.16.14 | Propósito e equilíbrio de todas as origens (tabela em `ROADMAP.md`, "Rebalanceamento das origens") | pronta, dentro da 0.16.15; espera o ok do Luis para subir |
-| 0.16.15 | Revisão geral pedida pelo Luis em 31/12: consertos de equilíbrio, arenas, progressão, animações e efeitos | pronta em `feat/v1615`; espera o ok do Luis para subir |
+| 0.16.14 | Propósito e equilíbrio de todas as origens (tabela em `ROADMAP.md`, "Rebalanceamento das origens") | subiu dentro da 0.16.15 |
+| 0.16.15 | Revisão geral pedida pelo Luis em 31/12: consertos de equilíbrio, arenas, progressão, animações e efeitos | no servidor de teste desde 31/12, 23:04 |
+| 0.16.16 | Prêmio de chefe para todos que estão no mundo (pedido do Luis em 31/12); experiência só de quem lutou, mesmo caído ou longe | no servidor de teste desde 01/01/2027, 01:33 |
 
 **Fora da 0.16 (Luis, 29/12):** o portal do Arquipélago e os serviços do Santuário no Overworld vão para a versão do próprio
 Arquipélago. "nem faz sentido mexermos no arquipélago agora, já que ele vai ganhar um update próprio".

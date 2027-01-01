@@ -15,6 +15,11 @@ deixa você com menos de dois corações.
 Três pedras em volta de um fogo verde, em floresta escura, pântano, floresta ou taiga. É um lugar **hostil**, guardado por
 cultistas. Nas noites de lua cheia e de lua nova o ritual acende. É a arena das [Três Irmãs](inimigos.html#irma_hag).
 
+## Anfiteatro
+
+Um teatro de pedra em ruínas, no meio da floresta, com três máscaras em volta do palco. É a arena do
+[Último Ator](inimigos.html#ator).
+
 ## Academia de Magia
 
 Um castelo de torres azuis sobre um penhasco, muito raro. A área é pacífica, menos a ala em ruínas.

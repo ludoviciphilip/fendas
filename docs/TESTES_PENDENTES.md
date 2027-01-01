@@ -3,8 +3,14 @@
 Lista única do que só o Luis consegue confirmar jogando (visual, controle, som, ritmo). Sem spoilers.
 Servidor de teste: `192.168.100.197`, porta `19142` (o IP pode mudar; conferir antes). Marcar com [x] e anotar o que ele disse.
 
+## 0.16.16: prêmio de chefe para todos
+No servidor de teste desde 01/01/2027, 01:33.
+- [ ] Alguém cai na luta e renasce longe: o prêmio chega quando se levanta, e a experiência também.
+- [ ] Alguém fica em outro lugar do mundo: aparece o aviso e o prêmio chega, sem experiência.
+- [ ] Mini-chefe do Arquipélago com alguém longe: todos recebem (ainda sem teste automático).
+
 ## 0.16.15 (com a 0.16.14 junto): origens, escudos simples e revisão geral
-Pronta, ainda fora do servidor de teste. O que mais vale olhar primeiro está no topo.
+No servidor de teste desde 31/12, 23:04. O que mais vale olhar primeiro está no topo.
 - [ ] Em dupla ou trio, batendo no mesmo inimigo: a luta anda? O inimigo pisca de vermelho e reage a cada golpe? O empurrão somado incomoda?
 - [ ] Chefes em grupo: a postura quebra num ritmo bom (nem toda hora, nem nunca)?
 - [ ] As quatro magias contínuas em 1ª pessoa: o jato nasce na ponta e não cobre a mira. Ficou curto demais?

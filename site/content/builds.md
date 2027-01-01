@@ -30,6 +30,7 @@ Os pontos rendem mais no começo e cada vez menos depois.
 - O nível **não tem limite**.
 - **Só ganha experiência quem lutou:** feriu o inimigo (ou uma criatura sua feriu), ou lançou magia perto de uma luta em
   andamento. Quem dá o golpe final leva tudo; os outros participantes, a maior parte.
+  Contra chefes, quem lutou e caiu também ganha, de onde estiver.
 - Inimigo muito abaixo do seu nível rende quase nada. Quem está bem abaixo dos companheiros ganha mais.
 - Matar sem parar no mesmo ponto, criaturas de gerador e o mesmo chefe repetido rendem cada vez menos.
 - Tempo fora do jogo vira **experiência de descanso**, que dobra o que você ganha até acabar.
