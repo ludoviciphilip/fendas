@@ -6,6 +6,7 @@ import { chanceRara } from "../combat/pressagio";
 import { xpDaMorte } from "../combat/xp";
 import { hurtHooks } from "../combat/combat";
 import { DISSIDENTES } from "../world/dissidentes_dados";
+import { premiados } from "../boss/premiados";
 import { FAIXAS, faixaDoTipo, vesteFaixa } from "./faixas";
 
 export interface MobKind {
@@ -299,7 +300,9 @@ export function startMobs() {
     let dim: Dimension;
     let isNemesis: string | undefined;
     let isMonster = false;
+    let deArena = false;
     try {
+      deArena = dead.hasTag("fendas_boss_arena");
       const k = dead.getDynamicProperty("fendas:kind");
       kind = typeof k === "string" ? k : "";
       const n = dead.getDynamicProperty("fendas:nemesis");
@@ -327,7 +330,8 @@ export function startMobs() {
       return;
     }
     // loot compartilhado: cada jogador por perto (32 blocos) rola o próprio drop, direto no inventário
-    const looters = sharedLooters(killer, dim, loc);
+    // chefe de arena ou de covil: todos que estão no mundo, como no prêmio do lugar
+    const looters = deArena ? premiados() : sharedLooters(killer, dim, loc);
     for (const pl of looters) {
       const got: ItemStack[] = [];
       for (const [item, ch, lo, hi] of custom?.drops ?? [])

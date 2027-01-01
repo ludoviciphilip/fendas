@@ -90,6 +90,8 @@ async function run(): Promise<void> {
     check("caído: nada na mochila, o prêmio espera na fila", conta(B, mat) === 0 && naFila(B, mat), estado());
     const noChaoDeC = C.dimension.getEntities({ type: "minecraft:item" }).some((i) => i.getComponent("minecraft:item")?.itemStack.typeId === mat);
     check("longe, mochila cheia: o prêmio não se perde", naFila(C, mat) || noChaoDeC || conta(C, mat) > 0, `${estado()} chão ${noChaoDeC}`);
+    const PENA = "fendas:pena_celeste";
+    check("as penas do chefe também vão para todos", conta(A, PENA) >= 10 && naFila(B, PENA) && naFila(C, PENA), estado());
     check("cada um ganhou uma habilidade do chefe", gente.every((p) => (getData(p).conquistas ?? []).length > 0), gente.map((p) => (getData(p).conquistas ?? []).length).join());
     check("XP: quem lutou ganha, também caído", x1[0] > x0[0] && x1[1] > x0[1], `${x1[0] - x0[0]} ${x1[1] - x0[1]}`);
     check("XP: quem não lutou não ganha", x1[2] === x0[2], String(x1[2] - x0[2]));

@@ -1,6 +1,6 @@
 /**
  * Mini-chefes do Arquipélago: o prêmio do covil é de todos que estão no mundo (boss/premiados.ts).
- * Em cada um dos três covis: A na ilha mata, B está caído, C em outra dimensão com a mochila cheia.
+ * São dois selos por pessoa: o do corpo do mini-chefe (MOBS.drops) e o do covil. Em cada um dos três covis: A na ilha mata, B está caído, C em outra dimensão com a mochila cheia.
  * scriptevent fendas:simcovis (SÓ no mundo de teste)
  */
 import { Entity, GameMode, ItemStack, Player, system, world } from "@minecraft/server";
@@ -73,9 +73,9 @@ async function run(): Promise<void> {
       await wait(20);
       const estado = () => gente.map((p) => `${p.name}: ${conta(p)} na mochila, ${fila(p)} na fila`).join(" | ");
       check(`${n}: caiu e ficou conquistado`, !living(e) && lairStates()[lair.id]?.conquered === true);
-      check(`${n}: quem está na ilha recebe na hora`, conta(A) === 1, estado());
-      check(`${n}: caído, o prêmio espera`, conta(B) === 0 && fila(B) === 1, estado());
-      check(`${n}: longe e de mochila cheia, o prêmio espera`, conta(C) === 0 && fila(C) === 1, estado());
+      check(`${n}: quem está na ilha recebe na hora`, conta(A) === 2, estado());
+      check(`${n}: caído, o prêmio espera`, conta(B) === 0 && fila(B) === 2, estado());
+      check(`${n}: longe e de mochila cheia, o prêmio espera`, conta(C) === 0 && fila(C) === 2, estado());
       check(`${n}: quem não lutou não ganha experiência`, xp(C) === c0, String(xp(C) - c0));
       (B as unknown as { respawn(): void }).respawn();
       await wait(60);
@@ -83,7 +83,7 @@ async function run(): Promise<void> {
       for (const p of [B, C]) entregaPendentes(p);
       await wait(5);
       for (const p of [B, C]) entregaPendentes(p);
-      check(`${n}: chega uma vez só quando dá`, !caido(B) && [B, C].every((p) => conta(p) === 1 && fila(p) === 0), estado());
+      check(`${n}: chega uma vez só quando dá`, !caido(B) && [B, C].every((p) => conta(p) === 2 && fila(p) === 0), estado());
       for (const x of dim.getEntities({ tags: [lairTag(lair.id)] })) x.remove();
     }
   } catch (e) {
