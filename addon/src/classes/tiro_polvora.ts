@@ -120,7 +120,8 @@ function abaixoDaMira(p: Player, o: Vector3, fim: Vector3): Vector3 {
   const r = sub(fim, o);
   const dist = Math.max(0, r.x * v.x + r.y * v.y + r.z * v.z);
   const sobra = r.x * cima.x + r.y * cima.y + r.z * cima.z + RISCO_MIRA.fixo + dist * RISCO_MIRA.porBloco;
-  return sobra > 0 ? sub(fim, mul(cima, sobra)) : fim;
+  // de longe o risco é fino: descer mais que isto faria o tiro parecer errado para quem olha de fora
+  return sobra > 0 ? sub(fim, mul(cima, Math.min(sobra, 0.45))) : fim;
 }
 const RISCO_MIRA = { fixo: 0.1, porBloco: 0.048 };
 /** estampido próprio: sem o gesto da arma comum, que tomaria o lugar do clipe da técnica */
