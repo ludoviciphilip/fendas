@@ -877,8 +877,9 @@ def registra(V):
          "b": {"rotation": [0, "query.life_time * -100", 0], "scale": [pulso(120), 1, pulso(120)]},
          "c": {"rotation": [0, "query.life_time * 130", 0], "scale": [pulso(240), 1, pulso(240)]}}, laco=16)
     crava = "math.max(0.0, 1.0 - query.life_time * 6.0)"
+    ESTACA_ALTO = 2.5  # blocos: igual ao de tiro_vapor.ts, que leva a entidade acima do corpo para ela não empurrar o alvo
     poe("tv_estaca", estaca(), BOBINA_DURA + 8, [RAIZ] + estaca_,
-        {"raiz": {"position": [f"{crava} * 7.0", f"{crava} * 9.0", 0]}}, laco=14)
+        {"raiz": {"position": [f"{crava} * 7.0", f"{crava} * 9.0 - {ESTACA_ALTO * 16}", 0]}}, laco=14)
     poe("tv_prende", prende(), 10,
         [RAIZ, chao("a", 30, (0, 0, 48, 48), 12), chao("b", 22, (0, 0, 48, 48), 24, giro_y=45),
          placa("f", 40, 40, (48, 0, 48, 48), 0, (0, -2, -8))])

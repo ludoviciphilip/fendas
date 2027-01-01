@@ -104,7 +104,14 @@ interface Presa {
   aro?: Entity;
   /** a haste de bobina cravada no ombro (efeito à parte, com textura própria) */
   estaca?: Entity;
+  /** quanto a entidade da estaca fica acima dos pés do alvo */
+  alto: number;
 }
+/**
+ * A entidade da estaca anda acima da cabeça, fora do corpo: dentro dele, ela empurrava o chefe meio bloco a mais por tiro.
+ * O desenho desce o mesmo tanto (ESTACA_ALTO em vfx_tiro_vapor.py), e os dois crescem com o porte.
+ */
+const ESTACA_ALTO = 2.5;
 /** uma bobina por jogador */
 const presas = new Map<string, Presa>();
 /** último tick em que um tiro acertou cada um: o raio nele espera a janela de meio segundo, ou o jogo o engole */
@@ -130,8 +137,9 @@ export function solta(id: string) {
 function prende(p: Player, e: Entity) {
   solta(p.id);
   const aro = vfx(e.dimension, efeito("tv_bobina"), e.location, { x: 0, y: 0, z: 1 }, { tam: porte(e) });
-  const estaca = vfx(e.dimension, efeito("tv_estaca"), e.location, { x: 0, y: 0, z: 1 }, { tam: porte(e) });
-  presas.set(p.id, { dono: p, alvo: e, dim: e.dimension.id, vaga: p.selectedSlotIndex, ate: now() + BOBINA.dura, aro, estaca });
+  const alto = ESTACA_ALTO * porte(e);
+  const estaca = vfx(e.dimension, efeito("tv_estaca"), up(e.location, alto), { x: 0, y: 0, z: 1 }, { tam: porte(e) });
+  presas.set(p.id, { dono: p, alvo: e, dim: e.dimension.id, vaga: p.selectedSlotIndex, ate: now() + BOBINA.dura, aro, estaca, alto });
   vfx(e.dimension, efeito("tv_prende"), e.location, plano(sub(p.location, e.location)), { tam: porte(e) });
   sound(e.dimension, "random.anvil_land", e.location, 0.35, 1.7);
   sound(e.dimension, "beacon.activate", e.location, 0.5, 2);
@@ -156,7 +164,7 @@ system.runInterval(() => {
       if (larga) solta(id);
       else {
         leva(x.aro, x.alvo.location);
-        leva(x.estaca, x.alvo.location);
+        leva(x.estaca, up(x.alvo.location, x.alto));
       }
     } catch {
       solta(id);
