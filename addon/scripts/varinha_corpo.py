@@ -155,6 +155,28 @@ def em_1a(anim):
     return out
 
 
+# o attachable tomba a varinha: DEITA (gen_armas) + APONTA (art/armas/varinhas.py)
+EIXO = (62 + 90, 0, 0)
+
+
+def apontada(nome, anim):
+    """a contínua com varinha: braço erguido na linha do ombro e o pulso calculado para a ponta olhar para a frente"""
+    import numpy as np
+    import cajado_corpo as cj
+    tronco = anim["bones"]["body"]["rotation"]["0.00"]
+    ra = cj.braco(nome, tronco)
+    P_ = cj.R(tronco) @ cj.R((ra[0] + cj.SEGURA, ra[1], ra[2]))
+    u = cj.R(EIXO) @ np.array([0., 1, 0])
+    alvo = np.array([0., .07, -1])
+    ri = [round(x, 2) for x in cj.euler(P_.T @ cj.leva(P_ @ u, alvo) @ P_)]
+    bones = dict(anim["bones"])
+    faixa = bones["rightArm"]["rotation"]
+    meio = faixa["0.00"][0]
+    bones["rightArm"] = {"rotation": {t: [round(ra[0] + v[0] - meio, 2), ra[1], ra[2]] for t, v in faixa.items()}}
+    bones["rightItem"] = {"rotation": {t: ri for t in faixa}}
+    return {**anim, "bones": bones}
+
+
 def acrescenta(anims):
     def poe(nome, par):
         for suf, a in par.items(): anims[f"animation.fendas.{nome}{suf}"] = a
@@ -165,4 +187,5 @@ def acrescenta(anims):
         poe(f"soltav_{forca}", clipe(dur, soltar(forca, dur), False))
     poe("conjv_desfeita", clipe(.6, desfeita, False))
     for n in ("sopro", "feixe", "arco", "onda", "fim"):
-        poe(f"conjv_{n}", em_1a(anims[f"animation.fendas.conj_{n}"]))
+        a = anims[f"animation.fendas.conj_{n}"]
+        poe(f"conjv_{n}", em_1a(a if n == "fim" else apontada(n, a)))

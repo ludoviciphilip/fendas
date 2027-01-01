@@ -194,12 +194,24 @@ SOLTA = {
 MOLE = Q((-44, 22, 30), (-.16, .95, .26), 0.0, body=(8, -5, 0), head=(22, 0, 8), pd=(8, 0, 3), pl=(-8, 0, -3))
 DESFEITA = (.6, [(0, Q((-96, 14, 8), (0, .8, -.6), desliza=5.0)), (.16, MOLE, "bate"), (.34, Q((-48, 20, 22), (-.1, .96, .24), 0.0, body=(7, -4, 0), head=(20, 0, 6)), "solta"), (.6, None)])
 
-# contínuas: firmes e trêmulas. (pose, graus de tremor)
+# contínuas: braço erguido e a haste apontada para a frente, firmes e trêmulas. ALVO = inclinação do braço NO MUNDO (graus; -90 =
+# na linha do ombro); o clipe desconta o tronco e o SEGURA que o jogo soma, e o braço acompanha a torção para não abrir de lado.
+ALVO = {"sopro": -92, "feixe": -92, "arco": -101, "onda": -90}
+
+
+def braco(nome, body):
+    return (ALVO[nome] - body[0] - SEGURA, -body[1], 4)
+
+
+def _continua(nome, d, body, **k):
+    return Q(braco(nome, body), d, body=body, **k)
+
+
 CONTINUAS = {
-    "sopro": Q((-84, 12, 4), (-.02, .16, -.99), body=(8, -10, 0), head=(0, 8, 0), desliza=6.0, **PASSO),
-    "feixe": Q((-92, 14, 4), (-.02, .08, -1), body=(5, -16, 0), head=(0, 12, 0), desliza=6.0, **PASSO),
-    "arco": Q((-118, 12, 10), (-.02, .7, -.72), body=(-6, -14, 0), head=(-8, 10, 0), desliza=5.0, **PERNAS),
-    "onda": Q((-72, -20, 4), (.06, 1, .2), 0.0, body=(8, 0, 0), head=(4, 0, 0), duas=1.0, **PASSO),
+    "sopro": _continua("sopro", (-.02, .06, -1), (8, -10, 0), head=(0, 8, 0), desliza=6.0, **PASSO),
+    "feixe": _continua("feixe", (-.02, .06, -1), (5, -16, 0), head=(0, 12, 0), desliza=6.0, **PASSO),
+    "arco": _continua("arco", (-.02, .24, -.97), (-6, -14, 0), head=(-8, 10, 0), desliza=5.0, **PERNAS),
+    "onda": _continua("onda", (.02, .06, -1), (8, 0, 0), head=(4, 0, 0), duas=1.0, desliza=5.0, **PASSO),
 }
 for _q in (CONTINUAS["sopro"], CONTINUAS["feixe"], CONTINUAS["arco"]):
     _q["la"] = np.array([-24., -10, -28])

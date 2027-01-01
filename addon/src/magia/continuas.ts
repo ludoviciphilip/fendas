@@ -131,6 +131,7 @@ function jorra(p: Player, id: string, c: Continua): boolean {
     mana: c.mana,
     cada: 1,
     gesto: c.gesto,
+    noCliente: true,
     recarga: 40,
     passo: (q, t) => {
       let dir = aimDir(q);
