@@ -9,7 +9,7 @@ O corpo em 3ª pessoa é outra camada do cliente (braço erguido). Dano, alcance
 import json, math, re, sys
 from pathlib import Path
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageDraw, ImageFilter
 
 AQUI = Path(__file__).resolve().parent
 sys.path.insert(0, str(AQUI))
@@ -31,8 +31,8 @@ UNID = 16 / .9375               # o jogador é desenhado em 0,9375: px do modelo
 # círculo livre (raio FP_LIVRE) ou até o alvo ditado pelo script. A forma de cada magia é desenhada na textura.
 FP_PONTA = {"v": (.43, -.23), "c": (.45, -.16)}    # varinha, cajado (a cabeça é grande: mais alta, para aparecer)
 FP_LIVRE = .085
-FP_COMP, FP_MEIA = .40, .13                       # o que a textura representa: comprimento e meia largura
-FP_TW, FP_TH = 96, 144
+FP_COMP, FP_MEIA = .40, .16                       # o que a textura representa: comprimento e meia largura
+FP_TW, FP_TH = 120, 144
 OLHO = 1.62                                       # altura do olho, em blocos
 FP_COR = {"mg_rajada": ((120, 26, 6), (246, 122, 24), (255, 250, 214)),          # (borda, corpo, núcleo)
           "mg_jato_gelo": ((38, 98, 170), (112, 196, 232), (250, 255, 255)),
@@ -307,6 +307,16 @@ class Tela:
         """cristal solto: comprido no sentido do jorro"""
         return lado * (1 - np.abs(self.s - u * FP_COMP) / meio) - np.abs(self.x - x)
 
+    def poli(self, pontos):
+        """máscara do polígono [(u, x)]"""
+        im = Image.new("L", (FP_TW, FP_TH), 0)
+        ImageDraw.Draw(im).polygon([((x + FP_MEIA) / (2 * FP_MEIA) * FP_TW - .5, (1 - u * FP_COMP / FP_COMP) * FP_TH - .5) for u, x in pontos], fill=255)
+        return np.asarray(im) > 0
+
+    def borda(self, mascara):
+        """o contorno de 2 px em volta"""
+        return (np.asarray(Image.fromarray(mascara.astype(np.uint8) * 255).filter(ImageFilter.MaxFilter(5))) > 0) & ~mascara
+
     def poe(self, mascara, rgb, luz):
         self.cor[mascara] = (*rgb, 255)
         self.luz[mascara] = luz
@@ -323,44 +333,78 @@ def raio_1p(T, k, borda, meio, nucleo):
     us = (np.arange(1, n + 1) + s.uniform(-.25, .25, n)) / (n + 1)
     lado = (1 if (k // 2) % 2 else -1) * (-1.0) ** np.arange(n)
     xs = lado * s.uniform(.032, .054, n) * np.where(us > .8, .55, 1.0)
-    grossura = lambda u: np.interp(u, [0, .15, .5, .75, 1], [.015, .027, .034, .021, .002]) * tremor.uniform(.9, 1.08)
+    grossura = lambda u: np.interp(u, [0, .15, .5, .75, 1], [.017, .033, .0425, .025, .002]) * tremor.uniform(.9, 1.08)
     tronco = [(0.0, 0.0, grossura(0))] + [(u, x, grossura(u)) for u, x in zip(us, xs)] + [(1.0, 0.0, .0015)]
     corpo_ = T.fita(tronco)
     ramos = []
-    # 2 ou 3 ramos que saem das dobras de trás, para a frente e para fora (longe da mira)
-    for i in s.choice(3, 2 + (k // 2) % 2, replace=False):
+    # 2 ou 3 ramos finos e quebrados, das dobras de trás para a frente e para fora; o do lado contrário é o mais curto
+    for j, i in enumerate((0, 2, 1)[:2 + (k // 2) % 2]):
         u, x, r = tronco[i + 1]
         fora = 1.0 if x >= 0 else -1.0
-        x1, u1 = x + fora * s.uniform(.036, .048), u + s.uniform(.05, .09)
-        x2, u2 = fora * min(.121, abs(x1) + s.uniform(.022, .036)), u1 + s.uniform(.05, .11)
-        ramos.append([(u, x, r * .65), (u1, x1, r * .42), (u2, x2, .0012)])
+        tam = (1.0, .92, .72)[j] * s.uniform(.95, 1.08)
+        pt = lambda dx, du, g: (min(.95, u + du * tam), fora * min(.152, abs(x) + dx * tam), g)
+        ramos.append([(u, x, r * .56), pt(.050 + s.uniform(-.006, .006), .045 + s.uniform(-.02, .02), r * .30),
+                      pt(.080 + s.uniform(-.008, .008), .215 + s.uniform(-.025, .035), .0001)])
     for ramo in ramos: corpo_ = np.maximum(corpo_, T.fita(ramo))
-    miolo = T.fita([(u, x, max(.0028, r * .42)) for u, x, r in tronco])
+    miolo = T.fita([(u, x, max(.0028, r * .34)) for u, x, r in tronco])
     for ramo in ramos: miolo = np.maximum(miolo, T.fita([(u, x, r * .3) for u, x, r in ramo]))
+    # como em 3ª pessoa (gen_vfx.RAIO): núcleo branco, amarelo em trechos e azul-claro por fora
+    trecho_ = (T.s / FP_COMP * 2.6 + k * .37) % 1.0 < .62
     T.poe(corpo_ > -BORDA, borda, 110)
-    T.poe(corpo_ > 0, meio, 180)
-    T.poe(miolo > -.004, (170, 220, 255), 230)
+    T.poe(corpo_ > 0, (63, 127, 224), 160)
+    T.poe(corpo_ > .004, (127, 208, 255), 200)
+    T.poe(miolo > -.005, (214, 242, 255), 230)
+    T.poe((miolo > -.011) & (corpo_ > .002) & trecho_, (255, 222, 70), 235)
+    T.poe((miolo > -.004) & trecho_, (253, 251, 208), 245)
     T.poe(miolo > 0, nucleo, 255)
 
 
 def gelo_1p(T, k, borda, meio, nucleo):
-    """jato reto e estreito, com cristais angulosos na borda, que afina e acaba em estilhaços soltos"""
-    s = np.random.default_rng(170 + k // 2)
-    perfil = lambda u: float(np.interp(u, [0, .2, .5, .7, .8], [.016, .027, .034, .020, .002]))
-    corpo_ = T.fita([(u, 0.0, perfil(u)) for u in (0, .2, .5, .7, .8)])
-    for i, u in enumerate(np.arange(.1, .68, .085)):           # cristais em ponta, para fora e para a frente
-        for lado in (-1, 1):
-            u0 = u + (.04 if lado > 0 else 0) + s.uniform(-.015, .015) + (k % 2) * .012
-            r, sai = perfil(u0), s.uniform(.024, .042)
-            corpo_ = np.maximum(corpo_, T.fita([(u0, lado * r * .5, .012), (u0 + s.uniform(.07, .11), lado * (r + sai), .0004)]))
-    for i in range(9):                                         # estilhaços soltos no fim
-        u = .78 + .027 * i + s.uniform(-.01, .01) + (k % 2) * .01
-        x = (-1) ** (i + k // 2) * s.uniform(.016, .05) * (1 - i / 12)
-        corpo_ = np.maximum(corpo_, T.losango(min(u, .975), x, .021 - .0013 * i, .014 - .001 * i))
-    T.poe(corpo_ > -BORDA, borda, 100)
-    T.poe(corpo_ > 0, meio, 165)
-    T.poe((corpo_ > .002) & (T.x < 0), (172, 230, 250), 190)    # faceta clara de um lado: lê como cristal
-    T.poe((corpo_ > 0) & (np.abs(T.x) < np.interp(T.s / FP_COMP, [0, .5, .8], [.006, .010, .001])) & (T.s / FP_COMP < .8), nucleo, 245)
+    """feixe reto de cristais facetados (cada um com o seu contorno, sem espelho), neve fina por cima e estilhaços soltos no fim"""
+    s = np.random.default_rng(170)
+    anda = np.random.default_rng(1700 + k)
+    claro, escuro = (190, 236, 252), (78, 160, 222)
+    def cristal(u, x, comp, larg, ang):
+        """prisma apontado para a frente: pé em (u, x), `comp` em fração do jorro, faceta clara e escura dos lados da aresta"""
+        c, n = np.cos(ang), np.sin(ang)
+        P = lambda a, b: (u + (a * comp * FP_COMP * c - b * n) / FP_COMP, x + a * comp * FP_COMP * n + b * c)
+        pe, e1, o1, ponta, o2, e2 = P(0, 0), P(.22, -larg), P(.48, -larg * .8), P(1.08, larg * .15), P(.60, larg), P(.24, larg * .75)
+        cume = P(.52, larg * .1)
+        tudo = T.poli([pe, e1, o1, ponta, o2, e2])
+        T.poe(T.borda(tudo), borda, 100)
+        T.poe(tudo, meio, 165)
+        T.poe(T.poli([pe, e1, o1, cume]) & tudo, claro, 200)
+        T.poe(T.poli([pe, cume, o2, e2]) & tudo, escuro, 140)
+        T.poe(T.poli([o1, ponta, cume]) & tudo, nucleo, 245)
+    # (pé, x, comprimento, meia largura, ângulo em graus): irregulares de propósito
+    pecas = ((.00, .000, .36, .024, 1), (.09, .017, .25, .016, -8), (.14, -.018, .40, .020, 5), (.24, .007, .47, .027, -2),
+             (.29, -.025, .21, .013, -23), (.33, .027, .29, .014, -5), (.40, .019, .15, .010, 29), (.44, -.009, .33, .019, 8))
+    for i, (u, x, comp, larg, ang) in enumerate(pecas):
+        vai = .012 * (((k + 3 * i) % 4) - 1.5)                  # os cristais avançam um nada, cada um no seu tempo
+        cristal(max(0, u + vai), x * 1.15, comp * anda.uniform(.94, 1.06), larg * 1.3, np.radians(ang) + anda.uniform(-.03, .03))
+    d = np.random.default_rng(1750 + k // 2)                   # estilhaços: 5 a 8, espalhados
+    postos = []
+    n = 5 + (k // 2) % 4
+    while len(postos) < n:
+        u, x = d.uniform(.74, .93), d.uniform(-.07, .07)
+        if all(np.hypot((u - a) * FP_COMP, x - b) > .034 for a, b in postos):
+            postos.append((u, x))
+    for i, (u, x) in enumerate(postos):
+        u += (k % 2) * .018
+        alt = (.046, .019, .034, .014, .027, .017, .022, .012)[i]
+        larg, ang = alt * d.uniform(.2, .34), d.uniform(-1.0, 1.0)
+        c, sn = np.cos(ang), np.sin(ang)
+        P = lambda a, b: (min(.985, u + (a * c - b * sn) / FP_COMP), x + a * sn + b * c)
+        q = [P(alt * .6, 0), P(0, larg), P(-alt * .45, 0), P(0, -larg)]
+        tudo = T.poli(q)
+        T.poe(T.borda(tudo), borda, 100)
+        T.poe(tudo, meio, 180)
+        T.poe(T.poli([q[0], q[2], q[3]]) & tudo, claro, 220)
+    for i in range(46):                                        # sopro de neve fina por cima
+        u = anda.uniform(.12, .96)
+        x = anda.normal(0, .012 + .03 * u)
+        r = anda.choice((.0017, .0017, .0026, .004))
+        T.poe(T.bola(u, x, r) > 0, nucleo if i % 3 else claro, 230)
 
 
 def fogo_1p(T, k, borda, meio, nucleo):
@@ -386,36 +430,67 @@ def fogo_1p(T, k, borda, meio, nucleo):
 
 
 def mare_1p(T, k, borda, meio, nucleo):
-    """torrente de água: cristas redondas com espuma nas bordas, veios que correm, pontas arredondadas e gotas soltas"""
+    """corrente torcida: três veios finos que se cruzam (com vão entre eles), e o fim num estouro: um arco de água rasgado e furado,
+    com a espuma no lábio, e gotas soltas à frente. Espuma irregular só na crista de cima e na frente."""
     s = np.random.default_rng(370 + k)
-    perfil = lambda u: float(np.interp(u, [0, .2, .45, .65], [.017, .036, .050, .046]))
-    corpo_ = T.fita([(u, 0.0, perfil(u)) for u in (0, .2, .45, .65)])
-    espuma = np.full(T.x.shape, -9.0)
-    for i, u in enumerate((.18, .34, .50, .64)):               # cristas: bolas que rolam para a frente
-        for lado in (-1, 1):
-            v = u + (.07 if lado > 0 else 0) + (k % 4) * .022
-            r = s.uniform(.017, .024)
-            x = lado * (perfil(min(v, .65)) - .004)
-            corpo_ = np.maximum(corpo_, T.bola(v, x, r))
-            espuma = np.maximum(espuma, np.minimum(T.bola(v, x, r), -T.bola(v - .025, x - lado * .006, r * .95)))
-    for i, x0 in enumerate((-.034, .002, .036)):               # três línguas de ponta redonda
-        fim = s.uniform(.74, .90)
-        x1 = x0 * s.uniform(.9, 1.6)
-        corpo_ = np.maximum(corpo_, T.fita([(.55, x0, .022), (fim, x1, .010)]))
-        espuma = np.maximum(espuma, T.bola(fim, x1, .010))
-        u = fim + s.uniform(.045, .065)
-        for j in range(3):                                     # gotas
-            r = .010 - .0022 * j
-            if u * FP_COMP + r > FP_COMP: break
-            g = T.bola(u, x1 + s.uniform(-.012, .012), r)
-            corpo_ = np.maximum(corpo_, g)
-            u += .05
-    T.poe(corpo_ > -BORDA, borda, 90)
-    T.poe(corpo_ > 0, meio, 140)
-    fase = (T.s / FP_COMP * 5.0 - k * .25 + np.abs(T.x) * 22) % 1.0
-    T.poe((corpo_ > .006) & (fase < .26), (104, 200, 232), 175)
-    T.poe((espuma > 0) & (corpo_ > 0), nucleo, 235)
-    T.poe(T.fita([(0, 0, .007), (.25, .006 * (-1) ** (k // 2), .010), (.5, -.006 * (-1) ** (k // 2), .006), (.66, .004, .001)]) > 0, (170, 232, 250), 225)
+    fase = k * np.pi / 4
+    veios = (((30, 112, 190), 140, 0.0, .020), ((46, 158, 214), 165, 2.1, .015), ((20, 84, 160), 120, 4.2, .010))
+    u_ = T.s / FP_COMP
+    pedacos = []
+    for j, (cor, luz, f0, grossa) in enumerate(veios):
+        us = np.linspace(0, .70 - .03 * j, 40)
+        volta = us * 2 * np.pi * 1.55 + f0 - fase
+        xs = np.sin(volta) * np.interp(us, [0, .12, .4, .70], [.003, .024, .044, .036])
+        rs = grossa * np.interp(us, [0, .15, .5, .70], [.6, .9, 1.0, .7]) * (1 + .5 * np.cos(volta * 1.7 + j))
+        for a in range(0, 39, 4):
+            b = min(39, a + 4)
+            pedacos.append((float(np.cos(volta[a:b + 1]).mean()), j, cor, luz, list(zip(us[a:b + 1], xs[a:b + 1], rs[a:b + 1]))))
+    feito = [np.zeros(T.x.shape, bool) for _ in veios]
+    for _, j, cor, luz, pontos in sorted(pedacos, key=lambda q: q[0]):
+        d = T.fita(pontos)
+        T.poe((d > -BORDA) & (d <= 0) & ~feito[j], borda, 90)
+        T.poe(d > 0, cor, luz)
+        T.poe(T.fita([(u, x + r * .3, r * .24) for u, x, r in pontos]) > 0, (110, 206, 236), 185)
+        feito[j] |= d > 0
+    # o estouro: um arco (meia-lua) com o lábio todo picado e pontas finas viradas para trás nas duas beiradas
+    n = 13
+    xs = np.linspace(-.080, .084, n) + s.uniform(-.004, .004, n)
+    frente = .83 - 22 * xs ** 2 + np.where(np.arange(n) % 2, -.045, .02) + s.uniform(-.035, .035, n)
+    labio = list(zip(frente, xs))
+    costas = [(.52, .074), (.66, .040), (.63, .012), (.69, -.014), (.62, -.040), (.50, -.070)]
+    estouro = T.poli(labio + costas)
+    for _ in range(7):                                         # furos de tamanhos diferentes
+        u, x = s.uniform(.67, .79), s.uniform(-.045, .048)
+        a, b = s.uniform(.006, .016), s.uniform(.003, .008)
+        estouro &= ((T.s - u * FP_COMP) / a) ** 2 + ((T.x - x) / b) ** 2 > 1
+    T.poe(T.borda(estouro) & ~(feito[0] | feito[1] | feito[2]), borda, 90)
+    T.poe(estouro, (38, 140, 206), 160)
+    T.poe(estouro & ((T.x * 44 + u_ * 5 - k * .2) % 1.0 < .3), (110, 206, 236), 185)
+    # espuma: o lábio do estouro e manchas na beirada de cima
+    cheio = estouro | feito[0] | feito[1] | feito[2]
+    espuma = estouro & (u_ > np.interp(T.x, xs, .83 - 22 * xs ** 2) - .07 - .025 * np.sin(T.x * 330 + k * 2.0))
+    topo = np.where(cheio, T.x, -9).max(axis=1)
+    onda = np.sin(u_ * 29 - k * 1.6) + .7 * np.sin(u_ * 71 + k * 2.3)
+    espuma |= cheio & (T.x > topo[:, None] - np.clip(.006 + .007 * onda, 0, .015)) & (u_ > .16) & (u_ < .80)
+    for i in range(22):                                        # borrifo miúdo
+        u = s.uniform(.24, .84)
+        y = float(np.interp(u, u_[::-1, 0], topo[::-1]))
+        if y > -1: espuma |= T.bola(u, y + s.uniform(-.003, .012), s.choice((.0017, .0027, .0034))) > 0
+    T.poe(espuma, nucleo, 235)
+    postos = []                                                # 4 a 7 gotas soltas, longe das pontas do lábio
+    total = 4 + k % 4
+    tamanhos = (.0125, .0095, .0045, .0075, .0055, .0105, .0038)
+    for tentativa in range(2000):
+        if len(postos) == total: break
+        u, x = s.uniform(.86, .96), s.uniform(-.105, .105)
+        longe = all(np.hypot((u - a) * FP_COMP, x - b) > .026 for a, b in labio)
+        if longe and all(np.hypot((u - a) * FP_COMP, x - b) > .036 for a, b in postos):
+            postos.append((u, x))
+    for (u, x), r in zip(postos, tamanhos):
+        d = T.fita([(u - r * 2.4 / FP_COMP, x * .82, .0006), (u, x, r)])    # gota: rabo fino apontando de onde veio
+        T.poe((d > -BORDA * .8) & (d <= 0), borda, 90)
+        T.poe(d > 0, (60, 164, 222), 175)
+        T.poe(T.bola(u + r * .25 / FP_COMP, x + r * .25, r * .36) > 0, nucleo, 235)
 
 
 FORMAS = {"mg_rajada": fogo_1p, "mg_jato_gelo": gelo_1p, "mg_feixe_raio": raio_1p, "mg_mare": mare_1p}
@@ -474,9 +549,11 @@ def onde(P, dono, pontas, boca):
         f"{V}uy = ({V}ty - {vy}) / {V}n;",
         f"{V}pr = 0.0 - ({vx} * {V}ux + {vy} * {V}uy);",                          # até o ponto mais perto da mira
         f"{V}q = {vx} * {vx} + {vy} * {vy} - {V}pr * {V}pr;",                      # a que distância passa dela (ao quadrado)
-        f"{V}c = ({V}pr > 0.0 && {V}q < {r4((FP_LIVRE + .05) ** 2)}) ? {V}pr - math.sqrt(math.max(0.0, {r4(FP_LIVRE ** 2)} - {V}q)) : 9.0;",
-        f"{V}sy = math.clamp(math.min({V}n, {V}c), 0.05, 0.9) / {FP_COMP};",
         f"{V}r = math.sqrt(math.max(0.0, {V}q));",
+        # de raspão (alvo travado, olhar ao lado) o desenho tem largura: o corte recua tanto quanto o eixo passa longe da mira
+        f"{V}w = {FP_LIVRE} + math.min({V}r, 0.065);",
+        f"{V}c = ({V}pr > 0.0 && {V}q < {r4((FP_LIVRE + .05) ** 2)}) ? {V}pr - math.sqrt(math.max(0.0, {V}w * {V}w - {V}q)) : 9.0;",
+        f"{V}sy = math.clamp(math.min({V}n, {V}c), 0.05, 0.9) / {FP_COMP};",
         f"{V}sx = {V}pr > 0.0 ? math.clamp(math.max(({V}r - 0.08) / 0.085, (0.085 - {V}r) / 0.05), 0.35, 1.0) : 1.0;",
         f"{V}ang = math.atan2(0.0 - {V}ux, {V}uy);"]
 
@@ -505,7 +582,7 @@ def primeira_pessoa(V, G, RP, focos, nomes, tres):
             larg, comp = 2 * FP_MEIA * px, FP_COMP * px
             placas_.append({"name": "jr_p" + suf, "parent": "jr_estica" + suf, "pivot": piv, "cubes": [
                 {"origin": [r4(tip[0] - larg / 2), r4(tip[1]), r4(tip[2])], "size": [r4(larg), r4(comp), 0],
-                 "uv": {"north": {"uv": [0, 0], "uv_size": [FP_TW, FP_TH]}}}]})
+                 "uv": {"north": {"uv": [FP_TW if suf else 0, 0], "uv_size": [-FP_TW if suf else FP_TW, FP_TH]}}}]})
         d["geometry"].pop("jr_mg_rajada", None)
         gid = geo(G, f"geometry.fendas_arma_{nome}_jr", FP_TW, FP_TH, base_ossos + monta + placas_, f"models/entity/fendas_jr_{nome}.geo.json")
         for n in JORROS:
