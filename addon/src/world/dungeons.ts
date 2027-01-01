@@ -15,6 +15,7 @@ import { isOverworld, COL, broadcast, distXZ, fx, hashStr, living, log, msg, now
 import { getData, markDirty, worldGet, worldSet } from "../core/data";
 import { registerStructureType, structureSites, forceGenerateStructure } from "./placement";
 import { spawnMob, rewardItems } from "../realm/mobs";
+import { avisaAusentes, premiados } from "../boss/premiados";
 import { morreRei } from "../boss/rei_sitiado";
 import { morreCapitao } from "../boss/capitao";
 import { morreCleriga } from "../boss/cleriga";
@@ -294,7 +295,9 @@ function startBossDeathHook() {
       if (!tags.includes(bossTag(id))) continue;
       setBossState(id, { conquered: true, conqueredAt: now() });
       const theDim = world.getDimension("overworld");
-      const players = playersNear(theDim, loc, 28);
+      const perto = playersNear(theDim, loc, 28);
+      const players = premiados();
+      avisaAusentes(perto, site.label);
       const R = rng((hashStr(id) ^ now()) >>> 0);
       for (const p of players) {
         const Rp = rng((hashStr(id + p.id) ^ now()) >>> 0);
@@ -326,7 +329,7 @@ function startBossDeathHook() {
             showTitle(p, "§6Área conquistada", { subtitle: `§7${site.label} derrotado — a área poderá ser refeita em alguns dias`, fadeInDuration: 10, stayDuration: 50, fadeOutDuration: 15 });
           } catch {}
         ensinaDoChefe(p, site.kind, 90); // depois do título da área ou da conquista
-        sound(theDim, "random.levelup", p.location, 1, 1.1);
+        sound(p.dimension, "random.levelup", p.location, 1, 1.1);
       }
       void R;
       const tema = CONQUISTA.ligada ? temaDe(id) : undefined;
@@ -335,7 +338,7 @@ function startBossDeathHook() {
         const morte = { ...loc };
         system.run(() => poeBauDoFundo(id, site.arena, morte));
       }
-      if (players.length) broadcast(`§6${players.map((p) => p.name).join(", ")} derrotaram ${site.label}!`);
+      if (perto.length) broadcast(`§6${perto.map((p) => p.name).join(", ")} ${perto.length > 1 ? "derrotaram" : "derrotou"} ${site.label}!`);
       fx(theDim, "fendas:ring", { ...loc, y: loc.y + 0.2 }, { color: COL.sagrado, radius: 5, count: 40 });
     }
   });

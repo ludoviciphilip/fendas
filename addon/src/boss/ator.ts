@@ -10,7 +10,8 @@ import { xpDeChefe } from "../combat/xp";
 import { saveData, worldGet, worldSet } from "../core/data";
 import { add, danoDoMod, distXZ, golpeAgora, hashStr, health, living, log, mul, now, rand, rng, showTitle, sound, up } from "../core/util";
 import { apaga } from "../core/vfx";
-import { spawnMob } from "../realm/mobs";
+import { rewardItems, spawnMob } from "../realm/mobs";
+import { avisaAusentes, premiados } from "./premiados";
 import { entregaDoLugar } from "../magia/artefatos_dados";
 import { voando } from "./antiaereo";
 import { guinada, rumo } from "./irmas_golpes";
@@ -242,18 +243,16 @@ function acaba(L: Luta, venceu: boolean) {
   log("ator:", venceu ? "vencido" : "luta desfeita", L.key);
 }
 
+/** só para o teste: o prêmio sem a luta */
+export const premiaAtor = (id: string, participantes: Set<string>) => premia({ id, participantes } as Luta);
 function premia(L: Luta) {
   const todos = world.getAllPlayers().filter((p) => L.participantes.has(p.id));
   xpDeChefe(todos, "ator", 420, "O Último Ator");
-  for (const p of todos) {
-    if (!p.isValid) continue;
+  avisaAusentes(todos, "O Último Ator");
+  for (const p of premiados()) {
     const r = rng((hashStr(L.id + p.id) ^ now()) >>> 0);
     const itens = [new ItemStack(RETALHO, 1), new ItemStack("fendas:pena_celeste", r.int(14, 20)), new ItemStack("minecraft:diamond", r.int(2, 4)), new ItemStack("minecraft:emerald", r.int(4, 8))];
-    const inv = p.getComponent("minecraft:inventory")?.container;
-    for (const it of itens) {
-      const sobra = inv?.addItem(it);
-      if (!inv || sobra) p.dimension.spawnItem(sobra ?? it, p.location);
-    }
+    rewardItems(p, itens);
     p.sendMessage("§6Um §eRetalho do Último Ato§6 ficou na sua mão.");
     // o Rosto do Último Ato: um por pessoa, na primeira vitória (quem já tem não ganha outro)
     if (entregaDoLugar(p, "ator")) anota("artefato:" + p.id);

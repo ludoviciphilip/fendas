@@ -16,7 +16,8 @@ import { apaga as tiraDesenho } from "../core/vfx";
 import { premioDoChefe } from "../magia/supremas";
 import { premioDoReitor } from "../realm/trajes";
 import { leva } from "../magia/vfx_segue";
-import { spawnMob } from "../realm/mobs";
+import { rewardItems, spawnMob } from "../realm/mobs";
+import { avisaAusentes, premiados } from "./premiados";
 import { TAG_GUARDA, academias, alaEmLuta, pontoNoMundo } from "../world/academia";
 import { ACADEMIA } from "../world/academia_dados";
 import { voando } from "./antiaereo";
@@ -326,18 +327,15 @@ function acaba(L: Luta, venceu: boolean) {
   log("reitor:", venceu ? "vencido" : "luta desfeita", L.key);
 }
 
+/** só para o teste: o prêmio sem a luta */
+export const premiaReitor = (id: string, participantes: Set<string>) => premia({ id, participantes } as Luta);
 function premia(L: Luta) {
   xpDeChefe(world.getAllPlayers().filter((p) => L.participantes.has(p.id)), "reitor", 420, "O Reitor");
-  for (const id of L.participantes) {
-    const p = world.getAllPlayers().find((x) => x.id === id);
-    if (!p?.isValid) continue;
+  avisaAusentes(world.getAllPlayers().filter((p) => L.participantes.has(p.id)), "O Reitor");
+  for (const p of premiados()) {
     const r = rng((hashStr(L.id + p.id) ^ now()) >>> 0);
     const itens = [new ItemStack(CERA, 1), new ItemStack("fendas:pena_celeste", r.int(14, 20)), new ItemStack("minecraft:diamond", r.int(2, 4)), new ItemStack("minecraft:emerald", r.int(4, 8))];
-    const inv = p.getComponent("minecraft:inventory")?.container;
-    for (const it of itens) {
-      const sobra = inv?.addItem(it);
-      if (!inv || sobra) p.dimension.spawnItem(sobra ?? it, p.location);
-    }
+    rewardItems(p, itens);
     msg(p, "§6A §eCera que Não Esfria§6 ficou na sua mão.");
     if (CONQUISTA.ligada) premioDoChefe(p, "reitor");
     entregaDoLugar(p, "reitor");

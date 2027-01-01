@@ -1,6 +1,6 @@
 import { Dimension, Entity, ItemStack, Player, Vector3, system, world } from "@minecraft/server";
 import { getData, worldGet, worldSet } from "../core/data";
-import { noChaoOuGuarda } from "../core/entregas";
+import { aoLevantar, caido, noChaoOuGuarda } from "../core/entregas";
 import { COL, alive, broadcast, fx, dealDamage, distXZ, log, msg, now, particle, playersNear, rand, sound } from "../core/util";
 import { chanceRara } from "../combat/pressagio";
 import { xpDaMorte } from "../combat/xp";
@@ -444,7 +444,11 @@ function lootFx(p: Player, items: ItemStack[]) {
 export function rewardItems(p: Player, items: ItemStack[]) {
   const inv = p.getComponent("minecraft:inventory")?.container;
   for (const it of items) {
-    const left = inv?.addItem(it);
+    if (caido(p)) {
+      aoLevantar(p, it);
+      continue;
+    }
+    const left = inv ? inv.addItem(it) : it;
     if (left) noChaoOuGuarda(p, left);
   }
 }

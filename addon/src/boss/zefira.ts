@@ -39,7 +39,8 @@ import { hurtHooks } from "../combat/combat";
 import { vesteFaixa } from "../realm/faixas";
 import { launch } from "../combat/projectiles";
 import { spawnMob, rewardItems } from "../realm/mobs";
-import { xpDeChefe } from "../combat/xp";
+import { avisaAusentes, premiados } from "./premiados";
+import { quemLutou, xpDeChefe } from "../combat/xp";
 import { makeKey, makeLegendary, Legendary } from "../core/items";
 import { zefiraIntroCam } from "../core/camera";
 
@@ -483,12 +484,15 @@ export function onDeath(dead: Entity) {
     loc = TRONO.c;
   }
   S = undefined;
-  const players = arqDim().getPlayers({ location: TRONO.c, maxDistance: 40 });
+  const perto = arqDim().getPlayers({ location: TRONO.c, maxDistance: 40 });
+  const players = premiados();
+  const lutaram = quemLutou(dead.id);
+  avisaAusentes(perto, "Zéfira");
   const first = !worldGet<boolean>("zefira_derrotada", false);
   worldSet("zefira_derrotada", true);
   worldSet("zefira_cd", Date.now() + 10 * 60 * 1000);
   const legs: Legendary[] = ["lamina", "arco", "cajado", "asa"];
-  xpDeChefe(players, "zefira", 1500, "Zéfira");
+  xpDeChefe(players.filter((p) => lutaram.has(p.id)), "zefira", 1500, "Zéfira");
   for (const p of players) {
     rewardItems(p, [new ItemStack("fendas:pena_celeste", 40), new ItemStack("fendas:coracao_tempestade", 1), new ItemStack("fendas:pedra_memoria", 1), randomAsh(p), makeLegendary(legs[Math.floor(Math.random() * legs.length)]), makeKey(3)]);
     const ganhou = CONQUISTA.ligada ? premioDoChefe(p, "zefira") : undefined;
@@ -500,7 +504,7 @@ export function onDeath(dead: Entity) {
     } catch {}
   }
   for (const h of bossHooks) h(players);
-  broadcast(`§6★ Zéfira, a Rainha da Tempestade, foi derrotada por ${players.map((p) => p.name).join(", ") || "alguém"}!`);
+  broadcast(`§6★ Zéfira, a Rainha da Tempestade, foi derrotada por ${perto.map((p) => p.name).join(", ") || "alguém"}!`);
   if (first) broadcast("§e§lA ERA II COMEÇOU. §r§7O quinto poder do seu povo agora pode ser conquistado. O sino do Trono fica mudo por 10 minutos.");
   try {
     for (let i = 0; i < 20; i++) particle(arqDim(), "minecraft:totem_particle", { x: loc.x + Math.random() * 4 - 2, y: loc.y + Math.random() * 3, z: loc.z + Math.random() * 4 - 2 });
