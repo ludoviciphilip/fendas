@@ -31,6 +31,43 @@ Cada golpe, esquiva e magia custa **stamina** ou **mana**. Quem gasta sem pensar
 - **Mana** alimenta feitiços, milagres e canções. Veja [Magia](magia.html).
 - **Postura:** golpes acumulam na barra do inimigo. Quando ela quebra, ele fica vulnerável.
 
+## Escudo e parry
+
+- Com o escudo na mão esquerda, **agachar** ergue a guarda. Ela protege só a frente, e cada golpe segurado gasta stamina.
+- Sem stamina, a guarda quebra e você fica aberto por um instante.
+- **Parry:** erga o escudo logo antes do golpe. O inimigo comum fica aberto a um contra-ataque forte; o chefe perde postura.
+  Erguer toda hora encurta o tempo do parry.
+- **Golpe de resposta:** com o escudo erguido, ataque logo depois de defender.
+- Armas de duas mãos (espadona, foice, alabarda, arco e arma de fogo longa) desligam o que está na mão esquerda.
+
+| Escudo | Segura de golpe | Segura de magia | Parry |
+|---|---|---|---|
+| Broquel | 40% | 15% | o mais fácil |
+| Madeira | 45% | 10% | fácil |
+| Ferrado | 55% | 15% | fácil |
+| Ferro | 65% | 25% | normal |
+| Cavaleiro | 75% | 35% | normal |
+| Torre | 95% | 70% | não apara, e você anda mais devagar |
+
+As receitas estão em [Receitas](receitas.html).
+
+## Arcos e armas de fogo
+
+- **Soltar no ponto:** solte a flecha assim que a corda chegar ao fim, e ela fere 30% mais e abala mais a postura.
+- **Recarga com ritmo:** um clique na hora certa termina a recarga mais cedo; errar atrasa um pouco.
+- **Tiro na cabeça:** 40% mais dano, ou 20% em chefes e inimigos fortes.
+- **Flechas** de fogo, gelo e fumaça.
+- Cada arma tem uma [técnica própria](tecnicas.html#tiro), com **agachar + usar**.
+
+## Em grupo
+
+- Cada amigo que entra na luta aumenta a vida e a postura do chefe.
+- Os golpes de todos contam, mesmo dados ao mesmo tempo no mesmo inimigo.
+- **O prêmio do chefe é de todos que estão no mundo** quando ele cai. Quem está caído recebe ao se levantar, e quem está de
+  mochila cheia recebe quando abrir uma vaga.
+- **A experiência é de quem lutou**, mesmo que tenha caído e renascido longe.
+- Magos do mundo, Nomeados e expedições premiam quem está por perto.
+
 ## Inimigos, couraça e tipos de dano
 
 - O inimigo não sobe de nível junto com você. Há inimigos comuns, perigosos, de elite e lendários.

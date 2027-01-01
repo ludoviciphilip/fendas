@@ -10,7 +10,7 @@ jogar com amigos e usa só APIs estáveis, sem ligar nada em "Experimental".
 **[Wiki do mod](https://ludoviciphilip.github.io/fendas/)** · [Roadmap](docs/ROADMAP.md) · [Design](docs/DESIGN.md)
 
 > **Em desenvolvimento.** Ainda não há versão pública para baixar: o mod está em teste com um grupo pequeno, e mudanças podem quebrar mundos
-> antigos. A versão neste ramo é a **0.16.9**.
+> antigos. A versão neste ramo é a **0.16.16**.
 
 ## O que já existe
 
@@ -32,8 +32,11 @@ jogar com amigos e usa só APIs estáveis, sem ligar nada em "Experimental".
 - Chegaram as foices, com Cinzas de Guerra próprias.
 - Escudos com guarda e parry, e postura refeita nos inimigos e chefes.
 - Cinco armas à distância a vapor, tiro no ponto, recarga com ritmo, tiro na cabeça e flechas de fogo, gelo e fumaça.
+- Doze técnicas para arcos e armas de fogo, e três escudos simples.
+- Treze inimigos novos e o Último Ator, chefe de um teatro em ruínas.
+- Lutas em grupo refeitas: os golpes de todos contam, e o prêmio do chefe é de todos que estão no mundo.
 
-A seguir vêm novas famílias de inimigos. O que está planejado fica no [roadmap](docs/ROADMAP.md).
+A seguir vem a 0.17, com os povos refeitos. O que está planejado fica no [roadmap](docs/ROADMAP.md).
 
 ## Compilar
 
