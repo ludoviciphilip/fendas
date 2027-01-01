@@ -104,7 +104,7 @@ export function falta(p: Player, id: string): string | undefined {
 
 /** o que atravessa a troca de povo: o que é da pessoa (opções, casa, lugares vistos, lembranças) e o que já foi ganho em item ou aparência.
  *  Familiares e a dívida da necromancia ficam de fora de propósito: é começar do zero */
-const FICA: (keyof PlayerData)[] = ["v", "race", "kit", "originKit", "hud", "ambient", "uiPadrao", "numeroDano", "dodge", "home", "visited", "discoveries", "especiais", "visuais",
+const FICA: (keyof PlayerData)[] = ["v", "race", "kit", "originKit", "hud", "ambient", "uiPadrao", "numeroDano", "dodge", "home", "visited", "discoveries", "especiais", "guardadas", "visuais",
   "aparencia", "ato1", "pistas", "pistasNovas", "afin", "noitesSecas", "questDay", "lastSeen", "corpo", "corpoFendas", "cabelo", "cabeloCor", "corte", "visual"];
 /** zera nível, atributos, reputação, origem, habilidades, ofícios e missões. O objeto é o mesmo: há quem o guarde */
 export function recomeca(p: Player, tudo = false): void {

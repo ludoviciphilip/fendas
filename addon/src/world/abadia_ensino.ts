@@ -104,9 +104,11 @@ export function vendePocao(p: Player, id: string): boolean {
 
 const FALAS = ["A água sobe devagar. O sino ainda toca.", "Quem vigia aqui fala baixo.", "Cuide de quem está ao seu lado; a noite é comprida."];
 
+const PEDRA_FALA = "Perto do altar há uma pedra que pede resposta. Eu nunca soube dar.";
+
 async function janela(p: Player, s: Sitio, nome: string, foco?: number): Promise<void> {
   if (CONQUISTA.ligada) {
-    const rosto = { titulo: "Mestre da Abadia", retrato: `r${RACE_BY_ID.get("feerico")!.idx}p1`, fala: FALAS[hashStr(s.key) % FALAS.length] };
+    const rosto = { titulo: "Mestre da Abadia", retrato: `r${RACE_BY_ID.get("feerico")!.idx}p1`, fala: `${FALAS[hashStr(s.key) % FALAS.length]} ${PEDRA_FALA}` };
     return janelaLicoes(p, { onde: "milagre", key: s.key, no: (a) => pontoNoMundo(s.center, a) }, rosto, {
       texto: "§cPoções de cura",
       abre: async () => {
@@ -119,7 +121,7 @@ async function janela(p: Player, s: Sitio, nome: string, foco?: number): Promise
   const penas = countItem(p, PENA);
   const fala = FALAS[hashStr(s.key) % FALAS.length];
   const f = new Janela().foco(foco).title("Mestre da Abadia").retrato(`r${RACE_BY_ID.get("feerico")!.idx}p1`)
-    .body(`§f${fala}\n§7Você tem §e${penas} Penas Celestes§7. A aula empresta o milagre; ele fica com você depois de praticado na ${NOME_ABADIA}, com o selo na mão.`);
+    .body(`§f${fala} ${PEDRA_FALA}\n§7Você tem §e${penas} Penas Celestes§7. A aula empresta o milagre; ele fica com você depois de praticado na ${NOME_ABADIA}, com o selo na mão.`);
   f.button("§cPoções de cura");
   for (const l of linhas) f.button(`${l.nome}\n${l.paga ? "§2aula paga" : `${penas >= l.preco ? "§2" : "§4"}${l.preco} penas`}${l.falta.length ? ` §4· ${l.falta.join(", ")}` : ""}`, "textures/items/pergaminho");
   f.button("§7Voltar");

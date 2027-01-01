@@ -15,7 +15,7 @@ import { TIPOS, Especial } from "./golpes";
 import { pesado } from "./postura_regras";
 import { aoDefender } from "./origens";
 import { exhausted, getRT, maxMp, total } from "./state";
-import { CONTRA, ESCUDOS, Escudo, EstadoEscudo, GUARDA, LUA, PORTAO, golpeAtual, guardaGancho, guardas, marcaDoGolpe } from "./guarda_dados";
+import { CONTRA, ESCUDOS, Escudo, EstadoEscudo, GUARDA, LUA, PORTAO, golpeAtual, aoDefender as aoDefenderGolpe, guardaGancho, guardas, marcaDoGolpe } from "./guarda_dados";
 import { esqueceModelo, modelo, repousa } from "./guarda_modelo";
 
 const DEFENDE = new Set<string>([
@@ -190,6 +190,7 @@ function reacao(p: Player, e: EstadoEscudo, dados: Escudo, aparou: boolean, font
   const t = now();
   e.defendeuEm = t;
   e.respostaAte = t + GUARDA.resposta;
+  for (const f of aoDefenderGolpe) f(p, fonte);
   aoDefender(p, true);
   if (dados.especial === "portao" && t >= e.portaoLivre) {
     e.forca = Math.min(PORTAO.niveis, (t < e.forcaAte ? e.forca : 0) + 1);

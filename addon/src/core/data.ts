@@ -101,6 +101,8 @@ export interface PlayerData {
   missao?: string;
   /** armas especiais já ganhas de chefes de área */
   especiais?: string[];
+  /** 0.16.19: prêmios únicos já recebidos (quests/guardadas.ts) */
+  guardadas?: string[];
   /** armaduras: aparências liberadas ("ferro:elmo") e a escolhida por peça ("nada" = escondida) */
   visuais?: string[];
   aparencia?: Partial<Record<"elmo" | "peito" | "calca" | "bota", string>>;

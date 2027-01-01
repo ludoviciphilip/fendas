@@ -177,6 +177,7 @@ import { vantagemDeBruxa } from "./magia/caldeirao_vantagem";
 import { bruxaGancho, startPreparos } from "./magia/preparos_efeitos"; // por último: no alto, puxava combat.ts antes da hora
 import "./combat/numeros"; // 0.16.1: número de dano (opção do jogador)
 import { startGuarda } from "./combat/guarda"; // 0.16.7: escudos
+import { startGuardadas } from "./quests/guardadas"; // 0.16.19
 
 // ---------------- registro (startup) ----------------
 system.beforeEvents.startup.subscribe((ev) => {
@@ -1163,6 +1164,7 @@ function start() {
   pvpGanchos.mesmaExpedicao = mesmaExpedicao;
   arenaTempo.cruza = (dim, a, b) => isOverworld(dim) && [...nevoaTeste.arenas.values()].some((x) => x.fechada && contem(x.forma, a) !== contem(x.forma, b));
   startPistasMundo();
+  startGuardadas();
   startSonhos();
   startVotacao();
   startHistoria1(allVillages);

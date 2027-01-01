@@ -17,6 +17,8 @@ export interface PistaMundo {
   /** número do baú, ou a sala do chefe */
   junto: number | "chefe";
   forma: Forma;
+  /** ponto próprio, na conta dos marcos, no lugar do baú ou da sala */
+  rel?: { dx: number; dy: number; dz: number };
   nome: string;
   texto: string;
 }
@@ -32,7 +34,16 @@ export const PISTAS_MUNDO: PistaMundo[] = [
   { id: "afundada_agua", arte: "cripta_afundada", junto: 0, forma: "bilhete", nome: "Relato do coveiro", texto: "\"Cavamos fundo, como pediram. A água veio de baixo e subiu até o joelho. Não estava fria.\"" },
   { id: "templo_mural", arte: "templo_selva", junto: "chefe", forma: "marca", nome: "A roda de pedra", texto: "Um desenho gasto: gente de mãos dadas em volta de um buraco. Pensei que fosse uma dança.\n\nDepois reparei nos calcanhares, fincados no chão. Ninguém dança assim. Assim se segura uma porta." },
   { id: "mina_batidas", arte: "mina_deserto", junto: "chefe", forma: "bilhete", nome: "Último turno", texto: "\"Bati três vezes na parede, para avisar o pessoal do outro túnel. Responderam três vezes.\n\nSó depois lembrei que não existe outro túnel.\"" },
+  // 0.16.19
+  { id: "voz_pedra", arte: "abadia", junto: 0, rel: { dx: 0, dy: 4, dz: 25 }, forma: "marca", nome: "A pedra do sineiro", texto: "Letras fundas, abertas com a ponta de um ferro:\n\n\"Toquei três. De lá de cima vinham três.\nUma noite vieram duas.\nToquei até o bronze abrir.\"\n\nPor baixo, mais fraco: \"Se alguém ouvir, me responda.\"" },
+  { id: "voz_torre", arte: "torre_mago", junto: 2, forma: "bilhete", nome: "Sobre o sino do vale", texto: "\"O homem do sino só toca depois que escurece. Três toques, e no alto uma luz pisca três vezes, com o atraso de quem está muito longe.\n\nNa noite 212 piscou duas. Fiquei esperando a terceira até clarear. Ele também.\"" },
+  { id: "voz_castelo", arte: "castelo", junto: 3, forma: "bilhete", nome: "Registro do portão", texto: "\"Pediu passagem um sineiro com um caco de sino nas costas, afiado feito foice. Disse que já tinha tocado para o céu e agora ia ceifar, porque as mãos precisavam de serviço.\n\nMandei seguir. De longe ele ainda parava, de vez em quando, para escutar.\"" },
+  { id: "voz_acampamento", arte: "acampamento", junto: 0, forma: "marca", nome: "Riscos na pedra do acampamento", texto: "\"Passou uma fila de lanternas. Perguntei o que procuravam. O terceiro, disseram.\n\nUm deles bateu num ferro e ficou quieto até o som morrer inteiro, e só então bateu de novo. Um dos nossos, por graça, bateu por cima. Foram todos embora na mesma hora, como quem perde a vez.\"" },
+  { id: "queixa_serra", arte: "forte", junto: 0, forma: "bilhete", nome: "Queixa de um salteador", texto: "\"Fomos tomar a carroça dos carcereiros, na serra, em plena luz. O grandão da alabarda guarda a porta de uma cela como quem guarda um filho, e diz que só larga para quem souber segurar uma.\n\nAguentei o primeiro golpe na tampa do barril, e o segundo. No terceiro eu corri. Quem segurasse os três e ainda o derrubasse saía dali de porta.\"" },
+  { id: "marca_lua", arte: "torre_mago", junto: 0, forma: "marca", nome: "Desenho riscado no alto da torre", texto: "Uma lua partida ao meio. Em volta, miúdo:\n\n\"A outra metade não some. Fica sem quem a segure.\nQuando o céu mostrar só meia, suba aqui, abaixe-se com um escudo no braço e espere.\nOutros também a esperam.\"" },
 ];
+/** quem usa uma pista além de lê-la (quests/guardadas.ts); true = não abre a janela da leitura */
+export const aoLerPista: Record<string, (p: Player, pos: Vector3) => boolean> = {};
 export const idDiario = (q: PistaMundo) => "lugar:" + q.id;
 
 const chave = (d: Vector3) => `${d.x},${d.y},${d.z}`;
@@ -41,6 +52,7 @@ const SEM_APOIO = /slab|stairs|carpet|chest|torch|lantern|rail|fence|wall|campfi
 const VAZIO = /^(minecraft:air|minecraft:(short_grass|fern|leaf_litter|deadbush|snow_layer)|fendas:luz_.*)$/;
 
 export function ancora(q: PistaMundo, center: Vector3): Vector3 | undefined {
+  if (q.rel) return marcoPos(center, q.rel);
   if (q.junto !== "chefe") {
     const m = MARCOS[q.arte]?.chests[q.junto];
     return m && marcoPos(center, m);
@@ -102,6 +114,7 @@ export function le(p: Player, pos: Vector3): boolean {
   const q = pistaEm(pos);
   if (!q) return false;
   aprendemJuntos(p, idDiario(q), q.nome);
+  if (aoLerPista[q.id]?.(p, pos)) return true;
   sound(p.dimension, q.forma === "bilhete" ? "item.book.page_turn" : "dig.stone", pos, 1, 0.8);
   void conversa(p, q.nome, q.texto, ["Guardar"]).catch(() => {});
   return true;

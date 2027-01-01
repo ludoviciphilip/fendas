@@ -325,7 +325,7 @@ export function prendeGuardas(dim: Dimension, s: Sitio): number {
 /** o que a zona de paz apaga; guardas, companheiros, alvos de aula e testes ficam */
 function intruso(e: Entity): boolean {
   if (e.typeId === "minecraft:player" || e.typeId === "fendas:npc") return false;
-  if ([TAG_GUARDA_ABADIA, TAG_ALVO, TAG_PROVA, MARCA, "fendas_missao", "fendas_teste", "fendas_nomeado"].some((t) => e.hasTag(t))) return false;
+  if ([TAG_GUARDA_ABADIA, TAG_ALVO, TAG_PROVA, MARCA, "fendas_missao", "fendas_teste", "fendas_nomeado", "fendas_guardada"].some((t) => e.hasTag(t))) return false;
   return e.hasTag("fendas_mob") || (e.typeId.startsWith("minecraft:") && e.matches({ families: ["monster"] }));
 }
 

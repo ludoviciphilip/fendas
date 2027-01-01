@@ -22,7 +22,7 @@ async function run() {
     await wait(20);
     Object.assign(getData(p), { pistas: [], pistasNovas: [] });
     for (const arte of [...new Set(PISTAS_MUNDO.map((q) => q.arte))]) {
-      const tipo = Object.entries(ESTRUTURAS).find(([, E]) => E.arte === arte)?.[0] ?? "dungeon_" + arte;
+      const tipo = Object.entries(ESTRUTURAS).find(([, E]) => E.arte === arte)?.[0] ?? (arte === "abadia" ? "abadia_alagada" : "dungeon_" + arte);
       const F = VILA_LAYOUTS[arte].footprint;
       let alvo: { x: number; z: number } | undefined;
       for (let t = 0; t < 14 && !alvo; t++) {

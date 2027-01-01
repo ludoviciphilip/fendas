@@ -64,7 +64,7 @@ export const CUSTOM_WEAPONS: Record<string, { kind: string; name: string; sc: Sc
   "fendas:noctambula": { kind: "katana", name: "Noctâmbula", sc: { int: "B", des: "C" } },
   "fendas:epitafio": { kind: "greatsword", name: "Epitáfio", sc: { for: "S" } },
   "fendas:sol_morto": { kind: "greatsword", name: "Sol Morto", sc: { for: "A", fe: "E" } },
-  // 0.16.2: foices lendárias (em GUARDADAS até terem lugar no mundo)
+  // 0.16.2: foices lendárias
   "fendas:colheita_estrelas": { kind: "scythe", name: "Colheita de Estrelas", sc: { des: "B", int: "C" } },
   "fendas:ultimo_sineiro": { kind: "scythe", name: "Foice do Sineiro", sc: { for: "B", fe: "C" } },
   // 0.13.34: arsenal
@@ -97,9 +97,8 @@ export const CUSTOM_WEAPONS: Record<string, { kind: string; name: string; sc: Sc
   "fendas:morteiro_mao": { kind: "gun", name: "Morteiro de Mão", sc: { int: "C", des: "D" } },
 };
 /** registradas, mas ainda sem lugar no mundo: nenhum baú, chefe ou loja as entrega (o Luis aprova onde) */
-// a Foice do Sineiro espera a missão dela; a Colheita de Estrelas cai da Clériga Corrompida (world/dungeons.ts)
-// os dois escudos especiais (0.16.7) também: sem receita, loja nem baú até terem lugar
-export const GUARDADAS = new Set(["fendas:ultimo_sineiro", "fendas:escudo_portao", "fendas:escudo_lua", "fendas:arco_roldanas", "fendas:arpao_vapor", "fendas:morteiro_mao"]);
+// as três da Tecnologia; as da 0.16.19 se conquistam jogando (quests/guardadas.ts)
+export const GUARDADAS = new Set(["fendas:arco_roldanas", "fendas:arpao_vapor", "fendas:morteiro_mao"]);
 /** armas especiais ou únicas: nunca somem ao gastar (core/desgaste.ts) e aceitam conserto */
 export const UNICAS = new Set(["ceifa_inverno", "gale_spear", "noctambula", "rosa_negra", "asa_osso", "runic_axe", "espinha_dragao", "punho_colosso", "sol_morto", "orgao", "coral_abissal", "dawn_mace", "asa_corvo", "colheita_estrelas", "celeste_sword", "estilhaco", "epitafio", "rei_partido", "goela_fornalha", "luvas_pistao", "arco_roldanas", "arpao_vapor", "morteiro_mao", "ultimo_sineiro"].map((n) => "fendas:" + n));
 export function weaponKind(item: ItemStack | undefined): string {
