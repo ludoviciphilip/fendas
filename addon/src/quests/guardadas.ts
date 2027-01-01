@@ -1,7 +1,7 @@
 // Itens que se conquistam jogando. Roteiro e intenção: docs/privado (fora do Git; não resumir em commit, wiki nem lista de testes).
 // O que é de cada jogador fica salvo nele (missão em data.chains, prêmio em data.guardadas); os combates vivem só na memória e,
 // se o servidor cair, o que sobrar deles é varrido. Teste: fendas:simguardadas
-import { Entity, Player, Vector3, system, world } from "@minecraft/server";
+import { Dimension, Entity, Player, Vector3, system, world } from "@minecraft/server";
 import { ajustaGrupo } from "../boss/coop";
 import { maoEsquerda } from "../build/scaling";
 import { ESCUDOS, aoDefender } from "../combat/guarda_dados";
@@ -43,6 +43,8 @@ export const REGRA = {
   abandono: 200,
 };
 export const TAG_LUTA = "fendas_guardada";
+/** as sims não esperam o calendário e medem o caminho sem o puxão */
+export const teste: { fase?: number; semPuxao?: boolean } = {};
 const TAG_NPC = "fendas_guardada_npc";
 const NOME_NPC = "O Sineiro";
 
@@ -100,17 +102,47 @@ interface Combate {
 export const combates = new Map<string, Combate>();
 const PASSO_COMBATE = 10;
 
+/** raio, a pé, em que se procura onde pôr quem chega */
+const ALCANCE = 7;
+/** células a que se chega andando a partir do centro (degrau de até 1): ficam de fora o telhado, o outro lado da parede e o
+ *  próprio centro, que pode ter um bloco */
+export function pontosLivres(dim: Dimension, centro: Vector3): Vector3[] {
+  const x0 = Math.floor(centro.x), z0 = Math.floor(centro.z);
+  const visto = new Set([x0 + "," + z0]);
+  const fila: Vector3[] = [{ x: x0, y: centro.y, z: z0 }];
+  const achados: Vector3[] = [];
+  for (let i = 0; i < fila.length; i++) {
+    const de = fila[i];
+    for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const x = de.x + dx, z = de.z + dz;
+      if (visto.has(x + "," + z) || Math.hypot(x - x0, z - z0) > ALCANCE) continue;
+      const y = chaoEm(dim, x + 0.5, de.y, z + 0.5);
+      if (y === undefined || Math.abs(y - de.y) > 1.05 || Math.abs(y - centro.y) > 1.6) continue;
+      visto.add(x + "," + z);
+      fila.push({ x, y, z });
+      achados.push({ x: x + 0.5, y, z: z + 0.5 });
+    }
+  }
+  return achados;
+}
+/** o ponto do quinhão `i` de `n` em volta do centro; sem chão nenhum, junto de alguém de pé */
+function vaga(c: Combate, i: number, n: number): Vector3 | undefined {
+  const livres = pontosLivres(world.getDimension("overworld"), c.centro);
+  const longe = livres.filter((p) => distXZ(p, c.centro) >= 3);
+  const rumo = (i / Math.max(1, n)) * Math.PI * 2;
+  const nota = (p: Vector3) => {
+    const giro = Math.atan2(p.z - c.centro.z, p.x - c.centro.x) - rumo;
+    return Math.abs(Math.atan2(Math.sin(giro), Math.cos(giro))) * 3 + Math.abs(distXZ(p, c.centro) - 5);
+  };
+  const serve = longe.length ? longe : livres;
+  return serve.sort((p, q) => nota(p) - nota(q))[0] ?? perto(c.centro, 40).find(living)?.location;
+}
+
 function nasce(c: Combate, q: Bicho, i: number, n: number): Entity | undefined {
   const dim = world.getDimension("overworld");
-  let onde: Vector3 | undefined;
-  for (let k = 0; k < 16 && !onde; k++) {
-    const a = ((i + k * 0.37) / Math.max(1, n)) * Math.PI * 2;
-    const r = 5 - Math.floor(k / 4);
-    const x = c.centro.x + Math.cos(a) * r, z = c.centro.z + Math.sin(a) * r;
-    const y = chaoEm(dim, x, c.centro.y, z);
-    if (y !== undefined) onde = { x, y, z };
-  }
-  const e = spawnMob(dim, q.kind, onde ?? c.centro, { tag: TAG_LUTA, name: q.nome, hpmul: q.hp });
+  const onde = vaga(c, i, n);
+  if (!onde) return undefined;
+  const e = spawnMob(dim, q.kind, onde, { tag: TAG_LUTA, name: q.nome, hpmul: q.hp });
   if (!e) return undefined;
   ajustaGrupo(e, perto(c.centro, 40).length);
   fx(dim, "fendas:mist", e.location, { color: [0.55, 0.65, 0.85, 0.6], count: 10, radius: 0.8 });
@@ -161,7 +193,7 @@ function tickCombates(): void {
     c.sozinho = 0;
     c.dura += PASSO_COMBATE;
     // quem ficou atrás de parede ou noutro piso vem até alguém: a onda nunca fica presa
-    const puxa = c.dura >= 600 && c.dura % 300 < PASSO_COMBATE;
+    const puxa = !teste.semPuxao && c.dura >= 600 && c.dura % 300 < PASSO_COMBATE;
     let falta = 0;
     for (const v of c.vivos) {
       if (caidos.has(v.e.id)) continue;
@@ -174,7 +206,10 @@ function tickCombates(): void {
           desfaz(chave, "§7O silêncio engoliu tudo. Tente outra vez daqui a pouco.");
           break;
         }
-      } else if (distXZ(v.e.location, c.centro) > 36) v.e.tryTeleport(c.centro);
+      } else if (distXZ(v.e.location, c.centro) > 36) {
+        const volta = vaga(c, 0, 1);
+        if (volta) v.e.tryTeleport(volta);
+      }
       else if (puxa && !gente.some((p) => distXZ(p.location, v.e.location) < 4 && Math.abs(p.location.y - v.e.location.y) < 2)) v.e.tryTeleport(gente[0].location);
     }
     if (falta || !combates.has(chave)) continue;
@@ -229,7 +264,7 @@ function sinoEm(pos: Vector3): Vector3 {
   return s ? pontoNoMundo(s.center, ABADIA.sino) : { x: pos.x, y: pos.y + 20, z: pos.z };
 }
 
-const ONDAS_A: Bicho[][] = [
+export const ONDAS_A: Bicho[][] = [
   [{ kind: "procissao_andarilho" }, { kind: "procissao_andarilho" }, { kind: "procissao_lanterneiro" }],
   [{ kind: "procissao_guia", nome: "§cO Último da Fila", hp: 3 }],
 ];
@@ -376,12 +411,10 @@ export function caiuAdversario(e: Entity): void {
 }
 
 // ---------------- a lua ----------------
-const ONDAS_C: Bicho[][] = [
+export const ONDAS_C: Bicho[][] = [
   [{ kind: "cultista_iniciado" }, { kind: "cultista_iniciado" }, { kind: "fanatico_adaga" }],
   [{ kind: "fanatico_adaga", nome: "§cDevoto da Metade Escura", hp: 3 }],
 ];
-/** a sim não espera o calendário */
-export const teste: { fase?: number } = {};
 export const meiaLua = () => {
   const f = teste.fase ?? (world.getMoonPhase() as number);
   return f === 2 || f === 6;

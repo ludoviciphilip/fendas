@@ -34,6 +34,7 @@ import "./test/sim_feixes";
 import "./test/sim_sonhos";
 import "./test/sim_votacao";
 import "./test/sim_guardadas";
+import "./test/sim_guardadas_lugar";
 import "./test/sim_historia";
 import "./test/sim_golpes";
 import "./test/sim_faixas";
