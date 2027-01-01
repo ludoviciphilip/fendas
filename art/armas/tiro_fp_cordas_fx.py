@@ -438,10 +438,10 @@ def monta(G, nome, d):
         if nome == "arco_curto":
             # duas asas saem do punho, uma de cada lado, e batem a cada flecha
             def asas(i):
-                ini, larg = .8, r * 1.15
-                y_ = y + alto
-                return [{"origin": [x + ini, y_ - larg * .35, z - 2.0], "size": [larg, larg, 0], "uv": {"north": A.uv(i), "south": A.uv(i, espelha=True)}},
-                        {"origin": [x - ini - larg, y_ - larg * .35, z - 2.0], "size": [larg, larg, 0], "uv": {"north": A.uv(i, espelha=True), "south": A.uv(i)}}]
+                ini, larg = 4.0, r * 1.15
+                y_, xm = y + alto - 1.0, x + 3.0      # par aberto e puxado para fora: medido, longe da mira e do alvo
+                return [{"origin": [xm + ini, y_ - larg * .35, z - 2.0], "size": [larg, larg, 0], "uv": {"north": A.uv(i), "south": A.uv(i, espelha=True)}},
+                        {"origin": [xm - ini - larg, y_ - larg * .35, z - 2.0], "size": [larg, larg, 0], "uv": {"north": A.uv(i, espelha=True), "south": A.uv(i)}}]
             j = [[] for _ in range(NM)]
             for k, (ini, fim) in enumerate(((a0, .11), (.11, .18), (.18, .26))):
                 j[k] = [(ini, fim)]

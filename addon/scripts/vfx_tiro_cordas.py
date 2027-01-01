@@ -179,8 +179,8 @@ def registra(V):
         """uma asa de andorinha vista de frente: raiz na esquerda (x=2), ponta para a direita e para o alto"""
         q = Q(48, 48)
         a, ouro = q.tela(ASA), q.tela(LATAO)
-        abre = min(1.0, .45 + t * 2.6)
-        solta = max(0.0, (t - .5) * 2)
+        abre = min(1.0, .8 + t * 1.5)
+        solta = max(0.0, (t - .42) * 2.0)
         frente = lambda u: (3 + 42 * u * abre, 30 - 24 * math.sin(u * math.pi * .62) * abre - 2 * u)
         # as penas: primárias compridas e juntas na ponta, secundárias curtas por cima, junto à raiz
         def pena_(u, comp, larg, v, fio):
@@ -214,19 +214,28 @@ def registra(V):
     def pulo():
         return fecha([asa_de_luz(k / 7) for k in range(8)])
 
-    def placa_asa(nome, s, W_=16, y=12):
-        """asa de um lado (s = +1 ou -1 em x), de frente; a raiz fica longe do meio para não tapar quem está à frente"""
-        ini = 11
-        x = s * ini if s > 0 else -ini - W_
-        # espelho pela UV: a raiz da textura fica sempre do lado de dentro
-        u = {"uv": [48, 0], "uv_size": [-48, 48]} if s < 0 else {"uv": [0, 0], "uv_size": [48, 48]}
-        return {"name": nome, "parent": "raiz", "pivot": [s * ini, y, 0], "cubes": [{"origin": [x, y - W_ / 2, 0], "size": [W_, W_, 0], "uv": {"north": u}}]}
+    def asa_do_salto(s):
+        """asa do lado `s` (+1 / -1 em x): pano de dentro e pano de fora, o de fora mais varrido. A raiz fica na altura do
+        quadril, o pano se inclina para trás (+z) e o meio fica aberto para o corpo e para a mira"""
+        raiz, y, comp, alto = 4.0, 12.0, 11.0, 20.0
+        baixo = y - alto * (1 - 30 / 48)
+        lado = "e" if s > 0 else "d"
+        bones = []
+        for i, nome in enumerate((f"{lado}0", f"{lado}1")):
+            x0 = s * (raiz + i * comp)
+            u0 = i * 24
+            uv = {"uv": [u0, 0], "uv_size": [24, 48]} if s > 0 else {"uv": [u0 + 24, 0], "uv_size": [-24, 48]}
+            cubo = {"origin": [x0 if s > 0 else x0 - comp, baixo, 0], "size": [comp, alto, 0], "uv": {"north": uv}}
+            bones.append({"name": nome, "parent": "raiz" if not i else f"{lado}0", "pivot": [x0, y, 0], "cubes": [cubo]})
+        return bones
 
-    bate = "math.max(0.0, 1.0 - query.life_time * 5.0) * 70.0 + math.sin(query.life_time * 900.0) * 9.0"
-    chao_asa = lambda nome, s: {"name": nome, "parent": "raiz", "pivot": [0, 1, 0], "cubes": [
-        {"origin": [6 if s > 0 else -22, 1, -8], "size": [16, 0, 16], "uv": {"up": {"uv": [48 if s > 0 else 0, 48], "uv_size": [-48 if s > 0 else 48, -48]}}}]}
-    efeito("tc_pulo", pulo(), 9, [placa_asa("e", 1), placa_asa("d", -1), chao_asa("ce", 1), chao_asa("cd", -1)],
-           anim={"raiz": {"scale": 1.0}, "e": {"rotation": [0, f"-({bate}) - 38.0", -8]}, "d": {"rotation": [0, f"{bate} + 38.0", 8]}})
+    # uma batida só: sobe aberta, desce de uma vez e fica
+    bate = "math.max(-6.0, 34.0 - math.max(0.0, query.life_time - 0.06) * 320.0)"
+    anim = {"raiz": {"scale": 1.0}}
+    for s_, lado in ((1, "e"), (-1, "d")):
+        anim[f"{lado}0"] = {"rotation": [-20, f"{-s_ * 32}", f"{s_} * ({bate})"]}
+        anim[f"{lado}1"] = {"rotation": [0, f"{-s_ * 24}", 0]}
+    efeito("tc_pulo", pulo(), 11, asa_do_salto(1) + asa_do_salto(-1), anim)
 
     def pena():
         """uma pena solta: haste clara, barbas azuis; 4 quadros de cintilação"""
@@ -248,26 +257,26 @@ def registra(V):
     bones, anim = [{"name": "mira", "parent": "raiz", "pivot": [0, 0, 0]}], {"mira": {"rotation": ["query.property('fendas:inclina')", 0, 0]}}
     for i in range(12):
         d = 2.2 + i * 1.7
-        lado = (1 if i % 2 else -1) * (3 + (i * 5) % 4)
+        lado = (1 if i % 2 else -1) * (6 + (i * 5) % 4)
         y = (i * 7) % 5 - 2
         bones.append(pe(f"p{i}", 5.5, 5.5, 16, 16, (lado, y, -d * 16), pai="mira"))
         idade = f"(query.life_time - {round(d / VEL_A, 3)})"
-        anim[f"p{i}"] = {"scale": f"({idade} > 0.0 && {idade} < 0.55 && query.property('fendas:longe') > {round(d + 2.5, 1)}) ? math.min(1.0, (0.55 - {idade}) * 3.0) : 0.0",
+        anim[f"p{i}"] = {"scale": f"({idade} > 0.0 && {idade} < 0.2 && query.property('fendas:longe') > {round(d + 2.5, 1)}) ? math.min(1.0, (0.2 - {idade}) * 9.0) : 0.0",
                          "position": [f"math.sin({idade} * 500.0 + {i * 60}) * 2.0", f"-{idade} * {idade} * 26.0", 0],
                          "rotation": [0, 0, f"{i * 47} + {idade} * {260 if i % 2 else -260}"]}
-    efeito("tc_pena", pena(), 18, bones, anim, laco=8, longo=True)
+    efeito("tc_pena", pena(), 12, bones, anim, laco=8, longo=True)
 
     def bica():
         """o impacto da andorinha: o rabo forcado abre em volta do alvo e solta penas; o miolo fica vazio"""
         quadros = []
-        for k in range(7):
-            t = k / 6
+        for k in range(4):
+            t = k / 3
             q = Q(48, 48)
-            a, ouro = q.tela(ASA), q.tela(LATAO)
+            a = q.tela(ASA)
             for s in (-1, 1):
                 for j, (ang, comp) in enumerate(((-.25, 1.0), (.55, .7))):
                     ang = ang if s > 0 else math.pi - ang
-                    r0, r1 = 6 + 12 * t ** .7, 6 + (17 * comp) * min(1, .45 + t * 1.8)
+                    r0, r1 = 13 + 6 * t, 16 + (8 * comp) * min(1, .7 + t)
                     if r1 > r0:
                         ux, uy = math.cos(ang), math.sin(ang)
                         p0, p1 = (24 + ux * r0, 24 + uy * r0), (24 + ux * r1, 24 + uy * r1 - 3 * t)
@@ -275,19 +284,10 @@ def registra(V):
                         lg = 3.2 * (1 - t)
                         a.poli([p0, (m[0] - uy * lg, m[1] + ux * lg), p1, (m[0] + uy * lg, m[1] - ux * lg)], T2 if t < .5 else T3)
                         a.linha([p0, p1], T1 if t < .35 else T2)
-            for i in range(5):
-                ang = -math.pi / 2 + i * TAU / 5
-                r = 8 + 14 * t
-                x, y = 24 + math.cos(ang) * r, 24 + math.sin(ang) * r + 8 * t * t
-                if t > .15:
-                    a.linha([(x, y), (x + 3, y - 2)], T2 if t < .7 else T4, 2 if t < .6 else 1)
-            if k < 3:
-                for i in range(4):
-                    ouro.estrela(24 + (-1, 1, 1, -1)[i] * (7 + 4 * k), 24 + (-1, -1, 1, 1)[i] * (7 + 4 * k), 4 - k, T2)
             quadros.append(q.pinta())
         return fecha(quadros)
 
-    efeito("tc_bica", bica(), 7, [pe("a", 15, 15, 48, 48)])
+    efeito("tc_bica", bica(), 4, [pe("a", 19, 19, 48, 48)])
 
     # ================================================================ PREGO DO MUNDO
     def risco():
@@ -310,30 +310,9 @@ def registra(V):
             quadros.append(q.pinta(borda=False))
         return fecha(quadros)
 
-    def anel_quadrado():
-        """o anel de força em losango, vazado, por onde a flecha passou"""
-        q = Q(32, 32)
-        s, fe = q.tela(SOL), q.tela(LATAO)
-        pts = [(16, 3), (29, 16), (16, 29), (3, 16)]
-        for i in range(4):
-            a, b = pts[i], pts[(i + 1) % 4]
-            lerp = lambda u: (a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u)
-            s.linha([lerp(0), lerp(.3)], T2, 2)
-            s.linha([lerp(.7), lerp(1)], T2, 2)
-            fe.linha([a, (a[0] + (16 - a[0]) * .3, a[1] + (16 - a[1]) * .3)], T2, 1)
-        return q.pinta()
-
     VEL_P = 60
     bones, anim = segmentos(28, 5, 16, 32, VEL_P)
     efeito("tc_risco", risco(), 14, bones, anim, longo=True)
-    bones, anim = [{"name": "mira", "parent": "raiz", "pivot": [0, 0, 0]}], {"mira": {"rotation": ["query.property('fendas:inclina')", 0, 0]}}
-    for i in range(7):
-        d = 3.0 + i * 3.5
-        bones.append(pe(f"a{i}", 22, 22, 32, 32, (0, 0, -d * 16), pai="mira"))
-        idade = f"(query.life_time - {round(d / VEL_P, 3)})"
-        anim[f"a{i}"] = {"scale": f"({idade} > 0.0 && {idade} < 0.3 && query.property('fendas:longe') > {d}) ? (0.7 + {idade} * 2.5) : 0.0"}
-    efeito("tc_ondas", [anel_quadrado()], 14, bones, anim, laco=1, longo=True)
-
     def cravo_de_luz(t_, s, x, y, r, forca=1.0):
         """cruz de cravo: quatro pontas compridas em losango e miolo aberto"""
         for i in range(4):
@@ -345,34 +324,6 @@ def registra(V):
             p0 = (x + math.cos(a) * r * .2, y + math.sin(a) * r * .2)
             s.poli([p0, (m[0] + nx, m[1] + ny), p1, (m[0] - nx, m[1] - ny)], t_)
             s.linha([p0, p1], T1 if t_ > T4 else T3)
-
-    def cravo():
-        """o golpe no inimigo: a cruz do cravo estala e um losango abre em volta"""
-        quadros = []
-        for k in range(8):
-            t = k / 7
-            q = Q(64, 64)
-            s, fe = q.tela(SOL), q.tela(LATAO)
-            r = 30 * min(1, .55 + t * 2)
-            if t < .75:
-                for i in range(4):
-                    a = i * math.pi / 2
-                    raio_de(s, 32, 32, a, 9 + 14 * t, r, T2 if t < .45 else T3, 3 if t < .3 else 1)
-                    raio_de(s, 32, 32, a, 11 + 14 * t, r * .8, T1 if t < .35 else T2)
-            d = 10 + 18 * t ** .7
-            for i in range(4):
-                p = [(32 + d, 32), (32, 32 + d), (32 - d, 32), (32, 32 - d)]
-                a, b = p[i], p[(i + 1) % 4]
-                if i % 2 == 0 or t < .7:
-                    fe.linha([a, ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)] if t > .6 else [a, b], T2 if t < .5 else T4, 2 if t < .35 else 1)
-            for i in range(4):
-                a = i * math.pi / 2 + math.pi / 4
-                rr = 12 + 18 * t
-                s.losango(32 + math.cos(a) * rr, 32 + math.sin(a) * rr + 6 * t * t, 2.5 * (1 - t), 2.5 * (1 - t), T2)
-            quadros.append(q.pinta())
-        return fecha(quadros)
-
-    efeito("tc_cravo", cravo(), 10, [pe("a", 30, 30, 64, 64)])
 
     def rachas(s, sombra, cx, cy, alcance, quanto, seed=41):
         """rachaduras em ziguezague a partir do cravo: sombra escura na parede e o fio aceso por dentro"""
@@ -412,6 +363,54 @@ def registra(V):
 
     parede = {"name": "f", "parent": "raiz", "pivot": [0, 0, 0], "cubes": [{"origin": [-13, -13, 0], "size": [26, 26, 0], "uv": {"north": {"uv": [0, 0], "uv_size": [64, 64]}}}]}
     efeito("tc_racha", racha(), 24, [parede], anim={"raiz": {"scale": 1.0}, "f": {"rotation": ["query.property('fendas:inclina')", 0, 0]}}, longo=True)
+
+    # contorno marrom-dourado (o tom mais escuro desta paleta é o da borda)
+    CRAVO = h("fff6c8 ffe27a ffbe3a e08a1e ab6a18 7a4e12")
+    # rachaduras: (ângulo, comprimento em texels, quebras). Tamanhos diferentes e sem simetria; 64 texels = 1 bloco
+    FENDAS = ((-1.25, 27, (5, -4, 2)), (-2.5, 12, (-3, 2)), (.35, 9, (3,)), (1.2, 22, (-4, 5, -2)), (2.05, 15, (4, -3)), (3.5, 7, (-2,)), (-.55, 14, (-3, 4)))
+
+    def cravo():
+        """o cravo entra torto pelo peito; no primeiro quadro as rachaduras saltam largas, depois tudo cabe em 0,3 bloco.
+        Metade esquerda da folha = de frente; direita = de lado (a haste saindo na frente e nas costas do alvo)"""
+        quadros = []
+        for k in range(8):
+            t = k / 7
+            q = Q(96, 96)
+            c = q.tela(CRAVO)
+            meio_ = 7 if k else 19
+            cx, cy = 24, 48
+            some = max(0.0, (t - .55) * 2.2)
+            for n, (a, comp, quebras) in enumerate(FENDAS):
+                L = comp * (1.25 if not k else 1.0) * (1 - some * (.5 + .1 * (n % 3)))
+                pts = [(cx, cy)]
+                for j, torto in enumerate(quebras + (0,)):
+                    r = L * (j + 1) / (len(quebras) + 1)
+                    x = cx + math.cos(a) * r - math.sin(a) * torto * .8
+                    y = cy + math.sin(a) * r + math.cos(a) * torto * .8
+                    pts.append((min(cx + meio_, max(cx - meio_, x)), y))
+                c.linha(pts, T1 if k < 2 and n % 2 == 0 else T2 if some < .4 else T4, 1)
+            if some < .85:
+                enc = 1 - some * .6
+                cab, ponta = (cx - 4 * enc, cy - 25 * enc), (cx + 6 * enc, cy + 28 * enc)
+                ux, uy = ponta[0] - cab[0], ponta[1] - cab[1]
+                n_ = math.hypot(ux, uy)
+                ux, uy = ux / n_, uy / n_
+                c.poli([(cab[0] - uy * 3, cab[1] + ux * 3), ponta, (cab[0] + uy * 3, cab[1] - ux * 3)], T2)
+                c.linha([cab, (cab[0] + ux * n_ * .75, cab[1] + uy * n_ * .75)], T1, 2)
+                c.poli([(cab[0] - uy * 4.5, cab[1] + ux * 4.5), (cab[0] + uy * 4.5, cab[1] - ux * 4.5),
+                        (cab[0] + uy * 4 - ux * 4, cab[1] - ux * 4 - uy * 4), (cab[0] - uy * 4 - ux * 4, cab[1] + ux * 4 - uy * 4)], T3)
+                # de lado: cabeça atrás e no alto (direita da folha), ponta que sai pelas costas
+                a0, a1 = (90, cy - 14 * enc), (51, cy + 9 * enc)
+                c.poli([(a0[0], a0[1] - 3), a1, (a0[0], a0[1] + 3)], T2)
+                c.linha([a0, ((a0[0] + a1[0]) / 2, (a0[1] + a1[1]) / 2)], T1, 2)
+                c.linha([(a0[0] + 1, a0[1] - 7), (a0[0] + 1, a0[1] + 7)], T3, 3)
+            quadros.append(q.pinta())
+        return fecha(quadros)
+
+    lado_ = {"origin": [0, -12, -15], "size": [0, 24, 20], "uv": {"east": {"uv": [96, 0], "uv_size": [-48, 96]}}}
+    efeito("tc_cravo", cravo(), 10, [
+        {"name": "a", "parent": "raiz", "pivot": [0, 0, 0], "cubes": [{"origin": [-5.5, -11, 0], "size": [11, 22, 0], "uv": {"north": {"uv": [0, 0], "uv_size": [48, 96]}}}]},
+        {"name": "b", "parent": "raiz", "pivot": [0, 0, 0], "cubes": [lado_]}])
 
     def cravado():
         """o preso: na parede o cravo aceso e as rachaduras; de lado, a haste de ferro atravessando o peito"""
@@ -550,37 +549,30 @@ def registra(V):
     efeito("tc_monta", monta(), 14, [V.plano("a", 36, 64, pai="raiz")])
 
     def mostrador():
-        """no chão sob a Vigia: mostrador de latão com a corda em volta (pisca em quatro quadros). À direita da folha ficam
-        a lâmpada acesa e o ponteiro, que são ossos próprios: uma lâmpada apaga a cada tiro"""
+        """no chão sob a Vigia: um aro fino de latão (à esquerda da folha) e a lâmpada (à direita), que é um osso por
+        virote: cada tiro apaga uma. Nada mais, para dar para contar"""
         quadros = []
-        for k in range(6):
-            q = Q(96, 64)
-            cou, cob, lat, amb = q.tela(COURO), q.tela(COBRE), q.tela(LATAO), q.tela(AMBAR)
-            arco(lat, 32, 32, 30, 0, TAU, T3, 1)
-            arco(cob, 32, 32, 22, 0, TAU, T4, 1)
-            for i in range(24):   # a corda trançada entre os dois aros, com a luz correndo
-                a = i * TAU / 24
-                luz = (i - k * 4) % 24 < 3
-                (amb if luz else cou).linha([(32 + math.cos(a) * 25, 32 + math.sin(a) * 24), (32 + math.cos(a + .14) * 28, 32 + math.sin(a + .14) * 28)], T2 if luz else T4, 2 if luz else 1)
-            # lâmpada (16x16 em 64,0) e ponteiro (16x32 em 80,0)
-            lat.losango(72, 8, 7, 7, T2)
-            amb.losango(72, 8, 4, 4, T1 if k % 3 else T2)
-            lat.poli([(88, 1), (91, 13), (89, 13), (89, 30), (87, 30), (87, 13), (85, 13)], T2)
-            cob.disco(88, 29, 2.5, T2)
+        for k in range(4):
+            q = Q(48, 32)
+            cob, lat, amb = q.tela(COBRE), q.tela(LATAO), q.tela(AMBAR)
+            arco(cob, 16, 16, 14.5, 0, TAU, T3, 1)
+            lat.losango(40, 8, 7.5, 7.5, T2)
+            amb.losango(40, 8, 4.5, 4.5, T1 if k else T2)
             quadros.append(q.pinta())
         return quadros
 
-    def deitado(nome, x, z, w, d, uv, uvs, pai="raiz", pivo=(0, 0, 0), y=.5):
-        return {"name": nome, "parent": pai, "pivot": list(pivo), "cubes": [{"origin": [x - w / 2, y, z - d / 2], "size": [w, 0, d], "uv": {"up": {"uv": [uv[0] + uvs[0], uv[1] + uvs[1]], "uv_size": [-uvs[0], -uvs[1]]}}}]}
+    def deitado(nome, x, z, w, d, uv, uvs, pivo=(0, 0, 0), y=.5):
+        return {"name": nome, "parent": "raiz", "pivot": list(pivo), "cubes": [{"origin": [x - w / 2, y, z - d / 2], "size": [w, 0, d], "uv": {"up": {"uv": [uv[0] + uvs[0], uv[1] + uvs[1]], "uv_size": [-uvs[0], -uvs[1]]}}}]}
 
-    bones = [deitado("disco", 0, 0, 23, 23, (0, 0), (64, 64)), deitado("ponteiro", 0, -4.5, 4.5, 9.5, (80, 0), (16, 32), y=.8)]
-    anim = {"raiz": {"scale": "math.min(1.0, query.life_time * 3.0)"}, "ponteiro": {"rotation": [0, "query.life_time * 120.0", 0]}}
+    bones = [deitado("disco", 0, 0, 18, 18, (0, 0), (32, 32))]
+    anim = {"raiz": {"scale": "math.min(1.0, query.life_time * 3.0)"}}
     for i in range(6):
-        a = i * TAU / 6
-        bones.append(deitado(f"l{i}", math.sin(a) * 13, -math.cos(a) * 13, 5.5, 5.5, (64, 0), (16, 16), pivo=(math.sin(a) * 13, .9, -math.cos(a) * 13), y=.9))
+        a = math.radians(-100 + i * 40)     # arco do lado do dono (+z): a besta não tapa nenhuma, dá para contar
+        x, z = math.sin(a) * 8.4, math.cos(a) * 8.4
+        bones.append(deitado(f"l{i}", x, z, 4.6, 4.6, (32, 0), (16, 16), pivo=(x, .9, z), y=.9))
         # `fendas:rola` = tiros já dados
         anim[f"l{i}"] = {"scale": f"query.property('fendas:rola') < {i + .5} ? 1.0 : 0.0"}
-    efeito("tc_mostrador", mostrador(), 140, bones, anim, laco=8)
+    efeito("tc_mostrador", mostrador(), 140, bones, anim, laco=4)
 
     def fagulha():
         """na boca do cano a cada virote: um dente de engrenagem gira e solta fagulhas de latão"""

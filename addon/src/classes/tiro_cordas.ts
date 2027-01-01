@@ -202,15 +202,19 @@ function revoo(p: Player) {
       sound(p.dimension, "random.bow", o, 0.8, 1.5 + i * 0.12);
       ultimo = Math.max(ultimo, u.k + chega);
       u.passo(u.k + chega, () => {
+        apaga(flecha);
         if (!e || !living(e)) return void fx(p.dimension, "tc_bica", ate, dir, 0.6);
         const s = soma.get(e.id) ?? { e, n: 0 };
         s.n++;
         soma.set(e.id, s);
-        fx(p.dimension, "tc_bica", add(ate, mul(dir, -0.35)), dir);
       });
       if (lado === 1)
         u.passo(ultimo + 1, () => {
-          for (const s of soma.values()) if (ferir(p, s.e, (u.dano / 3) * s.n, 4 * s.n)) sound(p.dimension, "random.bowhit", s.e.location, 0.8, 1.2);
+          for (const s of soma.values()) {
+            const d = norm(sub(meio(s.e), p.getHeadLocation()));
+            fx(p.dimension, "tc_bica", add(meio(s.e), mul(d, -0.35)), d);
+            if (ferir(p, s.e, (u.dano / 3) * s.n, 4 * s.n)) sound(p.dimension, "random.bowhit", s.e.location, 0.8, 1.2);
+          }
         });
     })
   );
@@ -312,7 +316,6 @@ function prego(p: Player) {
     const [flecha, chega] = voo(p.dimension, "tc_prego", pontaArco(p, dir), ate, 3);
     u.efeito(flecha);
     rastro(p.dimension, "tc_risco", pontaArco(p, dir), ate);
-    rastro(p.dimension, "tc_ondas", pontaArco(p, dir), ate);
     flash(p.dimension, pontaArco(p, dir), 11, 3);
     sound(p.dimension, "crossbow.shoot", p.location, 1, 0.55);
     sound(p.dimension, "item.trident.throw", p.location, 0.8, 0.7);
@@ -372,6 +375,7 @@ function voltas(p: Player) {
       if (i > 0) rastro(dim, i < 2 ? "tc_fio" : "tc_fio2", de, ate);
       else if (dist(de, ate) > 3) rastro(dim, "tc_fio", add(de, mul(d, 2)), ate);
       u.passo(u.k + chega, () => {
+        apaga(flecha);
         const onde = e && living(e) ? meio(e) : ate;
         // a roldana de cada virada: maior e com mais marcas acesas que a anterior
         fx(dim, `tc_roldana${i + 1}`, add(onde, mul(d, -0.35)), d, e ? 1 : 0.6);
