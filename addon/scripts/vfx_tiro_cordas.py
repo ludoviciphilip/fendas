@@ -1,5 +1,8 @@
 """Efeitos em entidade das técnicas de tiro, equipe cordas (classes/tiro_cordas.ts). Chamado pelo gen_vfx.py.
-Todo nome começa com `tc_`. Latão, couro e faísca âmbar, desenhados quadro a quadro; nada de branco nem de fumaça."""
+Todo nome começa com `tc_`. Cada técnica tem a sua cara: Andorinha = asas e penas de luz azul; Prego do Mundo = linhas de força
+e um cravo de luz alaranjada; Quatro Voltas = fio de luz verde-água e roldanas de latão; Vigia = mecanismo de latão e cobre.
+Desenho quadro a quadro, miolo vazado nos impactos (o inimigo e o aviso dele continuam à vista), nada de branco nem fumaça.
+O que fica preso à arma (preparo e disparo) está em art/armas/tiro_fp_cordas_fx.py."""
 import math
 
 import numpy as np
@@ -12,11 +15,16 @@ EFEITOS: dict = {}
 def registra(V):
     h = V.h
     LATAO = h("ffe7a0 eec25a c08a38 87601f 57391a 2a1a0c")
+    COBRE = h("ffd0a8 f5a06a cf6c3c 98472a 5f2c1c 2c140c")
     AMBAR = h("fff0b4 ffd05c ffa62a de6c16 95390c 40180a")
     COURO = h("d09a62 a8713f 7e4e2a 5a351c 3c2314 201208")
     FERRO = h("b8bfc0 8b9294 666d71 474d52 2e3338 191c20")
     TEIXO = h("c99a5e a97c46 87602f 66461f 462e14 24170a")
+    ASA = h("eaf8ff b4e2ff 74bcf6 4486d4 2c549a 15234a")
+    FIO = h("e4fff4 9cf4d2 4cd4b2 249c88 17685f 0b2c2a")
+    SOL = h("fff2b8 ffd35a ff9a24 e0551a 8f2a10 3c1008")
     T1, T2, T3, T4, T5 = 1.0, .75, .6, .45, .28
+    TAU = 2 * math.pi
 
     class Q:
         """um quadro com várias paletas: cada camada é uma Tela pintada com a sua"""
@@ -37,235 +45,589 @@ def registra(V):
     def fecha(q):
         return q + [Image.new("RGBA", q[0].size)]
 
-    def anel(t, cx, cy, r, v, n=12, giro=0.0, dente=2.0, g=1, vao=.55):
-        """aro de engrenagem: n arcos curtos e um dente para fora em cada um"""
+    def brilho(im):
+        """MER (Vibrant Visuals): o claro acende, o meio-tom acende pouco e o contorno/couro não acende"""
+        a = np.asarray(im).astype(float)
+        lum = a[..., 0] * .3 + a[..., 1] * .6 + a[..., 2] * .1
+        g = np.where(a[..., 3] == 0, 0, np.where(lum > 165, 255, np.where(lum > 95, 150, 25)))
+        out = np.zeros(a.shape[:2] + (3,), np.uint8)
+        out[..., 1] = g.astype(np.uint8)
+        out[..., 2] = 150
+        return Image.fromarray(out)
+
+    def efeito(nome, quadros, dura, bones, anim=None, laco=None, longo=False):
+        E = dict(quadros=quadros, mers=[brilho(q) for q in quadros], tam=quadros[0].size, dura=dura,
+                 bones=[V.RAIZ] + bones, anim=anim or {"raiz": {"scale": 1.0}})
+        if laco:
+            E["laco"] = laco
+        if longo:
+            E["longo"] = True
+        EFEITOS[nome] = E
+
+    # ---------------------------------------------------------------- peças comuns
+    def arco(t, cx, cy, r, a0, a1, v, g=1):
+        n = max(3, int(abs(a1 - a0) * r / 2) + 2)
+        t.linha([(cx + math.cos(a0 + (a1 - a0) * i / (n - 1)) * r, cy + math.sin(a0 + (a1 - a0) * i / (n - 1)) * r) for i in range(n)], v, g)
+
+    def raio_de(t, cx, cy, a, r0, r1, v, g=1):
+        t.linha([(cx + math.cos(a) * r0, cy + math.sin(a) * r0), (cx + math.cos(a) * r1, cy + math.sin(a) * r1)], v, g)
+
+    def engrenagem(t, cx, cy, r, v, n=10, giro=0.0, dente=3.0, g=2, raios=4, cubo=True):
+        arco(t, cx, cy, r, 0, TAU, v, g)
         for i in range(n):
-            a0 = giro + i * 2 * math.pi / n
-            pts = [(cx + math.cos(a0 + k * 2 * math.pi / n * vao / 4) * r, cy + math.sin(a0 + k * 2 * math.pi / n * vao / 4) * r) for k in range(5)]
-            t.linha(pts, v, g)
-            a = a0 + math.pi / n * vao
-            t.linha([(cx + math.cos(a) * r, cy + math.sin(a) * r), (cx + math.cos(a) * (r + dente), cy + math.sin(a) * (r + dente))], v, g)
+            a = giro + i * TAU / n
+            t.poli([(cx + math.cos(a + d) * (r + e), cy + math.sin(a + d) * (r + e)) for d, e in ((-.16, 0), (-.09, dente), (.09, dente), (.16, 0))], v)
+        for i in range(raios):
+            a = giro + i * TAU / max(1, raios)
+            raio_de(t, cx, cy, a, r * .3, r, v, 1)
+        if cubo:
+            arco(t, cx, cy, r * .3, 0, TAU, v, 1)
 
-    def faisca(t, x, y, a, l, v=T2, g=1):
-        t.linha([(x, y), (x + math.cos(a) * l, y + math.sin(a) * l)], v, g)
-        t.linha([(x, y), (x + math.cos(a) * l * .4, y + math.sin(a) * l * .4)], T1, g)
+    def pe(nome, larg, alt, W, H, pos=(0, 0, 0), uv=None, giro=0, pai="raiz"):
+        """placa em pé com o CENTRO em `pos`, de frente para quem atira"""
+        x, y, z = pos
+        u = uv or {"uv": [0, 0], "uv_size": [W, H]}
+        return {"name": nome, "parent": pai, "pivot": list(pos), "rotation": [0, giro, 0],
+                "cubes": [{"origin": [x - larg / 2, y - alt / 2, z], "size": [larg, alt, 0], "uv": {"north": u}}]}
 
-    # ---------------------------------------------------------------- flechas no ar
-    def flecha(N, W, H, pesada, seed):
-        """de baixo (cauda) para cima (ponta): haste, ponta de latão, penas de couro e faíscas que correm para trás"""
+    def segmentos(n, larg, W, H, vel):
+        """fita de `n` pedaços de 1 bloco para a frente, em duas folhas cruzadas: cresce com a flecha, sem esticar o desenho"""
+        uv = {"uv": [W, H], "uv_size": [-W, -H]}
+        bones, anim = [{"name": "mira", "parent": "raiz", "pivot": [0, 0, 0]}], {"mira": {"rotation": ["query.property('fendas:inclina')", 0, 0]}}
+        for i in range(n):
+            z = -(i + 1) * 16
+            c = {"origin": [-larg / 2, 0, z], "size": [larg, 0, 16], "uv": {"up": uv}}
+            escala = [1.0, 1.0, f"math.clamp(math.min(query.property('fendas:longe'), query.life_time * {vel}) - {i}, 0.0, 1.0)"]
+            bones.append({"name": f"h{i}", "parent": "mira", "pivot": [0, 0, -i * 16], "cubes": [c]})
+            bones.append({"name": f"v{i}", "parent": "mira", "pivot": [0, 0, -i * 16], "rotation": [0, 0, 90], "cubes": [c]})
+            anim[f"h{i}"] = anim[f"v{i}"] = {"scale": escala}
+        return bones, anim
+
+    # ---------------------------------------------------------------- flechas no ar (de baixo = cauda, para cima = ponta)
+    def flecha(tipo, N, W, H, seed):
         rng = np.random.default_rng(seed)
-        fases = rng.random(14)
+        fases = rng.random(12)
+        pal, cabeca = {"andorinha": (ASA, ASA), "prego": (SOL, FERRO), "volta": (FIO, LATAO), "virote": (COBRE, LATAO)}[tipo]
         quadros = []
         for k in range(N):
             q = Q(W, H)
             cx = W / 2
-            m, lat, cou, amb = q.tela(TEIXO), q.tela(LATAO), q.tela(COURO), q.tela(AMBAR)
-            if pesada:
-                ferro = q.tela(FERRO)
-                ferro.poli([(cx, 1), (cx + 8, 20), (cx + 2, 17), (cx + 2, 24), (cx - 2, 24), (cx - 2, 17), (cx - 8, 20)], T2)
-                ferro.linha([(cx, 3), (cx, 22)], T1)
+            luz, m, cab, cou = q.tela(pal), q.tela(TEIXO), q.tela(cabeca), q.tela(COURO)
+            if tipo == "prego":
+                cab.poli([(cx, 1), (cx + 7, 19), (cx + 2, 16), (cx + 2, 24), (cx - 2, 24), (cx - 2, 16), (cx - 7, 19)], T2)
+                cab.linha([(cx, 3), (cx, 22)], T1)
                 m.poli([(cx - 2, 24), (cx + 2, 24), (cx + 2, H - 30), (cx - 2, H - 30)], T2)
-                for y in (25, 30, H - 46):
-                    lat.poli([(cx - 4, y), (cx + 4, y), (cx + 4, y + 3), (cx - 4, y + 3)], T2)
-                for i in range(3):   # couro enrolado em espiral, girando quadro a quadro
-                    y = 38 + i * 9 + (k * 3) % 9
-                    cou.linha([(cx - 3, y + 2), (cx + 3, y - 1)], T2, 2)
                 for s in (-1, 1):
-                    cou.poli([(cx + s * 2, H - 46), (cx + s * 9, H - 34), (cx + s * 9, H - 26), (cx + s * 2, H - 32)], T3 if s < 0 else T2)
-                ini, rabo = H - 30, 29
+                    cou.poli([(cx + s * 2, H - 44), (cx + s * 8, H - 33), (cx + s * 8, H - 26), (cx + s * 2, H - 31)], T3 if s < 0 else T2)
+                    # as linhas de força: dois riscos retos rente à haste, com estalos que correm para trás
+                    luz.linha([(cx + s * 11, 14), (cx + s * 11, H - 6)], T3, 1)
+                    for y in range((k * 7) % 22, H - 14, 22):
+                        luz.linha([(cx + s * 11, y + 8), (cx + s * 11, y + 20)], T2, 2)
+                        luz.linha([(cx + s * 11, y + 8), (cx + s * 5, y + 2)], T2, 1)
+                luz.linha([(cx, 26), (cx, H - 32)], T2, 1)
+                ini = H - 30
             else:
-                lat.poli([(cx, 1), (cx + 4, 10), (cx + 1, 9), (cx + 1, 13), (cx - 1, 13), (cx - 1, 9), (cx - 4, 10)], T2)
-                lat.linha([(cx, 2), (cx, 9)], T1)
-                m.linha([(cx, 12), (cx, H - 22)], T2, 2)
-                for s in (-1, 1):
-                    cou.poli([(cx + s, H - 32), (cx + s * 6, H - 26), (cx + s * 6, H - 20), (cx + s, H - 23)], T2 if s > 0 else T3)
-                lat.linha([(cx - 2, 15), (cx + 2, 15)], T2)
-                ini, rabo = H - 22, 21
-            # rastro: fios âmbar que se partem, e grãos que caem para trás
-            for s in (-1, 1):
+                comp = 20 if tipo == "virote" else 12
+                cab.poli([(cx, 1), (cx + 5, 11), (cx + 1, 9), (cx + 1, 13), (cx - 1, 13), (cx - 1, 9), (cx - 5, 11)], T2)
+                fim = H - 22 if tipo != "virote" else H - 34
+                m.linha([(cx, 12), (cx, fim)], T2, 3 if tipo == "virote" else 2)
+                if tipo == "andorinha":     # penas de andorinha: rabo forcado comprido
+                    for s in (-1, 1):
+                        luz.poli([(cx + s, H - 34), (cx + s * 7, H - 24), (cx + s * 10, H - 8), (cx + s * 4, H - 20), (cx + s, H - 24)], T3 if s < 0 else T2)
+                        luz.linha([(cx + s, H - 32), (cx + s * 8, H - 14)], T1)
+                elif tipo == "volta":       # um fio que se enrola na haste
+                    luz.linha([(cx + math.sin(y * .33 - k * 1.2) * 5, y) for y in range(14, H - 3, 2)], T2, 1)
+                    for s in (-1, 1):
+                        cou.poli([(cx + s, H - 30), (cx + s * 5, H - 24), (cx + s * 5, H - 18), (cx + s, H - 21)], T2)
+                else:                       # virote: cintas de cobre e aletas de latão
+                    for y in (15, comp + 2):
+                        luz.linha([(cx - 3, y), (cx + 3, y)], T2, 2)
+                    for s in (-1, 1):
+                        cab.poli([(cx + s * 2, fim - 9), (cx + s * 6, fim - 1), (cx + s * 2, fim - 1)], T3)
+                ini = fim
+            for s in (-1, 1):             # rastro curto que se parte
                 y = ini + (k * 3 + (4 if s > 0 else 0)) % 8
                 while y < H - 2:
-                    amb.linha([(cx + s * (1 + (y - ini) * .12), y), (cx + s * (1 + (y - ini + 4) * .12), min(H - 1, y + 4))], T3 if y < ini + rabo * .5 else T4)
+                    luz.linha([(cx + s * (1 + (y - ini) * .1), y), (cx + s * (1 + (y - ini + 4) * .1), min(H - 1, y + 4))], T3 if y < ini + 12 else T4)
                     y += 8
             for i, f in enumerate(fases):
                 u = (f + k / N) % 1
                 x = cx + math.sin(i * 2.4 + u * 5) * (2 + u * (W / 2 - 4))
-                y = 12 + u * (H - 16)
-                amb.estrela(x, y, 3.2 * (1 - u), T2) if i % 4 == 0 else amb.disco(x, y, 1.1 * (1 - u * .6), T2 if u < .5 else T4)
+                y = 14 + u * (H - 18)
+                if i % 3 == 0:
+                    luz.estrela(x, y, 3 * (1 - u), T2)
             quadros.append(q.pinta())
         return quadros
 
-    def voadora(nome, quadros, W, H, larg, comp, bs):
+    def voadora(nome, quadros, larg, comp, bs):
+        W, H = quadros[0].size
         anda = f"query.life_time * {bs * 16}"
-        EFEITOS[nome] = dict(quadros=quadros, laco=18, tam=(W, H), dura=int(30 / bs * 20) + 5, longo=True, bones=[
-            V.RAIZ, {"name": "deita", "parent": "raiz", "pivot": [0, 0, 0], "rotation": [90, 0, 0]}, {"name": "voa", "parent": "deita", "pivot": [0, 0, 0]}]
+        efeito(nome, quadros, int(30 / bs * 20) + 5, [
+            {"name": "deita", "parent": "raiz", "pivot": [0, 0, 0], "rotation": [90, 0, 0]}, {"name": "voa", "parent": "deita", "pivot": [0, 0, 0]}]
             + [V.pe(f"p{i}", larg, comp, W, H, i * 60, (0, -comp * .12, 0), pai="voa") for i in range(3)],
             anim={"deita": {"rotation": ["query.property('fendas:inclina')", 0, 0]},
-                  "voa": {"position": [0, anda, 0], "scale": f"{anda} < query.property('fendas:longe') * 16.0 ? 1.0 : 0.0"}})
+                  "voa": {"position": [0, anda, 0], "scale": f"{anda} < query.property('fendas:longe') * 16.0 ? 1.0 : 0.0"}},
+            laco=18, longo=True)
 
-    voadora("tc_flecha", flecha(6, 24, 64, False, 11), 24, 64, 8, 22, 50)
-    voadora("tc_prego", flecha(8, 32, 96, True, 12), 32, 96, 9, 38, 60)
+    voadora("tc_flecha", flecha("andorinha", 6, 32, 64, 11), 11, 22, 50)
+    voadora("tc_prego", flecha("prego", 6, 32, 96, 12), 11, 40, 60)
+    voadora("tc_volta_flecha", flecha("volta", 6, 24, 64, 13), 8, 22, 50)
+    voadora("tc_virote", flecha("virote", 4, 24, 64, 14), 8, 20, 50)
 
-    # ---------------------------------------------------------------- a linha de latão entre um salto e outro
-    def fio():
-        rng = np.random.default_rng(21)
+    # ================================================================ RECUO DA ANDORINHA
+    def asa_de_luz(t):
+        """uma asa de andorinha vista de frente: raiz na esquerda (x=2), ponta para a direita e para o alto"""
+        q = Q(48, 48)
+        a, ouro = q.tela(ASA), q.tela(LATAO)
+        abre = min(1.0, .8 + t * 1.5)
+        solta = max(0.0, (t - .42) * 2.0)
+        frente = lambda u: (3 + 42 * u * abre, 30 - 24 * math.sin(u * math.pi * .62) * abre - 2 * u)
+        # as penas: primárias compridas e juntas na ponta, secundárias curtas por cima, junto à raiz
+        def pena_(u, comp, larg, v, fio):
+            x, y = frente(u)
+            ang = math.radians(108 - 100 * u * abre)
+            comp *= 1 - .35 * solta
+            dx, dy = math.cos(ang), math.sin(ang)
+            cai = solta * (3 + 9 * u)
+            desvia = 6 * solta * math.sin(u * 17)
+            p0 = (x + desvia, y + cai)
+            p1 = (x + dx * comp + desvia, y + dy * comp + cai)
+            nx, ny = -dy * larg, dx * larg
+            m = (p0[0] * .45 + p1[0] * .55, p0[1] * .45 + p1[1] * .55)
+            a.poli([p0, (m[0] + nx, m[1] + ny), p1, (m[0] - nx, m[1] - ny)], v)
+            a.linha([p0, p1], fio, 1)
+        for i in range(8):
+            u = .24 + i * .105
+            pena_(min(1, u), 11 + 12 * u, 3.4, T4 if solta > .6 else T3 if i % 2 else T4, T2 if solta < .5 else T3)
+        if solta < .6:
+            # a mão da asa: massa cheia entre a borda de ataque e a raiz das penas
+            cima = [frente(i / 12) for i in range(13)]
+            a.poli(cima + [(x, y + 7.5 * (1 - i / 14) * abre) for i, (x, y) in reversed(list(enumerate(cima)))], T3)
+            for i in range(6):
+                pena_(.08 + i * .13, 7 + 2 * i, 2.4, T2, T1)
+            a.linha(cima, T2, 3)
+            a.linha(cima[2:], T1, 1)
+            ouro.linha(cima[:5], T2, 2)
+            ouro.losango(*cima[-1], 2.5, 2.5, T2)
+        return q.pinta()
+
+    def pulo():
+        return fecha([asa_de_luz(k / 7) for k in range(8)])
+
+    def asa_do_salto(s):
+        """asa do lado `s` (+1 / -1 em x): pano de dentro e pano de fora, o de fora mais varrido. A raiz fica na altura do
+        quadril, o pano se inclina para trás (+z) e o meio fica aberto para o corpo e para a mira"""
+        raiz, y, comp, alto = 4.0, 12.0, 11.0, 20.0
+        baixo = y - alto * (1 - 30 / 48)
+        lado = "e" if s > 0 else "d"
+        bones = []
+        for i, nome in enumerate((f"{lado}0", f"{lado}1")):
+            x0 = s * (raiz + i * comp)
+            u0 = i * 24
+            uv = {"uv": [u0, 0], "uv_size": [24, 48]} if s > 0 else {"uv": [u0 + 24, 0], "uv_size": [-24, 48]}
+            cubo = {"origin": [x0 if s > 0 else x0 - comp, baixo, 0], "size": [comp, alto, 0], "uv": {"north": uv}}
+            bones.append({"name": nome, "parent": "raiz" if not i else f"{lado}0", "pivot": [x0, y, 0], "cubes": [cubo]})
+        return bones
+
+    # uma batida só: sobe aberta, desce de uma vez e fica
+    bate = "math.max(-6.0, 34.0 - math.max(0.0, query.life_time - 0.06) * 320.0)"
+    anim = {"raiz": {"scale": 1.0}}
+    for s_, lado in ((1, "e"), (-1, "d")):
+        anim[f"{lado}0"] = {"rotation": [-20, f"{-s_ * 32}", f"{s_} * ({bate})"]}
+        anim[f"{lado}1"] = {"rotation": [0, f"{-s_ * 24}", 0]}
+    efeito("tc_pulo", pulo(), 11, asa_do_salto(1) + asa_do_salto(-1), anim)
+
+    def pena():
+        """uma pena solta: haste clara, barbas azuis; 4 quadros de cintilação"""
+        quadros = []
+        for k in range(4):
+            q = Q(16, 16)
+            a = q.tela(ASA)
+            a.poli([(14, 2), (11, 9), (6, 12), (3, 13), (4, 8), (9, 4)], T3)
+            a.linha([(2, 14), (13, 3)], T1 if k % 2 == 0 else T2)
+            a.linha([(6, 12), (6, 8)], T2)
+            a.linha([(10, 9), (10, 5)], T2)
+            if k == 1:
+                a.estrela(13, 3, 3, T2)
+            quadros.append(q.pinta())
+        return quadros
+
+    # o rastro: penas que ficam onde a flecha passou, caem girando e somem
+    VEL_A = 50
+    bones, anim = [{"name": "mira", "parent": "raiz", "pivot": [0, 0, 0]}], {"mira": {"rotation": ["query.property('fendas:inclina')", 0, 0]}}
+    for i in range(12):
+        d = 2.2 + i * 1.7
+        lado = (1 if i % 2 else -1) * (6 + (i * 5) % 4)
+        y = (i * 7) % 5 - 2
+        bones.append(pe(f"p{i}", 5.5, 5.5, 16, 16, (lado, y, -d * 16), pai="mira"))
+        idade = f"(query.life_time - {round(d / VEL_A, 3)})"
+        anim[f"p{i}"] = {"scale": f"({idade} > 0.0 && {idade} < 0.2 && query.property('fendas:longe') > {round(d + 2.5, 1)}) ? math.min(1.0, (0.2 - {idade}) * 9.0) : 0.0",
+                         "position": [f"math.sin({idade} * 500.0 + {i * 60}) * 2.0", f"-{idade} * {idade} * 26.0", 0],
+                         "rotation": [0, 0, f"{i * 47} + {idade} * {260 if i % 2 else -260}"]}
+    efeito("tc_pena", pena(), 12, bones, anim, laco=8, longo=True)
+
+    def bica():
+        """o impacto da andorinha: o rabo forcado abre em volta do alvo e solta penas; o miolo fica vazio"""
+        quadros = []
+        for k in range(4):
+            t = k / 3
+            q = Q(48, 48)
+            a = q.tela(ASA)
+            for s in (-1, 1):
+                for j, (ang, comp) in enumerate(((-.25, 1.0), (.55, .7))):
+                    ang = ang if s > 0 else math.pi - ang
+                    r0, r1 = 13 + 6 * t, 16 + (8 * comp) * min(1, .7 + t)
+                    if r1 > r0:
+                        ux, uy = math.cos(ang), math.sin(ang)
+                        p0, p1 = (24 + ux * r0, 24 + uy * r0), (24 + ux * r1, 24 + uy * r1 - 3 * t)
+                        m = ((p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2)
+                        lg = 3.2 * (1 - t)
+                        a.poli([p0, (m[0] - uy * lg, m[1] + ux * lg), p1, (m[0] + uy * lg, m[1] - ux * lg)], T2 if t < .5 else T3)
+                        a.linha([p0, p1], T1 if t < .35 else T2)
+            quadros.append(q.pinta())
+        return fecha(quadros)
+
+    efeito("tc_bica", bica(), 4, [pe("a", 19, 19, 48, 48)])
+
+    # ================================================================ PREGO DO MUNDO
+    def risco():
+        """o risco longo e reto (pedaço de 1 bloco, emenda nas pontas) que afina e se parte"""
+        rng = np.random.default_rng(22)
         quebra = rng.random(32)
         quadros = []
         for k in range(8):
             t = k / 7
-            q = Q(16, 64)
-            lat, amb = q.tela(LATAO), q.tela(AMBAR)
-            for y in range(0, 64, 2):
-                if quebra[y // 2] < t * 1.05 - .12:
+            q = Q(16, 32)
+            s, fe = q.tela(SOL), q.tela(LATAO)
+            for y in range(0, 32, 2):
+                if quebra[y // 2] < (t - .45) * 1.9:
                     continue
-                lat.linha([(8, y), (8, y + 2)], T2 if t < .45 else T3 if t < .75 else T4, 2 if t < .3 else 1)
-                if y % 8 == 0 and t < .7:
-                    lat.losango(8, y + 1, 3 - 2 * t, 2, T3)
-            y = (k * 11) % 64
-            if t < .8:
-                amb.estrela(8, y, 5 * (1 - t), T2)
-                amb.estrela(8, (y + 32) % 64, 4 * (1 - t), T2)
+                s.linha([(8, y), (8, y + 2)], T1 if t < .2 else T2 if t < .5 else T4, 3 if t < .25 else 1)
+                if t < .6:
+                    for x in (3, 13):
+                        if (y + k * 6) % 32 < 14:
+                            fe.linha([(x, y), (x, y + 2)], T3)
             quadros.append(q.pinta(borda=False))
         return fecha(quadros)
 
-    uv = {"uv": [16, 64], "uv_size": [-16, -64]}
-    cubo = [{"origin": [-2, 0, -16], "size": [4, 0, 16], "uv": {"up": uv}}]
-    EFEITOS["tc_fio"] = dict(quadros=fio(), tam=(16, 64), dura=16, longo=True, bones=[
-        V.RAIZ, {"name": "mira", "parent": "raiz", "pivot": [0, 0, 0]},
-        {"name": "a", "parent": "mira", "pivot": [0, 0, 0], "cubes": cubo},
-        {"name": "b", "parent": "mira", "pivot": [0, 0, 0], "rotation": [0, 0, 90], "cubes": cubo}],
-        anim={"mira": {"rotation": ["query.property('fendas:inclina')", 0, 0]},
-              "a": {"scale": [1.0, 1.0, "query.property('fendas:longe')"]}, "b": {"scale": [1.0, 1.0, "query.property('fendas:longe')"]}})
+    VEL_P = 60
+    bones, anim = segmentos(28, 5, 16, 32, VEL_P)
+    efeito("tc_risco", risco(), 14, bones, anim, longo=True)
+    def cravo_de_luz(t_, s, x, y, r, forca=1.0):
+        """cruz de cravo: quatro pontas compridas em losango e miolo aberto"""
+        for i in range(4):
+            a = i * math.pi / 2 - math.pi / 2
+            comp = r * (1.0 if i != 2 else 1.25)
+            p1 = (x + math.cos(a) * comp, y + math.sin(a) * comp)
+            m = (x + math.cos(a) * comp * .45, y + math.sin(a) * comp * .45)
+            nx, ny = -math.sin(a) * r * .16 * forca, math.cos(a) * r * .16 * forca
+            p0 = (x + math.cos(a) * r * .2, y + math.sin(a) * r * .2)
+            s.poli([p0, (m[0] + nx, m[1] + ny), p1, (m[0] - nx, m[1] - ny)], t_)
+            s.linha([p0, p1], T1 if t_ > T4 else T3)
 
-    # ---------------------------------------------------------------- impacto: farpas âmbar e dentes de latão que saltam
-    def estalo():
-        rng = np.random.default_rng(31)
-        raios = [(i * math.pi / 4 + rng.uniform(-.25, .25), rng.uniform(.6, 1)) for i in range(8)]
-        lascas = [(rng.uniform(0, 2 * math.pi), rng.uniform(.5, 1)) for _ in range(6)]
+    def rachas(s, sombra, cx, cy, alcance, quanto, seed=41):
+        """rachaduras em ziguezague a partir do cravo: sombra escura na parede e o fio aceso por dentro"""
+        rng = np.random.default_rng(seed)
+        for i in range(7):
+            a = i * TAU / 7 + rng.uniform(-.25, .25)
+            L = alcance * rng.uniform(.65, 1)
+            pts = [(cx + math.cos(a) * 5, cy + math.sin(a) * 5)]
+            for j in range(1, 5):
+                aa = a + rng.uniform(-.35, .35)
+                r = 5 + (L - 5) * j / 4
+                pts.append((cx + math.cos(aa) * r, cy + math.sin(aa) * r))
+            n = max(2, int(round(1 + 4 * quanto)))
+            sombra.linha(pts[:n], T5, 3)
+            s.linha(pts[:n], T3 if i % 2 else T2, 1)
+            if i % 2 == 0 and quanto > .7:
+                b = pts[2]
+                g = (b[0] + math.cos(a + 1.0) * L * .25, b[1] + math.sin(a + 1.0) * L * .25)
+                sombra.linha([b, g], T5, 2)
+                s.linha([b, g], T3)
+
+    def racha():
         quadros = []
-        for k in range(7):
-            t = k / 6
-            q = Q(48, 48)
-            amb, lat = q.tela(AMBAR), q.tela(LATAO)
-            c = 24
-            for i, (a, f) in enumerate(raios):
-                r0, r1 = 3 + 17 * t ** .8, 3 + 22 * f * min(1, (t + .25) * 1.3)
-                if r1 > r0:
-                    faisca(amb, c + math.cos(a) * r0, c + math.sin(a) * r0, a, r1 - r0, T2 if t < .5 else T4, 2 if k < 2 else 1)
-            if k < 3:
-                amb.estrela(c, c, 11 - 3 * k, T2)
-            for a, f in lascas:
-                r = 5 + 17 * f * t
-                x, y = c + math.cos(a) * r, c + math.sin(a) * r + 9 * t * t
-                lat.losango(x, y, 2.4 * (1 - t * .7), 1.8 * (1 - t * .7), T2 if t < .5 else T3)
-            if 0 < k < 5:
-                anel(lat, c, c, 7 + 11 * t, T3 if k < 3 else T4, n=8, giro=t, dente=2)
+        for k in range(12):
+            t = k / 11
+            q = Q(64, 64)
+            sombra, s, fe = q.tela(FERRO), q.tela(SOL), q.tela(LATAO)
+            rachas(s if t < .6 else fe, sombra, 32, 32, 30, min(1, .25 + t * 4) * (1 - max(0, t - .7) * 2.2))
+            if t < .7:
+                cravo_de_luz(T2, s, 32, 32, 24 * min(1, .6 + t * 3) * (1 - max(0, t - .35)), 1.2 - t)
+            if t < .25:
+                for i in range(8):
+                    raio_de(s, 32, 32, i * math.pi / 4 + .39, 12 + 40 * t, 22 + 40 * t, T2, 1)
+            fe.losango(32, 32, 4 * (1 - t * .5), 4 * (1 - t * .5), T2)
+            quadros.append(q.pinta(borda=False))
+        return fecha(quadros)
+
+    parede = {"name": "f", "parent": "raiz", "pivot": [0, 0, 0], "cubes": [{"origin": [-13, -13, 0], "size": [26, 26, 0], "uv": {"north": {"uv": [0, 0], "uv_size": [64, 64]}}}]}
+    efeito("tc_racha", racha(), 24, [parede], anim={"raiz": {"scale": 1.0}, "f": {"rotation": ["query.property('fendas:inclina')", 0, 0]}}, longo=True)
+
+    # contorno marrom-dourado (o tom mais escuro desta paleta é o da borda)
+    CRAVO = h("fff6c8 ffe27a ffbe3a e08a1e ab6a18 7a4e12")
+    # rachaduras: (ângulo, comprimento em texels, quebras). Tamanhos diferentes e sem simetria; 64 texels = 1 bloco
+    FENDAS = ((-1.25, 27, (5, -4, 2)), (-2.5, 12, (-3, 2)), (.35, 9, (3,)), (1.2, 22, (-4, 5, -2)), (2.05, 15, (4, -3)), (3.5, 7, (-2,)), (-.55, 14, (-3, 4)))
+
+    def cravo():
+        """o cravo entra torto pelo peito; no primeiro quadro as rachaduras saltam largas, depois tudo cabe em 0,3 bloco.
+        Metade esquerda da folha = de frente; direita = de lado (a haste saindo na frente e nas costas do alvo)"""
+        quadros = []
+        for k in range(8):
+            t = k / 7
+            q = Q(96, 96)
+            c = q.tela(CRAVO)
+            meio_ = 7 if k else 19
+            cx, cy = 24, 48
+            some = max(0.0, (t - .55) * 2.2)
+            for n, (a, comp, quebras) in enumerate(FENDAS):
+                L = comp * (1.25 if not k else 1.0) * (1 - some * (.5 + .1 * (n % 3)))
+                pts = [(cx, cy)]
+                for j, torto in enumerate(quebras + (0,)):
+                    r = L * (j + 1) / (len(quebras) + 1)
+                    x = cx + math.cos(a) * r - math.sin(a) * torto * .8
+                    y = cy + math.sin(a) * r + math.cos(a) * torto * .8
+                    pts.append((min(cx + meio_, max(cx - meio_, x)), y))
+                c.linha(pts, T1 if k < 2 and n % 2 == 0 else T2 if some < .4 else T4, 1)
+            if some < .85:
+                enc = 1 - some * .6
+                cab, ponta = (cx - 4 * enc, cy - 25 * enc), (cx + 6 * enc, cy + 28 * enc)
+                ux, uy = ponta[0] - cab[0], ponta[1] - cab[1]
+                n_ = math.hypot(ux, uy)
+                ux, uy = ux / n_, uy / n_
+                c.poli([(cab[0] - uy * 3, cab[1] + ux * 3), ponta, (cab[0] + uy * 3, cab[1] - ux * 3)], T2)
+                c.linha([cab, (cab[0] + ux * n_ * .75, cab[1] + uy * n_ * .75)], T1, 2)
+                c.poli([(cab[0] - uy * 4.5, cab[1] + ux * 4.5), (cab[0] + uy * 4.5, cab[1] - ux * 4.5),
+                        (cab[0] + uy * 4 - ux * 4, cab[1] - ux * 4 - uy * 4), (cab[0] - uy * 4 - ux * 4, cab[1] + ux * 4 - uy * 4)], T3)
+                # de lado: cabeça atrás e no alto (direita da folha), ponta que sai pelas costas
+                a0, a1 = (90, cy - 14 * enc), (51, cy + 9 * enc)
+                c.poli([(a0[0], a0[1] - 3), a1, (a0[0], a0[1] + 3)], T2)
+                c.linha([a0, ((a0[0] + a1[0]) / 2, (a0[1] + a1[1]) / 2)], T1, 2)
+                c.linha([(a0[0] + 1, a0[1] - 7), (a0[0] + 1, a0[1] + 7)], T3, 3)
             quadros.append(q.pinta())
         return fecha(quadros)
 
-    EFEITOS["tc_estalo"] = dict(quadros=estalo(), tam=(48, 48), dura=8, bones=[V.RAIZ, V.pe("a", 17, 17, 48, 48, 0, (0, -8.5, 0)), V.pe("b", 14, 14, 48, 48, 90, (0, -7, 0))],
-                                anim={"raiz": {"scale": 1.0}})
+    lado_ = {"origin": [0, -12, -15], "size": [0, 24, 20], "uv": {"east": {"uv": [96, 0], "uv_size": [-48, 96]}}}
+    efeito("tc_cravo", cravo(), 10, [
+        {"name": "a", "parent": "raiz", "pivot": [0, 0, 0], "cubes": [{"origin": [-5.5, -11, 0], "size": [11, 22, 0], "uv": {"north": {"uv": [0, 0], "uv_size": [48, 96]}}}]},
+        {"name": "b", "parent": "raiz", "pivot": [0, 0, 0], "cubes": [lado_]}])
 
-    # ---------------------------------------------------------------- prego cravado: haste de ferro e arruela de latão com o chão do couro rachado
     def cravado():
-        rng = np.random.default_rng(41)
-        rachas = [(i * math.pi / 3 + rng.uniform(-.3, .3), rng.uniform(.7, 1)) for i in range(6)]
+        """o preso: na parede o cravo aceso e as rachaduras; de lado, a haste de ferro atravessando o peito"""
         quadros = []
         for k in range(8):
-            pulso = .5 + .5 * math.sin(k / 8 * 2 * math.pi)
+            pulso = .5 + .5 * math.sin(k / 8 * TAU)
             q = Q(96, 48)
-            amb, cou, lat, fe = q.tela(AMBAR), q.tela(COURO), q.tela(LATAO), q.tela(FERRO)
-            for a, f in rachas:
-                x, y = 24 + math.cos(a) * 11, 24 + math.sin(a) * 11
-                x2, y2 = 24 + math.cos(a + .25) * 17, 24 + math.sin(a + .25) * 17
-                x3, y3 = 24 + math.cos(a - .05) * 23 * f, 24 + math.sin(a - .05) * 23 * f
-                amb.linha([(x, y), (x2, y2), (x3, y3)], T3 + pulso * .25)
-            anel(lat, 24, 24, 9, T2, n=8, giro=.4, dente=3, g=2, vao=.75)
-            for a in (math.pi / 4, 3 * math.pi / 4):
-                cou.linha([(24 - math.cos(a) * 13, 24 - math.sin(a) * 13), (24 + math.cos(a) * 13, 24 + math.sin(a) * 13)], T2, 3)
-            lat.disco(24, 24, 4, T3)
-            amb.disco(24, 24, 1.6 + pulso, T1)
-            # à direita: a haste de lado, da pena (esquerda) à arruela (direita)
-            fe.linha([(50, 24), (94, 24)], T2, 7)
-            fe.linha([(52, 22), (90, 22)], T1, 2)
-            lat.poli([(86, 17), (91, 17), (91, 31), (86, 31)], T2)
-            for s in (-1, 1):
-                cou.poli([(49, 24 + s * 2), (54, 24 + s * 10), (64, 24 + s * 10), (60, 24 + s * 2)], T2)
-            amb.estrela(66 + (k * 3) % 20, 24, 3, T2)
+            sombra, s, cou, lat, fe = q.tela(FERRO), q.tela(SOL), q.tela(COURO), q.tela(LATAO), q.tela(FERRO)
+            rachas(s, sombra, 24, 24, 23, 1.0)
+            cravo_de_luz(T2, s, 24, 24, 15 + 2 * pulso)
+            lat.losango(24, 24, 5, 5, T2)
+            s.losango(24, 24, 2 + pulso, 2 + pulso, T1)
+            fe.linha([(50, 24), (94, 24)], T2, 5)
+            fe.linha([(52, 23), (90, 23)], T1, 1)
+            s.linha([(50, 19), (92, 19)], T3)
+            s.linha([(50, 29), (92, 29)], T3)
+            for x in (56, 70, 84):
+                s.linha([(x - (k * 2) % 14 + 7, 19), (x - (k * 2) % 14 + 2, 24), (x - (k * 2) % 14 + 7, 29)], T2)
+            lat.poli([(87, 18), (91, 18), (91, 30), (87, 30)], T2)
+            for lado in (-1, 1):
+                cou.poli([(49, 24 + lado * 2), (54, 24 + lado * 9), (63, 24 + lado * 9), (59, 24 + lado * 2)], T2)
             quadros.append(q.pinta())
         return quadros
 
-    placa = {"name": "p", "parent": "raiz", "pivot": [0, 0, 0], "cubes": [{"origin": [-10, -10, 0], "size": [20, 20, 0], "uv": {"north": {"uv": [0, 0], "uv_size": [48, 48]}}}]}
+    placa = {"name": "p", "parent": "raiz", "pivot": [0, 0, 0], "cubes": [{"origin": [-18, -18, 0], "size": [36, 36, 0], "uv": {"north": {"uv": [0, 0], "uv_size": [48, 48]}}}]}
     eixo = [{"origin": [0, -8, -1], "size": [0, 16, 24], "uv": {"east": {"uv": [96, 0], "uv_size": [-48, 48]}}}]
-    EFEITOS["tc_cravado"] = dict(quadros=cravado(), laco=10, tam=(96, 48), dura=60, bones=[
-        V.RAIZ, placa, {"name": "e", "parent": "raiz", "pivot": [0, 0, 0], "cubes": eixo}, {"name": "f", "parent": "raiz", "pivot": [0, 0, 0], "rotation": [0, 0, 90], "cubes": eixo}],
-        anim={"raiz": {"scale": "math.min(1.0, 0.6 + query.life_time * 4.0)"}})
+    efeito("tc_cravado", cravado(), 60, [placa, {"name": "e", "parent": "raiz", "pivot": [0, 0, 0], "cubes": eixo},
+                                         {"name": "f", "parent": "raiz", "pivot": [0, 0, 0], "rotation": [0, 0, 90], "cubes": eixo}],
+           anim={"raiz": {"scale": "math.min(1.0, 0.6 + query.life_time * 4.0)"}}, laco=10)
 
     def preso():
+        """selo quadrado no chão: quatro cravos apontados para os pés, que apertam"""
         quadros = []
         for k in range(8):
             q = Q(64, 64)
-            lat, cou, amb = q.tela(LATAO), q.tela(COURO), q.tela(AMBAR)
-            anel(lat, 32, 32, 26, T3, n=14, giro=k / 8 * 2 * math.pi / 14, dente=3, g=2, vao=.7)
+            lat, s = q.tela(LATAO), q.tela(SOL)
+            aperta = (k % 8) / 8
+            for d, v, g in ((27, T3, 2), (18, T4, 1)):
+                p = [(32, 32 - d), (32 + d, 32), (32, 32 + d), (32 - d, 32)]
+                for i in range(4):
+                    a, b = p[i], p[(i + 1) % 4]
+                    lat.linha([a, (a[0] + (b[0] - a[0]) * .35, a[1] + (b[1] - a[1]) * .35)], v, g)
+                    lat.linha([(a[0] + (b[0] - a[0]) * .65, a[1] + (b[1] - a[1]) * .65), b], v, g)
             for i in range(4):
                 a = i * math.pi / 2 + math.pi / 4
-                cou.linha([(32 + math.cos(a) * 14, 32 + math.sin(a) * 14), (32 + math.cos(a) * 25, 32 + math.sin(a) * 25)], T2, 3)
-                lat.disco(32 + math.cos(a) * 14, 32 + math.sin(a) * 14, 2.6, T2)
-                r = 25 - (k * 2 + i * 3) % 11
-                amb.estrela(32 + math.cos(a) * r, 32 + math.sin(a) * r, 3, T2)
+                r = 28 - 7 * aperta
+                ux, uy = math.cos(a), math.sin(a)
+                s.poli([(32 + ux * (r - 13), 32 + uy * (r - 13)), (32 + ux * r - uy * 3, 32 + uy * r + ux * 3), (32 + ux * r + uy * 3, 32 + uy * r - ux * 3)], T2)
+                s.linha([(32 + ux * (r - 11), 32 + uy * (r - 11)), (32 + ux * (r + 1), 32 + uy * (r + 1))], T1)
             quadros.append(q.pinta())
         return quadros
 
-    EFEITOS["tc_preso"] = dict(quadros=preso(), laco=10, tam=(64, 64), dura=60, bones=[V.RAIZ, V.plano("a", 24, 64, pai="raiz")],
-                               anim={"raiz": {"scale": "math.min(1.0, 0.4 + query.life_time * 5.0)"}})
+    efeito("tc_preso", preso(), 60, [V.plano("a", 24, 64, pai="raiz")], anim={"raiz": {"scale": "math.min(1.0, 0.4 + query.life_time * 5.0)"}}, laco=10)
 
-    # ---------------------------------------------------------------- salto da andorinha: duas asas de latão no chão e riscos de couro
-    def pulo():
-        """a marca do salto: duas asas de andorinha em latão, cheias, que abrem para trás, e o rabo forcado de couro"""
+    # ================================================================ QUATRO VOLTAS
+    def fio(forte):
+        """um pedaço de 1 bloco do fio: dois cabos trançados de luz, com contas que correm; `forte` = três cabos e mais largo"""
+        quadros = []
+        for k in range(12):
+            t = k / 11
+            q = Q(16, 32)
+            a, lat = q.tela(FIO), q.tela(LATAO)
+            cai = max(0.0, (t - .55) * 2.2)
+            cabos = 3 if forte else 2
+            for c in range(cabos):
+                for y in range(0, 32, 2):
+                    if ((y // 2) * 7 + c * 5) % 16 < cai * 16:
+                        continue
+                    fx_ = lambda yy: 8 + math.sin(yy / 32 * TAU + c * TAU / cabos - k * 1.3) * (4.5 if forte else 3)
+                    a.linha([(fx_(y), y), (fx_(y + 2), y + 2)], T2 if t < .5 else T3 if t < .75 else T4, 2 if (forte and t < .45) else 1)
+            if cai < .4:
+                y = (k * 7) % 32
+                (lat if not forte else a).losango(8, y, 3 if forte else 2, 4 if forte else 3, T1 if forte else T2)
+            quadros.append(q.pinta(borda=True))
+        return fecha(quadros)
+
+    for nome, forte in (("tc_fio", False), ("tc_fio2", True)):
+        bones, anim = segmentos(28, 13 if forte else 9, 16, 32, 48)
+        efeito(nome, fio(forte), 24, bones, anim, longo=True)
+
+    def roldana(n):
+        """a roldana da n-ésima virada (1..4): aro vazado que gira, n marcas acesas, e a cada volta mais luz"""
         quadros = []
         for k in range(8):
             t = k / 7
             q = Q(64, 64)
-            cou, lat, amb = q.tela(COURO), q.tela(LATAO), q.tela(AMBAR)
-            abre = min(1, .35 + t * 2.0)
-            ini = max(0, (t - .45) * 1.8)          # a asa se desfaz do meio para a ponta
-            for s in (-1, 1):
-                def ponto(u, dentro):
-                    x = 32 + s * (2 + 29 * abre * u)
-                    y = 18 + 30 * u ** 1.7 * abre - 10 * math.sin(u * math.pi) * abre
-                    return (x, y + dentro * 11 * (1 - u) ** .7 * (1 - .6 * t))
-                us = np.linspace(ini, 1, 12)
-                lat.poli([ponto(u, 0) for u in us] + [ponto(u, 1) for u in us[::-1]], T3 if t > .55 else T2)
-                lat.linha([ponto(u, 0) for u in us], T1 if t < .4 else T2, 2)
-                if t < .7:
-                    for u in (.45, .65, .85):       # as penas: riscos que saem da borda de trás
-                        x, y = ponto(u, 1)
-                        amb.linha([(x, y), (x + s * 3, y + 10 * (1 - t))], T2, 2)
-                cou.poli([(32 + s * 1, 30), (32 + s * (5 + 9 * abre), 52 + 10 * abre), (32 + s * 3, 42 + 4 * abre)], T3 if t > .6 else T2)
-            if t < .45:
-                amb.estrela(32, 24, 12 * (1 - t * 2), T2)
+            lat, a, cob = q.tela(LATAO), q.tela(FIO), q.tela(COBRE)
+            r = (17 + 2 * n) * min(1, .6 + t * 2.4)
+            giro = t * (1.4 + .5 * n)
+            some = max(0.0, (t - .65) * 2.9)
+            if some < .9:
+                engrenagem(lat, 32, 32, r, T2 if t < .45 else T3 if some < .4 else T4, n=8, giro=giro, dente=3 if some < .4 else 1.5, g=2 if some < .3 else 1, raios=0, cubo=False)
+                for i in range(4):   # os raios ficam só na borda: o meio é do inimigo
+                    raio_de(cob, 32, 32, giro + i * math.pi / 2, r * .7, r - 1, T3, 2)
+                arco(lat, 32, 32, r * .7, 0, TAU, T4)
+            for i in range(n):
+                ang = -math.pi / 2 + i * TAU / 4
+                x, y = 32 + math.cos(ang) * r, 32 + math.sin(ang) * r
+                v = (5.5 + n * .6) * (1 - some)
+                a.losango(x, y, v * .7, v, T2)
+                a.losango(x, y, v * .3, v * .5, T1)
+            # o fio que dá a volta na roldana
+            varre = min(1.0, t * 2.5)
+            arco(a, 32, 32, r - 3, -math.pi / 2, -math.pi / 2 + TAU * varre * (.45 + .18 * n), T2 if t < .5 else T4, 1 if n < 3 else 2)
+            if n >= 3 and t < .6:
+                for i in range(2 * n):
+                    ang = i * TAU / (2 * n) + .3
+                    raio_de(a, 32, 32, ang, r + 4 + 6 * t, min(31, r + 8 + 8 * t), T2 if t < .35 else T3)
             quadros.append(q.pinta())
         return fecha(quadros)
 
-    EFEITOS["tc_pulo"] = dict(quadros=pulo(), tam=(64, 64), dura=10, bones=[V.RAIZ, V.plano("a", 34, 64, pai="raiz")], anim={"raiz": {"scale": 1.0}})
+    for n in range(1, 5):
+        efeito(f"tc_roldana{n}", roldana(n), 13, [pe("a", 23 + 4 * n, 23 + 4 * n, 64, 64)])
 
+    # ================================================================ VIGIA DE CORDA
     def monta():
+        """o mecanismo se arma: engrenagens que entram girando, três cordas que esticam até os pés do tripé"""
         quadros = []
-        for k in range(8):
-            t = k / 7
+        for k in range(10):
+            t = k / 9
             q = Q(64, 64)
-            lat, amb, cou = q.tela(LATAO), q.tela(AMBAR), q.tela(COURO)
-            r = 6 + 22 * min(1, t * 1.6)
-            anel(lat, 32, 32, r, T2 if t < .55 else T4, n=12, giro=1.6 * t, dente=3, g=2 if t < .5 else 1, vao=.6 - .35 * t)
-            for i in range(3):
-                a = -math.pi / 2 + math.pi / 3 + i * 2 * math.pi / 3
-                if t < .85:
-                    cou.linha([(32, 32), (32 + math.cos(a) * r * .9, 32 + math.sin(a) * r * .9)], T2 if t < .5 else T4, 2)
-                    amb.estrela(32 + math.cos(a) * r, 32 + math.sin(a) * r, 6 * (1 - t), T2)
+            cob, lat, amb, cou = q.tela(COBRE), q.tela(LATAO), q.tela(AMBAR), q.tela(COURO)
+            abre = min(1, t * 2.2)
+            some = max(0.0, (t - .6) * 2.5)
+            if some < 1:
+                engrenagem(lat, 32, 32, 6 + 20 * abre, T2 if some < .4 else T4, n=12, giro=1.9 * t, dente=3 * (1 - some), g=2 if some < .4 else 1, raios=0, cubo=False)
+                engrenagem(cob, 32, 32, 4 + 10 * abre, T2 if some < .4 else T4, n=8, giro=-2.6 * t, dente=2.5 * (1 - some), g=2 if some < .4 else 1, raios=4)
+                for i in range(3):
+                    a = -math.pi / 2 + math.pi / 3 + i * TAU / 3
+                    pts = [(32 + math.cos(a) * r + math.cos(a + math.pi / 2) * (3 * (1 - abre) * math.sin(r)), 32 + math.sin(a) * r + math.sin(a + math.pi / 2) * (3 * (1 - abre) * math.sin(r))) for r in np.linspace(3, 30 * abre + 1, 9)]
+                    cou.linha(pts, T2 if some < .4 else T4, 2)
+                    amb.estrela(*pts[-1], 6 * (1 - t), T2)
             quadros.append(q.pinta())
         return fecha(quadros)
 
-    EFEITOS["tc_monta"] = dict(quadros=monta(), tam=(64, 64), dura=12, bones=[V.RAIZ, V.plano("a", 30, 64, pai="raiz")], anim={"raiz": {"scale": 1.0}})
+    efeito("tc_monta", monta(), 14, [V.plano("a", 36, 64, pai="raiz")])
+
+    def mostrador():
+        """no chão sob a Vigia: um aro fino de latão (à esquerda da folha) e a lâmpada (à direita), que é um osso por
+        virote: cada tiro apaga uma. Nada mais, para dar para contar"""
+        quadros = []
+        for k in range(4):
+            q = Q(48, 32)
+            cob, lat, amb = q.tela(COBRE), q.tela(LATAO), q.tela(AMBAR)
+            arco(cob, 16, 16, 14.5, 0, TAU, T3, 1)
+            lat.losango(40, 8, 7.5, 7.5, T2)
+            amb.losango(40, 8, 4.5, 4.5, T1 if k else T2)
+            quadros.append(q.pinta())
+        return quadros
+
+    def deitado(nome, x, z, w, d, uv, uvs, pivo=(0, 0, 0), y=.5):
+        return {"name": nome, "parent": "raiz", "pivot": list(pivo), "cubes": [{"origin": [x - w / 2, y, z - d / 2], "size": [w, 0, d], "uv": {"up": {"uv": [uv[0] + uvs[0], uv[1] + uvs[1]], "uv_size": [-uvs[0], -uvs[1]]}}}]}
+
+    bones = [deitado("disco", 0, 0, 18, 18, (0, 0), (32, 32))]
+    anim = {"raiz": {"scale": "math.min(1.0, query.life_time * 3.0)"}}
+    for i in range(6):
+        a = math.radians(-100 + i * 40)     # arco do lado do dono (+z): a besta não tapa nenhuma, dá para contar
+        x, z = math.sin(a) * 8.4, math.cos(a) * 8.4
+        bones.append(deitado(f"l{i}", x, z, 4.6, 4.6, (32, 0), (16, 16), pivo=(x, .9, z), y=.9))
+        # `fendas:rola` = tiros já dados
+        anim[f"l{i}"] = {"scale": f"query.property('fendas:rola') < {i + .5} ? 1.0 : 0.0"}
+    efeito("tc_mostrador", mostrador(), 140, bones, anim, laco=4)
+
+    def fagulha():
+        """na boca do cano a cada virote: um dente de engrenagem gira e solta fagulhas de latão"""
+        quadros = []
+        for k in range(6):
+            t = k / 5
+            q = Q(32, 32)
+            lat, amb = q.tela(LATAO), q.tela(AMBAR)
+            if t < .7:
+                engrenagem(lat, 16, 16, 4 + 5 * t, T2 if t < .4 else T4, n=6, giro=2 * t, dente=2.5, g=1, raios=0, cubo=False)
+            for i in range(6):
+                a = i * TAU / 6 + .4
+                raio_de(amb, 16, 16, a, 5 + 9 * t, 8 + 8 * t if t < .6 else 6 + 10 * t, T2 if t < .5 else T4)
+                lat.disco(16 + math.cos(a + .5) * (7 + 8 * t), 16 + math.sin(a + .5) * (7 + 8 * t) + 5 * t * t, 1.4 * (1 - t), T2)
+            quadros.append(q.pinta())
+        return fecha(quadros)
+
+    efeito("tc_fagulha", fagulha(), 6, [pe("a", 11, 11, 32, 32), pe("b", 11, 11, 32, 32, giro=90)])
+
+    def corda():
+        """o risco do virote: um cabo esticado com contas de cobre, que treme e some"""
+        quadros = []
+        for k in range(5):
+            t = k / 4
+            q = Q(16, 32)
+            cob, lat = q.tela(COBRE), q.tela(LATAO)
+            if t < .8:
+                lat.linha([(8 + math.sin(y / 32 * TAU) * 2 * (k % 2), y) for y in range(0, 33, 2)], T2 if t < .4 else T4, 1)
+                for y in (4, 20):
+                    cob.losango(8, (y + k * 5) % 32, 3 * (1 - t), 3 * (1 - t), T2)
+            quadros.append(q.pinta())
+        return fecha(quadros)
+
+    bones, anim = segmentos(13, 4, 16, 32, 50)
+    efeito("tc_corda", corda(), 7, bones, anim, longo=True)
+
+    def dente():
+        """o virote bate: roda dentada quebrada em quatro arcos que saltam, sem nada no meio"""
+        quadros = []
+        for k in range(6):
+            t = k / 5
+            q = Q(48, 48)
+            lat, cob, amb = q.tela(LATAO), q.tela(COBRE), q.tela(AMBAR)
+            r = 9 + 9 * t ** .6
+            for i in range(4):
+                a = i * math.pi / 2 + .5 + t
+                arco(lat, 24, 24, r, a, a + 1.0 * (1 - t * .6), T2 if t < .5 else T4, 2 if t < .5 else 1)
+                raio_de(lat, 24, 24, a + .25, r, r + 4 * (1 - t), T2, 2)
+                raio_de(amb, 24, 24, a - .45, r + 1, r + 8 * (1 - t * .5), T2 if t < .5 else T3)
+                x, y = 24 + math.cos(a + 1.1) * (r + 3), 24 + math.sin(a + 1.1) * (r + 3) + 7 * t * t
+                cob.losango(x, y, 2.5 * (1 - t), 2.5 * (1 - t), T2)
+            quadros.append(q.pinta())
+        return fecha(quadros)
+
+    efeito("tc_dente", dente(), 7, [pe("a", 21, 21, 48, 48)])
 
     # ---------------------------------------------------------------- a Vigia: tripé, besta de cópia e manivela girando
     # amostras de 8x8 numa textura 32x32: cada caixa usa uma
