@@ -59,17 +59,18 @@ Luis, 30/12: "As armas do update estão todas aprovadas!"
 - [x] (30/12) Corda da Besta reta quando solta, em V quando armada.
 - [ ] Mira travada com arco em inimigo no alto de um morro, na beirada e andando de lado.
 - [ ] A mira solta se o inimigo se esconde por 2 s: ficou incômodo?
-- [ ] Manto e Besteiro: golpe, caminhada e recarga da besta naturais.
-- [ ] Carregador: gelo rachando quando a porta bate no chão.
+- [x] (01/01) Manto e Besteiro: golpe, caminhada e recarga da besta naturais.
+- [x] (01/01) Carregador: gelo rachando quando a porta bate no chão.
 - [ ] Grimório: página das bênçãos dos lugares de poder ativas.
 
 ## 0.16.10: famílias de inimigos
-- [ ] Os 13 em jogo, de dia e de noite: tamanho, cores, brilho dos olhos e passos sem deslizar (`/fendas:invocar`).
-- [ ] Guardas: dá para ver quando o Manto, o Casulo, o Carregador e o Casco fecham e abrem? O pano do Manto estica sem falha?
-- [ ] Depois de quebrar a guarda, o tempo exposto (pouco mais de 1 s) é suficiente?
-- [ ] Onda do sino do Guia: saltar ou sair dela. Âncora do Capitão: andar de lado, e o puxão não mexe a câmera.
-- [ ] Tiros saem do bico, da besta, da colher, da lanterna e da mão do Arpoador. A poça do Abutre se vê à noite.
-- [ ] Bandos: procissão à noite na neve, tripulação de dia na costa e no mangue. A dificuldade em grupo de 3 está justa?
+Luis, 01/01/2027: "Testei os inimigos novos, ficaram bem legais sss. Tudo aprovado"
+- [x] (01/01) Os 13 em jogo, de dia e de noite: tamanho, cores, brilho dos olhos e passos sem deslizar (`/fendas:invocar`).
+- [x] (01/01) Guardas: dá para ver quando o Manto, o Casulo, o Carregador e o Casco fecham e abrem? O pano do Manto estica sem falha?
+- [x] (01/01) Depois de quebrar a guarda, o tempo exposto (pouco mais de 1 s) é suficiente?
+- [x] (01/01) Onda do sino do Guia: saltar ou sair dela. Âncora do Capitão: andar de lado, e o puxão não mexe a câmera.
+- [x] (01/01) Tiros saem do bico, da besta, da colher, da lanterna e da mão do Arpoador. A poça do Abutre se vê à noite.
+- [ ] Bandos: procissão à noite na neve, tripulação de dia na costa e no mangue. A dificuldade em grupo de 3 está justa? (01/01: os inimigos foram aprovados um a um; falta encontrar os bandos no mundo e lutar em trio)
 
 ## 0.16.9: armas à distância
 - [x] (30/12) As cinco armas novas em 1ª e 3ª pessoa: mira livre, mãos no lugar, partes que giram (`/fendas:arsenal`).
