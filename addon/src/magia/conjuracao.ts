@@ -153,13 +153,16 @@ function clipeDoFoco(p: Player, clipe: string): string {
   return tipo ? clipe.replace("_", tipo) + lado : clipe;
 }
 
-/** toca um clipe do corpo por até `ticks` e segura a postura da arma fora do canal enquanto isso */
-export function gesto(p: Player, clipe: string, ticks: number) {
+/** toca um clipe do corpo por até `ticks` e segura a postura da arma fora do canal enquanto isso; `noCliente` só limpa o canal */
+export function gesto(p: Player, clipe: string, ticks: number, noCliente = false) {
   if (!p.isValid || !isAnimEnabled(p)) return;
   const fim = Number.isFinite(ticks) ? `query.anim_time > ${((ticks + 6) / 20).toFixed(2)}` : "query.anim_time > 90.0";
   actNow.set(p.id, { name: clipe, start: system.currentTick, until: system.currentTick + ticks });
   try {
-    p.runCommand(`playanimation @s animation.fendas.${clipeDoFoco(p, clipeDe(p, clipe))} none 0.12 "${fim}" fendas_act`);
+    // o clipe do foco não tem versão de saia: procurar por ele primeiro (`conjv_arco_saia` não existe, e nada tocava)
+    const foco = clipeDoFoco(p, clipe);
+    const nome = noCliente ? "clear" : foco !== clipe ? foco : clipeDe(p, clipe);
+    p.runCommand(`playanimation @s animation.fendas.${nome} none 0.12 "${fim}" fendas_act`);
   } catch {}
 }
 
@@ -307,6 +310,8 @@ export interface Sustentada {
   golpeEncerra?: boolean;
   /** clipe do corpo em laço enquanto durar */
   gesto?: string;
+  /** o corpo é posto pelo cliente enquanto o desenho existir (jorros: scripts/jorro_camada.py), e o clipe não é tocado */
+  noCliente?: boolean;
   passo?: (p: Player, ticks: number) => boolean | void; // false = acabou
   /** na saída `p` já não é válido: use só `p.id` */
   aoTerminar?: (p: Player, motivo: Motivo) => void;
@@ -339,7 +344,7 @@ export function sustenta(p: Player, id: string, def: Sustentada): boolean {
   getRT(p).sustenta = id;
   brilha(p, Infinity);
   if (def.gesto) {
-    gesto(p, def.gesto, Infinity);
+    gesto(p, def.gesto, Infinity, def.noCliente);
     aura(p, id, "media");
   }
   try {

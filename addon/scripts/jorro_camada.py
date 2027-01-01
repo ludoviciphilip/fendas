@@ -3,17 +3,19 @@
 
 3ª pessoa (qualquer um que olhe): camada no jogador, presa ao rightItem/leftItem na ponta medida no attachable; o giro é
 relativo à entidade, então os braços não desviam o jorro: ele segue o olhar (ou a direção ditada pelo script).
-1ª pessoa (o dono): as mesmas placas no attachable, filhas do osso `arma`, apontadas para um ponto abaixo da mira.
-A arte é a de gen_vfx.py; só muda de onde nasce. Dano, alcance e colisão continuam em magia/continuas.ts, saindo do olho."""
-import json, math, sys
+1ª pessoa (o dono): um cone em gomos no attachable, filho do osso `arma`, da ponta até a borda do círculo livre em volta da mira;
+o catalisador desce para o canto enquanto dura. A arte é a de gen_vfx.py (na 1ª pessoa com borda, corpo e núcleo).
+O corpo em 3ª pessoa é outra camada do cliente (braço erguido). Dano, alcance e colisão continuam em magia/continuas.ts, saindo do olho."""
+import json, math, re, sys
 from pathlib import Path
 import numpy as np
+from PIL import Image, ImageFilter
 
 AQUI = Path(__file__).resolve().parent
 sys.path.insert(0, str(AQUI))
 import anim_eval as ae
 import lamina
-from confere_1a_pessoa import canal, molang, CAM, BRACO_ROT, BRACO_POS
+from confere_1a_pessoa import canal, molang, CAM, FOCO, BRACO_ROT, BRACO_POS
 from render_geo import rot_matrix as rm
 
 JORROS = ("mg_rajada", "mg_jato_gelo", "mg_feixe_raio", "mg_mare")   # a ordem é a de JORROS em magia/continuas.ts
@@ -23,10 +25,19 @@ VARINHAS = ("varinha_aprendiz", "varinha_bruxa", "varinha_estrelas", "varinha_lu
 ITENS = CAJADOS + VARINHAS
 COMP = 96                       # px do comprimento das placas
 UNID = 16 / .9375               # o jogador é desenhado em 0,9375: px do modelo por bloco
-# 1ª pessoa: o jorro sai da ponta rumo ao meio da tela e passa RENTE à mira, FP_RAIO graus acima dela (ou abaixo, se a ponta
-# já está abaixo), indo FP_ALEM além do ponto mais perto: vai para onde se olha sem nunca passar por cima.
-FP_RAIO, FP_ALEM, FP_LONGE = 9.0, .5, 200.0
-FP_LARG = {"mg_rajada": .2, "mg_jato_gelo": .4, "mg_feixe_raio": .45, "mg_mare": .24}
+# 1ª pessoa (medidas em frações da ALTURA da tela, a partir da mira; x para a direita, y para cima). Com a ponta em repouso quase
+# no meio da tela, o jorro fugia reto para longe e sumia na perspectiva. Agora, enquanto dura, o catalisador desce para o canto da
+# mão (ponta em FP_PONTA) e o jorro é um CONE que abre para longe, da ponta até a borda do círculo livre (raio FP_LIVRE).
+FP_PONTA = {"v": (.43, -.23), "c": (.45, -.16)}    # varinha, cajado (a cabeça é grande: mais alta, para aparecer)
+FP_LIVRE, FP_FIM, FP_GOMOS = .085, 96.0, 10         # FP_FIM: profundidade do fim (px da câmera)
+FP_LARG = {"mg_rajada": (.10, .36), "mg_jato_gelo": (.06, .25), "mg_feixe_raio": (.065, .27), "mg_mare": (.09, .31)}  # na ponta, no fim
+# (borda, corpo, núcleo) da textura de 1ª pessoa; `coluna` = a arte é só de fios, e o corpo é desenhado por baixo deles
+FP_COR = {"mg_rajada": ((150, 36, 8), (240, 108, 24), (255, 250, 214), False),
+          "mg_jato_gelo": ((24, 84, 168), (92, 184, 236), (244, 255, 255), True),
+          "mg_feixe_raio": ((38, 62, 190), (86, 158, 255), (255, 255, 255), True),
+          "mg_mare": ((8, 52, 124), (38, 140, 206), (214, 250, 255), False)}
+# 3ª pessoa: o braço que segura fica no ângulo do gesto (graus no mundo; -90 = na linha do ombro), seja qual for o passo
+AGACHA = 28.0                   # quanto animation.player.sneaking inclina o corpo todo (o braço desconta)
 INI, INI_3P, INI_1P = 7, 22.0, 4.5   # quadros do clarão de abertura (a arte de antes) e o lado dele em px
 R = lambda r: rm(-r[0], r[1], -r[2])
 RY180 = np.diag([-1.0, 1.0, -1.0])
@@ -61,7 +72,10 @@ class Foco:
 
     def variaveis(self, primeira, lado, lancando):
         v = {"context.is_first_person": float(primeira), "variable.is_first_person": float(primeira), "context.item_slot": lado,
-             "variable.fendas_conj": 1.0 if lancando else 0.0}
+             "variable.fendas_conj": 1.0 if lancando else 0.0,
+             # o attachable escreve `v.fendas_conj ?? 0.0`: sem esta chave o tombo da varinha em 3ª pessoa ficava de fora, e o jorro
+             # nascia onde a ponta estaria sem ele (no peito), com a varinha desenhada na cintura
+             "v.fendas_conj": 1.0 if lancando else 0.0}
         if self.nome in CAJADOS:      # o gesto parado na contínua (art/armas/cajados_gesto.py, estado 4)
             v.update({"variable.fendas_cg_x": -.1, "variable.fendas_cg_y": .7, "variable.fendas_cg_z": 2.2,
                       "variable.fendas_cg_a": -38.0, "variable.fendas_cg_b": -2.8, "variable.fendas_cg_e": 4.0})
@@ -215,92 +229,187 @@ def corpo(V, G, RP, ADDON, D, desenha_rc, esqueleto):
            f"variable.fendas_jr_i = variable.fendas_jr_e > 0.5 ? ({qual('slot.weapon.offhand')}) : ({qual('slot.weapon.mainhand')});",
            f"variable.fendas_jr = {ligado} ? (variable.fendas_jr ?? 0.0) + query.delta_time : 0.0;"]
 
+    corpo_3p(ADDON, RP, D, anim, ligado)
     primeira_pessoa(V, G, RP, focos, nomes)
     tabela(ADDON, RP, focos)
     return anim, pre
 
 
+# ---------------- 3ª pessoa: o corpo de quem segura o jorro ----------------
+def terceira(x):
+    """o lado de 3ª pessoa de `v.is_first_person ? 0.0 : (x)`"""
+    m = re.fullmatch(r"v\.is_first_person \? 0\.0 : \((-?[\d.]+)\)", x) if isinstance(x, str) else None
+    return float(m[1]) if m else float(x)
+
+
+def corpo_3p(ADDON, RP, D, anim, ligado):
+    """A pose do corpo vira camada do cliente, presa à MESMA propriedade do desenho do jorro. Um /playanimation é um aviso único:
+    quem trocava de câmera depois de lançar via o jorro com o braço caído (e, de vestido longo, o nome do clipe nem existia).
+    O braço que segura é absoluto (`x - this`): o passo, o `holding` do jogo e o agachar não o derrubam."""
+    A = json.loads((RP / "animations/fendas_player.animation.json").read_text())["animations"]
+    longas = re.search(r"SAIAS_LONGAS = new Set<number>\(\[([\d, ]*)\]\)", (ADDON / "src/realm/armaduras_dados.ts").read_text())[1]
+    saia = " || ".join(f"query.property('fendas:arm_calca') == {n.strip()}" for n in longas.split(",")) or "0.0"
+    i, e = "variable.fendas_jr_i", "variable.fendas_jr_e"
+    TIPOS = (("c", f"{i} >= 0 && {i} < {len(CAJADOS)}", ("", "_e")), ("v", f"{i} >= {len(CAJADOS)}", ("", "_e")), ("", f"{i} < 0", ("",)))
+    tempo = "math.sin(query.life_time * 420.0) * 1.5"
+    for k, c in enumerate(CLIPES):
+        for tipo, qual_tipo, lados in TIPOS:
+            for suf in lados:
+                clipe = A[f"animation.fendas.conj{tipo}_{c}{suf}"]
+                braco = "leftArm" if suf else "rightArm"
+                # na onda de cajado as duas mãos seguram a haste
+                absolutos = {braco} | ({"rightArm", "leftArm"} if tipo == "c" and c == "onda" else set())
+                bones = {}
+                for osso, canais in clipe["bones"].items():
+                    for nome_canal, faixa in canais.items():
+                        v = [terceira(x) for x in (faixa[min(faixa, key=float)] if isinstance(faixa, dict) else faixa)]
+                        if osso in absolutos and nome_canal == "rotation":
+                            v = [f"{r4(v[0] - 18.0)} - this - {AGACHA} * query.is_sneaking + {tempo}", f"{r4(v[1])} - this", f"{r4(v[2])} - this"]
+                        elif osso.endswith("Leg"):        # saia até o chão: passo curto
+                            v = [f"({r4(x)}) * (({saia}) ? 0.3 : 1.0)" if x else 0.0 for x in v]
+                        else:
+                            v = [r4(x) for x in v]
+                        bones.setdefault(osso, {})[nome_canal] = v
+                nome = f"fendas_luz_jp_{c}{tipo}{suf}"
+                anim[f"animation.fendas.camada_jorro_corpo_{c}{tipo}{suf}"] = {"loop": True, "bones": bones}
+                D["animations"][nome] = f"animation.fendas.camada_jorro_corpo_{c}{tipo}{suf}"
+                mao = f"{e} > 0.5" if suf else (f"{e} < 0.5" if tipo else "1.0")
+                cond = (f"(!variable.is_first_person && {ligado} && math.mod(query.property('fendas:jorro') - 1, 4) == {k}"
+                        f" && {qual_tipo} && {mao}) ? math.min(1.0, variable.fendas_jr * 8.0) : 0.0")
+                D["scripts"]["animate"].append({nome: cond})
+
+
 # ---------------- 1ª pessoa: no attachable ----------------
-def resolve(d):
-    """(x, y) do giro que leva a frente do modelo (-z) até d"""
-    ay, ax = math.degrees(math.asin(max(-1, min(1, d[1])))), math.degrees(math.atan2(d[0], -d[2]))
-    melhor = min(([p, y, 0] for p in (ay, -ay) for y in (ax, -ax)), key=lambda r: np.linalg.norm(R(r) @ [0, 0, -1.0] - d))
-    assert np.linalg.norm(R(melhor) @ [0, 0, -1.0] - d) < 1e-6
-    return melhor
+def texturas_1p(G, RP):
+    """a arte de gen_vfx com borda escura, corpo cheio e núcleo claro, para ler sobre qualquer fundo (só a 1ª pessoa usa)"""
+    pasta = RP / "textures/entity/vfx1p"
+    pasta.mkdir(parents=True, exist_ok=True)
+    cresce = lambda m, n: np.asarray(Image.fromarray(m.astype(np.uint8) * 255).filter(ImageFilter.MaxFilter(2 * n + 1))) > 0
+    for n, (borda, meio, nucleo, coluna) in FP_COR.items():
+        for k in range(8):
+            arte = np.asarray(Image.open(RP / f"textures/entity/vfx/{n}_{k}.png").convert("RGBA"))
+            th, tw = arte.shape[:2]
+            fios = arte[..., 3] > 0
+            sorte = np.random.default_rng(1000 * list(FP_COR).index(n) + k)
+            # degraus de 5 px: bordas em dente, sem ruído fino
+            passo = lambda amp: np.repeat(sorte.uniform(-amp, amp, th // 5 + 1), 5)[:th]
+            x = np.arange(tw)[None, :] - (tw - 1) / 2
+            eixo = passo(tw * .07)[:, None]
+            if coluna:
+                corpo_ = np.abs(x - eixo * .5) <= tw * .33 + passo(tw * .09)[:, None]
+                miolo = np.abs(x - eixo) <= tw * .11 + passo(tw * .045)[:, None]
+            else:
+                corpo_ = cresce(fios, max(1, tw // 40))
+                miolo = (np.abs(x - eixo) <= tw * .075 + passo(tw * .035)[:, None]) & fios
+            cheio = corpo_ | fios
+            contorno = cresce(cheio, max(1, tw // 24)) & ~cheio
+            cor = np.zeros((th, tw, 4), np.uint8)
+            mer = np.zeros((th, tw, 3), np.uint8)
+            mer[..., 2] = 255
+            for mascara, rgb, luz in ((contorno, borda, 90), (corpo_, meio, 140), (fios, None, 230), (miolo, nucleo, 255)):
+                cor[mascara] = arte[mascara] if rgb is None else (*rgb, 255)
+                mer[mascara, 1] = luz
+            Image.fromarray(cor).save(pasta / f"{n}_{k}.png")
+            Image.fromarray(mer).save(pasta / f"{n}_{k}_mer.png")
+            G.grava(pasta / f"{n}_{k}.texture_set.json", {"format_version": "1.16.100", "minecraft:texture_set": {"color": f"{n}_{k}", "metalness_emissive_roughness": f"{n}_{k}_mer"}})
 
 
-def fuga(ponta):
-    """para onde o jorro vai na tela (em tangentes)"""
-    r = math.tan(math.radians(FP_RAIO))
-    rente = np.array([0.0, -r if ponta[1] < 0.0 else r])
-    return rente + (rente - ponta) * FP_ALEM
+def cone(F, suf, lado, n):
+    """(giro de jr_deita, placas em gomos, desvio do catalisador no espaço de gv0, escala) para a magia `n` na mão `lado`"""
+    M, T = F.mundo("arma" + suf, True, lado)
+    U, S, Vt = np.linalg.svd(M)
+    Mo, esc = U @ Vt, float(S.mean())
+    tip = F.ponta(suf)
+    q = M @ tip + T - CAM
+    sinal = -1.0 if suf else 1.0
+    px, py = FP_PONTA["v" if F.nome in VARINHAS else "c"]
+    na_tela = np.array([sinal * px, py])
+    boca = np.array([*(na_tela * q[2] / FOCO), q[2]])          # a ponta já no canto, na mesma profundidade
+    fim_tela = FP_LIVRE * na_tela / np.linalg.norm(na_tela)
+    fim = np.array([*(fim_tela * FP_FIM / FOCO), FP_FIM])
+    eixo = fim - boca
+    compr = float(np.linalg.norm(eixo))
+    a = eixo / compr
+    larg = np.cross(a, (boca + fim) / np.linalg.norm(boca + fim))
+    larg /= np.linalg.norm(larg)
+    base = RY180 @ np.column_stack([larg, a, np.cross(larg, a)])
+    pai = F.ossos["gv0" + suf]["parent"]
+    Mp, _ = F.mundo(pai, True, lado)
+    desvio = np.linalg.solve(Mp, boca - q)
+    # u = fração do comprimento NA TELA; t = a fração em profundidade que cai ali (perspectiva)
+    fundo = lambda u: u * boca[2] / ((1 - u) * fim[2] + u * boca[2])
+    gomos = []
+    w0, w1 = FP_LARG[n]
+    for g in range(FP_GOMOS):
+        u0, u1 = g / FP_GOMOS, (g + 1) / FP_GOMOS
+        um = (u0 + u1) / 2
+        z = boca[2] + (fim[2] - boca[2]) * fundo(um)
+        gomos.append((u0, u1, fundo(u0) * compr / esc, fundo(u1) * compr / esc, (w0 + (w1 - w0) * um) * z / FOCO / esc))
+    return euler(base), gomos, desvio, esc, Mo
 
 
 def primeira_pessoa(V, G, RP, focos, nomes):
-    deita = next(a for a in (90, -90) if np.allclose(R((a, 0, 0)) @ [0, 1.0, 0], [0, 0, -1.0]))
-    assert deita == 90, "o sinal do deita mudou: conferir a camada de 3ª pessoa"
     dono = lambda q: f"(c.owning_entity -> {q})"
     P = lambda n: dono(f"q.property('fendas:{n}')")
     tam_ini = V.EFEITOS[JORROS[0] + "_ini"]["tam"]
+    texturas_1p(G, RP)
     rcs = {}
     for nome, F in focos.items():
         d = F.d
         base_ossos = [{k: v for k, v in b.items() if k != "cubes"} for b in F.ossos.values()]
-        monta, mira = [], {}
-        for suf, _, x, lado in LADOS:
-            M, T = F.mundo("arma" + suf, True, lado)
-            U, S, Vt = np.linalg.svd(M)
-            Mo, esc = U @ Vt, float(S.mean())
-            tip = F.ponta(suf)
-            q = M @ tip + T - CAM
-            alvo = CAM + np.array([*fuga(q[:2] / q[2]), 1.0]) * FP_LONGE * 16
-            dcam = alvo - (M @ tip + T)
-            dmod = RY180 @ (dcam / np.linalg.norm(dcam))
-            mira[suf] = (resolve(dmod), esc)
-            piv = [r4(v) for v in tip]
-            monta += [{"name": "jr_boca" + suf, "parent": "arma" + suf, "pivot": piv},
-                      {"name": "jr_fixo" + suf, "parent": "jr_boca" + suf, "pivot": piv, "rotation": euler(Mo.T @ RY180)},
-                      {"name": "jr_mira" + suf, "parent": "jr_fixo" + suf, "pivot": piv},
-                      {"name": "jr_deita" + suf, "parent": "jr_mira" + suf, "pivot": piv, "rotation": [deita, 0, 0]},
-                      {"name": "jr_estica" + suf, "parent": "jr_deita" + suf, "pivot": piv}]
-        gs = []
+        gs, desvio, esc_suf = [], {}, {}
         for n in JORROS:
             tw, th = V.EFEITOS[n]["tam"]
-            B = base_ossos + monta
-            for suf, _, _, _ in LADOS: B += placas(V, n, F.ponta(suf), "jr_estica" + suf, suf)
-            d["geometry"][f"jr_{n}"] = geo(G, f"geometry.fendas_arma_{nome}_jr_{n}", tw, th, B, f"models/entity/fendas_jr_{nome}_{n}.geo.json")
+            monta, placas_ = [], []
+            for suf, _, _, lado in LADOS:
+                giro, gomos, desvio[suf], esc_suf[suf], Mo = cone(F, suf, lado, n)
+                tip = F.ponta(suf)
+                piv = [r4(v) for v in tip]
+                monta += [{"name": "jr_boca" + suf, "parent": "arma" + suf, "pivot": piv},
+                          {"name": "jr_fixo" + suf, "parent": "jr_boca" + suf, "pivot": piv, "rotation": euler(Mo.T @ RY180)},
+                          {"name": "jr_mira" + suf, "parent": "jr_fixo" + suf, "pivot": piv},
+                          {"name": "jr_deita" + suf, "parent": "jr_mira" + suf, "pivot": piv, "rotation": giro},
+                          {"name": "jr_estica" + suf, "parent": "jr_deita" + suf, "pivot": piv}]
+                cubos = [{"origin": [r4(tip[0] - larg / 2), r4(tip[1] + y0), r4(tip[2])], "size": [r4(larg), r4(y1 - y0), 0],
+                          "uv": {"north": {"uv": [0, r4(th * (1 - u1))], "uv_size": [tw, r4(th * (u1 - u0))]}}} for u0, u1, y0, y1, larg in gomos]
+                placas_.append({"name": "jr_p" + suf, "parent": "jr_estica" + suf, "pivot": piv, "cubes": cubos})
+            d["geometry"][f"jr_{n}"] = geo(G, f"geometry.fendas_arma_{nome}_jr_{n}", tw, th, base_ossos + monta + placas_, f"models/entity/fendas_jr_{nome}_{n}.geo.json")
             gs.append(f"Geometry.jr_{n}")
-            for k in range(8): d["textures"][f"jr_{n}_{k}"] = f"textures/entity/vfx/{n}_{k}"
+            for k in range(8): d["textures"][f"jr_{n}_{k}"] = f"textures/entity/vfx1p/{n}_{k}"
             for k in range(INI): d["textures"][f"jr_{n}_ini{k}"] = f"textures/entity/vfx/{n}_ini_{k}"
-        B = base_ossos + [{**b} for b in monta] + [cruz("jr_ini" + suf, "jr_boca" + suf, F.ponta(suf), INI_1P / mira[suf][1], tam_ini) for suf, _, _, _ in LADOS]
+        B = base_ossos + [{**b} for b in monta] + [cruz("jr_ini" + suf, "jr_boca" + suf, F.ponta(suf), INI_1P / esc_suf[suf], tam_ini) for suf, _, _, _ in LADOS]
         d["geometry"]["jr_ini"] = geo(G, f"geometry.fendas_arma_{nome}_jr_ini", *tam_ini, B, f"models/entity/fendas_jr_{nome}_ini.geo.json")
         abre = "math.min(1.0, 0.2 + variable.fendas_jr * 4.0)"
-        longe = "math.min(16.0, variable.fendas_jr_longe)"
-        bones = {}
+        longe = "math.clamp(variable.fendas_jr_longe / 8.0, 0.6, 1.0)"        # alvo colado: cone mais curto
+        bones, pose = {}, {}
         for suf, _, _, _ in LADOS:
-            (p, y, _), esc = mira[suf]
-            larg = escolhe("variable.fendas_jr_tipo", [FP_LARG[n] / esc for n in JORROS]) + ") * math.clamp(variable.fendas_jr_longe / 10.0, 0.35, 1.0"
-            bones["jr_mira" + suf] = {"rotation": [f"{r4(p)} + variable.fendas_jr_dx", f"{r4(y)} + variable.fendas_jr_dy", 0]}
-            bones["jr_estica" + suf] = {"scale": [f"({larg}) * {abre}", f"{longe} * {16 / COMP / esc:.5f} * {abre}", f"({larg}) * {abre}"]}
-        anim = f"animation.fendas_jr.{nome}"
-        G.grava(RP / f"animations/fendas_jr_{nome}.animation.json", {"format_version": "1.8.0", "animations": {anim: {"loop": True, "bones": bones}}})
-        d["animations"]["jorro"] = anim
+            bones["jr_mira" + suf] = {"rotation": ["variable.fendas_jr_dx", "variable.fendas_jr_dy", 0]}
+            bones["jr_estica" + suf] = {"scale": [abre, f"{longe} * {abre}", abre]}
+            pose["gv0" + suf] = {"position": [f"{r4(v)} * variable.fendas_jr_k" for v in desvio[suf]]}
+        anim, anim_pose = f"animation.fendas_jr.{nome}", f"animation.fendas_jr.{nome}_pose"
+        G.grava(RP / f"animations/fendas_jr_{nome}.animation.json", {"format_version": "1.8.0", "animations": {
+            anim: {"loop": True, "bones": bones}, anim_pose: {"loop": True, "bones": pose}}})
+        d["animations"].update(jorro=anim, jorro_pose=anim_pose)
         d["materials"]["jr"] = "entity_emissive_alpha"
         ligado = "variable.fendas_jr_on > 0.0 && variable.fendas_jr_on <= 8.0"
-        cond = (f"context.is_first_person == 1.0 && ({ligado}) && (context.item_slot == 'main_hand' || "
-                f"!{dono(f'q.is_item_name_any(' + chr(39) + 'slot.weapon.mainhand' + chr(39) + ', 0, ' + nomes(ITENS) + ')')})")
+        da_mao = (f"(context.item_slot == 'main_hand' || "
+                  f"!{dono(f'q.is_item_name_any(' + chr(39) + 'slot.weapon.mainhand' + chr(39) + ', 0, ' + nomes(ITENS) + ')')})")
+        cond = f"context.is_first_person == 1.0 && ({ligado}) && {da_mao}"
         s = d["scripts"]
         s.setdefault("initialize", [])
-        s["initialize"] = [x for x in s["initialize"] if "fendas_jr" not in x] + [f"variable.fendas_jr{k} = 0.0;" for k in ("", "_on", "_longe", "_tipo", "_dx", "_dy")]
+        s["initialize"] = [x for x in s["initialize"] if "fendas_jr" not in x] + [f"variable.fendas_jr{k} = 0.0;" for k in ("", "_on", "_longe", "_tipo", "_dx", "_dy", "_k")]
         dita = "variable.fendas_jr_on > 4.0"
         s["pre_animation"] = [x for x in s.get("pre_animation", []) if "fendas_jr" not in x] + [
             f"variable.fendas_jr_on = {P('jorro')};",
             f"variable.fendas_jr_longe = {P('jorro_longe')};",
             "variable.fendas_jr_tipo = math.mod(math.max(0, variable.fendas_jr_on - 1), 4);",
             f"variable.fendas_jr = {ligado} ? variable.fendas_jr + query.delta_time : 0.0;",
+            # o catalisador desce para o canto e volta sem salto
+            f"variable.fendas_jr_k = variable.fendas_jr_k + ((({ligado}) && {da_mao} ? 1.0 : 0.0) - variable.fendas_jr_k) * math.min(1.0, query.delta_time * 12.0);",
             f"variable.fendas_jr_dx = {dita} ? {P('jorro_x')} - {dono('q.target_x_rotation')} : 0.0;",
             f"variable.fendas_jr_dy = {dita} ? math.mod({P('jorro_y')} - {dono('q.body_y_rotation')} - {dono('q.target_y_rotation')} + 900.0, 360.0) - 180.0 : 0.0;"]
-        s["animate"] = [x for x in s["animate"] if not (isinstance(x, dict) and "jorro" in x)] + [{"jorro": cond}]
+        s["animate"] = [x for x in s["animate"] if not (isinstance(x, dict) and ("jorro" in x or "jorro_pose" in x))] + [
+            {"jorro": cond}, {"jorro_pose": "context.is_first_person == 1.0"}]
         r1, r2 = f"controller.render.fendas_jr_{nome}", f"controller.render.fendas_jr_ini_{nome}"
         base = {"materials": [{"*": "Material.jr"}], "ignore_lighting": True}
         rcs[r1] = {"arrays": {"geometries": {"Array.g": gs}, "textures": {"Array.t": [f"Texture.jr_{n}_{k}" for n in JORROS for k in range(8)]}},
