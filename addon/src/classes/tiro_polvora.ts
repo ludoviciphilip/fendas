@@ -11,7 +11,7 @@ import { getRT, maxSt } from "../combat/state";
 import { getData } from "../core/data";
 import { flash } from "../core/light";
 import { add, living, mul, norm, now, semEmpurrao, sound, sub, up } from "../core/util";
-import { Vfx, vfx } from "../core/vfx";
+import { Vfx, apaga, vfx } from "../core/vfx";
 import { sinalDoGesto } from "../combat/anim";
 import { ganchos } from "../magia/ganchos_adivinha";
 import { freios } from "../magia/freios";
@@ -92,6 +92,22 @@ function dispara(u: Uso, qual: string) {
 function solto(u: Uso, qual: Vfx, pos: Vector3, dir: Vector3, tam = 1) {
   anota_efeito(qual);
   return u.efeito(vfx(u.p.dimension, qual, pos, dir, { tam }));
+}
+/** efeito que acaba sozinho mesmo depois do fim normal do uso (o que fica no ar); interrompido, some junto */
+function fica(u: Uso, qual: Vfx, pos: Vector3, dir: Vector3, tam = 1) {
+  anota_efeito(qual);
+  const e = vfx(u.p.dimension, qual, pos, dir, { tam });
+  u.aoFim((motivo) => {
+    if (motivo !== "fim") apaga(e);
+  });
+  return e;
+}
+/** efeito esticado (`fendas:longe`), deitado no rumo `d` quando ele sobe ou desce */
+function estica(e: Entity | undefined, longe: number, d?: Vector3) {
+  try {
+    if (d) e?.setProperty("fendas:inclina", (-Math.atan2(d.y, Math.hypot(d.x, d.z)) * 180) / Math.PI);
+    e?.setProperty("fendas:longe", Math.max(0, Math.min(64, longe)));
+  } catch {}
 }
 /** estampido próprio: sem o gesto da arma comum, que tomaria o lugar do clipe da técnica */
 function estampido(p: Player, boca: Vector3, grave: number, volume = 1) {
@@ -223,7 +239,10 @@ function baioneta(p: Player): boolean {
   };
   u.aoFim(para);
   apontaCano(p, dir);
-  u.passo(2, () => sound(p.dimension, "armor.equip_iron", p.location, 0.9, 1.3));
+  u.passo(2, () => {
+    sound(p.dimension, "armor.equip_iron", p.location, 0.9, 1.3);
+    sound(p.dimension, "fire.ignite", p.location, 0.7, 0.7); // a lâmina esquenta
+  });
   u.passo(C.investe, () => sound(p.dimension, "item.trident.throw", p.location, 0.8, 0.8));
   // um impulso só (empurrar a cada tick anda bem menos e sai aos trancos); a distância é conferida antes
   let vai = 0;
@@ -233,6 +252,8 @@ function baioneta(p: Player): boolean {
     try {
       const h = vai * IMPULSO_INVESTIDA.fator;
       p.applyImpulse({ x: dir.x * h, y: IMPULSO_INVESTIDA.y, z: dir.z * h });
+      // o risco no chão, do tamanho do caminho que foi conferido
+      estica(solto(u, "tp_risco", up(chao(p.dimension, p.location, 2), 0.03), dir), vai);
     } catch {
       para();
     }
@@ -281,7 +302,7 @@ function baioneta(p: Player): boolean {
     apontaCano(p, d);
     dispara(u, "tp_estouro");
     estampido(p, boca_da(p, "fendas:mosquete", d), 0.9);
-    solto(u, "tp_furo", add(meio(e), mul(d, -0.4)), d, 1.6);
+    solto(u, "tp_flor", add(meio(e), mul(d, -0.45)), d);
     golpe(e, u.dano * (1 - C.parte), posturaTiro(e, 20));
     system.run(() => {
       if (living(e) && arrastavel(e)) empurra(e, dir, forte(e) ? 0.3 : 0.8, 0.2);
@@ -341,7 +362,12 @@ function chaoDePolvora(p: Player): boolean {
   if (!u) return false;
   u.gesto();
   apontaCano(p, mira(p, 16).dir);
-  u.passo(2, () => sound(p.dimension, "random.click", p.location, 0.8, 0.7));
+  u.passo(2, () => {
+    sound(p.dimension, "random.click", p.location, 0.8, 0.7);
+    sound(p.dimension, "fire.ignite", p.location, 0.8, 1.3); // o rastilho
+    // a roda de pólvora já mostra até onde o tiro pega
+    solto(u, "tp_rastilho", up(chao(p.dimension, p.location, 2), 0.03), deitado(p.getViewDirection()));
+  });
   u.passo(C.tiro, () => {
     const dim = p.dimension;
     const c = { ...p.location };
@@ -349,7 +375,11 @@ function chaoDePolvora(p: Player): boolean {
     // o cano aponta para o chão à frente dos pés
     const boca = add(c, { x: f.x * 0.55, y: 0.55, z: f.z * 0.55 });
     dispara(u, "tp_estouro");
-    solto(u, "tp_chao", up(chao(dim, c, 2), 0.04), f);
+    const solo = chao(dim, c, 2);
+    solto(u, "tp_chao", up(solo, 0.04), f);
+    solto(u, "tp_coroa", up(solo, 0.05), f);
+    fica(u, "tp_rasteira", up(solo, 0.02), f);
+    fica(u, "tp_fumaca", up(solo, 0.02), f);
     sound(dim, "mob.blaze.shoot", c, 0.6, 0.6);
     semQueda(p, C.semQueda);
     const alto = folga(p, C.sobe);
@@ -404,14 +434,18 @@ function palavraFinal(p: Player): boolean {
     apontaCano(p, d);
     dispara(u, "tp_boca");
     M.projetil(dim, "bala", boca, fim, 1.2);
+    // um único risco escuro e dourado, do cano até onde a bala para
+    estica(fica(u, "tp_traco", boca, d), Math.hypot(fim.x - boca.x, fim.y - boca.y, fim.z - boca.z), d);
     estampido(p, boca, 1.7);
     if (!e) return;
     const armava = preparando(e);
-    solto(u, "tp_furo", add(fim, mul(m.dir, -0.4)), m.dir, 1.2);
+    const peito = add(meio(e), mul(m.dir, -0.5));
     // armando golpe, a postura é o dobro da do tiro da pistola (14), também em chefe
     bate(p, e, u.dano, armava ? C.postura : C.postura / 2);
-    if (!armava || !living(e)) return;
-    solto(u, "tp_selo", add(meio(e), mul(m.dir, -0.6)), m.dir, chefe(e) ? 1.2 : 1);
+    // o lacre de cera que se parte; no meio de um golpe ele estoura em ouro (menor no chefe, que continua batendo)
+    sound(dim, "random.glass", peito, 0.35, 0.6);
+    if (!armava || !living(e)) return void fica(u, "tp_lacre", peito, m.dir);
+    fica(u, "tp_selo", peito, m.dir, chefe(e) ? 0.85 : 1);
     if (chefe(e) || e.typeId === "minecraft:player") return sound(dim, "random.anvil_land", e.location, 0.4, 1.3);
     interrompe(e);
   });
@@ -423,6 +457,7 @@ function marca(p: Player, e: Entity, quantas: number) {
   try {
     const v = new MolangVariableMap();
     v.setFloat("variable.n", quantas);
+    v.setFloat("variable.g", (system.currentTick >> 1) % 8); // o tambor gira
     // acima da cabeça, para não tapar o rosto
     p.spawnParticle("fendas:tp_marca", up(e.getHeadLocation(), 0.62), v);
   } catch {}
@@ -506,7 +541,8 @@ function seisNomes(p: Player): boolean {
       polvoraTeste.tiros.push({ alvo: e.id, t: system.currentTick, perdeu });
       if (polvoraTeste.tiros.length > 40) polvoraTeste.tiros.shift();
       if (perdeu) return sound(dim, "random.anvil_land", fim, 0.25, 2);
-      solto(u, "tp_furo", add(q, mul(d, -0.35)), d);
+      // a letra daquela bala, que acende no peito e vira cinza
+      estica(fica(u, "tp_nome", add(meio(e), mul(d, -0.45)), d), i);
       golpe(e, u.dano / 6, posturaTiro(e, 6));
     });
   return true;
