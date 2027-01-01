@@ -325,7 +325,7 @@ registra(
 );
 
 // ======================= Arrastão =======================
-export const ARRASTAO = { golpe: 12, dura: 24, alcance: 7, cosseno: 0.62, para: 2.5, postura: 20, passo: 0.6 };
+export const ARRASTAO = { golpe: 12, dura: 24, alcance: 7, cosseno: 0.62, para: 2.5, postura: 20, passo: 0.6, efeitos: 7 };
 
 registra(
   "arrastao",
@@ -341,49 +341,60 @@ registra(
       sound(p.dimension, "tile.piston.in", p.location, 0.9, 0.7);
       const pegos = noCone(p, dir, ARRASTAO.alcance, ARRASTAO.cosseno);
       const puxados: Entity[] = [];
-      const mordidos = new Map<Entity, Entity | undefined>();
       for (const e of pegos) {
         if (!ferir(p, e, u.dano, ARRASTAO.postura) || !living(e)) continue;
         sound(e.dimension, "random.anvil_land", e.location, 0.3, 1.5);
-        mordidos.set(e, vfx(e.dimension, efeito("tv_gancho"), meio(e), plano(sub(p.location, e.location)), { tam: porte(e) }));
         if (arrastavel(e) && !pesadoParaArpao(e)) puxados.push(e);
         else semEmpurrao(e);
       }
       // o clarão é um bloco de luz: só depois das conferências de visada
       flash(p.dimension, boca(p, dir), 8, 3);
-      const de = pontaCabo(p, 0);
-      const cabos = pegos.filter(living).map((e) => ({ e, c: u.efeito(vfx(p.dimension, efeito("tv_cabo"), de, sub(meio(e), de))) }));
+      // teto de efeitos por uso, para cinco pessoas caberem no limite do servidor: cabo (com as garras) nos mais próximos
+      // e, com o que sobrar, o atrito de quem é puxado
+      const dist = (e: Entity) => Math.hypot(e.location.x - p.location.x, e.location.z - p.location.z);
+      const lado = (e: Entity) => ((e.location.z - p.location.z) * dir.x - (e.location.x - p.location.x) * dir.z) / (dist(e) || 1);
+      const vistos = pegos.filter(living).sort((a, b) => dist(a) - dist(b)).slice(0, ARRASTAO.efeitos).sort((a, b) => lado(a) - lado(b));
+      // cada cabo sai um pouco ao lado do vizinho e prende na cintura: sobra vão entre eles e a cabeça fica à vista
+      const pontas = (i: number, j: number): [Vector3, Vector3] => {
+        const o = pontaCabo(p, i);
+        const d = (j - (vistos.length - 1) / 2) * Math.min(0.13, 0.4 / vistos.length);
+        const de = { x: o.x - dir.z * d, y: o.y, z: o.z + dir.x * d };
+        const v = sub(up(meio(vistos[j]), -0.3), de);
+        const l = Math.hypot(v.x, v.y, v.z);
+        // a ponta para na frente do corpo, não no meio dele
+        return [de, add(de, mul(v, Math.max(0.3, l - 0.3) / (l || 1)))];
+      };
+      const cabos = vistos.map((e, j) => {
+        const [de, ate] = pontas(0, j);
+        return { e, c: u.efeito(vfx(p.dimension, efeito("tv_cabo"), de, sub(ate, de))) };
+      });
       const liga = (i = 0) => {
-        for (const x of cabos) {
-          if (!living(x.e)) apaga(x.c);
-          else {
-            const de = pontaCabo(p, i);
-            const v = sub(meio(x.e), de);
-            const l = Math.hypot(v.x, v.y, v.z);
-            // a ponta para na frente do corpo, não no meio dele
-            estica(x.c, de, add(de, mul(v, Math.max(0.3, l - 0.3) / (l || 1))));
-          }
-        }
+        cabos.forEach((x, j) => {
+          if (!living(x.e)) return apaga(x.c);
+          estica(x.c, ...pontas(i, j));
+          // de perto as garras encolhem
+          try {
+            x.c?.setProperty("fendas:rola", dist(x.e) < 4 ? 1 : 0);
+          } catch {}
+        });
       };
       liga();
-      // faísca de atrito nos pés de quem é puxado; no fim fica o sulco no chão
+      // atrito nos pés de quem é puxado; o mesmo efeito fica no chão e vira o sulco que esfria
       const raspas = new Map<Entity, Entity | undefined>();
       const paraMim = (e: Entity) => plano(sub(p.location, e.location));
+      u.aoFim((motivo) => {
+        if (motivo !== "fim") raspas.forEach((r) => apaga(r));
+      });
       u.sempre((k) => {
         // o dano do jogo empurra no tick seguinte: o puxão começa depois dele, aos passos, para o cabo encurtar junto
         const desde = k - ARRASTAO.golpe - 2;
         if (desde === 0) {
-          for (const e of puxados)
-            if (living(e) && Math.hypot(e.location.x - p.location.x, e.location.z - p.location.z) > ARRASTAO.para + 0.5) raspas.set(e, u.efeito(vfx(p.dimension, efeito("tv_atrito"), e.location, paraMim(e))));
+          for (const e of puxados.filter((x) => living(x) && dist(x) > ARRASTAO.para + 0.5).sort((a, b) => dist(a) - dist(b)).slice(0, ARRASTAO.efeitos - cabos.length))
+            raspas.set(e, vfx(p.dimension, efeito("tv_atrito"), e.location, paraMim(e)));
         }
-        for (const [e, g] of mordidos) if (living(e)) leva(g, meio(e), paraMim(e));
         for (const [e, r] of raspas) {
           if (!living(e)) apaga(r);
           else if (desde < 8) leva(r, e.location, paraMim(e));
-          else if (desde === 8) {
-            apaga(r);
-            vfx(p.dimension, efeito("tv_risco"), e.location, paraMim(e));
-          }
         }
         if (desde >= 0 && desde < 8) {
           for (const e of puxados) {
@@ -424,9 +435,9 @@ function estoura(u: Uso, c: Vector3, seq: ReturnType<typeof sequencia>, i: numbe
   passosTeste.estouros.push(c);
   if (passosTeste.estouros.length > 30) passosTeste.estouros.shift();
   // três tamanhos crescentes de fogo e coroa de latão; o anel do chão é sempre o do raio do dano
-  vfx(dim, efeito("tv_estouro"), up(c, -0.25), aimDir(p), { tam: PASSOS.porte[i] });
-  const piso = chao(dim, c, 3);
-  if (Math.abs(c.y - piso.y) < 0.9) vfx(dim, efeito("tv_onda"), up(piso, 0.03), aimDir(p));
+  // o anel e a fuligem vão na mesma malha, e só se estourou rente ao chão (`rola` = 1 os esconde)
+  const noAr = Math.abs(c.y - chao(dim, c, 3).y) >= 0.45;
+  vfx(dim, efeito(i === 2 ? "tv_estouro3" : "tv_estouro"), up(c, -0.25), aimDir(p), { tam: PASSOS.porte[i], rola: noAr ? 1 : 0 });
   sound(dim, "random.explode", c, 0.8, 1.25 - i * 0.2);
   sound(dim, "random.anvil_land", c, 0.3, 0.7);
   for (const e of inimigos(p, c, PASSOS.raio + 2.5)) {
@@ -477,13 +488,12 @@ registra(
         sound(p.dimension, "tile.piston.out", saida, 0.6, 0.8);
         // o primeiro trecho sai do olho: encostado na parede, a granada estoura do lado de cá
         let antes = olho(p);
-        // o rastro de pavio: o arco em quatro trechos que queimam atrás da granada
-        let aceso = saida;
-        const trecho = Math.ceil(voo / 4);
-        const queima = (q: Vector3) => {
-          estica(vfx(p.dimension, efeito("tv_pavio"), aceso, sub(q, aceso)), aceso, q);
-          aceso = q;
-        };
+        // o rastro de pavio: um efeito só, que desenha a própria parábola e vai queimando atrás da granada
+        const pavio = vfx(p.dimension, efeito(`tv_pavio${i}`), saida, sub(fim, saida));
+        try {
+          pavio?.setProperty("fendas:longe", Math.min(64, Math.hypot(fim.x - saida.x, fim.z - saida.z)));
+          pavio?.setProperty("fendas:rola", Math.max(-180, Math.min(180, fim.y - saida.y)));
+        } catch {}
         let t = 0;
         let acabou = false;
         u.sempre(() => {
@@ -496,7 +506,12 @@ registra(
           if (bateu) q = add(bateu.ponto, mul(passo, -0.3 / l));
           antes = q;
           leva(g, q, dir);
-          if (bateu || t >= voo || t % trecho === 0) queima(q);
+          // bateu antes: o pavio para onde a granada parou
+          if (bateu && t < voo) {
+            try {
+              pavio?.setProperty("fendas:inclina", (90 * t) / voo);
+            } catch {}
+          }
           if (bateu || t >= voo) {
             acabou = true;
             apaga(g);

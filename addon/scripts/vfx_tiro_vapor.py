@@ -19,14 +19,16 @@ def cor(s, a=255):
 LATAO = [cor(c) for c in ("ffe6a0", "e0b050", "b07c30", "7a4e1c", "4a2e10")]
 COBRE = [cor(c) for c in ("f4b080", "cc7444", "9a4c28", "66301a", "3c1c10")]
 FAISCA = [cor(c) for c in ("fff0b4", "ffc648", "ff8a1e", "c8500c", "7a2c06")]
+LATAO_FOSCO = [LATAO[1], LATAO[2], LATAO[2], LATAO[3], LATAO[4]]
 VAPOR = [cor(c) for c in ("d6d0c2", "b3ac9e", "8f897d", "6c675f")]
 AZUL = [cor(c) for c in ("d4efff", "7cc6ff", "3a86ee", "2450b8", "162a6e")]
 ACO = [cor(c) for c in ("c4ccce", "8d979b", "626c72", "3e464c")]
+MORNO = [cor(c) for c in ("e4d8c2", "c6b89e", "a2957f")]  # vapor de escaldo
 FULIGEM = cor("3a322c")
 
 # brilho (verde do MER), metal e aspereza por cor; o que não está aqui é faísca e acende por inteiro
 _MER = {}
-for _pal, _m in ((VAPOR, (0, 45, 255)), ([FULIGEM], (0, 0, 255)), (ACO, (90, 50, 150)), (LATAO, (110, 75, 140)), (COBRE, (100, 60, 150))):
+for _pal, _m in ((VAPOR, (0, 45, 255)), (MORNO, (0, 60, 255)), ([FULIGEM], (0, 0, 255)), (ACO, (90, 50, 150)), (LATAO, (110, 75, 140)), (COBRE, (100, 60, 150))):
     for _c in _pal:
         _MER[_c[:3]] = _m
 for _c, _g in ((COBRE[0], 220), (COBRE[1], 150), (LATAO[0], 220), (LATAO[1], 160), (LATAO[2], 100)):
@@ -548,51 +550,72 @@ def tinido():
 
 
 def escaldo():
-    """quem levou o jato: fios de vapor subindo pelos lados e brasas miúdas; o meio fica livre"""
+    """quem levou o jato: tufos redondos que sobem dos ombros, incham e se desfazem em furos. Sem fio fino; o meio fica livre
+    para a cabeça e o tronco"""
     qs = []
+    base = np.random.default_rng(1039)
+    tufos = [(s, base.uniform(-1, 1), i * .2 + base.uniform(0, .05), base.uniform(.85, 1.15)) for s in (-1, 1) for i in range(3)]
     for k in range(9):
         rng = np.random.default_rng(1040 + k)
-        base = np.random.default_rng(1039)
-        im, d = tela(48, 64)
+        im, d = tela(32, 32)
         t = k / 8
-        for s in (-1, 1):
-            for j in range(3):
-                x0, fase = 24 + s * (9 + j * 4), base.uniform(0, 7)
-                y0, alto = 60 - 26 * t - base.uniform(0, 10), 16 + 12 * t
-                pts = [(x0 + s * t * 5 + math.sin(i * .45 + fase + k * .5) * 2.0, y0 - i * alto / 7) for i in range(8)]
-                fiapo(d, pts, VAPOR[min(3, 1 + j % 2 + k // 4)], rng, .05 + .6 * t * t, 2 if k < 5 else 1)
-            if k < 6:
-                for i in range(3):
-                    x, y = 24 + s * rng.uniform(6, 16), 52 - rng.uniform(0, 20) - 24 * t
-                    d.line((x, y, x, y - 2), fill=FAISCA[1 + k // 2])
+        for s, desvio, nasce, porte_ in tufos:
+            v = (t - nasce * .85 + .18) / .68  # idade do tufo, 0..1
+            if v <= 0 or v >= 1:
+                continue
+            x = 16 + s * (8.5 + 3.5 * v) + desvio * 1.6
+            y = 28 - 12 * v
+            r = (1.4 + 1.7 * min(1.0, v * 1.8)) * porte_
+            bolas = ((0, 0, r), (-r * .7, r * .35, r * .62), (r * .7, r * .25, r * .66), (r * .1, -r * .6, r * .6))
+            for dx, dy, rr in bolas:
+                d.ellipse((x + dx - rr, y + dy - rr, x + dx + rr, y + dy + rr), fill=MORNO[1])
+            for dx, dy, rr in bolas[1:3]:  # barriga na sombra
+                d.ellipse((x + dx - rr * .6, y + dy, x + dx + rr * .6, y + dy + rr * .8), fill=MORNO[2])
+            d.ellipse((x - r * .75, y - r * 1.05, x + r * .2, y - r * .15), fill=MORNO[0])
+            # desfaz-se em furos redondos, cada vez maiores
+            if v > .25:
+                for _ in range(int((v - .3) * 11)):
+                    fx_, fy_ = x + rng.uniform(-r, r), y + rng.uniform(-r, r)
+                    f = .5 + 1.4 * (v - .3)
+                    d.ellipse((fx_ - f, fy_ - f, fx_ + f, fy_ + f), fill=(0, 0, 0, 0))
         qs.append(im)
-    return qs + [vazio(48, 64)]
+    return qs + [vazio(32, 32)]
 
 
 # ------------------------------------------------------------------ Arrastão: no mundo
-def gancho():
-    """as três garras mordem: latão que fecha, brilho âmbar no ferro e faíscas"""
+def mordida():
+    """as três garras no fim do cabo, em três poses (48x48 cada, lado a lado): abertas, mordendo com brilho, fechadas"""
+    rng = np.random.default_rng(1050)
     qs = []
-    for k in range(7):
-        rng = np.random.default_rng(1050 + k)
+    for pose, (r, comp) in enumerate(((9, 9), (2, 10), (1, 9))):
         im, d = tela(48, 48)
-        r = (15, 9, 6, 6, 7, 8, 9)[k]
+        raio = r + comp - 1
+        d.ellipse((24 - raio, 24 - raio, 24 + raio, 24 + raio), outline=LATAO[3], width=2)
         for i in range(3):
-            a = -math.pi / 2 + i * 2.094 + (.25 if k > 1 else 0)
-            if k < 5:
-                garra(d, 24, 24, a, r, 9)
-            else:
-                d.line((24 + math.cos(a) * r, 24 + math.sin(a) * r, 24 + math.cos(a) * (r + 6), 24 + math.sin(a) * (r + 6)), fill=LATAO[3], width=2)
-        if 1 <= k <= 3:
-            estrela(d, 24, 24, (0, 8, 10, 6)[k], rng, pontas=6)
-            for i in range(6):
-                a = rng.uniform(0, 7)
-                x, y = 24 + math.cos(a) * (12 + 3 * k), 24 + math.sin(a) * (12 + 3 * k)
-                d.line((x, y, x + math.cos(a) * 3, y + math.sin(a) * 3), fill=FAISCA[1 + k % 3])
-        if k >= 2:
-            ponto(d, 24, 24, FAISCA[1] if k < 5 else FAISCA[3], 1)
+            garra(d, 24, 24, -math.pi / 2 + i * 2.094 + (.25 if pose else 0), r, comp, pal=LATAO if pose < 2 else LATAO_FOSCO)
+        if pose == 1:
+            estrela(d, 24, 24, 9, rng, pontas=6)
+        elif pose == 2:
+            ponto(d, 24, 24, LATAO[3], 1)
         qs.append(im)
-    return qs + [vazio(48, 48)]
+    return qs
+
+
+def cabo_mundo():
+    """o trançado de cabos() e, ao lado, as três poses da mordida (atlas 176x48)"""
+    poses = mordida()
+    qs = []
+    for q in cabos():
+        im = vazio(176, 48)
+        im.paste(q, (0, 0))
+        # a faísca do gancho não vai para o mundo: depois da mordida não sobra brilho solto junto do corpo
+        a = np.asarray(im).copy()
+        a[(a[..., :3] == FAISCA[0][:3]).all(-1)] = LATAO[0]
+        im = Image.fromarray(a)
+        for i, p in enumerate(poses):
+            im.paste(p, (32 + 48 * i, 0))
+        qs.append(im)
+    return qs
 
 
 def atrito():
@@ -624,13 +647,13 @@ def atrito():
 
 
 def risco():
-    """o que fica no chão depois do arrasto: dois sulcos que esfriam e somem (atlas 32x64)"""
+    """o que fica no chão depois do arrasto: dois sulcos que esfriam e somem (32x64)"""
     qs = []
     base = np.random.default_rng(1070)
     falhas = base.random((2, 64))
-    for k in range(8):
+    for k in range(10):
         im, d = tela(32, 64)
-        t = k / 7
+        t = k / 9
         for n, s in enumerate((-1, 1)):
             for y in range(4, 62):
                 if falhas[n, y] < t * t * .95 + (y - 4) / 110:
@@ -638,10 +661,18 @@ def risco():
                 x = 16 + s * 5 + (1 if (y // 7) % 2 else 0)
                 d.point((x, y), fill=FAISCA[min(4, 2 + k // 2)] if k < 4 else FULIGEM)
                 d.point((x + s, y), fill=FULIGEM)
-                if k < 3 and y % 9 == 0:
-                    ponto(d, x + s * 3, y, FAISCA[2 + k // 2])
         qs.append(im)
-    return qs + [vazio(32, 64)]
+    return qs
+
+
+def arrasto():
+    """um efeito só por puxado: enquanto o cabo encurta, atrito e faíscas nos pés (6 quadros); depois o sulco esfria (10)"""
+    frio = []
+    for q in risco():
+        im = vazio(64, 64)
+        im.paste(q, (0, 0))
+        frio.append(im)
+    return atrito() + frio
 
 
 # ------------------------------------------------------------------ Três Passos: no mundo
@@ -759,6 +790,27 @@ def estouro():
     return qs + [vazio(96, 48)]
 
 
+def estouro_e_onda(aberto):
+    """atlas 96x144: onda() em cima (0..96) e estouro() embaixo (96..144), quadro a quadro. `aberto` (a terceira granada)
+    empurra as chamas e o vapor para as bordas: o miolo fica vazio e o alvo aparece"""
+    chao_, pe_ = onda(), estouro()
+    qs = []
+    for k in range(13):  # 13 quadros em 18 ticks: o fogo e a coroa no mesmo passo de antes; o anel, no dele
+        q = chao_[min(len(chao_) - 1, int(k * 12.94 / 14.12))]
+        im = vazio(96, 144)
+        im.paste(q, (0, 0))
+        f = pe_[min(k, len(pe_) - 1)]
+        if aberto:
+            fogo = f.crop((0, 0, 48, 48))
+            f = f.copy()
+            f.paste(vazio(48, 48), (0, 0))
+            f.paste(fogo.crop((0, 0, 24, 48)).resize((14, 48), Image.NEAREST), (0, 0))
+            f.paste(fogo.crop((24, 0, 48, 48)).resize((14, 48), Image.NEAREST), (34, 0))
+        im.paste(f, (0, 96))
+        qs.append(im)
+    return qs
+
+
 # ------------------------------------------------------------------ montagem
 def registra(V):
     RAIZ = V.RAIZ
@@ -848,21 +900,43 @@ def registra(V):
         return bones, anim
     b, a = corrente(11, (0, 0, 16, 16))
     poe("tv_raio", raios(), 7, b, a, longo=True)
-    b, a = corrente(4.2, (0, 0, 8, 16))
-    ate = "math.min(8.0, query.property('fendas:longe')) * 16.0"
-    b += [placa(f"g{l}", 10, 10, (16, 0, 16, 16), g, (0, -5, 0), pai="deita") for l, g in (("a", 0), ("b", 90))]
-    a.update({f"g{l}": {"position": [0, ate, 0], "scale": f"{CHEGOU} ? 1.0 : 0.0"} for l in "ab"})
-    poe("tv_cabo", cabos(), 26, b, a, laco=14, longo=True)
-    b, a = corrente(3, (0, 0, 16, 16))
-    poe("tv_pavio", pavio(), 15, b, a, longo=True)
+    # cabo com as garras na ponta (um efeito por inimigo); `rola` = 1 quando o mordido está a menos de 4 blocos
+    b, a = corrente(3, (0, 0, 8, 16))
+    fim = "math.min(8.0, query.property('fendas:longe')) * 16.0"
+    perto = "(query.property('fendas:rola') > 0.5 ? 0.7 : 1.0)"
+    for i, quando in enumerate(("query.life_time < 0.12", "query.life_time >= 0.12 && query.life_time < 0.25", "query.life_time >= 0.25")):
+        # folha atravessada no fim do cabo: quem puxa a vê de frente
+        b.append({"name": f"m{i}", "parent": "deita", "pivot": [0, 0, 0], "cubes": [
+            {"origin": [-8, 0, -8], "size": [16, 0, 16], "uv": {"up": face(32 + 48 * i + 48, 48, -48, -48)}}]})
+        a[f"m{i}"] = {"position": [0, fim, 0], "scale": f"({CHEGOU} && ({quando})) ? {perto} : 0.0"}
+    poe("tv_cabo", cabo_mundo(), 26, b, a, laco=14, longo=True)
+    # o pavio de uma granada é um efeito só: dez trechos deitados sobre a própria parábola do voo.
+    # `longe` = distância no chão, `rola` = desnível (blocos), `inclina` = em que fração do voo bateu antes (0 = não bateu), x90
+    L, dy = "query.property('fendas:longe')", "query.property('fendas:rola')"
+    alto = f"math.max(0.15, ({L} * 0.4663 - {dy}) / 4.0)"
+    corte = "(query.property('fendas:inclina') > 0.5 ? query.property('fendas:inclina') / 90.0 : 1.0)"
+    for g, voo in enumerate(VOOS):
+        bones, anim = [RAIZ], {}
+        for i in range(PEDACOS):
+            s0, s1 = i / PEDACOS, (i + 1) / PEDACOS
+            y0, y1 = (f"({s} * {dy} + 4.0 * {alto} * {r3(s * (1 - s))})" for s in (r3(s0), r3(s1)))
+            d_y, d_z = f"({y1} - {y0})", f"({L} / {PEDACOS}.0)"
+            ve = f"({CHEGOU} && query.life_time * 20.0 >= {r3(s1 * voo)} && {r3(s0)} < {corte})"
+            fino = f"math.clamp(({r3(s0 * voo + 11)} - query.life_time * 20.0) / 6.0, 0.0, 1.0)"
+            for l, giro in (("a", 0), ("b", 90)):
+                n = f"s{i}{l}"
+                bones.append({"name": n, "parent": "raiz", "pivot": [0, 0, 0], "rotation": [90, 0, 0], "cubes": [
+                    {"origin": [-1.5, 0, 0], "size": [3, 16, 0], "pivot": [0, 0, 0], "rotation": [0, giro, 0], "uv": {"north": face(0, 0, 16, 16)}}]})
+                anim[n] = {"position": [0, f"{y0} * 16.0", f"{L} * {r3(-16 * s0)}"],
+                           "rotation": [f"-math.atan2({d_y}, {d_z})", 0, 0],
+                           "scale": [f"{ve} ? {fino} : 0.0", f"{ve} ? math.sqrt({d_y} * {d_y} + {d_z} * {d_z}) : 0.0", f"{ve} ? 1.0 : 0.0"]}
+        poe(f"tv_pavio{g}", pavio(), voo + 10, bones, anim, longo=True)
 
     poe("tv_tinido", tinido(), 5, [RAIZ, placa("a", 13, 13, (0, 0, 32, 32), 0, (0, -6.5, -5)), placa("b", 10, 10, (0, 0, 32, 32), 90, (0, -5, -2))])
-    poe("tv_escaldo", escaldo(), 16, [RAIZ] + [placa(f"p{i}", 24, 32, (0, 0, 48, 64), i * 90 + 20) for i in range(2)])
-    poe("tv_gancho", gancho(), 10, [RAIZ, placa("a", 18, 18, (0, 0, 48, 48), 0, (0, -9, -6))])
-    poe("tv_atrito", atrito(), 14,
-        [RAIZ, chao("sulco", 20, (0, 0, 32, 64), .6, comp=34, z=17), placa("f0", 22, 16, (32, 0, 32, 24), 0, (0, 0, 3)),
-         placa("f1", 22, 16, (32, 0, 32, 24), 70, (0, 0, 4))], laco=14)
-    poe("tv_risco", risco(), 16, [RAIZ, chao("sulco", 20, (0, 0, 32, 64), .5, comp=40, z=18)])
+    poe("tv_escaldo", escaldo(), 16, [RAIZ] + [placa(f"p{i}", 30, 30, (0, 0, 32, 32), g, (0, 17, 0)) for i, g in enumerate((-28, 28))])
+    poe("tv_atrito", arrasto(), 24,
+        [RAIZ, chao("sulco", 20, (0, 0, 32, 64), .6, comp=36, z=18), placa("f0", 12, 6, (32, 0, 32, 24), 0, (0, 0, 3)),
+         placa("f1", 12, 6, (32, 0, 32, 24), 70, (0, 0, 4))])
 
     poe("tv_granada", granada(), 34,
         [RAIZ, {"name": "gira", "parent": "raiz", "pivot": [0, 0, 0]},
@@ -873,17 +947,29 @@ def registra(V):
         {"gira": {"rotation": ["query.life_time * 520", "query.life_time * 260", 0]},
          "raiz": {"scale": "math.min(0.85, 0.2 + query.life_time * 2.0)"}}, laco=16)
     poe("tv_mira", mira(), 7, [RAIZ, chao("a", 58, (0, 0, 64, 64), 1)])
-    poe("tv_onda", onda(), 18, [RAIZ, chao("a", 96, (0, 0, 96, 96), 1.2)])
-    bones, anim = [RAIZ] + [placa(f"p{i}", 42, 36, (0, 0, 48, 48), i * 60) for i in range(3)], {}
-    t = "math.min(1.0, query.life_time * 2.4)"
-    for i in range(10):
-        a = i * 36 + 12
-        o = {"name": f"e{i}", "parent": "raiz", "pivot": [0, 6, 0], "rotation": [0, a, 0]}
-        bones += [o, {"name": f"c{i}", "parent": f"e{i}", "pivot": [0, 6, -4], "cubes": [
-            {"origin": [-5.5, 2, -4], "size": [11, 14, 0], "uv": {"north": face(48, 0, 16, 24)}}]}]
-        alto = 12 if i % 2 else 22
-        anim[f"c{i}"] = {"position": [0, f"{t} * {alto} - {t} * {t} * {alto * .8}", f"(1.0 - (1.0 - {t}) * (1.0 - {t})) * -{24 + 6 * (i % 2)}"]}
-    poe("tv_estouro", estouro(), 15, bones, anim)
+    # fogo, coroa, anel e fuligem numa malha só. O chão não cresce com o `tam` (é o raio do dano) e some com `rola` = 1
+    chao_ = "(query.property('fendas:rola') > 0.5 ? 0.0 : 1.0 / query.property('fendas:tam'))"
+    for aberto in (False, True):
+        bones = [RAIZ, chao("solo", 96, (0, 0, 96, 96), 1.2)] + [placa(f"p{i}", 42, 36, (0, 96, 48, 48), i * 60) for i in range(3)]
+        anim = {"solo": {"scale": [chao_, 1, chao_]}}
+        t = "math.min(1.0, query.life_time * 2.4)"
+        for i in range(10):
+            a = i * 36 + 12
+            if aberto and 120 < a < 240:
+                continue  # do lado de quem atirou não voa estilhaço: taparia o alvo
+            o = {"name": f"e{i}", "parent": "raiz", "pivot": [0, 6, 0], "rotation": [0, a, 0]}
+            z = -14 if aberto else -4
+            bones += [o, {"name": f"c{i}", "parent": f"e{i}", "pivot": [0, 6, z], "cubes": [
+                {"origin": [-5.5, 2, z], "size": [11, 14, 0], "uv": {"north": face(48, 96, 16, 24)}}]}]
+            alto_ = 12 if i % 2 else 22
+            voa_ = (16 if aberto else 24) + 6 * (i % 2)
+            anim[f"c{i}"] = {"position": [0, f"{t} * {alto_} - {t} * {t} * {alto_ * .8}", f"(1.0 - (1.0 - {t}) * (1.0 - {t})) * -{voa_}"]}
+        poe("tv_estouro3" if aberto else "tv_estouro", estouro_e_onda(aberto), 18, bones, anim)
 
 
+def r3(v):
+    return round(float(v), 3)
+
+
+VOOS, PEDACOS = (14, 20, 26), 10  # ticks de voo de cada granada: PASSOS.cai - PASSOS.lanca
 BOBINA_DURA = 160  # ticks: BOBINA.dura em classes/tiro_vapor.ts
