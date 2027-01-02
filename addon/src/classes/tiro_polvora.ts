@@ -3,7 +3,7 @@
  * Tempos em ticks; os clipes (art/blockbench/build_player_tiro_polvora.py) e o gesto na mão (art/armas/tiro_fp_polvora.py)
  * batem com eles.
  */
-import { Entity, MolangVariableMap, Player, Vector3, system } from "@minecraft/server";
+import { Dimension, Entity, MolangVariableMap, Player, Vector3, system } from "@minecraft/server";
 import { aparar, hurtHooks } from "../combat/combat";
 import * as M from "../combat/distancia_modelo";
 import { lockTarget } from "../combat/lockon";
@@ -11,7 +11,7 @@ import { getRT, maxSt } from "../combat/state";
 import { getData } from "../core/data";
 import { flash } from "../core/light";
 import { add, living, mul, norm, now, semEmpurrao, sound, sub, up } from "../core/util";
-import { Vfx, vfx } from "../core/vfx";
+import { Vfx, apaga, vfx } from "../core/vfx";
 import { sinalDoGesto } from "../combat/anim";
 import { ganchos } from "../magia/ganchos_adivinha";
 import { freios } from "../magia/freios";
@@ -93,6 +93,37 @@ function solto(u: Uso, qual: Vfx, pos: Vector3, dir: Vector3, tam = 1) {
   anota_efeito(qual);
   return u.efeito(vfx(u.p.dimension, qual, pos, dir, { tam }));
 }
+/** efeito que acaba sozinho mesmo depois do fim normal do uso (o que fica no ar); interrompido, some junto */
+function fica(u: Uso, qual: Vfx, pos: Vector3, dir: Vector3, tam = 1) {
+  anota_efeito(qual);
+  const e = vfx(u.p.dimension, qual, pos, dir, { tam });
+  u.aoFim((motivo) => {
+    if (motivo !== "fim") apaga(e);
+  });
+  return e;
+}
+/** efeito esticado (`fendas:longe`), deitado no rumo `d` quando ele sobe ou desce */
+function estica(e: Entity | undefined, longe: number, d?: Vector3) {
+  try {
+    if (d) e?.setProperty("fendas:inclina", (-Math.atan2(d.y, Math.hypot(d.x, d.z)) * 180) / Math.PI);
+    e?.setProperty("fendas:longe", Math.max(0, Math.min(64, longe)));
+  } catch {}
+}
+/**
+ * Só o desenho da Palavra Final: a ponta do risco desce o bastante para, em 1ª pessoa, não tocar um círculo de 3% da altura
+ * da tela em volta da mira (a bala e o dano seguem em `fim`).
+ */
+function abaixoDaMira(p: Player, o: Vector3, fim: Vector3): Vector3 {
+  const v = p.getViewDirection();
+  const h = Math.max(0.01, Math.hypot(v.x, v.z));
+  const cima = { x: (-v.x * v.y) / h, y: h, z: (-v.z * v.y) / h }; // o "para cima" da tela
+  const r = sub(fim, o);
+  const dist = Math.max(0, r.x * v.x + r.y * v.y + r.z * v.z);
+  const sobra = r.x * cima.x + r.y * cima.y + r.z * cima.z + RISCO_MIRA.fixo + dist * RISCO_MIRA.porBloco;
+  // de longe o risco é fino: descer mais que isto faria o tiro parecer errado para quem olha de fora
+  return sobra > 0 ? sub(fim, mul(cima, Math.min(sobra, 0.45))) : fim;
+}
+const RISCO_MIRA = { fixo: 0.1, porBloco: 0.048 };
 /** estampido próprio: sem o gesto da arma comum, que tomaria o lugar do clipe da técnica */
 function estampido(p: Player, boca: Vector3, grave: number, volume = 1) {
   const dim = p.dimension;
@@ -223,7 +254,10 @@ function baioneta(p: Player): boolean {
   };
   u.aoFim(para);
   apontaCano(p, dir);
-  u.passo(2, () => sound(p.dimension, "armor.equip_iron", p.location, 0.9, 1.3));
+  u.passo(2, () => {
+    sound(p.dimension, "armor.equip_iron", p.location, 0.9, 1.3);
+    sound(p.dimension, "fire.ignite", p.location, 0.7, 0.7); // a lâmina esquenta
+  });
   u.passo(C.investe, () => sound(p.dimension, "item.trident.throw", p.location, 0.8, 0.8));
   // um impulso só (empurrar a cada tick anda bem menos e sai aos trancos); a distância é conferida antes
   let vai = 0;
@@ -233,6 +267,8 @@ function baioneta(p: Player): boolean {
     try {
       const h = vai * IMPULSO_INVESTIDA.fator;
       p.applyImpulse({ x: dir.x * h, y: IMPULSO_INVESTIDA.y, z: dir.z * h });
+      // o risco no chão, do tamanho do caminho que foi conferido
+      estica(solto(u, "tp_risco", up(chao(p.dimension, p.location, 2), 0.03), dir), vai);
     } catch {
       para();
     }
@@ -281,7 +317,7 @@ function baioneta(p: Player): boolean {
     apontaCano(p, d);
     dispara(u, "tp_estouro");
     estampido(p, boca_da(p, "fendas:mosquete", d), 0.9);
-    solto(u, "tp_furo", add(meio(e), mul(d, -0.4)), d, 1.6);
+    solto(u, "tp_flor", add(meio(e), mul(d, -0.45)), d);
     golpe(e, u.dano * (1 - C.parte), posturaTiro(e, 20));
     system.run(() => {
       if (living(e) && arrastavel(e)) empurra(e, dir, forte(e) ? 0.3 : 0.8, 0.2);
@@ -334,6 +370,25 @@ export function velocidadePara(alto: number): number {
   }
   return a;
 }
+/** os tufos do Chão de Pólvora: duas rodas de partícula, sempre de frente para quem olha */
+export const TUFOS = [
+  { quantos: 8, raio: 1.4, meio: 0.82, deriva: 0.35 },
+  { quantos: 14, raio: 2.9, meio: 0.74, deriva: 0.5 },
+];
+function fumaca(dim: Dimension, solo: Vector3) {
+  anota_efeito("tp_fumaca");
+  for (const roda of TUFOS)
+    for (let i = 0; i < roda.quantos; i++) {
+      const a = (2 * Math.PI * (i + roda.raio / 3)) / roda.quantos;
+      try {
+        const v = new MolangVariableMap();
+        v.setFloat("variable.r", roda.meio);
+        v.setFloat("variable.dx", Math.sin(a) * roda.deriva);
+        v.setFloat("variable.dz", Math.cos(a) * roda.deriva);
+        dim.spawnParticle("fendas:tp_fumaca", { x: solo.x + Math.sin(a) * roda.raio, y: solo.y + roda.meio * 0.8, z: solo.z + Math.cos(a) * roda.raio }, v);
+      } catch {} // chunk fora do alcance
+    }
+}
 function chaoDePolvora(p: Player): boolean {
   const C = POLVORA.chao;
   if (!firme(p)) return false;
@@ -341,7 +396,12 @@ function chaoDePolvora(p: Player): boolean {
   if (!u) return false;
   u.gesto();
   apontaCano(p, mira(p, 16).dir);
-  u.passo(2, () => sound(p.dimension, "random.click", p.location, 0.8, 0.7));
+  u.passo(2, () => {
+    sound(p.dimension, "random.click", p.location, 0.8, 0.7);
+    sound(p.dimension, "fire.ignite", p.location, 0.8, 1.3); // o rastilho
+    // a roda de pólvora já mostra até onde o tiro pega
+    solto(u, "tp_rastilho", up(chao(p.dimension, p.location, 2), 0.03), deitado(p.getViewDirection()));
+  });
   u.passo(C.tiro, () => {
     const dim = p.dimension;
     const c = { ...p.location };
@@ -349,7 +409,11 @@ function chaoDePolvora(p: Player): boolean {
     // o cano aponta para o chão à frente dos pés
     const boca = add(c, { x: f.x * 0.55, y: 0.55, z: f.z * 0.55 });
     dispara(u, "tp_estouro");
-    solto(u, "tp_chao", up(chao(dim, c, 2), 0.04), f);
+    const solo = chao(dim, c, 2);
+    solto(u, "tp_chao", up(solo, 0.04), f);
+    solto(u, "tp_coroa", up(solo, 0.05), f);
+    fica(u, "tp_rasteira", up(solo, 0.02), f);
+    fumaca(dim, solo);
     sound(dim, "mob.blaze.shoot", c, 0.6, 0.6);
     semQueda(p, C.semQueda);
     const alto = folga(p, C.sobe);
@@ -404,14 +468,20 @@ function palavraFinal(p: Player): boolean {
     apontaCano(p, d);
     dispara(u, "tp_boca");
     M.projetil(dim, "bala", boca, fim, 1.2);
+    // um único risco escuro e dourado, do cano até onde a bala para
+    const ponta = abaixoDaMira(p, o, fim);
+    const rumo = norm(sub(ponta, boca));
+    estica(fica(u, "tp_traco", boca, rumo), Math.hypot(ponta.x - boca.x, ponta.y - boca.y, ponta.z - boca.z), rumo);
     estampido(p, boca, 1.7);
     if (!e) return;
     const armava = preparando(e);
-    solto(u, "tp_furo", add(fim, mul(m.dir, -0.4)), m.dir, 1.2);
+    const peito = add(meio(e), mul(m.dir, -0.5));
     // armando golpe, a postura é o dobro da do tiro da pistola (14), também em chefe
     bate(p, e, u.dano, armava ? C.postura : C.postura / 2);
-    if (!armava || !living(e)) return;
-    solto(u, "tp_selo", add(meio(e), mul(m.dir, -0.6)), m.dir, chefe(e) ? 1.2 : 1);
+    // o lacre de cera que se parte; no meio de um golpe ele estoura em ouro (menor no chefe, que continua batendo)
+    sound(dim, "random.glass", peito, 0.35, 0.6);
+    if (!armava || !living(e)) return void fica(u, "tp_lacre", peito, m.dir);
+    fica(u, "tp_selo", peito, m.dir, chefe(e) ? 0.85 : 1);
     if (chefe(e) || e.typeId === "minecraft:player") return sound(dim, "random.anvil_land", e.location, 0.4, 1.3);
     interrompe(e);
   });
@@ -423,6 +493,7 @@ function marca(p: Player, e: Entity, quantas: number) {
   try {
     const v = new MolangVariableMap();
     v.setFloat("variable.n", quantas);
+    v.setFloat("variable.g", (system.currentTick >> 1) % 8); // o tambor gira
     // acima da cabeça, para não tapar o rosto
     p.spawnParticle("fendas:tp_marca", up(e.getHeadLocation(), 0.62), v);
   } catch {}
@@ -437,7 +508,18 @@ function seisNomes(p: Player): boolean {
   let fila: Entity[] = []; // as seis balas
   let tiro = 0;
   const golpe = porJanelas(p);
-  const nomes = () => polvoraTeste.marcas.set(p.id, (fila.length ? fila : marcados).map((e) => e.id));
+  // o tambor na arma acende pela conta das marcas: vai no `fendas:jorro_longe`, sem uso enquanto não há jorro
+  const tambor = (n: number) => {
+    try {
+      p.setProperty("fendas:jorro_longe", n);
+    } catch {} // jogador sem a propriedade (mundo antigo)
+  };
+  const nomes = () => {
+    const lista = fila.length ? fila : marcados;
+    polvoraTeste.marcas.set(p.id, lista.map((e) => e.id));
+    tambor(lista.length);
+  };
+  u.aoFim(() => tambor(0));
   nomes();
   const anota = (e: Entity) => {
     marcados.push(e);
@@ -506,7 +588,8 @@ function seisNomes(p: Player): boolean {
       polvoraTeste.tiros.push({ alvo: e.id, t: system.currentTick, perdeu });
       if (polvoraTeste.tiros.length > 40) polvoraTeste.tiros.shift();
       if (perdeu) return sound(dim, "random.anvil_land", fim, 0.25, 2);
-      solto(u, "tp_furo", add(q, mul(d, -0.35)), d);
+      // a letra daquela bala, que acende no peito e vira cinza
+      estica(fica(u, "tp_nome", add(meio(e), mul(d, -0.45)), d), i);
       golpe(e, u.dano / 6, posturaTiro(e, 6));
     });
   return true;

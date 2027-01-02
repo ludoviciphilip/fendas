@@ -95,6 +95,19 @@ simTecnicas("teccordas", 1100, ["revoo_curto", "prego_longo", "quatro_voltas", "
   let quer = await contrato(e, 14);
   check("revoo: três flechas somam o dano do contrato em um alvo", perto(d, quer), `${d.toFixed(2)} (contrato ${quer.toFixed(2)})`);
 
+  // de longe as flechas chegam depois de a técnica acabar
+  for (const longe of [14, 20]) {
+    await limpa();
+    e = await alvo(0, 11);
+    await arma("fendas:arco_curto", 0, 11 - longe, em(0, 11, 1.1));
+    v = vida(e);
+    usa("revoo_curto");
+    await wait(40);
+    d = dano(e, v);
+    quer = await contrato(e, 14);
+    check(`revoo: a ${longe} blocos o dano também chega`, perto(d, quer), `${d.toFixed(2)} (contrato ${quer.toFixed(2)})`);
+  }
+
   await limpa();
   e = await alvo(0, 5);
   blocos([-3, 0, -2], [3, 3, -2], "minecraft:stone");

@@ -4,7 +4,7 @@ O que mudou desde a [0.11](versao-0-11.html), da mais nova para a mais antiga.
 
 ## 0.16: combate
 
-Até a versão 0.16.17:
+Até a versão 0.16.18:
 
 - **Jogar em grupo rende de verdade:** golpes de amigos no mesmo inimigo não se apagam mais. Dois jogadores ferem o dobro.
 - **Prêmio de chefe para todos** que estão no mundo, mesmo caídos ou longe. A experiência é de quem lutou.
@@ -12,7 +12,8 @@ Até a versão 0.16.17:
 - **Origens físicas com papel claro**, e a magia **Sarça** para o Druida. Veja [Origens](origens.html).
 - **[Escudos](combate.html#escudo-e-parry)** com guarda, parry e golpe de resposta, do de Madeira ao de Torre.
 - **[O Último Ator](inimigos.html#ator)**, chefe de um [teatro em ruínas](lugares.html#anfiteatro).
-- **[Doze técnicas](tecnicas.html#tiro)** para arcos e armas de fogo.
+- **[Doze técnicas](tecnicas.html#tiro)** para arcos e armas de fogo, cada uma com efeitos próprios.
+- **Magias contínuas mais cheias** em primeira pessoa: raio, fogo, gelo e água têm cada um a sua forma.
 - **Treze inimigos novos:** um reforço para cada bando de [dissidentes](dissidentes.html), a
   [Procissão](dissidentes.html#procissao) na neve e a [Tripulação da Maré](dissidentes.html#mare) na costa.
 - **Armas a vapor**, tiro no ponto, recarga com ritmo, tiro na cabeça e flechas de fogo, gelo e fumaça. Veja

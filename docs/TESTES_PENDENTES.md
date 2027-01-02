@@ -3,6 +3,17 @@
 Lista única do que só o Luis consegue confirmar jogando (visual, controle, som, ritmo). Sem spoilers.
 Servidor de teste: `192.168.100.197`, porta `19142` (o IP pode mudar; conferir antes). Marcar com [x] e anotar o que ele disse.
 
+## 0.16.18: magias contínuas e efeitos das doze técnicas
+No servidor de teste desde 02/01/2027, 06:23. `/fendas:tecnicas` dá as doze armas; `/fendas:magias` dá as magias.
+- [ ] Magias contínuas em 1ª pessoa: raio, fogo, gelo e água estão grossos o bastante? A mira continua livre?
+- [ ] Braço em 3ª pessoa: a altura ficou boa, também com vestido longo?
+- [ ] Três Passos: o rastro acompanha as granadas?
+- [ ] Bobina Presa: a estaca aparece cravada no ombro do inimigo e o acompanha?
+- [ ] Chão de Pólvora: a fumaça esconde demais as pernas dos inimigos?
+- [ ] Recuo da Andorinha: as asas ficam bonitas e longe da mira? De longe (uns 20 blocos) o dano chega?
+- [ ] Vigia de Corda: dá para contar as lâmpadas do mostrador no chão?
+- [ ] As doze com Vibrant Visuals, de dia e à noite, e com o grupo atirando junto: os avisos dos inimigos continuam visíveis?
+
 ## 0.16.17 (com a 0.16.16): prêmio de chefe para todos
 No servidor de teste desde 01/01/2027, 03:16.
 - [ ] Alguém cai na luta e renasce longe: o prêmio chega quando se levanta, e a experiência também.
@@ -59,17 +70,18 @@ Luis, 30/12: "As armas do update estão todas aprovadas!"
 - [x] (30/12) Corda da Besta reta quando solta, em V quando armada.
 - [ ] Mira travada com arco em inimigo no alto de um morro, na beirada e andando de lado.
 - [ ] A mira solta se o inimigo se esconde por 2 s: ficou incômodo?
-- [ ] Manto e Besteiro: golpe, caminhada e recarga da besta naturais.
-- [ ] Carregador: gelo rachando quando a porta bate no chão.
+- [x] (01/01) Manto e Besteiro: golpe, caminhada e recarga da besta naturais.
+- [x] (01/01) Carregador: gelo rachando quando a porta bate no chão.
 - [ ] Grimório: página das bênçãos dos lugares de poder ativas.
 
 ## 0.16.10: famílias de inimigos
-- [ ] Os 13 em jogo, de dia e de noite: tamanho, cores, brilho dos olhos e passos sem deslizar (`/fendas:invocar`).
-- [ ] Guardas: dá para ver quando o Manto, o Casulo, o Carregador e o Casco fecham e abrem? O pano do Manto estica sem falha?
-- [ ] Depois de quebrar a guarda, o tempo exposto (pouco mais de 1 s) é suficiente?
-- [ ] Onda do sino do Guia: saltar ou sair dela. Âncora do Capitão: andar de lado, e o puxão não mexe a câmera.
-- [ ] Tiros saem do bico, da besta, da colher, da lanterna e da mão do Arpoador. A poça do Abutre se vê à noite.
-- [ ] Bandos: procissão à noite na neve, tripulação de dia na costa e no mangue. A dificuldade em grupo de 3 está justa?
+Luis, 01/01/2027: "Testei os inimigos novos, ficaram bem legais sss. Tudo aprovado"
+- [x] (01/01) Os 13 em jogo, de dia e de noite: tamanho, cores, brilho dos olhos e passos sem deslizar (`/fendas:invocar`).
+- [x] (01/01) Guardas: dá para ver quando o Manto, o Casulo, o Carregador e o Casco fecham e abrem? O pano do Manto estica sem falha?
+- [x] (01/01) Depois de quebrar a guarda, o tempo exposto (pouco mais de 1 s) é suficiente?
+- [x] (01/01) Onda do sino do Guia: saltar ou sair dela. Âncora do Capitão: andar de lado, e o puxão não mexe a câmera.
+- [x] (01/01) Tiros saem do bico, da besta, da colher, da lanterna e da mão do Arpoador. A poça do Abutre se vê à noite.
+- [ ] Bandos: procissão à noite na neve, tripulação de dia na costa e no mangue. A dificuldade em grupo de 3 está justa? (01/01: os inimigos foram aprovados um a um; falta encontrar os bandos no mundo e lutar em trio)
 
 ## 0.16.9: armas à distância
 - [x] (30/12) As cinco armas novas em 1ª e 3ª pessoa: mira livre, mãos no lugar, partes que giram (`/fendas:arsenal`).
