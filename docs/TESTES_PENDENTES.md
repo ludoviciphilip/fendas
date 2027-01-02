@@ -3,6 +3,17 @@
 Lista única do que só o Luis consegue confirmar jogando (visual, controle, som, ritmo). Sem spoilers.
 Servidor de teste: `192.168.100.197`, porta `19142` (o IP pode mudar; conferir antes). Marcar com [x] e anotar o que ele disse.
 
+## 0.16.18: magias contínuas e efeitos das doze técnicas
+No servidor de teste desde 02/01/2027, 06:23. `/fendas:tecnicas` dá as doze armas; `/fendas:magias` dá as magias.
+- [ ] Magias contínuas em 1ª pessoa: raio, fogo, gelo e água estão grossos o bastante? A mira continua livre?
+- [ ] Braço em 3ª pessoa: a altura ficou boa, também com vestido longo?
+- [ ] Três Passos: o rastro acompanha as granadas?
+- [ ] Bobina Presa: a estaca aparece cravada no ombro do inimigo e o acompanha?
+- [ ] Chão de Pólvora: a fumaça esconde demais as pernas dos inimigos?
+- [ ] Recuo da Andorinha: as asas ficam bonitas e longe da mira? De longe (uns 20 blocos) o dano chega?
+- [ ] Vigia de Corda: dá para contar as lâmpadas do mostrador no chão?
+- [ ] As doze com Vibrant Visuals, de dia e à noite, e com o grupo atirando junto: os avisos dos inimigos continuam visíveis?
+
 ## 0.16.17 (com a 0.16.16): prêmio de chefe para todos
 No servidor de teste desde 01/01/2027, 03:16.
 - [ ] Alguém cai na luta e renasce longe: o prêmio chega quando se levanta, e a experiência também.
