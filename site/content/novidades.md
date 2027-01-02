@@ -4,7 +4,7 @@ O que mudou desde a [0.11](versao-0-11.html), da mais nova para a mais antiga.
 
 ## 0.16: combate
 
-Até a versão 0.16.18:
+Até a versão 0.16.19:
 
 - **Jogar em grupo rende de verdade:** golpes de amigos no mesmo inimigo não se apagam mais. Dois jogadores ferem o dobro.
 - **Prêmio de chefe para todos** que estão no mundo, mesmo caídos ou longe. A experiência é de quem lutou.
@@ -19,6 +19,8 @@ Até a versão 0.16.18:
 - **Armas a vapor**, tiro no ponto, recarga com ritmo, tiro na cabeça e flechas de fogo, gelo e fumaça. Veja
   [Arcos e armas de fogo](combate.html#arcos-e-armas-de-fogo).
 - **Foices**, com Cinzas de Guerra próprias.
+- **Três armas guardadas ganham lugar:** a Foice do Sineiro, o Portão do Carcereiro e a Meia-Lua. Onde estão, é para
+  descobrir jogando.
 - **Postura refeita:** inimigos e chefes aguentam mais antes de quebrar. Empurrão e impacto em todas as armas.
 - **Salões de chefe maiores**, nas masmorras que ainda vão nascer. As que já existem no seu mundo ficam como estão.
 
