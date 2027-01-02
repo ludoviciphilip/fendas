@@ -24,6 +24,7 @@ A ordem é proposta; o Luis pode trocar.
 | 0.16.16 | Prêmio de chefe para todos que estão no mundo (pedido do Luis em 31/12); experiência só de quem lutou, mesmo caído ou longe | no servidor de teste desde 01/01/2027, 01:33 |
 | 0.16.17 | O que o chefe carrega (penas, cristais, selo) também vai para todos; na 0.16.16 só ia para quem estava a 32 blocos | no servidor de teste desde 01/01/2027, 03:16 |
 | 0.16.18 | Magias contínuas mais cheias em 1ª pessoa, braço mais alto em 3ª, efeitos próprios das doze técnicas; Recuo da Andorinha fere alvo distante | no servidor de teste desde 02/01/2027, 06:23 |
+| 0.16.19 | Foice do Sineiro, Portão do Carcereiro e Escudo da Meia-Lua podem ser conquistados no mundo | no servidor de teste desde 02/01/2027, 07:14 |
 
 **Fora da 0.16 (Luis, 29/12):** o portal do Arquipélago e os serviços do Santuário no Overworld vão para a versão do próprio
 Arquipélago. "nem faz sentido mexermos no arquipélago agora, já que ele vai ganhar um update próprio".

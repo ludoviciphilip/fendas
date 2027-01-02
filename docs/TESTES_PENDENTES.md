@@ -3,6 +3,11 @@
 Lista única do que só o Luis consegue confirmar jogando (visual, controle, som, ritmo). Sem spoilers.
 Servidor de teste: `192.168.100.197`, porta `19142` (o IP pode mudar; conferir antes). Marcar com [x] e anotar o que ele disse.
 
+## 0.16.19: três armas guardadas ganham lugar
+No servidor de teste desde 02/01/2027, 07:14. Sem spoilers: jogar normalmente e ficar atento às pistas.
+- [ ] Foice do Sineiro, Portão do Carcereiro e Meia-Lua: a pista foi clara?
+- [ ] A dificuldade foi justa? Algum inimigo ficou preso ou fora de alcance?
+
 ## 0.16.18: magias contínuas e efeitos das doze técnicas
 No servidor de teste desde 02/01/2027, 06:23. `/fendas:tecnicas` dá as doze armas; `/fendas:magias` dá as magias.
 - [ ] Magias contínuas em 1ª pessoa: raio, fogo, gelo e água estão grossos o bastante? A mira continua livre?
